@@ -1,0 +1,1548 @@
+/**
+ * PACAI UI Lang: port fiel de `alfalfa/pacai/ui_lang.py` (AlfalfaCode) sin piezas declarativas.
+ *
+ * Una línea por nodo (`id Comp ["posicional"] clave=valor … > hijo,hijo`), con el árbol en la sangría en un alta.
+ * `Flujo` lee un alta por trozos y publica sólo árboles válidos que crecen; `aplicarCambio` aplica un bloque de
+ * cambios entero o nada; `aLangSangria` escribe nodos en el formato y `promptSangria` explica el formato al modelo.
+ *
+ * Las colecciones de nodos son `Map` (el orden de inserción de un `dict` de Python, también con ids como `1`). Las
+ * copias superficiales (`dict(nodo, children=…)`) y profundas (`copy.deepcopy`) están en los mismos sitios que en
+ * Python: las publicaciones comparten las props con los nodos, como allí.
+ */
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Diagnostic, UINode } from '../types';
+import { BASE, CON_HIJOS, Catalogo, EVENTOS, asciiDe, eventosEnAscii, plano } from './catalog';
+import {
+  ESP, ErrorJson, cmpStr, cpSlice, deepCopy, dumps, dumpsCompacto, floatRepr, hasKey, isObj, isSpace, lstrip, pyEq, pyIn,
+  pyIter, pyStr, rawDecode, reEscape, setKey, sinMarcas, sorted, splitlines, strip, truthy,
+} from './py';
+
+export const VALLA_LANG = 'pacai-ui-lang';
+export const MAX_LINEAS_PROMPT = 15;
+
+// El posicional y la línea del prompt de cada componente base.
+const POSICIONAL_BASE: Record<string, string> = {
+  Text: 'text', Card: 'title', Button: 'label', Input: 'label', Select: 'label', Form: 'submit_label', Code: 'code',
+};
+// Componentes sin título: un texto posicional es el título que el modelo quería ponerles (va encima, como Text).
+const TITULO_ENCIMA = ['Table', 'List', 'Chart'];
+const PROMPT_BASE: Record<string, string> = {
+  Stack: 'direction=vertical|horizontal|grid gap=none|small|medium|large',
+  Card: 'subtitle="…" meta="…" tags=[…] detail="…" image="https://…"',
+  Text: 'style=body|title|subtitle|caption|muted',
+  Table: 'columns=[{"key":…,"label":…}] rows=[…] filter={"$":"key","key":"column"} search=$key',
+  List: 'items=[{"id":…,"title":…,"subtitle":…}] search=$key',
+  Button: 'variant=primary|secondary|danger disabled=true',
+  Form: '',
+  Input: 'name=… kind=text|number|multiline|email|date placeholder="…" required=true',
+  Select: 'name=… options=[{"value":…,"label":…}] multiple=true required=true',
+  Chart: 'kind=bar|line|pie labels=[…] series=[{"name":…,"values":[…]}]',
+  Image: 'src="https://…" alt="…"',
+  Code: 'language=…',
+};
+// Tipos de campo que el catálogo base no tiene y que se piden como texto, con el ejemplo que se pone si falta.
+const KIND_COMO_TEXTO: Record<string, string> = { time: 'HH:MM', tel: '', url: 'https://…' };
+
+// Las expresiones de Python, con `\s` y `\w` como en Python (Unicode) y `.` sin salto de línea. La `y` hace de
+// `patron.match(texto, i)`.
+const ID = /[a-z][a-z0-9_]*/y;
+const ID_ENTERO = /^[a-z][a-z0-9_]*$/;
+// `[^\W\d_A-Z][\w]*`: \w de Python es letra (L), número (N) o _; \d es Nd.
+const ID_ANCHO = /(?:(?![A-Z])[\p{L}\p{Nl}\p{No}])[\p{L}\p{N}_]*/uy;
+const ID_ANCHO_ENTERO = /^(?:(?![A-Z])[\p{L}\p{Nl}\p{No}])[\p{L}\p{N}_]*$/u;
+const COMP = /[A-Z][A-Za-z0-9]*/y;
+const SIN_COMPONENTE = new RegExp(
+  `^([a-z][a-z0-9_]*)[${ESP}]+("(?:[^"\\\\]|\\\\[^\\n])*")(?:[${ESP}]+([A-Z][A-Za-z0-9]*))?([^\\n]*)$`, 'u');
+const CLAVE = /(@?)([A-Za-z_][A-Za-z0-9_]*)=/y;
+const ENLACE = /\$([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)/y;
+const PALABRA = new RegExp(`[^${ESP}"{}\\[\\]>,=]+`, 'uy');
+const ROOT_LINEA = new RegExp(`^root(?:[${ESP}]|$)`, 'u');
+// Una opción que quiere decir «todas»; `\b` de Python (Unicode) como «no sigue un carácter de palabra».
+const OPCION_TODAS = /^(?:all|any|every|tod[oa]s?|cualquiera?)(?![\p{L}\p{N}_])/iu;
+
+function emparejar(re: RegExp, texto: string, i: number): RegExpExecArray | null {
+  re.lastIndex = i;
+  return re.exec(texto);
+}
+
+function fin(m: RegExpExecArray): number {
+  return m.index + m[0].length;
+}
+
+function tiene(o: any, k: string): boolean {
+  return hasKey(o, k);
+}
+
+function hijosDe(nodo: any): string[] {
+  return (nodo && Array.isArray(nodo.children)) ? nodo.children : [];
+}
+
+/** `nodo.get('children', [])` de Python: la lista de hijos si la clave está (aunque no sea una lista válida). */
+function conHijos(nodo: any, hijos: string[]): UINode {
+  return { ...nodo, children: hijos };
+}
+
+// -- catálogo ------------------------------------------------------------------------------------------------
+/** Lo que el formato necesita saber de un componente. */
+export interface Ficha {
+  componente: string;
+  posicional: string | null;
+  hereda: Record<string, string>;
+  hijos: boolean;
+  eventos: string[];
+  resumen: string;
+}
+
+/** `fichas`: las fichas de los componentes del catálogo. */
+export function fichas(catalogo: Catalogo): Map<string, Ficha> {
+  const salida = new Map<string, Ficha>();
+  if (catalogo.base) {
+    for (const nombre of BASE) {
+      salida.set(nombre, { componente: nombre, posicional: POSICIONAL_BASE[nombre] ?? null, hereda: {},
+        hijos: CON_HIJOS.has(nombre), eventos: [...(EVENTOS[nombre] ?? [])], resumen: PROMPT_BASE[nombre] });
+    }
+  }
+  for (const nombre of Object.keys(catalogo.propios)) {
+    const spec = catalogo.propios[nombre] ?? {};
+    const hereda: Record<string, string> = isObj(spec.inherit) ? spec.inherit : {};
+    const posicional = typeof spec.positional === 'string' ? spec.positional : null;
+    salida.set(nombre, { componente: nombre, posicional, hereda: { ...hereda }, hijos: truthy(spec.children),
+      eventos: Array.from(pyIter(spec.events ?? [])), resumen: resumenDe(spec, posicional, hereda) });
+  }
+  return salida;
+}
+
+/** La línea del prompt de un componente propio, sacada de su esquema. */
+function resumenDe(spec: any, posicional: string | null, hereda: Record<string, string>): string {
+  const partes: string[] = [];
+  const propiedades = (truthy(spec.props) ? spec.props : {}).properties;
+  const props: Record<string, any> = truthy(propiedades) ? propiedades : {};
+  for (const clave of Object.keys(props)) {
+    const esquema = props[clave];
+    if (clave === posicional || tiene(hereda, clave)) continue;
+    if (Array.isArray(esquema?.enum)) {
+      partes.push(clave + '=' + esquema.enum.map(pyStr).join('|'));
+    } else if (esquema?.type === 'object' && isObj(esquema.properties)) {
+      // Una pista que ya es JSON válido: el modelo la copia tal cual.
+      const interior: string[] = [];
+      for (const k of Object.keys(esquema.properties)) {
+        const v = esquema.properties[k];
+        if (tiene(v, 'const')) interior.push(dumps(k) + ':' + dumps(v.const, { ensureAscii: false }));
+        else if (Array.isArray(v?.enum)) interior.push(dumps(k) + ':"' + v.enum.map(pyStr).join('|') + '"');
+        else if (v?.type === 'array') interior.push(dumps(k) + ':[…]');
+        else interior.push(dumps(k) + ':…');
+      }
+      partes.push(clave + '={' + interior.join(',') + '}');
+    } else if (esquema?.type === 'boolean') {
+      partes.push(clave + '=true');
+    } else {
+      partes.push(clave + '=…');
+    }
+  }
+  return partes.join(' ');
+}
+
+// -- una línea -----------------------------------------------------------------------------------------------
+export class ErrorDeLinea extends Error {
+  constructor(public motivo: string, public ident: string | null = null) {
+    super(motivo);
+  }
+}
+
+export interface Linea {
+  tipo: 'alta' | 'cambio' | 'baja';
+  ident: string;
+  componente: string | null;
+  sobrante: string | null;                      // una palabra con mayúscula antes del componente (`riesgo Tabla Table`)
+  posicional: any;
+  hay_posicional: boolean;
+  props: Record<string, any>;
+  eventos: Record<string, any>;
+  operador: string | null;                      // null | '>' | '+>'
+  hijos: string[];
+  escritos: Map<string, string>;                // id normalizado → como lo escribió el modelo
+  flotantes: Set<string>;                       // props cuyo valor era un `float` de Python (`7.0`), para escribirlo igual
+}
+
+function nuevaLinea(tipo: Linea['tipo'], ident: string): Linea {
+  return { tipo, ident, componente: null, sobrante: null, posicional: null, hay_posicional: false, props: {}, eventos: {},
+    operador: null, hijos: [], escritos: new Map(), flotantes: new Set() };
+}
+
+/** El valor que empieza en `texto[i]`, dónde acaba y si es un `float` de Python. */
+function valor(texto: string, i: number): [any, number, boolean] {
+  if (texto.startsWith('$', i)) {
+    const m = emparejar(ENLACE, texto, i);
+    if (!m) throw new ErrorDeLinea('Un enlace es $clave (letras, cifras y _).');
+    return [{ $: m[1] }, fin(m), false];
+  }
+  const c = texto[i];
+  // `isdigit` de Python también es cierto con cifras no ASCII, pero el JSON no las lee y se acaba en PALABRA igual.
+  if ('"{['.includes(c) || c === '-' || /^\p{Nd}$/u.test(c) || texto.startsWith('true', i) || texto.startsWith('false', i)
+    || texto.startsWith('null', i)) {
+    let v: any = null;
+    let f = -1;
+    let flotante = false;
+    try {
+      ({ valor: v, fin: f, flotante } = rawDecode(texto, i));
+    } catch (exc) {
+      if (!(exc instanceof ErrorJson)) throw exc;
+    }
+    if (f !== -1 && (f === texto.length || isSpace(texto[f]))) return [v, f, flotante];
+    if ('"{['.includes(c)) throw new ErrorDeLinea('JSON mal cerrado en «' + cpSlice(texto, i, 40) + '».');
+  }
+  const m = emparejar(PALABRA, texto, i);
+  if (!m) throw new ErrorDeLinea('No entiendo «' + cpSlice(texto, i, 30) + '».');
+  return [m[0], fin(m), false];
+}
+
+/** `previsión_panel` → `prevision_panel`, `serviceTable` → `servicetable`; null si no queda un id válido. */
+export function normalizarId(texto: string): string | null {
+  if (ID_ENTERO.test(texto)) return texto;
+  if (!ID_ANCHO_ENTERO.test(texto)) return null;
+  const sinTildes = sinMarcas(texto, 'NFD').toLowerCase();
+  return ID_ENTERO.test(sinTildes) ? sinTildes : null;
+}
+
+function leerId(texto: string, salida: Linea): string | null {
+  const ident = normalizarId(texto);
+  if (ident !== null && ident !== texto) salida.escritos.set(ident, texto);
+  return ident;
+}
+
+/** Los ids que se normalizaron en un bloque: dos formas distintas que dan el mismo id no se juntan nunca. */
+export class Alias {
+  formas = new Map<string, string>();
+
+  constructor(existentes: Iterable<string> = []) {
+    for (const i of existentes) this.formas.set(i, i);
+  }
+
+  comprobar(linea: Linea): string[] {
+    const notas: string[] = [];
+    for (const ident of [linea.ident, ...linea.hijos]) {
+      const forma = linea.escritos.get(ident) ?? ident;
+      if (!this.formas.has(ident)) this.formas.set(ident, forma);
+      const antes = this.formas.get(ident)!;
+      if (antes !== forma) {
+        throw new ErrorDeLinea(`«${antes}» y «${forma}» son ids distintos que sólo cambian en tildes o mayúsculas; `
+          + 'los ids van en a-z, 0-9 y _.', linea.ident);
+      }
+      if (linea.escritos.has(ident) && !notas.includes(`${forma} → ${ident}`)) notas.push(`${forma} → ${ident}`);
+    }
+    return notas;
+  }
+}
+
+/** `leer_linea`: una línea de PACAI UI Lang, sin mirar el catálogo. `ErrorDeLinea` si no sigue la gramática. */
+export function leerLinea(linea: string): Linea {
+  const texto = strip(linea);
+  let salida: Linea;
+  let i: number;
+  if (texto.startsWith('-')) {
+    const crudo = strip(texto.slice(1));          // `- fuente` también: el espacio no cambia lo que pide
+    salida = nuevaLinea('baja', crudo);
+    const ident = leerId(crudo, salida);
+    if (ident === null) throw new ErrorDeLinea('Una baja es -id, sin nada más.');
+    salida.ident = ident;
+    return salida;
+  }
+  if (texto.startsWith('~')) {
+    const m = emparejar(ID, texto, 1);
+    if (!m) throw new ErrorDeLinea('Un cambio empieza por ~id.');
+    salida = nuevaLinea('cambio', m[0]);
+    i = fin(m);
+  } else {
+    const m = emparejar(ID_ANCHO, texto, 0);
+    salida = nuevaLinea('alta', '');
+    const ident = m ? leerId(m[0], salida) : null;
+    if (ident === null || (fin(m!) < texto.length && !isSpace(texto[fin(m!)]))) {
+      throw new ErrorDeLinea('Una línea empieza por un id [a-z][a-z0-9_]*.');
+    }
+    salida.ident = ident;
+    let j = fin(m!);
+    while (j < texto.length && isSpace(texto[j])) j++;
+    const c = j > fin(m!) ? emparejar(COMP, texto, j) : null;
+    if (!c || (fin(c) < texto.length && !isSpace(texto[fin(c)]))) {
+      throw new ErrorDeLinea('Falta el componente después del id.', salida.ident);
+    }
+    salida.componente = c[0];
+    i = fin(c);
+    // `riesgo Tabla Table …`: el nombre traducido delante del de verdad. Lo decide `nodoDe`, que mira el catálogo.
+    let k = i;
+    while (k < texto.length && isSpace(texto[k])) k++;
+    const otro = k > i ? emparejar(COMP, texto, k) : null;
+    if (otro && (fin(otro) === texto.length || isSpace(texto[fin(otro)]))) {
+      salida.sobrante = salida.componente;
+      salida.componente = otro[0];
+      i = fin(otro);
+    }
+  }
+  let primero = true;
+  try {
+    while (i < texto.length) {
+      if (isSpace(texto[i])) {
+        i++;
+        continue;
+      }
+      if (texto.startsWith('+>', i) || texto.startsWith('>', i)) {
+        salida.operador = texto[i] === '+' ? '+>' : '>';
+        const resto = strip(texto.slice(i + salida.operador.length));
+        if (!resto && salida.operador === '>') {
+          salida.operador = null;               // `>` sin nada detrás: sin hijos, como si no estuviera
+          break;
+        }
+        const hijos = resto ? resto.split(',').map((h) => leerId(strip(h), salida)) : [];
+        if (!hijos.length || hijos.some((h) => h === null)) {
+          throw new ErrorDeLinea('Los hijos van como id,id tras ' + salida.operador + ', al final de la línea.');
+        }
+        if (new Set(hijos).size !== hijos.length) throw new ErrorDeLinea('Un hijo repetido en la lista.');
+        salida.hijos = hijos as string[];
+        break;
+      }
+      if (texto[i] === '"' || (texto[i] === '$' && primero && !emparejar(CLAVE, texto, i))) {
+        if (!primero) throw new ErrorDeLinea('Un texto suelto sólo va justo después del componente.');
+        [salida.posicional, i] = valor(texto, i);  // un texto o un enlace $clave
+        salida.hay_posicional = true;
+        primero = false;
+        continue;
+      }
+      const m = emparejar(CLAVE, texto, i);
+      if (!m) throw new ErrorDeLinea('Esperaba clave=valor en «' + cpSlice(texto, i, 30) + '».');
+      if (fin(m) >= texto.length || isSpace(texto[fin(m)])) throw new ErrorDeLinea(m[2] + '= sin valor.');
+      const [v, j, flotante] = valor(texto, fin(m));
+      i = j;
+      const destino = m[1] ? salida.eventos : salida.props;
+      if (tiene(destino, m[2])) throw new ErrorDeLinea(m[2] + ' repetida.');
+      if (m[1] && !(isObj(v) || Array.isArray(v))) throw new ErrorDeLinea('@' + m[2] + ' lleva acciones en JSON: {"send":"…"}.');
+      setKey(destino, m[2], v);
+      if (!m[1] && flotante) salida.flotantes.add(m[2]);
+      primero = false;
+    }
+  } catch (exc) {
+    if (exc instanceof ErrorDeLinea) exc.ident = salida.ident;
+    throw exc;
+  }
+  return salida;
+}
+
+/** `filter` y `search` de Table y List como los admite el esquema; lo que no se puede leer se quita con una nota. */
+function filtroQueVale(ident: string, componente: string, props: Record<string, any>, notas: string[] | null): void {
+  const quitar = (prop: string, motivo: string) => {
+    delete props[prop];
+    const nota = `${ident}: ${prop} ignorado, ${motivo}.`;
+    if (notas !== null && !notas.includes(nota)) notas.push(nota);
+  };
+  if (tiene(props, 'filter')) {
+    const filtro = props.filter;
+    const columnas: any[] = [];
+    for (const c of pyIter(truthy(props.columns) ? props.columns : [])) if (isObj(c)) columnas.push(c.key ?? null);
+    if (componente !== 'Table') {
+      quitar('filter', 'sólo una Table filtra por columna; List admite search');
+    } else if (!(isObj(filtro) && typeof filtro.$ === 'string' && typeof filtro.key === 'string'
+      && Object.keys(filtro).length === 2)) {
+      quitar('filter', 'se escribe filter={"$":"clave","key":"columna"}');
+    } else if (!pyIn(filtro.key, columnas)) {
+      quitar('filter', `${filtro.key} no es una columna`);
+    } else {
+      filtro.$ = asciiDe(filtro.$);
+    }
+  }
+  if (tiene(props, 'search')) {
+    const busca = props.search;
+    if (!(isObj(busca) && Object.keys(busca).length === 1 && typeof busca.$ === 'string')) {
+      quitar('search', 'se escribe search=$clave, la de un Input');
+    } else {
+      busca.$ = asciiDe(busca.$);
+    }
+  }
+}
+
+function filaDe(f: any, clave: any): any {
+  return isObj(f) && typeof clave === 'string' && tiene(f, clave) ? f[clave] : null;
+}
+
+/** `filtros_que_casan`: lo que hace que el filtro de una Table esconda filas sin querer, arreglado en la pantalla
+ * entera. Devuelve las notas; cambia los nodos en su sitio. */
+export function filtrosQueCasan(nodos: Map<string, any>): string[] {
+  const notas: string[] = [];
+  const padres = new Map<string, string>();
+  for (const n of nodos.values()) for (const h of pyIter(truthy(n.children) ? n.children : [])) padres.set(h, n.id);
+
+  const enForm = (ident: string): boolean => {
+    const vistos = new Set<string>();
+    while (padres.has(ident) && !vistos.has(ident)) {
+      vistos.add(ident);
+      ident = padres.get(ident)!;
+      if ((nodos.get(ident) ?? {}).component === 'Form') return true;
+    }
+    return false;
+  };
+
+  for (const tabla of nodos.values()) {
+    const props = truthy(tabla.props) ? tabla.props : {};
+    const filtro = props.filter;
+    if (tabla.component !== 'Table' || !isObj(filtro) || typeof filtro.$ !== 'string') continue;
+    let clave: string = filtro.$;
+    const campos = [...nodos.values()].filter((n) => (n.component === 'Select' || n.component === 'Input')
+      && pyEq((truthy(n.props) ? n.props : {}).name, clave));
+    const selects = campos.filter((n) => n.component === 'Select' && !enForm(n.id));
+    if (campos.length > 1 && selects.length === 1 && campos.some((n) => enForm(n.id))) {
+      const nuevo = clave + '_filtro';
+      selects[0].props.name = nuevo;
+      for (const otra of nodos.values()) {
+        for (const prop of ['filter', 'search']) {
+          const enlace = (truthy(otra.props) ? otra.props : {})[prop];
+          if (isObj(enlace) && pyEq(enlace.$, clave)) enlace.$ = nuevo;
+        }
+      }
+      notas.push(`${selects[0].id}: name=${clave} también es un campo de un Form; el filtro pasa a ${nuevo}.`);
+      clave = nuevo;
+    }
+    const filas = props.rows;
+    if (!Array.isArray(filas) || selects.length !== 1) continue;
+    const exactos = new Map<string, any>();
+    for (const f of filas) {
+      const v = filaDe(f, filtro.key);
+      if (typeof v === 'string' && plano(v) && !exactos.has(plano(v))) exactos.set(plano(v), v);
+    }
+    const valores = new Set(filas.filter(isObj).map((f) => plano(filaDe(f, filtro.key))));
+    for (const opcion of pyIter(truthy(selects[0].props.options) ? selects[0].props.options : [])) {
+      if (!isObj(opcion)) continue;
+      const o: any = opcion;
+      if (pyIn(o.value ?? null, exactos.values()) || plano(o.value) === '') continue;
+      let igual: any;
+      for (const x of [o.value, o.label]) {
+        if (exactos.has(plano(x))) {
+          igual = exactos.get(plano(x));
+          break;
+        }
+      }
+      if (igual !== undefined) {
+        // El filtro ya la encuentra, pero quien lee la pantalla vería dos textos distintos: se escribe como en la fila.
+        notas.push(`${selects[0].id}: la opción ${dumps(o.value ?? null, { ensureAscii: false })} `
+          + `se escribe como en las filas, ${dumps(igual, { ensureAscii: false })}.`);
+        o.value = igual;
+        continue;
+      }
+      if (valores.has(plano(o.value))) continue;
+      const texto = strip(`${truthy(o.label) ? pyStr(o.label) : ''} ${truthy(o.value) ? pyStr(o.value) : ''}`);
+      if (OPCION_TODAS.test(texto)) {
+        notas.push(`${selects[0].id}: la opción ${dumps(o.value ?? null, { ensureAscii: false })} `
+          + '(todas) no está en las filas; pasa a valor vacío, que las deja ver todas.');
+        o.value = '';
+      }
+    }
+  }
+  return notas;
+}
+
+/** El Select de una sola opción elegida que escribe cada clave (el primero, si hay varios). */
+function selectsPorNombre(nodos: Map<string, any>): Map<string, any> {
+  const salida = new Map<string, any>();
+  for (const nodo of nodos.values()) {
+    const p = truthy(nodo.props) ? nodo.props : {};
+    if (nodo.component === 'Select' && typeof p.name === 'string' && !truthy(p.multiple) && !salida.has(p.name)) {
+      salida.set(p.name, nodo);
+    }
+  }
+  return salida;
+}
+
+function opcionesDe(select: any): any[] {
+  return Array.from(pyIter(truthy(select.props.options) ? select.props.options : [])).filter(isObj);
+}
+
+/** `si_que_vale`: `si={"$":"k","es":"v"}` casado con las opciones de su Select, o quitado. Cambia los nodos. */
+export function siQueVale(nodos: Map<string, any>): string[] {
+  const notas: string[] = [];
+  const selects = selectsPorNombre(nodos);
+  for (const nodo of nodos.values()) {
+    const props = truthy(nodo.props) ? nodo.props : {};
+    const si = props.si;
+    if (si === null || si === undefined) continue;
+    if (!(isObj(si) && typeof si.$ === 'string' && typeof si.es === 'string')) {
+      delete props.si;
+      notas.push(`${nodo.id}: si ignorado, se escribe si={"$":"clave","es":"valor"}.`);
+      continue;
+    }
+    const select = selects.get(si.$);
+    if (select === undefined) {
+      delete props.si;
+      notas.push(`${nodo.id}: si ignorado, ningún Select guarda ${si.$}; se ve siempre.`);
+      continue;
+    }
+    const opciones = opcionesDe(select);
+    if (opciones.some((o) => pyEq(o.value ?? null, si.es))) continue;
+    let igual: any = null;
+    buscar: for (const o of opciones) {
+      for (const x of [o.value, o.label]) {
+        if (plano(x) && plano(x) === plano(si.es)) {
+          igual = o.value ?? null;
+          break buscar;
+        }
+      }
+    }
+    if (typeof igual === 'string') {
+      notas.push(`${nodo.id}: si es="${si.es}" se escribe como la opción, "${igual}".`);
+      si.es = igual;
+    } else {
+      delete props.si;
+      notas.push(`${nodo.id}: si ignorado, "${si.es}" no es una opción de ${si.$}; se ve siempre.`);
+    }
+  }
+  return notas;
+}
+
+/** `estado_de_si`: el valor de partida de cada Select del que depende un `si` y que aún no está en `estado`. */
+export function estadoDeSi(nodos: Map<string, any>, estado: Record<string, any>): Record<string, any> {
+  const claves: any[] = [];
+  for (const n of nodos.values()) {
+    const si = (truthy(n.props) ? n.props : {}).si;
+    if (isObj(si)) claves.push(si.$ ?? null);
+  }
+  const salida: Record<string, any> = {};
+  for (const [nombre, select] of selectsPorNombre(nodos)) {
+    if (!claves.includes(nombre) || tiene(estado, nombre)) continue;
+    const opciones = opcionesDe(select);
+    setKey(salida, nombre, select.props.required === true || !opciones.length ? '' : (opciones[0].value ?? null));
+  }
+  return salida;
+}
+
+export interface OpcionesNodo { ficha?: Ficha; reparaciones?: string[] | null; avisos?: string[] | null }
+
+/** `nodo_de`: el nodo `pacai.ui/1` de una línea de alta, ya validado contra el catálogo. `ErrorDeLinea` si no vale. */
+export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Ficha>, op: OpcionesNodo = {}): UINode {
+  const reparaciones = op.reparaciones ?? null;
+  const notas = op.avisos === undefined || op.avisos === null ? reparaciones : op.avisos;
+  const anotar = (nota: string) => {
+    if (notas !== null && !notas.includes(nota)) notas.push(nota);
+  };
+  if (linea.sobrante !== null) {
+    // Sólo si la palabra de delante no es un componente y la de detrás sí: si no, es un valor sin `clave=`.
+    if (tabla.has(linea.sobrante) || !tabla.has(linea.componente!)) {
+      throw new ErrorDeLinea(`Esperaba clave=valor en «${linea.componente}».`, linea.ident);
+    }
+    anotar(`${linea.ident}: «${linea.sobrante}» sobraba antes de ${linea.componente}.`);
+  }
+  const ficha = op.ficha ?? tabla.get(linea.componente ?? '');
+  if (ficha === undefined) throw new ErrorDeLinea(`${linea.componente} no está en el catálogo.`, linea.ident);
+  const props = propsConPosicional(linea, ficha, reparaciones);
+  if (ficha.componente === 'Input' && typeof props.kind === 'string' && tiene(KIND_COMO_TEXTO, props.kind)) {
+    // Un tipo de campo que el catálogo no tiene: se pide como texto, con un ejemplo de la forma si no lo trae.
+    const ejemplo = KIND_COMO_TEXTO[props.kind];
+    const nota = `${linea.ident}: kind=${props.kind} se pide como texto.`;
+    props.kind = 'text';
+    if (ejemplo && !tiene(props, 'placeholder')) props.placeholder = ejemplo;
+    anotar(nota);
+  }
+  if (ficha.componente === 'Select' && props.kind === 'text') {
+    delete props.kind;
+    anotar(`${linea.ident}: kind=text ignorado, Select no lo tiene.`);
+  }
+  for (const prop of Object.keys(ficha.hereda)) if (!tiene(props, prop)) setKey(props, prop, { $: ficha.hereda[prop] });
+  const spec = tiene(catalogo.propios, ficha.componente) && truthy(catalogo.propios[ficha.componente])
+    ? catalogo.propios[ficha.componente] : {};
+  const esquema = truthy(spec.props) ? spec.props : {};
+  const propiedades: Record<string, any> = truthy(esquema.properties) ? esquema.properties : {};
+  for (const prop of pyIter(truthy(esquema.required) ? esquema.required : [])) {
+    const defecto = tiene(propiedades, prop) ? propiedades[prop] : {};
+    if (!tiene(props, prop) && tiene(defecto, 'default')) setKey(props, prop, deepCopy(defecto.default));
+  }
+  for (const prop of Object.keys(props)) {
+    // Un número sin comillas donde el componente propio pide texto se lee como el mismo texto.
+    const valorProp = props[prop];
+    const tipo = tiene(propiedades, prop) && truthy(propiedades[prop]) ? propiedades[prop].type : undefined;
+    if (tipo === 'string' && typeof valorProp === 'number') {
+      const flotante = linea.flotantes.has(prop) && linea.props[prop] === valorProp;
+      props[prop] = flotante ? floatRepr(valorProp) : dumps(valorProp);
+      anotar(`${linea.ident}: ${prop}=${props[prop]} se lee como texto.`);
+    }
+  }
+  if (tiene(props, 'gap') && truthy(spec) && esquema.additionalProperties === false && !tiene(propiedades, 'gap')) {
+    // El espacio entre hijos de Stack en un componente propio que no lo tiene: se quita en vez de perder la pieza.
+    delete props.gap;
+    anotar(`${linea.ident}: gap ignorado, ${ficha.componente} no lo tiene.`);
+  }
+  if ((ficha.componente === 'Table' || ficha.componente === 'List') && !truthy(spec)) {
+    filtroQueVale(linea.ident, ficha.componente, props, notas);
+  }
+  if (typeof props.name === 'string' && asciiDe(props.name) !== props.name) {
+    // El campo pasa a ASCII, como en JSON (`ui._normalizar_nodo`).
+    if (reparaciones !== null) reparaciones.push(`${props.name} → ${asciiDe(props.name)}: los nombres van en a-z, 0-9 y _.`);
+    props.name = asciiDe(props.name);
+  }
+  const nodo: UINode = { id: linea.ident, component: ficha.componente };
+  if (Object.keys(props).length) nodo.props = props;
+  if (linea.operador === '+>') throw new ErrorDeLinea('+> sólo va en un cambio (~id); en un alta los hijos van con >.', linea.ident);
+  if (linea.hijos.length) {
+    if (!ficha.hijos) throw new ErrorDeLinea(`${ficha.componente} no admite hijos.`, linea.ident);
+    nodo.children = [...linea.hijos];
+  }
+  if (Object.keys(linea.eventos).length) {
+    const fuera = sorted(Object.keys(linea.eventos).filter((e) => !ficha.eventos.includes(e)));
+    if (fuera.length) {
+      throw new ErrorDeLinea(`${ficha.componente} no tiene el evento ` + fuera.join(', ')
+        + (ficha.eventos.length ? ' (tiene ' + ficha.eventos.join(', ') + ')' : '') + '.', linea.ident);
+    }
+    const eventos = eventosEnAscii(linea.eventos);
+    nodo.events = eventos;
+    if (reparaciones !== null) {
+      for (const nota of accionesEnAscii(linea.eventos, eventos)) if (!reparaciones.includes(nota)) reparaciones.push(nota);
+    }
+    const cambio = eventos.change;
+    const acciones = Array.isArray(cambio) ? cambio : [cambio];
+    const quedan = acciones.filter((a: any) => !(isObj(a) && tiene(a, 'send')));
+    if (cambio !== undefined && cambio !== null && quedan.length < acciones.length) {
+      // `@change={"send":…}` en un Select: change sólo admite set. Sin el send la pieza no se pierde.
+      if (quedan.length) eventos.change = Array.isArray(cambio) ? quedan : quedan[0];
+      else delete eventos.change;
+      if (!Object.keys(eventos).length) delete nodo.events;
+      anotar(`${linea.ident}: @change no llama al modelo (sólo admite set); se quita el send.`);
+    }
+  }
+  validar(nodo, catalogo, linea.ident);
+  return nodo;
+}
+
+/** Las reparaciones de los nombres de acción que se pasaron a ASCII: `añadir_gasto → anadir_gasto`. */
+function accionesEnAscii(escritos: Record<string, any>, leidos: Record<string, any>): string[] {
+  function* nombres(eventos: Record<string, any>): Generator<any> {
+    for (const spec of Object.values(eventos)) {
+      for (const accion of Array.isArray(spec) ? spec : [spec]) {
+        if (isObj(accion)) {
+          const a: any = accion;
+          yield a.send ?? null;
+          yield* pyIter(truthy(a.with) ? a.with : []);
+          yield* pyIter(truthy(a.set) ? a.set : {});
+        }
+      }
+    }
+  }
+  const a = Array.from(nombres(escritos));
+  const b = Array.from(nombres(leidos));
+  const salida: string[] = [];
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    if (typeof a[i] === 'string' && !pyEq(a[i], b[i])) salida.push(`${a[i]} → ${pyStr(b[i])}: los nombres van en a-z, 0-9 y _.`);
+  }
+  return salida;
+}
+
+function propsConPosicional(linea: Linea, ficha: Ficha, reparaciones: string[] | null): Record<string, any> {
+  let props: Record<string, any> = { ...linea.props };
+  if (linea.hay_posicional) {
+    if (ficha.posicional === null) {
+      if (reparaciones !== null && TITULO_ENCIMA.includes(ficha.componente) && typeof linea.posicional === 'string') {
+        reparaciones.push(`${linea.ident}: ${ficha.componente} no lleva título; se quita `
+          + `${dumps(linea.posicional, { ensureAscii: false })}.`);
+        return props;
+      }
+      throw new ErrorDeLinea(`${ficha.componente} no tiene texto posicional; nombra la prop.`, linea.ident);
+    }
+    if (tiene(props, ficha.posicional)) {
+      if (reparaciones === null) throw new ErrorDeLinea(`${ficha.posicional} va posicional o nombrada, no las dos.`, linea.ident);
+      reparaciones.push(`${linea.ident}: ${ficha.posicional} iba posicional y nombrada; se queda la nombrada.`);
+      return props;
+    }
+    const conPos: Record<string, any> = {};
+    setKey(conPos, ficha.posicional, linea.posicional);
+    for (const k of Object.keys(props)) setKey(conPos, k, props[k]);
+    props = conPos;
+  }
+  return props;
+}
+
+function validar(nodo: UINode, catalogo: Catalogo, ident: string): void {
+  const errores = catalogo.erroresDelNodo(nodo);
+  if (errores.length) throw new ErrorDeLinea(errores.slice(0, 3).join('; '), ident);
+}
+
+// -- alta completa en streaming --------------------------------------------------------------------------------
+/** `Diagnostico.texto()`: «línea 3 (id): motivo». */
+export function textoDe(d: Diagnostic): string {
+  const donde = strip((d.line ? `línea ${d.line}` : '') + (d.id ? ` (${d.id})` : ''));
+  return (donde ? donde + ': ' : '') + d.message;
+}
+
+function diag(line: number | null, id: string | null, message: string): Diagnostic {
+  return { line, id, message };
+}
+
+/** `Flujo`: un alta completa que llega por trozos. `alimentar` devuelve las publicaciones nuevas; `cerrar` da el árbol
+ * final y lo que hay que pedirle al modelo. */
+export class Flujo {
+  readonly tabla: Map<string, Ficha>;
+  pendiente = '';
+  nodos = new Map<string, UINode>();            // válidos, en orden de llegada
+  publicado = new Map<string, UINode>();        // id → el nodo tal como se publicó
+  diagnosticos: Diagnostic[] = [];
+  n = 0;
+  cerrado = false;
+  reintentado = false;
+  reparaciones: string[] = [];                  // lo que el motor arregló sin cambiar lo pedido
+  root_rechazado = false;
+  hijos_rechazados = new Set<string>();
+  primero: string | null = null;                // el id de la primera línea si valió; '' si no valió
+  provisional = new Map<string, UINode>();      // el nodo de la línea que aún no llegó entera, si ya se lee
+  alias = new Alias();
+  titulos = new Map<string, string>();          // id de una tabla, lista o gráfica → el Text de su título encima
+  // El árbol que dice la sangría.
+  base: number | null = null;
+  pila: Array<[number, string | null]> = [];
+  implicitos = new Map<string, string[]>();
+  al_margen = new Set<string>();
+  con_sangria = false;
+  hay_root = false;
+  provisional_padre: string | null = null;
+
+  constructor(readonly catalogo: Catalogo, tabla?: Map<string, Ficha>) {
+    this.tabla = tabla ?? fichas(catalogo);
+    this.empezarSangria();
+  }
+
+  private empezarSangria(): void {
+    this.base = null;
+    this.pila = [];
+    this.implicitos = new Map();
+    this.al_margen = new Set();
+    this.con_sangria = false;
+    this.hay_root = false;
+    this.provisional_padre = null;
+  }
+
+  /** La sangría relativa, el padre que le da la sangría y si va al margen después de root. No cambia nada. */
+  private situar(sangriaLinea: number, ident: string | null): [number, string | null, boolean] {
+    const base = this.base === null ? sangriaLinea : this.base;
+    const relativa = Math.max(0, sangriaLinea - base);
+    if (ident === 'root') return [relativa, null, false];
+    const pila = [...this.pila];
+    while (pila.length && pila[pila.length - 1][0] >= relativa) pila.pop();
+    if (pila.length) return [relativa, pila[pila.length - 1][1], false];
+    if (relativa === 0 && this.hay_root) return [relativa, 'root', true];
+    return [relativa, null, false];
+  }
+
+  private apilar(relativa: number, ident: string | null): void {
+    while (this.pila.length && this.pila[this.pila.length - 1][0] >= relativa) this.pila.pop();
+    this.pila.push([relativa, ident]);
+    this.con_sangria = this.con_sangria || relativa > 0;
+    this.hay_root = this.hay_root || ident === 'root';
+  }
+
+  /** `hijo` pasa a colgar, por la sangría, de `padre`: la última línea de un id decide dónde va. */
+  private colgar(padre: string | null, hijo: string, alMargen: boolean): void {
+    for (const hijos of this.implicitos.values()) {
+      const k = hijos.indexOf(hijo);
+      if (k >= 0) hijos.splice(k, 1);
+    }
+    this.al_margen.delete(hijo);
+    if (padre === null) return;
+    if (!this.implicitos.has(padre)) this.implicitos.set(padre, []);
+    this.implicitos.get(padre)!.push(hijo);
+    if (alMargen) this.al_margen.add(hijo);
+    if (!this.nodos.has(padre)) this.hijos_rechazados.add(hijo);   // su padre no valió: no sube a una raíz nueva
+  }
+
+  /** `ErrorDeLinea` si el nodo `padre` no admite a `hijo` debajo. */
+  private puedeColgar(padre: string, hijo: string): void {
+    const nodo = this.nodos.get(padre);
+    if (nodo === undefined) return;
+    const hijos = hijosDe(this.materializar(new Map([[padre, nodo]])).get(padre)).filter((h) => h !== hijo);
+    const errores = this.catalogo.erroresDelNodo(conHijos(nodo, [...hijos, hijo]));
+    if (errores.length) {
+      throw new ErrorDeLinea(`${hijo} va más adentro que ${padre}, pero ` + errores.slice(0, 2).join('; ').replace(/\.+$/, '')
+        + ': sácalo de su sangría o ponlo dentro de un contenedor.', hijo);
+    }
+  }
+
+  /** De quién cuelga `hijo`, que por la sangría va dentro de `padre`, y la nota si cambia. */
+  private padreQueAdmite(padre: string, hijo: string): [string, string | null] {
+    try {
+      this.puedeColgar(padre, hijo);
+      return [padre, null];
+    } catch (exc) {
+      if (!(exc instanceof ErrorDeLinea)) throw exc;
+      const ficha = this.tabla.get(this.nodos.get(padre)!.component ?? '');
+      if (ficha === undefined || ficha.hijos) throw exc;
+      const idents = this.pila.map(([, i]) => i);
+      const hasta = idents.includes(padre) ? idents.lastIndexOf(padre) : 0;
+      for (const arriba of idents.slice(0, hasta).reverse()) {
+        if (arriba === null || !this.nodos.has(arriba)) break;
+        try {
+          this.puedeColgar(arriba, hijo);
+        } catch (otro) {
+          if (otro instanceof ErrorDeLinea) continue;
+          throw otro;
+        }
+        return [arriba, `${hijo} iba dentro de ${padre}, que no admite hijos: va detrás, en ${arriba}.`];
+      }
+      throw exc;
+    }
+  }
+
+  /** El Text del título de una tabla, lista o gráfica con texto posicional, para ponerlo encima en el mismo padre. */
+  private tituloEncima(leida: Linea, padre: string | null, alMargen: boolean): UINode | null {
+    const ficha = this.tabla.get(leida.componente ?? '');
+    const texto = leida.posicional;
+    if (ficha === undefined || !TITULO_ENCIMA.includes(ficha.componente) || ficha.posicional !== null
+      || !leida.hay_posicional || typeof texto !== 'string' || !strip(texto) || !this.tabla.has('Text') || padre === null
+      || padre === leida.ident || leida.ident === 'root'
+      || [...this.nodos.values()].some((n) => hijosDe(n).includes(leida.ident))) {
+      return null;
+    }
+    let ident = this.titulos.get(leida.ident);
+    if (ident === undefined) {
+      ident = `${leida.ident}_titulo`;
+      let n = 2;
+      while (this.nodos.has(ident) || this.alias.formas.has(ident)) {
+        ident = `${leida.ident}_titulo_${n}`;
+        n++;
+      }
+    }
+    const props: Record<string, any> = { text: texto, style: 'subtitle' };
+    if (tiene(leida.props, 'si')) props.si = deepCopy(leida.props.si);   // se ve y se esconde con su tabla
+    const titulo: UINode = { id: ident, component: 'Text', props };
+    try {
+      validar(titulo, this.catalogo, ident);
+      if (!alMargen) this.puedeColgar(padre, ident);
+    } catch (exc) {
+      if (exc instanceof ErrorDeLinea) return null;
+      throw exc;
+    }
+    leida.posicional = null;
+    leida.hay_posicional = false;
+    return titulo;
+  }
+
+  /** Los nodos con los hijos que dice la sangría añadidos tras los de su lista `>`. */
+  private materializar(nodos: Map<string, UINode>, extra: [string, string] | null = null): Map<string, UINode> {
+    const implicitos = new Map<string, string[]>();
+    for (const [p, h] of this.implicitos) implicitos.set(p, [...h]);
+    if (extra !== null) {
+      if (!implicitos.has(extra[0])) implicitos.set(extra[0], []);
+      implicitos.get(extra[0])!.push(extra[1]);
+    }
+    if (![...implicitos.values()].some((h) => h.length)) return nodos;
+    const nombrados = new Set<string>();
+    for (const nodo of nodos.values()) for (const h of hijosDe(nodo)) nombrados.add(h);
+    const salida = new Map<string, UINode>();
+    for (const [ident, nodo] of nodos) {
+      const propios = [...hijosDe(nodo)];
+      const mas = (implicitos.get(ident) ?? []).filter((h) => !nombrados.has(h) && !propios.includes(h)
+        && (!this.al_margen.has(h) || this.con_sangria));
+      salida.set(ident, mas.length ? conHijos(nodo, [...propios, ...mas]) : nodo);
+    }
+    return salida;
+  }
+
+  /** Las publicaciones que deja este trozo. */
+  alimentar(trozo: string): UINode[][] {
+    this.pendiente += trozo;
+    const publicaciones: UINode[][] = [];
+    while (this.pendiente.includes('\n')) {
+      const k = this.pendiente.indexOf('\n');
+      const linea = this.pendiente.slice(0, k);
+      this.pendiente = this.pendiente.slice(k + 1);
+      this.provisional = new Map();
+      this.provisional_padre = null;
+      const publicacion = this.linea(linea);
+      if (publicacion.length) publicaciones.push(publicacion);
+    }
+    this.provisional = this.leerPendiente();
+    const publicacion = this.publicar();
+    if (publicacion.length) publicaciones.push(publicacion);
+    return publicaciones;
+  }
+
+  private leerPendiente(): Map<string, UINode> {
+    const texto = strip(this.pendiente);
+    if (this.cerrado || !texto) return new Map();
+    try {
+      const leida = leerLinea(cerrarCola(texto));
+      if (leida.tipo !== 'alta' || this.nodos.has(leida.ident)) return new Map();   // nunca pisa una línea entera
+      const nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: [] });
+      let [, padre, alMargen] = this.situar(sangria(this.pendiente), leida.ident);
+      if (alMargen && !this.con_sangria) padre = null;
+      if (padre !== null) [padre] = this.padreQueAdmite(padre, leida.ident);
+      this.provisional_padre = padre;          // la sangría llega antes que el resto: ya se sabe dónde va
+      return new Map([[leida.ident, nodo]]);
+    } catch (exc) {
+      if (!(exc instanceof ErrorDeLinea)) throw exc;
+      // A medias de una palabra no se lee: se queda la última lectura buena de esta línea.
+      const salida = new Map<string, UINode>();
+      for (const [i, n] of this.provisional) {
+        if (new RegExp(`^${reEscape(i)}(?:[${ESP}]|$)`, 'u').test(texto)) salida.set(i, n);
+      }
+      return salida;
+    }
+  }
+
+  private linea(linea: string): UINode[] {
+    if (!strip(linea)) return [];
+    this.n += 1;
+    let leida: Linea | null = null;
+    const sangriaLinea = sangria(linea);
+    if (this.base === null) this.base = sangriaLinea;
+    let [relativa, padre, alMargen] = this.situar(sangriaLinea, null);
+    let titulo: UINode | null = null;
+    let nodo: UINode;
+    try {
+      leida = leerLinea(this.conComponente(this.conId(linea, relativa)));
+      [relativa, padre, alMargen] = this.situar(sangriaLinea, leida.ident);
+      if (leida.tipo !== 'alta') {
+        throw new ErrorDeLinea('En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).',
+          leida.ident);
+      }
+      for (const nota of this.alias.comprobar(leida)) {
+        if (!this.reparaciones.includes(`${nota}: los ids van en a-z, 0-9 y _.`)) {
+          this.reparaciones.push(`${nota}: los ids van en a-z, 0-9 y _.`);
+        }
+      }
+      if (this.nodos.has(leida.ident) && this.pila.some(([s, i]) => s < relativa && i === leida!.ident)) {
+        // Por la sangría va dentro de otro nodo con su mismo id: es otro y se numera.
+        const viejo = leida.ident;
+        let n = 2;
+        while (this.nodos.has(`${viejo}_${n}`)) n++;
+        leida.ident = `${viejo}_${n}`;
+        this.reparaciones.push(`${viejo} va dentro de otro ${viejo}: el de dentro se llama ${leida.ident}.`);
+      }
+      if (padre !== null && padre !== leida.ident && !alMargen) {
+        let nota: string | null;
+        [padre, nota] = this.padreQueAdmite(padre, leida.ident);
+        if (nota && !this.reparaciones.includes(nota)) this.reparaciones.push(nota);
+      }
+      titulo = this.tituloEncima(leida, padre, alMargen);
+      nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: this.reparaciones });
+      if (this.nodos.has(leida.ident)) {
+        if (pyEq(this.nodos.get(leida.ident), nodo)) {
+          this.apilar(relativa, leida.ident);  // la misma línea otra vez: sólo cuenta su sitio
+          if (titulo !== null) {
+            this.nodos.set(titulo.id, titulo);
+            this.colgar(padre, titulo.id, alMargen);
+          }
+          this.colgar(padre, leida.ident, alMargen);
+          return this.publicar();
+        }
+        // La última línea de un id gana (también en el reintento).
+        if (!this.reintentado) this.reparaciones.push(`${leida.ident} va dos veces: vale la línea ${this.n}.`);
+        this.nodos.delete(leida.ident);        // vuelve a entrar al final, en el orden de llegada
+      }
+    } catch (exc) {
+      if (!(exc instanceof ErrorDeLinea)) throw exc;
+      this.diagnosticos.push(diag(this.n, exc.ident, exc.motivo));
+      if (this.primero === null) this.primero = '';
+      if (exc.ident === 'root' || ROOT_LINEA.test(strip(linea))) this.root_rechazado = true;
+      if (leida !== null && leida.tipo === 'alta' && !this.nodos.has(leida.ident)) {
+        for (const h of leida.hijos) this.hijos_rechazados.add(h);
+      }
+      // Lo que va más adentro que una línea rechazada cuelga de ella (y tampoco se ve), no de su abuelo.
+      const ident = leida !== null && !this.nodos.has(leida.ident) ? leida.ident : null;
+      this.apilar(relativa, ident);
+      if (ident !== null && padre !== null && padre !== ident) this.colgar(padre, ident, alMargen);
+      return [];
+    }
+    if (titulo !== null) {
+      this.nodos.set(titulo.id, titulo);
+      this.titulos.set(nodo.id, titulo.id);
+      this.colgar(padre, titulo.id, alMargen);
+      this.reparaciones.push(`${nodo.id}: ${nodo.component} no lleva título; `
+        + `${dumps(titulo.props!.text, { ensureAscii: false })} va encima, como ${titulo.id}.`);
+    }
+    this.nodos.set(nodo.id, nodo);
+    if (this.primero === null) this.primero = nodo.id;
+    this.apilar(relativa, nodo.id);
+    this.colgar(padre !== nodo.id ? padre : null, nodo.id, alMargen);
+    return this.publicar();
+  }
+
+  /** `p_turno "En turno"` se lee como un Card con ese título; `comida "Comidas" Panel …` pone el componente delante. */
+  private conComponente(linea: string): string {
+    const texto = strip(linea);
+    const m = SIN_COMPONENTE.exec(texto);
+    if (!m) return linea;
+    const [, ident, cita, comp, resto] = m;
+    let nuevo: string;
+    let nota: string;
+    if (comp !== undefined && this.tabla.has(comp) && (!resto || isSpace(resto[0]))) {
+      nuevo = `${ident} ${comp} ${cita}${resto}`;
+      nota = `${ident}: ${comp} iba detrás del texto.`;
+    } else if (comp === undefined && !strip(resto) && this.tabla.has('Card')) {
+      nuevo = `${ident} Card ${cita}`;
+      nota = `${ident}: sin componente; con su texto, se lee como Card.`;
+    } else {
+      return linea;
+    }
+    this.reparaciones.push(nota);
+    return linea.slice(0, linea.length - lstrip(linea).length) + nuevo;
+  }
+
+  /** Una línea con sangría que empieza por un componente del catálogo, sin id: se le pone uno (`grid_1`). */
+  private conId(linea: string, relativa: number): string {
+    const texto = strip(linea);
+    const comp = emparejar(COMP, texto, 0);
+    if (relativa <= 0 || !comp || !this.tabla.has(comp[0]) || (fin(comp) < texto.length && !' \t"'.includes(texto[fin(comp)]))) {
+      return linea;
+    }
+    const base = comp[0].toLowerCase();
+    let k = 1;
+    while (this.nodos.has(`${base}_${k}`) || this.alias.formas.has(`${base}_${k}`)) k++;
+    const ident = `${base}_${k}`;
+    this.reparaciones.push(`Una línea ${comp[0]} sin id: se llama ${ident}.`);
+    return linea.slice(0, linea.length - lstrip(linea).length) + ident + ' ' + texto;
+  }
+
+  private visible(): [string[], Map<string, string[]>, Map<string, UINode>] {
+    const orden: string[] = [];
+    const hijos = new Map<string, string[]>();
+    let extra: [string, string] | null = null;
+    if (this.provisional.size && this.provisional_padre !== null) {
+      extra = [this.provisional_padre, this.provisional.keys().next().value as string];
+    }
+    const nodos = this.materializar(new Map([...this.provisional, ...this.nodos]), extra);
+    const recorrer = (ident: string, profundidad: number) => {
+      orden.push(ident);
+      hijos.set(ident, []);
+      for (const hijo of hijosDe(nodos.get(ident))) {
+        if (!nodos.has(hijo) || hijos.has(hijo) || profundidad >= this.catalogo.max_profundidad) break;
+        hijos.get(ident)!.push(hijo);
+        recorrer(hijo, profundidad + 1);
+      }
+    };
+    if (nodos.has('root')) recorrer('root', 0);
+    return [orden, hijos, nodos];
+  }
+
+  /** Los nodos visibles que cambiaron desde la última publicación. */
+  private publicar(): UINode[] {
+    const [orden, hijos, nodos] = this.visible();
+    const salida: UINode[] = [];
+    for (const ident of orden) {
+      let nodo = nodos.get(ident)!;
+      if (tiene(nodo, 'children')) nodo = conHijos(nodo, [...hijos.get(ident)!]);
+      if (!pyEq(this.publicado.get(ident) ?? null, nodo)) {
+        salida.push(nodo);
+        this.publicado.set(ident, nodo);
+      }
+    }
+    return salida;
+  }
+
+  /** El árbol final (hijos que no llegaron, fuera) y los diagnósticos que quedan. */
+  cerrar(): [UINode[], Diagnostic[]] {
+    this.provisional = new Map();
+    this.provisional_padre = null;
+    if (strip(this.pendiente)) this.linea(this.pendiente);
+    this.pendiente = '';
+    this.cerrado = true;
+    return this.final();
+  }
+
+  private final(): [UINode[], Diagnostic[]] {
+    const diagnosticos = [...this.diagnosticos];
+    const nodos = this.materializar(new Map(this.nodos));
+    if (!nodos.has('root')) {
+      const intento = this.nodos.has('root') || this.root_rechazado || diagnosticos.some((d) => d.id === 'root');
+      const motivo = intento ? 'Falta root.' : this.repararRoot(nodos);
+      if (motivo) {
+        diagnosticos.push(diag(null, 'root', motivo));
+        return [[], diagnosticos];
+      }
+    }
+    const orden: string[] = [];
+    const salida = new Map<string, UINode>();
+    const recorrer = (ident: string, profundidad: number) => {
+      orden.push(ident);
+      const nodo = nodos.get(ident)!;
+      const presentes: string[] = [];
+      for (const hijo of hijosDe(nodo)) {
+        if (orden.includes(hijo)) {
+          diagnosticos.push(diag(null, hijo, `${hijo} cuelga de más de un sitio.`));
+        } else if (!nodos.has(hijo)) {
+          if (!diagnosticos.some((d) => d.id === hijo)) {
+            diagnosticos.push(diag(null, hijo, `Falta la línea de ${hijo} (hijo de ${ident}).`));
+          }
+        } else if (profundidad + 1 >= this.catalogo.max_profundidad) {
+          diagnosticos.push(diag(null, hijo, 'Demasiada profundidad.'));
+        } else {
+          presentes.push(hijo);
+          recorrer(hijo, profundidad + 1);
+        }
+      }
+      salida.set(ident, tiene(nodo, 'children') ? conHijos(nodo, presentes) : nodo);
+    };
+    recorrer('root', 0);
+    for (const ident of nodos.keys()) {
+      if (!salida.has(ident)) diagnosticos.push(diag(null, ident, `${ident} no cuelga de root.`));
+    }
+    const notas = [...filtrosQueCasan(salida), ...siQueVale(salida)];
+    for (const nota of notas) if (!this.reparaciones.includes(nota)) this.reparaciones.push(nota);
+    return [orden.map((i) => salida.get(i)!), diagnosticos];
+  }
+
+  /** Un alta sin `root`: la primera línea, si es un contenedor que no cuelga de nadie, pasa a llamarse root; si no,
+   * un Stack vertical envuelve los nodos de primer nivel. '' si lo hizo, o el diagnóstico. */
+  private repararRoot(nodos: Map<string, UINode>): string {
+    const viejo = rootRenombrado(nodos, this.catalogo, this.primero || '', this.hijos_rechazados);
+    if (viejo === null) return this.envolverEnRoot(nodos);
+    const nodo = nodos.get(viejo)!;
+    nodos.delete(viejo);
+    nodos.set('root', { ...nodo, id: 'root' });
+    const aviso = `Faltaba root: ${viejo} va primero, no cuelga de nadie y es un contenedor; pasa a llamarse root.`;
+    if (!this.reparaciones.includes(aviso)) this.reparaciones.push(aviso);
+    return '';
+  }
+
+  private envolverEnRoot(nodos: Map<string, UINode>): string {
+    const [root, motivo] = rootQueEnvuelve(nodos, this.catalogo, this.hijos_rechazados);
+    if (root === null) return motivo;
+    nodos.set('root', root);
+    const aviso = 'Faltaba root: un Stack vertical envuelve ' + root.children!.join(', ') + '.';
+    if (!this.reparaciones.includes(aviso)) this.reparaciones.push(aviso);
+    return '';
+  }
+
+  /** Lo que se le pide al modelo, una vez: sólo esas líneas o, si el bloque usa la sangría, el bloque entero. */
+  peticion(diagnosticos: Diagnostic[]): string {
+    if (this.con_sangria) {
+      return 'Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n'
+        + diagnosticos.map((d) => '- ' + textoDe(d)).join('\n');
+    }
+    return 'Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n'
+      + diagnosticos.map((d) => '- ' + textoDe(d)).join('\n');
+  }
+
+  /** Las líneas que manda el modelo tras `peticion`, una sola vez. */
+  reintentar(texto: string): [UINode[], Diagnostic[]] {
+    if (this.reintentado) throw new Error('Sólo se pide una vez.');
+    this.reintentado = true;
+    if (this.con_sangria) {
+      this.nodos = new Map();
+      this.reparaciones = [];
+      this.hijos_rechazados = new Set();
+      this.root_rechazado = false;
+      this.primero = null;
+      this.n = 0;
+    }
+    this.empezarSangria();
+    this.alias = new Alias();                  // el reintento reenvía el bloque entero
+    this.diagnosticos = [];
+    for (const linea of splitlines(texto)) this.linea(linea);
+    return this.final();
+  }
+}
+
+/** Los espacios al principio de la línea; un tabulador cuenta como dos. */
+export function sangria(linea: string): number {
+  const blancos = linea.slice(0, linea.length - lstrip(linea, ' \t').length);
+  return blancos.length + (blancos.match(/\t/g)?.length ?? 0);
+}
+
+/** `lectura_de_cambio`: `plano`, `pantalla` (la pantalla entera desde root con sangría) o `ambiguo`. */
+export function lecturaDeCambio(lineas: Iterable<string>): 'plano' | 'pantalla' | 'ambiguo' {
+  const filas: Array<[number, Linea | null]> = [];
+  for (const linea of lineas) {
+    if (!strip(linea)) continue;
+    let leida: Linea | null;
+    try {
+      leida = leerLinea(linea);
+    } catch (exc) {
+      if (!(exc instanceof ErrorDeLinea)) throw exc;
+      leida = null;
+    }
+    filas.push([sangria(linea), leida]);
+  }
+  if (!filas.length) return 'plano';
+  const base = filas[0][0];
+  const relativas = filas.map(([s, l]) => [Math.max(0, s - base), l] as [number, Linea | null]);
+  if (!relativas.some(([s]) => s)) return 'plano';
+  const primera = relativas[0][1];
+  if (primera !== null && primera.tipo === 'alta' && primera.ident === 'root'
+    && relativas.every(([, x]) => x !== null && x.tipo === 'alta' && !x.operador)) {
+    return 'pantalla';
+  }
+  const pila: Array<[number, Linea | null]> = [];
+  for (const [s, leida] of relativas) {
+    while (pila.length && pila[pila.length - 1][0] >= s) pila.pop();
+    if (pila.length && s) {
+      const padre = pila[pila.length - 1][1];
+      if (padre === null || leida === null || !padre.hijos.includes(leida.ident)) return 'ambiguo';
+    }
+    pila.push([s, leida]);
+  }
+  return 'plano';
+}
+
+/** Cierre implícito de una línea a medias: el texto entre comillas que siga abierto y los corchetes y llaves. */
+export function cerrarCola(texto: string): string {
+  const pila: string[] = [];
+  let comillas = false;
+  let i = 0;
+  while (i < texto.length) {
+    const c = texto[i];
+    if (comillas) {
+      if (c === '\\') i++;
+      else if (c === '"') comillas = false;
+    } else if (c === '"') comillas = true;
+    else if (c === '[' || c === '{') pila.push(c === '[' ? ']' : '}');
+    else if ((c === ']' || c === '}') && pila.length && pila[pila.length - 1] === c) pila.pop();
+    i++;
+  }
+  if (comillas) texto += (texto.endsWith('\\') && !texto.endsWith('\\\\') ? '\\' : '') + '"';
+  return texto + pila.reverse().join('');
+}
+
+/** El id de la raíz con otro nombre en un alta sin `root`, o null. */
+export function rootRenombrado(nodos: Map<string, UINode>, catalogo: Catalogo, primero: string,
+  excluir: Set<string> = new Set()): string | null {
+  if (!primero || primero === 'root' || !nodos.has(primero) || excluir.has(primero)) return null;
+  if ([...nodos.values()].some((n) => hijosDe(n).includes(primero))) return null;
+  const componente = nodos.get(primero)!.component;
+  const contenedor = CON_HIJOS.has(componente) || truthy((catalogo.propios[componente] ?? {}).children);
+  return contenedor ? primero : null;
+}
+
+/** El `root` Stack vertical que envuelve los nodos de primer nivel, o null y el diagnóstico para el modelo. */
+export function rootQueEnvuelve(nodos: Map<string, UINode>, catalogo: Catalogo,
+  excluir: Set<string> = new Set()): [UINode | null, string] {
+  const hijos = new Set<string>();
+  for (const nodo of nodos.values()) for (const h of hijosDe(nodo)) hijos.add(h);
+  const primeros = [...nodos.keys()].filter((i) => !hijos.has(i) && !excluir.has(i) && i !== 'root');
+  if (!primeros.length) return [null, 'Falta root.'];
+  if (nodos.size >= catalogo.max_nodos) {
+    return [null, `Falta root, y no cabe uno nuevo: la pantalla ya tiene ${catalogo.max_nodos} nodos (el máximo).`];
+  }
+  const root: UINode = { id: 'root', component: 'Stack', props: { direction: 'vertical' }, children: primeros };
+  return catalogo.erroresDelNodo(root).length ? [null, 'Falta root.'] : [root, ''];
+}
+
+/** `traducir`: un alta completa de una vez. */
+export function traducir(texto: string, catalogo: Catalogo): [UINode[], Diagnostic[], string[]] {
+  const flujo = new Flujo(catalogo);
+  flujo.alimentar(texto.endsWith('\n') ? texto : texto + '\n');
+  const [nodos, diagnosticos] = flujo.cerrar();
+  return [nodos, diagnosticos, flujo.reparaciones];
+}
+
+// -- cambios atómicos ---------------------------------------------------------------------------------------------
+export interface Cambio {
+  nodos: Map<string, UINode>;                    // la pantalla resultante
+  actualizados: UINode[];                        // los nodos que van en el `patch`
+  borrados: string[];
+  avisos: string[];
+}
+
+function padresDe(nodos: Map<string, UINode>): Map<string, string[]> {
+  const padres = new Map<string, string[]>();
+  for (const [ident, nodo] of nodos) {
+    for (const hijo of hijosDe(nodo)) {
+      if (!padres.has(hijo)) padres.set(hijo, []);
+      padres.get(hijo)!.push(ident);
+    }
+  }
+  return padres;
+}
+
+/** Los ids que se dibujan: los que cuelgan de `root`, y `root`. */
+function alcanzables(nodos: Map<string, UINode>): Set<string> {
+  const vistos = new Set<string>();
+  const pila = ['root'];
+  while (pila.length) {
+    const ident = pila.pop()!;
+    if (vistos.has(ident) || !nodos.has(ident)) continue;
+    vistos.add(ident);
+    pila.push(...hijosDe(nodos.get(ident)));
+  }
+  return vistos;
+}
+
+function contar(xs: string[], x: string): number {
+  return xs.filter((y) => y === x).length;
+}
+
+function unicos<T>(xs: Iterable<T>): T[] {
+  return [...new Set(xs)];
+}
+
+/** `un_solo_padre`: un cambio no deja un nodo en dos sitios. Cambia `nodos` y devuelve lo movido y los fallos. */
+export function unSoloPadre(antes: Map<string, UINode>, nodos: Map<string, UINode>,
+  escritosIt: Iterable<string>): [Array<[string, string, string]>, Array<[string, string]>] {
+  const escritos = new Set(escritosIt);
+  const dibujados = alcanzables(nodos);
+  const movidos: Array<[string, string, string]> = [];
+  const fallos: Array<[string, string]> = [];
+  const visibles = new Map([...nodos].filter(([i]) => dibujados.has(i)));
+  for (const [hijo, todos] of padresDe(visibles)) {
+    const nuevos = todos.filter((p) => escritos.has(p));
+    if (nuevos.every((p) => contar(nuevos, p) <= contar(hijosDe(antes.get(p)), hijo))) continue;  // ninguno lo estrena
+    if (nuevos.length > 1) {
+      fallos.push([hijo, `${hijo} cuelga de más de un sitio (${unicos(nuevos).join(', ')}): déjalo en uno solo.`]);
+    } else {
+      for (const viejo of unicos(todos.filter((p) => !escritos.has(p)))) {
+        const nodo = nodos.get(viejo)!;
+        nodos.set(viejo, conHijos(nodo, hijosDe(nodo).filter((h) => h !== hijo)));
+        movidos.push([hijo, viejo, nuevos[0]]);
+      }
+    }
+  }
+  if (!fallos.length) {
+    for (const ident of sorted([...escritos].filter((i) => dibujados.has(i)))) {
+      const vistos = new Set<string>();
+      const pila = [...hijosDe(nodos.get(ident))];
+      while (pila.length && !vistos.has(ident)) {
+        const otro = pila.pop()!;
+        if (!vistos.has(otro) && nodos.has(otro)) {
+          vistos.add(otro);
+          pila.push(...hijosDe(nodos.get(otro)));
+        }
+      }
+      if (vistos.has(ident)) {
+        fallos.push([ident, `${ident} queda dentro de sí mismo: un nodo no puede colgar de uno de los que lleva dentro.`]);
+        break;                                   // los demás del mismo círculo dirían lo mismo
+      }
+    }
+  }
+  return [movidos, fallos];
+}
+
+/** `aplicar_cambio`: un bloque de cambios; una línea con sólo un id se tolera si da igual ignorarla que borrarlo. */
+export function aplicarCambio(nodos: Map<string, UINode>, texto: string, catalogo: Catalogo,
+  tabla?: Map<string, Ficha>): [Cambio | null, Diagnostic[]] {
+  const lineas = splitlines(texto);
+  const sueltos = lineas.map((x, i) => [x, i] as const).filter(([x]) => ID_ENTERO.test(strip(x))).map(([, i]) => i);
+  if (sueltos.length === 1 && nodos.has(strip(lineas[sueltos[0]]))) {
+    const i = sueltos[0];
+    const ident = strip(lineas[i]);
+    const sin = aplicarCambioInterno([...lineas.slice(0, i), ...lineas.slice(i + 1)].join('\n'), nodos, catalogo, tabla);
+    const comoBaja = aplicarCambioInterno([...lineas.slice(0, i), '-' + ident, ...lineas.slice(i + 1)].join('\n'), nodos,
+      catalogo, tabla);
+    if (sin[0] !== null && comoBaja[0] !== null && pyEq(sin[0].nodos, comoBaja[0].nodos)) {
+      sin[0].avisos.unshift(`${ident}: una línea con sólo el id; da lo mismo ignorarla que borrarlo, y se ignora.`);
+      return sin;
+    }
+  }
+  return aplicarCambioInterno(texto, nodos, catalogo, tabla);
+}
+
+function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalogo: Catalogo,
+  tablaDada?: Map<string, Ficha>): [Cambio | null, Diagnostic[]] {
+  const tabla = tablaDada ?? fichas(catalogo);
+  const diagnosticos: Diagnostic[] = [];
+  const avisos: string[] = [];
+  const ultimo = new Map<string, [number, UINode | null]>();   // id → (línea, nodo; null si la última fue una baja)
+  const alias = new Alias(nodos.keys());
+  let n = 0;
+  for (const textoLinea of splitlines(texto)) {
+    if (!strip(textoLinea)) continue;
+    n++;
+    let linea: Linea;
+    let nodo: UINode | null;
+    try {
+      linea = leerLinea(textoLinea);
+      for (const nota of alias.comprobar(linea)) {
+        if (!avisos.includes(`${nota}: los ids van en a-z, 0-9 y _.`)) avisos.push(`${nota}: los ids van en a-z, 0-9 y _.`);
+      }
+      if (linea.tipo === 'cambio') {
+        throw new ErrorDeLinea('Un cambio es la línea entera del nodo («id Comp …», con todos sus hijos tras >), '
+          + 'sin ~ ni +>.', linea.ident);
+      }
+      nodo = linea.tipo === 'baja' ? null : nodoDe(linea, catalogo, tabla, { avisos });
+    } catch (exc) {
+      if (!(exc instanceof ErrorDeLinea)) throw exc;
+      diagnosticos.push(diag(n, exc.ident, exc.motivo));
+      continue;
+    }
+    if (ultimo.has(linea.ident) && !pyEq(ultimo.get(linea.ident)![1], nodo)) {
+      const antes = ultimo.get(linea.ident)![1];
+      avisos.push(`${linea.ident}: ` + (antes === null ? `se borra y se vuelve a escribir; vale la línea ${n}.`
+        : nodo === null ? `se escribe y se borra; vale la baja de la línea ${n}.` : `va dos veces; vale la línea ${n}.`));
+    }
+    ultimo.delete(linea.ident);
+    ultimo.set(linea.ident, [n, nodo]);
+  }
+  const escritos = new Map<string, UINode>();
+  const bajas: Array<[number, string]> = [];
+  for (const [i, [k, nodo]] of ultimo) {
+    if (nodo !== null) escritos.set(i, nodo);
+    else bajas.push([k, i]);
+  }
+  const nuevos = deepCopy(nodos);
+  const tocados = new Set<string>();
+  const borrados: string[] = [];
+  for (const [ident, nodo] of escritos) {
+    if (!pyEq(nodos.get(ident) ?? null, nodo)) {
+      nuevos.set(ident, deepCopy(nodo));
+      tocados.add(ident);
+    }
+  }
+  const colgados = new Set<string>();
+  for (const nodo of escritos.values()) for (const h of hijosDe(nodo)) colgados.add(h);
+  // Padres cuya línea nueva deja fuera un hijo que no se ha movido a otro nodo escrito en el bloque.
+  const finales = [...escritos.keys()].filter((p) => hijosDe(nodos.get(p)).some((h) => !colgados.has(h)));
+  for (const [k, ident] of bajas) {
+    const padre = finales.find((p) => hijosDe(escritos.get(p)).includes(ident));
+    if (ident === 'root') {
+      diagnosticos.push(diag(k, 'root', 'root no se borra.'));
+    } else if (!nodos.has(ident)) {
+      // Borrar lo que no existe no hace nada (queda en los avisos).
+      if (!escritos.has(ident)) avisos.push(`${ident}: no está en la pantalla; la baja de la línea ${k} no hace nada.`);
+    } else if (padre) {
+      diagnosticos.push(diag(k, ident, `${ident} se borra con -${ident}, pero ${padre} lo deja en sus `
+        + `hijos: si se queda, quita -${ident}; si se borra, quítalo de ${padre}.`));
+    } else {
+      nuevos.delete(ident);
+      borrados.push(ident);
+      for (const [padreId, nodo] of nuevos) {
+        if (hijosDe(nodo).includes(ident)) {
+          nodo.children = nodo.children!.filter((h) => h !== ident);
+          tocados.add(padreId);
+        }
+      }
+    }
+  }
+  const [movidos, fallos] = unSoloPadre(nodos, nuevos, escritos.keys());
+  for (const [ident, motivo] of fallos) diagnosticos.push(diag(null, ident, motivo));
+  for (const [hijo, viejo, padre] of movidos) {
+    tocados.add(viejo);
+    avisos.push(`${hijo} pasa de ${viejo} a ${padre}: un nodo cuelga de un solo sitio.`);
+  }
+  for (const ident of sorted(tocados)) {
+    for (const hijo of hijosDe(nuevos.get(ident))) {
+      if (!nuevos.has(hijo)) diagnosticos.push(diag(null, ident, `${hijo} no existe (hijo de ${ident}).`));
+    }
+  }
+  const alcanza = alcanzables(nuevos);
+  for (const ident of [...nuevos.keys()]) {
+    if (alcanza.has(ident)) continue;
+    if (escritos.has(ident) && !nodos.has(ident)) {
+      diagnosticos.push(diag(null, ident, `${ident} no cuelga de ningún nodo: ponlo en los hijos de `
+        + 'su padre (reescribe la línea del padre).'));
+    } else {
+      nuevos.delete(ident);                    // dejó de colgar de la pantalla
+      borrados.push(ident);
+    }
+  }
+  if (nuevos.size > catalogo.max_nodos) diagnosticos.push(diag(null, null, `La pantalla pasaría de ${catalogo.max_nodos} nodos.`));
+  if (diagnosticos.length) return [null, diagnosticos];
+  const actualizados = [...nuevos.keys()].filter((i) => tocados.has(i) && !borrados.includes(i)).map((i) => nuevos.get(i)!);
+  return [{ nodos: nuevos, actualizados, borrados: borrados.filter((i) => nodos.has(i)), avisos }, []];
+}
+
+// -- de pantalla a texto ------------------------------------------------------------------------------------------
+function escribir(v: any): string {
+  if (isObj(v) && Object.keys(v).length === 1 && typeof v.$ === 'string') return '$' + v.$;
+  if (typeof v === 'string' && /^[A-Za-z_][A-Za-z0-9_-]*$/.test(v) && !['true', 'false', 'null'].includes(v)) return v;
+  return dumpsCompacto(v);
+}
+
+/** `a_lang`: los nodos en PACAI UI Lang (en el orden dado), quitando lo que el motor hereda. */
+export function aLang(nodos: UINode[], tabla: Map<string, Ficha>): string {
+  const lineas: string[] = [];
+  for (const nodo of nodos) {
+    const ficha = tabla.get(nodo.component);
+    if (ficha === undefined) throw new Error(`${nodo.component} no está en el catálogo.`);
+    const props: Record<string, any> = { ...(truthy(nodo.props) ? nodo.props : {}) };
+    for (const prop of Object.keys(ficha.hereda)) if (pyEq(props[prop] ?? null, { $: ficha.hereda[prop] })) delete props[prop];
+    const partes = [nodo.id, nodo.component];
+    if (ficha.posicional && typeof props[ficha.posicional] === 'string') {
+      partes.push(dumps(props[ficha.posicional], { ensureAscii: false }));
+      delete props[ficha.posicional];
+    }
+    for (const k of Object.keys(props)) partes.push(k + '=' + escribir(props[k]));
+    const eventos: Record<string, any> = truthy(nodo.events) ? nodo.events! : {};
+    for (const k of Object.keys(eventos)) partes.push('@' + k + '=' + dumpsCompacto(eventos[k]));
+    if (truthy(nodo.children)) partes.push('> ' + nodo.children!.join(','));
+    lineas.push(partes.join(' '));
+  }
+  return lineas.join('\n');
+}
+
+/** `a_lang_sangria`: los nodos con sangría desde `root`, sin listas de hijos. Sin `root`, un Stack vertical los
+ * envuelve (los que no cuelgan de nadie, en su orden). */
+export function aLangSangria(nodos: UINode[], tabla: Map<string, Ficha>): string {
+  const porId = new Map<string, UINode>();
+  for (const n of nodos) porId.set(n.id, n);
+  let raiz: UINode;
+  if (porId.has('root')) {
+    raiz = porId.get('root')!;
+  } else {
+    const conPadre = new Set<string>();
+    for (const n of nodos) for (const h of pyIter(truthy(n.children) ? n.children : [])) conPadre.add(h);
+    raiz = { id: 'root', component: 'Stack', props: { direction: 'vertical', gap: 'medium' },
+      children: nodos.filter((n) => !conPadre.has(n.id)).map((n) => n.id) };
+  }
+  const salida: string[] = [];
+  const poner = (nodo: UINode, nivel: number) => {
+    const sinHijos: any = {};
+    for (const k of Object.keys(nodo)) if (k !== 'children') sinHijos[k] = (nodo as any)[k];
+    salida.push('  '.repeat(nivel) + aLang([sinHijos], tabla));
+    for (const hijo of pyIter(truthy(nodo.children) ? nodo.children : [])) {
+      if (porId.has(hijo)) poner(porId.get(hijo)!, nivel + 1);
+    }
+  };
+  poner(raiz, 0);
+  return salida.join('\n');
+}
+
+// -- prompt --------------------------------------------------------------------------------------------------------
+/** La firma de cada componente, agrupadas en líneas de `ancho` caracteres. */
+function firmas(tabla: Map<string, Ficha>, hijos: string, ancho: number): string[] {
+  const lineas: string[] = [];
+  for (const ficha of tabla.values()) {
+    const texto = ficha.componente + (ficha.posicional ? ` "${ficha.posicional}"` : '')
+      + (ficha.resumen ? ' ' + ficha.resumen : '') + ficha.eventos.map((e) => ' @' + e + '={…}').join('')
+      + (ficha.hijos ? hijos : '');
+    // `len` de Python cuenta puntos de código.
+    if (lineas.length && Array.from(lineas[lineas.length - 1]).length + 2 + Array.from(texto).length <= ancho) {
+      lineas[lineas.length - 1] += '; ' + texto;
+    } else {
+      lineas.push(texto);
+    }
+  }
+  return lineas;
+}
+
+const IDIOMA = 'Language: every text people see on the screen (titles, labels, values, notes, options) goes in the language '
+  + "of the user's message, even though these instructions are in English. If the user writes in Spanish, the "
+  + 'screen is in Spanish: proxima Card "Próxima donación", not proxima Card "Next donation". If the user writes '
+  + 'in English, it is in English: proxima Card "Next donation", not proxima Card "Próxima donación". Ids, view, '
+  + 'action names and keys stay in ASCII.';
+
+/** `prompt_sangria`: las instrucciones para crear una pantalla con sangría, generadas del catálogo. */
+export function promptSangria(catalogo: Catalogo, tablaDada?: Map<string, Ficha>, ancho = 150): string {
+  const tabla = tablaDada ?? fichas(catalogo);
+  const lineas = [
+    IDIOMA,
+    `New screen: a \`\`\`${VALLA_LANG} view=name block with one line per node, id Comp ["pos"] key=value …. The root `
+    + 'is called root and goes first: it is the only line without indentation. Each child goes below its parent, two '
+    + 'spaces further in; the children of root take two. Do not write lists of children.',
+    'Values: "text", numbers, true/false, enums without quotes, $key reads the state; objects and lists in compact '
+    + 'JSON; @event={"send":"x","with":["k"]}.',
+    'IDs are literal [a-z][a-z0-9_]*, each one once; no prose or comments inside the block.',
+    'Tree: a line further in is a child of the closest less indented line above it, and only the components marked '
+    + '(takes children) accept them. Everything goes inside root, including the fields of a Form. The id of a field '
+    + 'does not repeat the id of a section or of another field: f_email Input "Email" name=email.',
+  ];
+  const herencia = new Map<string, [string, string, string[]]>();
+  for (const ficha of tabla.values()) {
+    for (const prop of Object.keys(ficha.hereda)) {
+      const clave = ficha.hereda[prop];
+      const k = JSON.stringify([prop, clave]);
+      if (!herencia.has(k)) herencia.set(k, [prop, clave, []]);
+      herencia.get(k)![2].push(ficha.componente);
+    }
+  }
+  if (herencia.size) {
+    const pares = [...herencia.values()].sort((a, b) => cmpPar(a, b));
+    const props = sorted(new Set(pares.map(([p]) => p)));
+    const comps = sorted(new Set(pares.flatMap(([, , c]) => c)));
+    lineas.push('Omit ' + props.join(' and ') + ': the engine sets ' + pares.map(([p, c]) => `${p}=$${c}`).join(', ')
+      + ' in ' + comps.join(', ') + '.');
+  }
+  return [...lineas, ...firmas(tabla, ' (takes children)', ancho)].join('\n');
+}
+
+function cmpPar(a: [string, string, string[]], b: [string, string, string[]]): number {
+  return cmpStr(a[0], b[0]) || cmpStr(a[1], b[1]);
+}

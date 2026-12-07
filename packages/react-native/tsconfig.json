@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["ES2022"],
+    "types": [],
+    "noEmit": true,
+    "paths": {
+      "@pacai-ui/lang-core": ["../lang-core/src/index.ts"]
+    }
+  },
+  "include": ["src", "test"]
+}

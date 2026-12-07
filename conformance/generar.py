@@ -123,6 +123,9 @@ def de_las_pruebas(alfalfa: Path) -> list[dict]:
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     a.add_argument('--alfalfa', required=True, type=Path, help='checkout de AlfalfaCode (la referencia)')
+    a.add_argument('--casos', type=Path, default=RAIZ / 'casos', help='carpeta con los casos (*.json)')
+    a.add_argument('--salida', type=Path, default=RAIZ / 'vectores', help='carpeta de los vectores')
+    a.add_argument('--sin-pruebas', action='store_true', help='sin los bloques de las pruebas del motor')
     op = a.parse_args()
     sys.path.insert(0, str(op.alfalfa))
     import alfalfa
@@ -130,12 +133,13 @@ def main() -> None:
     version = subprocess.run(['git', '-C', str(op.alfalfa), 'rev-parse', 'HEAD'], capture_output=True,
                              text=True).stdout.strip()
     grupos: dict[str, list[dict]] = {}
-    for fichero in sorted((RAIZ / 'casos').glob('*.json')):
+    for fichero in sorted(op.casos.glob('*.json')):
         for caso in json.loads(fichero.read_text(encoding='utf-8')):
             grupos.setdefault(fichero.stem, []).append(caso)
-    grupos['pruebas-del-motor'] = de_las_pruebas(op.alfalfa)
+    if not op.sin_pruebas:
+        grupos['pruebas-del-motor'] = de_las_pruebas(op.alfalfa)
     hacer = {'alta': alta, 'cambio': cambio, 'sesion': sesion, 'prompt': prompt}
-    destino = RAIZ / 'vectores'
+    destino = op.salida
     destino.mkdir(exist_ok=True)
     total = 0
     for grupo, casos in grupos.items():
