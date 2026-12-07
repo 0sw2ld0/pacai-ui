@@ -1,0 +1,25 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "paths": {
+      "@pacai-ui/lang-core": [
+        "../../packages/lang-core/src/index.ts"
+      ],
+      "@pacai-ui/react-native": [
+        "../../packages/react-native/src/index.ts"
+      ]
+    },
+    "types": [
+      "react-native"
+    ]
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/Pods"
+  ]
+}

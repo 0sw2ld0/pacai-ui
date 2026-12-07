@@ -25,6 +25,7 @@ convierte en nodos `pacai.ui/1`; la app los dibuja y devuelve las acciones del u
 | [`packages/lang-core`](packages/lang-core) | `@pacai-ui/lang-core`: lector en streaming, validador, cambios, sesión de pantallas, prompt de sistema y estado en tiempo de ejecución. Sin dependencias. |
 | [`packages/react-native`](packages/react-native) | `@pacai-ui/react-native`: `<PacaiScreen>` y `usePacaiStream` para dibujar las pantallas en React Native. |
 | [`examples/expo-demo`](examples/expo-demo) | Una app de Expo con pantallas de ejemplo que llegan en streaming y el registro de las acciones. |
+| [`examples/rn-cli-demo`](examples/rn-cli-demo) | La misma demo en una app creada con el CLI de React Native, sin Expo. |
 
 ## Empezar
 
@@ -57,8 +58,8 @@ En React Native, [`@pacai-ui/react-native`](packages/react-native) lo hace por t
   12.000 casos adicionales generados al azar y sacados de respuestas reales de modelos.
 - `@pacai-ui/react-native` dibuja los 12 componentes base y `Metric`, con `si`, `filter`, `search`, `set`, `send` y
   `open_url`. Sus pruebas usan un `react-native` simulado.
-- La demo funciona en el simulador de iOS (iPhone 17e, iOS 26.5) compilada en Release, con Hermes: streaming, filtro y
-  búsqueda, `si`, `row_press` y el envío de un formulario. También funciona en el navegador (Expo web). En Android sólo
+- Las dos demos, la de Expo y la del CLI de React Native, funcionan en el simulador de iOS (iPhone 17e, iOS 26.5)
+  compiladas en Release, con Hermes: streaming, filtro y búsqueda, `si`, `row_press` y el envío de un formulario. También funciona en el navegador (Expo web). En Android sólo
   se ha generado el bundle, y no se ha probado en un dispositivo real.
 - `examples/expo-demo/src/llm.ts` no se ha probado todavía contra un modelo real.
 
