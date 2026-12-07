@@ -40,7 +40,7 @@ describe('PacaiConversation', () => {
       const r = await conv.say('Show my tickets', { onEvent: (e) => eventos.push(e) });
 
       expect(llamadas[0]).toEqual([
-        { role: 'system', content: 'You help with tickets.\n\n' + systemPrompt(cat) },
+        { role: 'system', content: 'You help with tickets.\n\n' + systemPrompt(cat).trimStart() },
         { role: 'user', content: 'Show my tickets' },
         { role: 'user', content: LANGUAGE_REMINDER },
       ]);

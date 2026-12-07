@@ -289,7 +289,9 @@ export class PacaiConversation {
   /** El mensaje de sistema: `system` (si se dio), una línea en blanco y `systemPrompt(catalog)`. */
   get systemMessage(): ChatMessage {
     const formato = systemPrompt(this.catalog);
-    return { role: 'system', content: this.system ? this.system + '\n\n' + formato : formato };
+    // systemPrompt empieza con un salto de línea (como el manual del motor): detrás de `system` se quita, para que
+    // quede una sola línea en blanco entre los dos.
+    return { role: 'system', content: this.system ? this.system.trimEnd() + '\n\n' + formato.trimStart() : formato };
   }
 
   /** Lo que recibe el modelo: el mensaje de sistema y el historial. */

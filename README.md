@@ -75,7 +75,11 @@ En React Native, [`@pacai-ui/react-native`](packages/react-native) dibuja las pa
 - Las dos demos, la de Expo y la del CLI de React Native, funcionan en el simulador de iOS (iPhone 17e, iOS 26.5)
   compiladas en Release, con Hermes: streaming, filtro y búsqueda, `si`, `row_press` y el envío de un formulario. También funciona en el navegador (Expo web). En Android sólo
   se ha generado el bundle, y no se ha probado en un dispositivo real.
-- `examples/expo-demo/src/llm.ts` no se ha probado todavía contra un modelo real.
+- `PacaiConversation` se probó contra un modelo real (GPT-5.6 Luna, por una API compatible con la de OpenAI) con
+  `examples/harness/openai.ts`: pantallas en el idioma del usuario, pintadas nodo a nodo mientras llegan, una
+  pulsación con `item_press` que abre otra pantalla y un cambio que llega como `patch`. Si el modelo olvida `view=`, el
+  núcleo lo repara (`view=pantalla`), pero esa pantalla no se pinta a trozos.
+- `examples/harness/ai-sdk.ts` y `examples/expo-demo/src/llm.ts` aún no se han ejecutado contra un modelo real.
 
 ## Conformidad
 
