@@ -7,10 +7,12 @@
 import type { ScreenState, UINode } from '../types';
 import { Catalogo } from './catalog';
 import { ESP, cpSlice, hasKey, rstrip, splitWs, splitlines, strip } from './py';
-import { ErrorDeLinea, Flujo, aplicarCambio, estadoDeSi, lecturaDeCambio, leerLinea, textoDe } from './ui-lang';
+import {
+  ErrorDeLinea, Flujo, aLang, aplicarCambio, estadoDeSi, fichas, lecturaDeCambio, leerLinea, textoDe,
+} from './ui-lang';
 
 const VALLA = 'pacai-ui';
-const NOMBRE = /^[a-z][a-z0-9_]*(?=\n?$)/;
+export const NOMBRE = /^[a-z][a-z0-9_]*(?=\n?$)/;
 // `view=` solo, en la línea siguiente a la valla.
 const VIEW_SUELTO = new RegExp(`^[${ESP}]*view=([a-z][a-z0-9_]*)[${ESP}]*(?=\\n?$)`, 'u');
 // La valla de un bloque: ```, ~~~, ::: y *** (sólo pegada al nombre del perfil). `$` de Python: también antes de un
@@ -51,6 +53,12 @@ function cierra(linea: string, marca: string): boolean {
 /** `ui.partir`: trozos del texto del modelo, `text` o `ui` (atributos y líneas). Una valla sin cerrar llega al
  * final. Con `lang`, una valla ```pacai-ui-lang lleva `lang: true` en sus atributos. */
 export function partir(texto: string, lang = true): Trozo[] {
+  return partirConEstado(texto, lang).trozos;
+}
+
+/** `partir` y si el último trozo `ui` sigue abierto (su valla no se cerró): lo que necesita quien lee la respuesta
+ * mientras llega. Mismo recorrido que `partir`, línea a línea y sin mirar adelante. */
+export function partirConEstado(texto: string, lang = true): { trozos: Trozo[]; abierto: boolean } {
   const trozos: Trozo[] = [];
   let textoActual: string[] = [];
   let ui: [Attrs, string[]] | null = null;
@@ -100,9 +108,10 @@ export function partir(texto: string, lang = true): Trozo[] {
       ui[1].push(rstrip(linea));             // la sangría se queda: dice de quién cuelga
     }
   }
+  const abierto = ui !== null;
   if (ui !== null) trozos.push({ type: 'ui', attrs: ui[0], lines: ui[1] });
   if (textoActual.length) trozos.push({ type: 'text', text: textoActual.join('') });
-  return trozos;
+  return { trozos, abierto };
 }
 
 export interface ScreenUpdate {
@@ -115,7 +124,7 @@ export interface ScreenUpdate {
   alt?: string;
 }
 
-interface Vista {
+export interface Vista {
   rev: number;
   nodos: Map<string, UINode>;
   estado: ScreenState;
@@ -230,6 +239,12 @@ export class Vistas {
     const [nodos, diagnosticos] = flujo.cerrar();
     if (!nodos.length) return [null, diagnosticos.map(textoDe)];
     this.reparaciones.push(...flujo.reparaciones);
+    return [this.reemplazar(nombre, nodos), diagnosticos.map(textoDe)];
+  }
+
+  /** El final de un alta: los nodos (ya validados) pasan a ser la vista entera, con una revisión más. */
+  reemplazar(nombre: string, nodos: UINode[]): ScreenUpdate {
+    let vista = this.vistas.get(nombre);
     if (vista === undefined) {
       vista = { rev: 0, nodos: new Map(), estado: {} };
       this.vistas.set(nombre, vista);
@@ -243,11 +258,18 @@ export class Vistas {
       Object.assign(vista.estado, estado);
       data.state = estado;
     }
-    return [data, diagnosticos.map(textoDe)];
+    return data;
   }
 
   get(nombre: string): Vista | undefined {
     return this.vistas.get(nombre);
+  }
+
+  /** `resumen_lang`: lo que lee el modelo para cambiar la vista, sus líneas enteras en PACAI UI Lang (sin revisión). */
+  resumenLang(nombre: string): string {
+    const vista = this.vistas.get(nombre);
+    if (vista === undefined) throw new Error(`La vista ${nombre} no existe.`);
+    return aLang([...vista.nodos.values()], fichas(this.catalogo));
   }
 
   /** `_resumen`: el `alt` de una pantalla, con los títulos, textos y etiquetas (300 puntos de código como mucho). */

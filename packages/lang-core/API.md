@@ -1,7 +1,8 @@
 # API de `@pacai-ui/lang-core`
 
-Es la referencia de lo que exporta `src/index.ts`. La implementación de referencia es el motor de AlfalfaCode en Python
-(`alfalfa/pacai/ui_lang.py` y `alfalfa/pacai/ui.py`). Cada función dice de qué parte del motor sale. Los vectores de
+Es la referencia de lo que exporta `src/index.ts`. El paquete no depende de nada: funciona con cualquier arnés de agente
+y cualquier modelo. Su comportamiento se fijó contra una implementación de referencia en Python (el motor de AlfalfaCode,
+`alfalfa/pacai/ui_lang.py` y `alfalfa/pacai/ui.py`), y cada función dice de qué parte de ella sale. Los vectores de
 `conformance/vectores` mandan: si esta guía y un vector no coinciden, gana el vector.
 
 Los nombres públicos van en inglés para quien lo use desde una app. Los mensajes de diagnóstico y de reparación van
@@ -44,10 +45,90 @@ class Screens {                                                  // ui.Vistas
   constructor(catalog: Catalog)
   apply(attrs, lines): { data: ScreenUpdate | null; errors: string[]; repairs: string[] }   // aplicar_lang
   get(view: string): { nodes: Record<string, UINode>; rev: number; state: ScreenState } | undefined
+  readonly last: string | null                                   // ultima: la última vista que cambió
+  views(): string[]                                              // los nombres, en el orden en que se crearon
+  rev(view: string): number | null                               // rev
+  lines(view: string): string                                    // resumen_lang (lanza si la vista no existe)
+  toJSON(): ScreensJSON                                          // {views: [{view, rev, nodes, state}], last}
+  static fromJSON(catalog: Catalog, json: ScreensJSON): Screens
 }
 type ScreenUpdate = { view: string; op: 'replace' | 'patch'; rev: number; nodes: UINode[]; remove?: string[];
                       state?: ScreenState; alt?: string }
 ```
+
+## La conversación (`src/lang/conversation.ts`), para cualquier arnés
+
+El ciclo de pantallas, en cuatro pasos:
+
+1. **Sistema**: `systemPrompt(catalog)` va en el mensaje de sistema (detrás de las instrucciones propias, si las hay).
+2. **Turno del usuario**: tres mensajes de usuario, en este orden: el contexto de pantalla (`screenContext`) si la
+   pantalla cambió desde la última vez que el modelo la vio, el mensaje y `LANGUAGE_REMINDER`. El contexto es el de la
+   última vista que cambió (o el de la vista de la acción) y se omite si su cabecera (`screenHeader(view, rev)`) ya está
+   en un mensaje de usuario del historial.
+3. **Respuesta**: cada bloque ```` ```pacai-ui-lang ```` se aplica con `Screens.apply`; las líneas inválidas se
+   descartan y se le dicen a la app, no al modelo.
+4. **Acciones**: una acción `pacai.ui.action/1` llega al modelo como un turno del usuario con el texto de
+   `actionMessage`.
+
+```ts
+LANGUAGE_REMINDER: string                                        // ui_lang.LINEA_IDIOMA
+screenHeader(view: string, rev: number | null): string           // cabecera_de_pantalla
+screenContext(view: string, rev: number | null, lines: string): string   // pantalla_para_el_modelo
+screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog): string   // ui_lang.resumen
+actionMessage(texts: string[], data: ScreenActionData, currentRev: number | null, screen = ''): string
+                                                                 // ui.accion_para_el_modelo
+type ScreenActionData = { view; rev; node; event; name; values; item? }   // pacai.ui.action/1
+```
+
+`PacaiConversation` lo hace entero. El arnés sólo da `model`:
+
+```ts
+type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string }
+type ModelFunction = (messages: ChatMessage[], options: { signal?: AbortSignal }) => AsyncIterable<string> | Promise<string>
+
+class PacaiConversation {
+  constructor(options: { catalog: Catalog; model: ModelFunction; system?: string; retry?: boolean })
+  messages: ChatMessage[]                  // el historial, SIN el mensaje de sistema
+  screens: Screens
+  readonly systemMessage: ChatMessage      // system + '\n\n' + systemPrompt(catalog), o sólo systemPrompt(catalog)
+  modelMessages(): ChatMessage[]           // lo que recibe model: [systemMessage, ...messages]
+
+  say(text: string, opts?: { signal?; onEvent? }): Promise<TurnResult>
+  act(action: ScreenAction, opts?: { signal?; onEvent? }): Promise<TurnResult>   // ScreenActionData + texts?/summary?
+
+  // El núcleo, puro y síncrono (say y act lo envuelven):
+  prepareUser(text: string): ChatMessage[]                 // añade contexto + mensaje + línea de idioma
+  prepareAction(action: ScreenAction): ChatMessage[]
+  receiveAssistant(text: string): AppliedBlock[]           // añade la respuesta y aplica sus bloques
+  readonly retryRequest: string | null                     // sólo con retry: true
+  prepareRetry(): ChatMessage | null
+  receiveRetry(text: string): AppliedBlock[]
+
+  toJSON(): { version: 1; messages: ChatMessage[]; screens: ScreensJSON }
+  static fromJSON(json, options): PacaiConversation
+}
+type AppliedBlock = { view: string | null; data: ScreenUpdate | null; errors: string[]; repairs: string[] }
+type TurnResult = { text: string; applied: AppliedBlock[]; retry?: { request; text; applied } }
+```
+
+Eventos de `onEvent`, en orden:
+
+- `{type: 'text', delta}`: la prosa (lo que no es pantalla) según llega. Una línea a medias que puede ser una valla
+  espera a completarse, así que nunca sale un trozo de valla como prosa.
+- `{type: 'screen', update, partial: true, …}`: la primera pantalla **nueva** de la respuesta, nodo a nodo mientras se
+  escribe (`op: 'patch'`, con la revisión que tendrá). Un cambio de una vista que ya existe no se pinta a trozos.
+- `{type: 'screen', update, partial: false, errors, repairs}` por cada bloque aplicado, al final (`errors`: las líneas
+  descartadas), o `{type: 'rejected', view, errors}` si se rechazó entero (la app retira lo que pintó a trozos).
+- `{type: 'retry', request}`, sólo con `retry: true`.
+- `{type: 'aborted'}` si `signal` corta la respuesta: `say`/`act` rechazan, la respuesta no entra en el historial (los
+  mensajes del usuario sí) y la app retira lo que pintó a trozos.
+- `{type: 'done', text, applied}`.
+
+`retry` (apagado por defecto): si un bloque tuvo errores, se le pide al modelo una vez que lo corrija. Un alta con
+diagnósticos pide sólo esas líneas (`StreamParser.retryRequest`, más «Devuélvelas en un bloque ```pacai-ui-lang con el
+mismo view.») y la respuesta se lee con `StreamParser.retry`; cualquier otro rechazo pide el bloque entero. El motor de
+AlfalfaCode lo deja apagado: descarta las líneas inválidas y se lo dice al cliente; el reintento sólo se usa en sus
+medidas. La petición de reintento pendiente no se guarda en `toJSON`.
 
 ## Tiempo de ejecución (`src/runtime.ts`), para quien dibuja
 

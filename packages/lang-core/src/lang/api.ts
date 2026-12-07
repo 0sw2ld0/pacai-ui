@@ -111,12 +111,71 @@ export function splitMessage(text: string): MessagePart[] {
 
 export interface ScreenSnapshot { nodes: Record<string, UINode>; rev: number; state: ScreenState }
 
+/** Las pantallas de una sesión, para guardarlas (`Screens.toJSON`) y recuperarlas (`Screens.fromJSON`). */
+export interface ScreensJSON {
+  views: Array<{ view: string; rev: number; nodes: UINode[]; state: ScreenState }>;
+  last: string | null;
+}
+
+// Las `Vistas` de cada `Screens`, para `PacaiConversation` (no forma parte de la API pública).
+const VISTAS = new WeakMap<Screens, Vistas>();
+
+/** @internal Las `Vistas` que hay detrás de un `Screens`. */
+export function vistasDe(screens: Screens): Vistas {
+  return VISTAS.get(screens)!;
+}
+
+function copia<T>(x: T): T {
+  return JSON.parse(JSON.stringify(x)) as T;
+}
+
 /** `ui.Vistas`: las pantallas de una sesión. */
 export class Screens {
   private readonly vistas: Vistas;
 
   constructor(catalog: Catalogo) {
     this.vistas = new Vistas(catalog);
+    VISTAS.set(this, this.vistas);
+  }
+
+  /** `ultima`: la última vista que cambió, o null. */
+  get last(): string | null {
+    return this.vistas.ultima;
+  }
+
+  /** Los nombres de las vistas, en el orden en que se crearon. */
+  views(): string[] {
+    return [...this.vistas.vistas.keys()];
+  }
+
+  /** La revisión de una vista, o null si no existe. */
+  rev(view: string): number | null {
+    return this.vistas.rev(view);
+  }
+
+  /** `resumen_lang`: las líneas planas de la vista en PACAI UI Lang (con `> hijos`), lo que lee el modelo para
+   * cambiarla. Lanza un error si la vista no existe. */
+  lines(view: string): string {
+    return this.vistas.resumenLang(view);
+  }
+
+  /** Las vistas (nodos, revisión y estado) y la última que cambió, como JSON. */
+  toJSON(): ScreensJSON {
+    return copia({
+      views: [...this.vistas.vistas].map(([view, v]) => ({ view, rev: v.rev, nodes: [...v.nodos.values()], state: v.estado })),
+      last: this.vistas.ultima,
+    });
+  }
+
+  /** Las pantallas que guardó `toJSON`, con este catálogo. */
+  static fromJSON(catalog: Catalogo, json: ScreensJSON): Screens {
+    const screens = new Screens(catalog);
+    const vistas = screens.vistas;
+    for (const v of copia(json.views)) {
+      vistas.vistas.set(v.view, { rev: v.rev, nodos: new Map(v.nodes.map((n) => [n.id, n])), estado: v.state ?? {} });
+    }
+    vistas.ultima = json.last ?? null;
+    return screens;
   }
 
   /** `aplicar_lang`: el `data` del bloque (null si no quedó nada válido), los errores y las reparaciones. */

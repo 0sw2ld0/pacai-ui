@@ -1,0 +1,502 @@
+/**
+ * El pegamento de la conversación: lo que un arnés de agente cualquiera tiene que mandarle al modelo alrededor de
+ * cada mensaje para que el ciclo de pantallas funcione, y `PacaiConversation`, que lo hace entero con una sola función
+ * del arnés (la que llama al modelo).
+ *
+ * Las piezas sueltas salen del motor de referencia: `ui_lang.LINEA_IDIOMA`, `cabecera_de_pantalla`,
+ * `pantalla_para_el_modelo` y `resumen`, y `ui.accion_para_el_modelo`. El orden de los mensajes y la regla de no
+ * repetir una pantalla que el modelo ya tiene en el historial son los de `TransportePacai.pantalla_para_el_modelo` y el
+ * runtime nativo (`conformance/generar.py`, `conversacion`). Los textos son idénticos byte a byte.
+ */
+
+import type { Json, UINode } from '../types';
+import { Screens, StreamParser, systemPrompt, vistasDe } from './api';
+import type { ScreenUpdate, ScreensJSON } from './api';
+import type { Catalogo } from './catalog';
+import { dumps, hasKey, isObj, rstrip, strip } from './py';
+import { NOMBRE, partir, partirConEstado } from './session';
+import type { Attrs, Trozo } from './session';
+import { VALLA_LANG, aLang, fichas, textoDe } from './ui-lang';
+
+// -- las piezas -----------------------------------------------------------------------------------------------------
+
+/** `LINEA_IDIOMA`: va como mensaje de usuario aparte, justo después del mensaje (o de la acción) del usuario. */
+export const LANGUAGE_REMINDER = '(Write the texts of the screen in the language of the message above.)';
+
+/** `cabecera_de_pantalla`: la primera línea del contexto de pantalla. Se busca en el historial para no repetirlo. */
+export function screenHeader(view: string, rev: number | null): string {
+  return `Current screen (view=${view}, rev ${rev === null ? 'None' : rev}), what you sent:`;
+}
+
+/** `pantalla_para_el_modelo`: lo que lee el modelo antes del mensaje del usuario cuando la pantalla cambió desde la
+ * última vez que la vio: la pantalla entera, plana (con `> hijos`, ver `screenLines`), y cómo se cambia. */
+export function screenContext(view: string, rev: number | null, lines: string): string {
+  return screenHeader(view, rev) + '\n' + lines + '\n\n'
+    + `How to write a change to it: the same \`\`\`${VALLA_LANG} view=${view} block. In a change the lines are `
+    + 'flat, with no indentation, and the children go after > as in the screen above: id Comp … > child,child\n'
+    + '- Write only the lines of the nodes that change and of the new ones, each one whole. Everything you do '
+    + 'not write stays as it is.\n'
+    + '- To add, remove, move or reorder children, write the whole line of their parent with its complete list '
+    + 'of children in the final order. A child you leave out of that list is deleted with everything under it, '
+    + 'unless another list in the block has it.\n'
+    + '- A new node needs its own line and its id in the list of its parent.\n'
+    + 'Example: panel Card "New title" > note,extra  /  extra Text "Done" style=caption\n'
+    + 'Use it only if the next message asks to change this screen.';
+}
+
+/** `ui_lang.resumen`: la línea entera de cada nodo en PACAI UI Lang, plana y con `> hijos`, sin lo que el motor
+ * hereda. */
+export function screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog: Catalogo): string {
+  const lista = Array.isArray(nodes) ? nodes : nodes instanceof Map ? [...nodes.values()] : Object.values(nodes);
+  return aLang(lista, fichas(catalog));
+}
+
+/** Una acción de pantalla, `pacai.ui.action/1`: lo que devuelve la app cuando el usuario pulsa o envía algo. */
+export interface ScreenActionData {
+  view: string;
+  rev: number;
+  node: string;
+  event: string;
+  name: string;
+  values: Record<string, Json>;
+  item?: Json;
+}
+
+/** `accion_para_el_modelo`: el mensaje de usuario que lee el modelo por una acción `send`. `texts`: lo que el usuario
+ * ve escrito (la etiqueta del botón, la fila elegida…); `currentRev`: la revisión actual de la vista (null si no
+ * existe); `screen`: si se da, las líneas de la vista, que van detrás. */
+export function actionMessage(texts: string[], data: ScreenActionData, currentRev: number | null, screen = ''): string {
+  const datos: Record<string, unknown> = {};
+  for (const k of ['view', 'node', 'event', 'name', 'values', 'item'] as const) {
+    if (hasKey(data, k) && data[k] !== undefined) datos[k] = data[k];
+  }
+  let aviso = '';
+  if (currentRev !== null && data.rev < currentRev) {
+    aviso = `\nOjo: el usuario tenía delante la revisión ${data.rev} de la pantalla y ya va por la ${currentRev}; `
+      + 'puede que la acción esté desfasada.';
+  } else if (currentRev === null) {
+    aviso = '\nOjo: esa pantalla no existe en esta sesión.';
+  }
+  const resumen = texts.filter((t) => strip(t)).join('\n');
+  return (resumen ? resumen + '\n\n' : '') + '[Acción en la pantalla] ' + dumps(datos, { ensureAscii: false }) + aviso
+    + (screen ? `\nPantalla ${data.view} ahora:\n${screen}` : '');
+}
+
+// -- la conversación ------------------------------------------------------------------------------------------------
+
+export interface ChatMessage { role: 'system' | 'user' | 'assistant'; content: string }
+
+/** Lo único que pone el arnés: llamar al modelo con estos mensajes (el de sistema, el primero) y devolver su texto,
+ * a trozos o entero. */
+export type ModelFunction =
+  (messages: ChatMessage[], options: { signal?: AbortSignal }) => AsyncIterable<string> | Promise<string>;
+
+/** Una acción para `act`: el `data` de `pacai.ui.action/1` y, si se quiere, lo que el usuario vio escrito. */
+export interface ScreenAction extends ScreenActionData {
+  /** Los textos que acompañan la acción (por ejemplo «Abrir ticket: Login fails»). */
+  texts?: string[];
+  /** Un texto único: se añade a `texts`. */
+  summary?: string;
+}
+
+/** Lo que pasó con cada bloque ```pacai-ui-lang de una respuesta. */
+export interface AppliedBlock {
+  /** La vista del bloque (`view=`), o la que dedujo el motor; null si no se supo. */
+  view: string | null;
+  /** El cambio aplicado a `screens`, o null si el bloque entero se rechazó. */
+  data: ScreenUpdate | null;
+  /** Los errores: las líneas que se descartaron o, con `data` null, por qué se rechazó el bloque. */
+  errors: string[];
+  /** Lo que el motor arregló sin cambiar lo pedido. */
+  repairs: string[];
+}
+
+export type ConversationEvent =
+  /** Prosa del modelo (lo que no es una pantalla), según llega. */
+  | { type: 'text'; delta: string }
+  /** Un cambio de pantalla. `partial: true`: un trozo de una pantalla nueva mientras se escribe (`patch` con la
+   * revisión que tendrá); al final llega siempre el cambio aplicado, `partial: false`. */
+  | { type: 'screen'; update: ScreenUpdate; partial: boolean; errors: string[]; repairs: string[] }
+  /** Un bloque rechazado entero: si se pintó a trozos, la app lo retira. */
+  | { type: 'rejected'; view: string | null; errors: string[] }
+  /** Sólo con `retry: true`: lo que se le pide al modelo para corregir un bloque. */
+  | { type: 'retry'; request: string }
+  /** La respuesta se cortó (`signal`): no entra en el historial y lo pintado a trozos se retira. */
+  | { type: 'aborted' }
+  /** Fin del turno. */
+  | { type: 'done'; text: string; applied: AppliedBlock[] };
+
+export interface TurnOptions {
+  signal?: AbortSignal;
+  onEvent?: (event: ConversationEvent) => void;
+}
+
+export interface TurnResult {
+  /** El texto entero de la respuesta del modelo. */
+  text: string;
+  applied: AppliedBlock[];
+  /** Sólo con `retry: true` y si hizo falta. */
+  retry?: { request: string; text: string; applied: AppliedBlock[] };
+}
+
+export interface ConversationOptions {
+  catalog: Catalogo;
+  model: ModelFunction;
+  /** Las instrucciones propias del arnés: van delante del prompt del formato, separadas por una línea en blanco. */
+  system?: string;
+  /** Pedir al modelo, una vez, que corrija un bloque con errores. Apagado por defecto, como en AlfalfaCode. */
+  retry?: boolean;
+}
+
+export interface ConversationJSON {
+  version: 1;
+  messages: ChatMessage[];
+  screens: ScreensJSON;
+}
+
+/** Lo que hace falta para pedir el reintento de un bloque y aplicar la respuesta. */
+interface Reintento {
+  request: string;
+  view: string;
+  parser: StreamParser | null;          // un alta: el reintento rehace sus líneas; null: se reenvía el bloque
+}
+
+const MARCA = /```|~~~|:::|\*\*\*/;
+const COLA_DE_VALLA = /[`~:*]+$/;
+
+function copia<T>(x: T): T {
+  return JSON.parse(JSON.stringify(x)) as T;
+}
+
+/** El principio de una línea a medias que ya se puede dar por bueno: hasta antes de lo que puede ser una valla. */
+function principioSeguro(linea: string): string {
+  const m = MARCA.exec(linea);
+  return rstrip(m ? linea.slice(0, m.index) : linea.replace(COLA_DE_VALLA, ''));
+}
+
+function prosa(trozos: Trozo[]): string {
+  return trozos.map((t) => (t.type === 'text' ? t.text : '')).join('');
+}
+
+/**
+ * Lee la respuesta del modelo mientras llega: la prosa (sin las pantallas) y la primera pantalla nueva nodo a nodo,
+ * como el `parcial` del motor. Lo que sale ya no se retira: una línea a medias que puede ser una valla espera.
+ */
+class Lector {
+  texto = '';
+  private completo = '';                  // hasta el último salto de línea
+  private leido: { trozos: Trozo[]; abierto: boolean } = { trozos: [], abierto: false };
+  private enviado = '';                   // la prosa que ya salió
+  private flujo: StreamParser | null = null;
+  private vista = '';
+  private rev = 0;
+  private dado = '';                      // lo que ya se le dio al flujo
+  private finUi = false;
+
+  constructor(private readonly screens: Screens, private readonly emitir: (e: ConversationEvent) => void) {}
+
+  push(trozo: string): void {
+    this.texto += trozo;
+    const fin = this.texto.lastIndexOf('\n') + 1;
+    if (fin !== this.completo.length) {
+      this.completo = this.texto.slice(0, fin);
+      this.leido = partirConEstado(this.completo, true);
+    }
+    const aMedias = this.texto.slice(fin);
+    this.prosa(prosa(this.leido.trozos) + (this.leido.abierto ? '' : principioSeguro(aMedias)));
+    this.pantalla(aMedias);
+  }
+
+  /** El final: la prosa que faltaba, con el texto entero. */
+  close(): void {
+    this.prosa(prosa(partir(this.texto, true)));
+  }
+
+  private prosa(candidata: string): void {
+    if (candidata.length > this.enviado.length && candidata.startsWith(this.enviado)) {
+      this.emitir({ type: 'text', delta: candidata.slice(this.enviado.length) });
+      this.enviado = candidata;
+    }
+  }
+
+  private pantalla(aMedias: string): void {
+    if (this.finUi) return;
+    const { trozos, abierto } = this.leido;
+    const k = trozos.findIndex((t) => t.type === 'ui' && t.attrs.lang === true);
+    if (k < 0) return;
+    const bloque = trozos[k] as { type: 'ui'; attrs: Attrs; lines: string[] };
+    if (this.flujo === null) {
+      const vista = bloque.attrs.view;
+      // Sólo una pantalla nueva con su view=: un cambio publicaría un root sin los hijos que no repite.
+      if (typeof vista !== 'string' || !NOMBRE.test(vista) || Object.keys(this.screens.get(vista)?.nodes ?? {}).length) {
+        this.finUi = true;
+        return;
+      }
+      this.flujo = new StreamParser(vistasDe(this.screens).catalogo);
+      this.vista = vista;
+      this.rev = (this.screens.rev(vista) ?? 0) + 1;
+    }
+    const sigue = abierto && k === trozos.length - 1;
+    let cuerpo = bloque.lines.map((l) => l + '\n').join('');
+    if (sigue && !MARCA.test(aMedias)) cuerpo += principioSeguro(aMedias);
+    if (!sigue) this.finUi = true;
+    if (!cuerpo.startsWith(this.dado)) {
+      this.finUi = true;                  // el bloque se volvió a abrir: espera al final
+      return;
+    }
+    const nuevo = cuerpo.slice(this.dado.length);
+    this.dado = cuerpo;
+    if (!nuevo) return;
+    for (const nodos of this.flujo.push(nuevo)) {
+      if (!nodos.length) continue;
+      this.emitir({ type: 'screen', partial: true, errors: [], repairs: [],
+        update: { view: this.vista, op: 'patch', rev: this.rev, nodes: copia(nodos) } });
+    }
+  }
+}
+
+function abortado(signal: AbortSignal | undefined): void {
+  if (signal?.aborted) {
+    const razon: unknown = signal.reason;
+    throw razon instanceof Error ? razon : Object.assign(new Error('Aborted'), { name: 'AbortError' });
+  }
+}
+
+/**
+ * Una conversación con pantallas, sin interfaz y sin depender de ningún arnés: guarda el historial que ve el modelo y
+ * las pantallas, y hace el ciclo entero. El núcleo (`prepareUser`, `prepareAction`, `receiveAssistant`) es puro y
+ * síncrono; `say` y `act` lo envuelven con la llamada al modelo.
+ *
+ * `messages` es el historial sin el mensaje de sistema; `modelMessages()` es lo que recibe el modelo, con él delante.
+ */
+export class PacaiConversation {
+  readonly catalog: Catalogo;
+  readonly model: ModelFunction;
+  readonly system: string | undefined;
+  readonly retry: boolean;
+  messages: ChatMessage[] = [];
+  screens: Screens;
+  private reintento: Reintento | null = null;
+
+  constructor(options: ConversationOptions) {
+    this.catalog = options.catalog;
+    this.model = options.model;
+    this.system = options.system;
+    this.retry = options.retry ?? false;
+    this.screens = new Screens(options.catalog);
+  }
+
+  /** El mensaje de sistema: `system` (si se dio), una línea en blanco y `systemPrompt(catalog)`. */
+  get systemMessage(): ChatMessage {
+    const formato = systemPrompt(this.catalog);
+    return { role: 'system', content: this.system ? this.system + '\n\n' + formato : formato };
+  }
+
+  /** Lo que recibe el modelo: el mensaje de sistema y el historial. */
+  modelMessages(): ChatMessage[] {
+    return [this.systemMessage, ...this.messages];
+  }
+
+  // -- el núcleo puro ---------------------------------------------------------------------------------------------
+
+  /** El contexto de la pantalla de `vista` (o la última que cambió), si el modelo no lo tiene ya con esa revisión. */
+  private contexto(vista: string | null): string {
+    const nombre = vista ?? this.screens.last;
+    if (!nombre || this.screens.rev(nombre) === null) return '';
+    const rev = this.screens.rev(nombre);
+    const cabecera = screenHeader(nombre, rev);
+    if (this.messages.some((m) => m.role === 'user' && m.content.includes(cabecera))) return '';
+    return screenContext(nombre, rev, this.screens.lines(nombre));
+  }
+
+  private turno(texto: string, vista: string | null): ChatMessage[] {
+    const nuevos: ChatMessage[] = [];
+    const previa = this.contexto(vista);
+    if (previa) nuevos.push({ role: 'user', content: previa });
+    nuevos.push({ role: 'user', content: texto });
+    nuevos.push({ role: 'user', content: LANGUAGE_REMINDER });
+    this.messages.push(...nuevos);
+    this.reintento = null;
+    return nuevos;
+  }
+
+  /** Un mensaje del usuario: añade al historial el contexto de pantalla (si hace falta), el mensaje y la línea de
+   * idioma. Devuelve los mensajes añadidos. */
+  prepareUser(text: string): ChatMessage[] {
+    return this.turno(text, null);
+  }
+
+  /** Una acción de pantalla: igual que `prepareUser`, con el texto de `actionMessage` y el contexto de su vista. */
+  prepareAction(action: ScreenAction): ChatMessage[] {
+    const textos = [...(action.texts ?? []), ...(action.summary !== undefined ? [action.summary] : [])];
+    const existe = this.screens.rev(action.view) !== null;
+    const texto = actionMessage(textos, action, this.screens.rev(action.view), '');
+    return this.turno(texto, existe ? action.view : null);
+  }
+
+  /** La respuesta entera del modelo: entra en el historial y cada bloque ```pacai-ui-lang se aplica a `screens`.
+   * Con `retry: true`, `retryRequest` dice después si hay que pedir una corrección. */
+  receiveAssistant(text: string): AppliedBlock[] {
+    this.messages.push({ role: 'assistant', content: text });
+    this.reintento = null;
+    const aplicados: AppliedBlock[] = [];
+    for (const trozo of splitMessageLang(text)) {
+      const vista = typeof trozo.attrs.view === 'string' ? trozo.attrs.view : null;
+      const alta = vista !== null && !Object.keys(this.screens.get(vista)?.nodes ?? {}).length;
+      const r = this.screens.apply(trozo.attrs, trozo.lines);
+      aplicados.push({ view: r.data?.view ?? vista, data: r.data, errors: r.errors, repairs: r.repairs });
+      if (this.retry && r.errors.length && this.reintento === null) this.reintento = this.preparado(vista, alta, trozo, r.errors);
+    }
+    return aplicados;
+  }
+
+  private preparado(vista: string | null, alta: boolean, trozo: { lines: string[] }, errores: string[]): Reintento {
+    if (vista !== null && alta) {
+      const parser = new StreamParser(this.catalog);
+      parser.push(trozo.lines.join('\n') + '\n');
+      const { diagnostics } = parser.close();
+      if (diagnostics.length) {
+        return { view: vista, parser, request: parser.retryRequest(diagnostics)
+          + `\nDevuélvelas en un bloque \`\`\`${VALLA_LANG} con el mismo view.` };
+      }
+    }
+    return { view: vista ?? '', parser: null, request: 'El motor rechazó el bloque: ' + errores.slice(0, 8).join('; ')
+      + '\nVuelve a mandar el bloque entero, corregido.' };
+  }
+
+  /** Con `retry: true`, tras `receiveAssistant`: lo que hay que pedirle al modelo (una vez), o null. */
+  get retryRequest(): string | null {
+    return this.reintento?.request ?? null;
+  }
+
+  /** Añade la petición de reintento al historial. Devuelve el mensaje añadido, o null si no hay nada que pedir. */
+  prepareRetry(): ChatMessage | null {
+    if (this.reintento === null) return null;
+    const mensaje: ChatMessage = { role: 'user', content: this.reintento.request };
+    this.messages.push(mensaje);
+    return mensaje;
+  }
+
+  /** La respuesta al reintento. Un alta rehace sólo sus líneas (`StreamParser.retry`); un cambio rechazado se aplica
+   * como una respuesta más. No se pide otra vez. */
+  receiveRetry(text: string): AppliedBlock[] {
+    const reintento = this.reintento;
+    if (reintento === null) throw new Error('No hay ningún reintento pendiente.');
+    if (reintento.parser === null) {
+      const aplicados = this.receiveAssistant(text);
+      this.reintento = null;
+      return aplicados;
+    }
+    this.messages.push({ role: 'assistant', content: text });
+    this.reintento = null;
+    const bloques = splitMessageLang(text);
+    const bloque = bloques.find((b) => b.attrs.view === reintento.view || !hasKey(b.attrs, 'view'));
+    const lineas = bloque ? bloque.lines : text.split('\n').filter((l) => strip(l));
+    const { nodes, diagnostics } = reintento.parser.retry(lineas.join('\n'));
+    const errores = diagnostics.map(textoDe);
+    if (!nodes.length) return [{ view: reintento.view, data: null, errors: errores, repairs: [] }];
+    const vistas = vistasDe(this.screens);
+    vistas.reparaciones = [...reintento.parser.repairs];
+    const data = vistas.reemplazar(reintento.view, nodes);
+    return [{ view: reintento.view, data, errors: errores, repairs: [...reintento.parser.repairs] }];
+  }
+
+  // -- con el modelo ----------------------------------------------------------------------------------------------
+
+  /** Un mensaje del usuario: lo prepara, llama al modelo, emite lo que llega y aplica la respuesta. */
+  say(text: string, options: TurnOptions = {}): Promise<TurnResult> {
+    this.prepareUser(text);
+    return this.responder(options);
+  }
+
+  /** Una acción de pantalla (`pacai.ui.action/1`): como `say`, con el texto de `actionMessage`. */
+  act(action: ScreenAction, options: TurnOptions = {}): Promise<TurnResult> {
+    this.prepareAction(action);
+    return this.responder(options);
+  }
+
+  private async pedir(options: TurnOptions, lector: Lector | null): Promise<string> {
+    const { signal } = options;
+    abortado(signal);
+    const salida = this.model(this.modelMessages(), { signal });
+    let texto = '';
+    // Una promesa se reconoce por su `then` (no por `Symbol.asyncIterator`, que no todos los motores de JS tienen).
+    if (typeof (salida as Promise<string>).then === 'function') {
+      texto = await (salida as Promise<string>);
+      abortado(signal);
+      lector?.push(texto);
+    } else {
+      for await (const trozo of salida as AsyncIterable<string>) {
+        abortado(signal);
+        texto += trozo;
+        lector?.push(trozo);
+      }
+    }
+    abortado(signal);
+    return texto;
+  }
+
+  private async responder(options: TurnOptions): Promise<TurnResult> {
+    const emitir = options.onEvent ?? (() => {});
+    const lector = new Lector(this.screens, emitir);
+    let texto: string;
+    try {
+      texto = await this.pedir(options, lector);
+    } catch (exc) {
+      if (options.signal?.aborted) emitir({ type: 'aborted' });
+      throw exc;
+    }
+    lector.close();
+    const applied = this.receiveAssistant(texto);
+    avisar(applied, emitir);
+    const resultado: TurnResult = { text: texto, applied };
+    const request = this.retryRequest;
+    if (request !== null) {
+      emitir({ type: 'retry', request });
+      this.prepareRetry();
+      let otro: string;
+      try {
+        otro = await this.pedir(options, null);
+      } catch (exc) {
+        this.reintento = null;
+        if (options.signal?.aborted) emitir({ type: 'aborted' });
+        throw exc;
+      }
+      const aplicados = this.receiveRetry(otro);
+      avisar(aplicados, emitir);
+      resultado.retry = { request, text: otro, applied: aplicados };
+    }
+    emitir({ type: 'done', text: texto, applied });
+    return resultado;
+  }
+
+  // -- guardar y recuperar ----------------------------------------------------------------------------------------
+
+  /** El historial (sin el mensaje de sistema) y las pantallas, para guardarlos. */
+  toJSON(): ConversationJSON {
+    return { version: 1, messages: copia(this.messages), screens: this.screens.toJSON() };
+  }
+
+  /** Una conversación guardada con `toJSON`. El catálogo, el modelo y las opciones se vuelven a dar. */
+  static fromJSON(json: ConversationJSON, options: ConversationOptions): PacaiConversation {
+    if (!isObj(json) || json.version !== 1) throw new Error('Conversación guardada desconocida.');
+    const conversacion = new PacaiConversation(options);
+    conversacion.messages = copia(json.messages);
+    conversacion.screens = Screens.fromJSON(options.catalog, json.screens);
+    return conversacion;
+  }
+}
+
+function avisar(aplicados: AppliedBlock[], emitir: (e: ConversationEvent) => void): void {
+  for (const a of aplicados) {
+    if (a.data === null) emitir({ type: 'rejected', view: a.view, errors: a.errors });
+    else emitir({ type: 'screen', update: a.data, partial: false, errors: a.errors, repairs: a.repairs });
+  }
+}
+
+/** Los bloques ```pacai-ui-lang de una respuesta (los ```pacai-ui con JSON no se aplican aquí). */
+function splitMessageLang(text: string): Array<{ attrs: Attrs; lines: string[] }> {
+  const salida: Array<{ attrs: Attrs; lines: string[] }> = [];
+  for (const t of partir(text, true)) if (t.type === 'ui' && t.attrs.lang) salida.push({ attrs: t.attrs, lines: t.lines });
+  return salida;
+}

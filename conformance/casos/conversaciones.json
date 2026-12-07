@@ -1,0 +1,43 @@
+[
+ {"nombre": "piezas-sueltas", "tipo": "piezas_conversacion", "vista": "tickets", "rev": 3,
+  "lineas": "root Stack direction=vertical > titulo\ntitulo Text \"Tickets\" style=title",
+  "acciones": [
+   {"textos": ["Abrir ticket: «Login fails»"], "data": {"view": "tickets", "rev": 3, "node": "tickets", "event": "row_press", "name": "abrir_ticket", "values": {}, "item": {"id": "T-1", "title": "Login fails"}}, "rev_actual": 3},
+   {"textos": [], "data": {"view": "tickets", "rev": 2, "node": "crear", "event": "press", "name": "crear", "values": {"prio": "high"}}, "rev_actual": 4},
+   {"textos": ["", "  "], "data": {"view": "otra", "rev": 1, "node": "b", "event": "press", "name": "x", "values": {}}, "rev_actual": null},
+   {"textos": ["Guardar"], "data": {"view": "tickets", "rev": 3, "node": "f", "event": "submit", "name": "guardar", "values": {"email": "ana@example.com", "cantidad": 3, "ok": true}}, "rev_actual": 3, "pantalla": "root Stack > f\nf Form"}
+  ]},
+ {"nombre": "pedir-una-pantalla-y-pulsar", "tipo": "conversacion", "eventos": [
+  {"tipo": "usuario", "texto": "Show my open tickets"},
+  {"tipo": "modelo", "texto": "Here they are:\n```pacai-ui-lang view=tickets\nroot Stack direction=vertical gap=medium\n  titulo Text \"Open tickets\" style=title\n  lista Table columns=[{\"key\":\"id\",\"label\":\"Id\"},{\"key\":\"title\",\"label\":\"Title\"}] rows=[{\"id\":\"T-1\",\"title\":\"Login fails\"}] @row_press={\"send\":\"abrir_ticket\"}\n```"},
+  {"tipo": "accion", "textos": ["I chose «T-1 · Login fails»"], "data": {"view": "tickets", "rev": 1, "node": "lista", "event": "row_press", "name": "abrir_ticket", "values": {}, "item": {"id": "T-1", "title": "Login fails"}}},
+  {"tipo": "modelo", "texto": "T-1 is about the login.\n```pacai-ui-lang view=tickets\ntitulo Text \"Ticket T-1\" style=title\n```"},
+  {"tipo": "usuario", "texto": "Thanks"},
+  {"tipo": "modelo", "texto": "You're welcome."},
+  {"tipo": "usuario", "texto": "And now?"}
+ ]},
+ {"nombre": "accion-desfasada-y-pantalla-que-no-existe", "tipo": "conversacion", "eventos": [
+  {"tipo": "usuario", "texto": "Panel"},
+  {"tipo": "modelo", "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"A\"\n  ir Button \"Go\" @press={\"send\":\"ir\"}\n```"},
+  {"tipo": "modelo", "texto": "```pacai-ui-lang view=panel\na Text \"A2\"\n```"},
+  {"tipo": "accion", "textos": [], "data": {"view": "panel", "rev": 1, "node": "ir", "event": "press", "name": "ir", "values": {}}},
+  {"tipo": "accion", "textos": ["Hola"], "data": {"view": "nada", "rev": 1, "node": "x", "event": "press", "name": "x", "values": {}}}
+ ]},
+ {"nombre": "dos-vistas-y-la-ultima", "tipo": "conversacion", "eventos": [
+  {"tipo": "usuario", "texto": "Dos pantallas"},
+  {"tipo": "modelo", "texto": "```pacai-ui-lang view=uno\nroot Text \"1\"\n```\n```pacai-ui-lang view=dos\nroot Text \"2\"\n```"},
+  {"tipo": "usuario", "texto": "Cambia algo"},
+  {"tipo": "accion", "textos": [], "data": {"view": "uno", "rev": 1, "node": "root", "event": "press", "name": "x", "values": {}}}
+ ]},
+ {"nombre": "formulario-con-valores", "tipo": "conversacion", "eventos": [
+  {"tipo": "usuario", "texto": "Quiero reportar un problema"},
+  {"tipo": "modelo", "texto": "```pacai-ui-lang view=reporte\nroot Card \"Reportar\"\n  form Form \"Enviar\" @submit={\"send\":\"crear\",\"with\":[\"email\",\"tema\"]}\n    email Input \"Correo\" name=email kind=email required=true\n    tema Select \"Tema\" name=tema options=[{\"value\":\"bug\",\"label\":\"Error\"},{\"value\":\"pago\",\"label\":\"Pago\"}]\n```"},
+  {"tipo": "accion", "textos": ["Enviar: ana@example.com, Error"], "data": {"view": "reporte", "rev": 1, "node": "form", "event": "submit", "name": "crear", "values": {"email": "ana@example.com", "tema": "bug"}}},
+  {"tipo": "modelo", "texto": "Listo, creé el ticket."}
+ ]},
+ {"nombre": "pantalla-rechazada-no-se-adjunta", "tipo": "conversacion", "eventos": [
+  {"tipo": "usuario", "texto": "x"},
+  {"tipo": "modelo", "texto": "```pacai-ui-lang view=mala\nroot Banana\n```"},
+  {"tipo": "usuario", "texto": "y"}
+ ]}
+]

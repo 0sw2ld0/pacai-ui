@@ -10,12 +10,16 @@
  * - textos que incluyen diagnósticos (la petición de reintento y los errores de una sesión): línea a línea; una línea
  *   cuyo texto esperado lleva un mensaje del validador se compara sólo hasta su primer «: » (el «línea N (id)»).
  * - el prompt: el texto exacto.
+ * - conversaciones: los mensajes que ve el modelo en cada paso, exactos; lo aplicado, como en las sesiones.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { Screens, StreamParser, applyChange, createCatalog, parse, splitMessage, systemPrompt } from '../src/index';
+import {
+  LANGUAGE_REMINDER, PacaiConversation, Screens, StreamParser, actionMessage, applyChange, createCatalog, parse,
+  screenContext, screenHeader, splitMessage, systemPrompt,
+} from '../src/index';
 import type { Catalog, Diagnostic, UINode } from '../src/index';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -160,7 +164,49 @@ function prompt(v: Vector): void {
   expect(systemPrompt(catalogo(v.catalogo))).toBe(v.esperado.prompt);
 }
 
-const HACER: Record<string, (v: Vector) => void> = { alta, cambio, sesion, prompt };
+/** Un bloque aplicado: los errores con la tolerancia de los mensajes del validador; el resto, igual. */
+function compararAplicado(reales: Vector[], esperados: Vector[]): void {
+  expect(reales.length).toBe(esperados.length);
+  reales.forEach((real, k) => {
+    const esperado = esperados[k];
+    expect(real.errores.length).toBe(esperado.errores.length);
+    real.errores.forEach((x: string, i: number) => compararTexto(x, esperado.errores[i]));
+    expect({ ...real, errores: null }).toEqual({ ...esperado, errores: null });
+  });
+}
+
+function piezas_conversacion(v: Vector): void {
+  const e = v.esperado;
+  expect(LANGUAGE_REMINDER).toBe(e.linea_idioma);
+  expect(screenHeader(v.vista, v.rev)).toBe(e.cabecera);
+  expect(screenContext(v.vista, v.rev, v.lineas)).toBe(e.pantalla);
+  expect(v.acciones.map((a: Vector) => actionMessage(a.textos ?? [], a.data, a.rev_actual ?? null, a.pantalla ?? '')))
+    .toEqual(e.acciones);
+}
+
+function conversacion(v: Vector): void {
+  const conv = new PacaiConversation({ catalog: catalogo(v.catalogo), model: () => Promise.resolve('') });
+  const pasos: Vector[] = [];
+  for (const evento of v.eventos as Vector[]) {
+    const antes = conv.messages.length;
+    let aplicado: Vector[] = [];
+    if (evento.tipo === 'usuario') conv.prepareUser(evento.texto);
+    else if (evento.tipo === 'accion') conv.prepareAction({ ...evento.data, texts: evento.textos ?? [] });
+    else {
+      aplicado = conv.receiveAssistant(evento.texto)
+        .map((a) => ({ data: a.data, errores: a.errors, reparaciones: a.repairs }));
+    }
+    pasos.push({ mensajes: conv.messages.slice(antes), aplicado });
+  }
+  const esperados = v.esperado.pasos as Vector[];
+  expect(pasos.length).toBe(esperados.length);
+  pasos.forEach((paso, i) => {
+    expect(paso.mensajes, `paso ${i}: mensajes`).toEqual(esperados[i].mensajes);
+    compararAplicado(paso.aplicado, esperados[i].aplicado);
+  });
+}
+
+const HACER: Record<string, (v: Vector) => void> = { alta, cambio, sesion, prompt, piezas_conversacion, conversacion };
 
 for (const fichero of readdirSync(VECTORES).filter((f) => f.endsWith('.json')).sort()) {
   const datos = JSON.parse(readFileSync(join(VECTORES, fichero), 'utf-8'));

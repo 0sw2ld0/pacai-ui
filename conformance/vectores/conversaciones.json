@@ -1,0 +1,831 @@
+{
+ "referencia": "AlfalfaCode 0.102.2 (71bded922d3f)",
+ "vectores": [
+  {
+   "nombre": "piezas-sueltas",
+   "tipo": "piezas_conversacion",
+   "vista": "tickets",
+   "rev": 3,
+   "lineas": "root Stack direction=vertical > titulo\ntitulo Text \"Tickets\" style=title",
+   "acciones": [
+    {
+     "textos": [
+      "Abrir ticket: «Login fails»"
+     ],
+     "data": {
+      "view": "tickets",
+      "rev": 3,
+      "node": "tickets",
+      "event": "row_press",
+      "name": "abrir_ticket",
+      "values": {},
+      "item": {
+       "id": "T-1",
+       "title": "Login fails"
+      }
+     },
+     "rev_actual": 3
+    },
+    {
+     "textos": [],
+     "data": {
+      "view": "tickets",
+      "rev": 2,
+      "node": "crear",
+      "event": "press",
+      "name": "crear",
+      "values": {
+       "prio": "high"
+      }
+     },
+     "rev_actual": 4
+    },
+    {
+     "textos": [
+      "",
+      "  "
+     ],
+     "data": {
+      "view": "otra",
+      "rev": 1,
+      "node": "b",
+      "event": "press",
+      "name": "x",
+      "values": {}
+     },
+     "rev_actual": null
+    },
+    {
+     "textos": [
+      "Guardar"
+     ],
+     "data": {
+      "view": "tickets",
+      "rev": 3,
+      "node": "f",
+      "event": "submit",
+      "name": "guardar",
+      "values": {
+       "email": "ana@example.com",
+       "cantidad": 3,
+       "ok": true
+      }
+     },
+     "rev_actual": 3,
+     "pantalla": "root Stack > f\nf Form"
+    }
+   ],
+   "esperado": {
+    "linea_idioma": "(Write the texts of the screen in the language of the message above.)",
+    "cabecera": "Current screen (view=tickets, rev 3), what you sent:",
+    "pantalla": "Current screen (view=tickets, rev 3), what you sent:\nroot Stack direction=vertical > titulo\ntitulo Text \"Tickets\" style=title\n\nHow to write a change to it: the same ```pacai-ui-lang view=tickets block. In a change the lines are flat, with no indentation, and the children go after > as in the screen above: id Comp … > child,child\n- Write only the lines of the nodes that change and of the new ones, each one whole. Everything you do not write stays as it is.\n- To add, remove, move or reorder children, write the whole line of their parent with its complete list of children in the final order. A child you leave out of that list is deleted with everything under it, unless another list in the block has it.\n- A new node needs its own line and its id in the list of its parent.\nExample: panel Card \"New title\" > note,extra  /  extra Text \"Done\" style=caption\nUse it only if the next message asks to change this screen.",
+    "acciones": [
+     "Abrir ticket: «Login fails»\n\n[Acción en la pantalla] {\"view\": \"tickets\", \"node\": \"tickets\", \"event\": \"row_press\", \"name\": \"abrir_ticket\", \"values\": {}, \"item\": {\"id\": \"T-1\", \"title\": \"Login fails\"}}",
+     "[Acción en la pantalla] {\"view\": \"tickets\", \"node\": \"crear\", \"event\": \"press\", \"name\": \"crear\", \"values\": {\"prio\": \"high\"}}\nOjo: el usuario tenía delante la revisión 2 de la pantalla y ya va por la 4; puede que la acción esté desfasada.",
+     "[Acción en la pantalla] {\"view\": \"otra\", \"node\": \"b\", \"event\": \"press\", \"name\": \"x\", \"values\": {}}\nOjo: esa pantalla no existe en esta sesión.",
+     "Guardar\n\n[Acción en la pantalla] {\"view\": \"tickets\", \"node\": \"f\", \"event\": \"submit\", \"name\": \"guardar\", \"values\": {\"email\": \"ana@example.com\", \"cantidad\": 3, \"ok\": true}}\nPantalla tickets ahora:\nroot Stack > f\nf Form"
+    ]
+   }
+  },
+  {
+   "nombre": "pedir-una-pantalla-y-pulsar",
+   "tipo": "conversacion",
+   "eventos": [
+    {
+     "tipo": "usuario",
+     "texto": "Show my open tickets"
+    },
+    {
+     "tipo": "modelo",
+     "texto": "Here they are:\n```pacai-ui-lang view=tickets\nroot Stack direction=vertical gap=medium\n  titulo Text \"Open tickets\" style=title\n  lista Table columns=[{\"key\":\"id\",\"label\":\"Id\"},{\"key\":\"title\",\"label\":\"Title\"}] rows=[{\"id\":\"T-1\",\"title\":\"Login fails\"}] @row_press={\"send\":\"abrir_ticket\"}\n```"
+    },
+    {
+     "tipo": "accion",
+     "textos": [
+      "I chose «T-1 · Login fails»"
+     ],
+     "data": {
+      "view": "tickets",
+      "rev": 1,
+      "node": "lista",
+      "event": "row_press",
+      "name": "abrir_ticket",
+      "values": {},
+      "item": {
+       "id": "T-1",
+       "title": "Login fails"
+      }
+     }
+    },
+    {
+     "tipo": "modelo",
+     "texto": "T-1 is about the login.\n```pacai-ui-lang view=tickets\ntitulo Text \"Ticket T-1\" style=title\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "Thanks"
+    },
+    {
+     "tipo": "modelo",
+     "texto": "You're welcome."
+    },
+    {
+     "tipo": "usuario",
+     "texto": "And now?"
+    }
+   ],
+   "esperado": {
+    "pasos": [
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Show my open tickets"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "Here they are:\n```pacai-ui-lang view=tickets\nroot Stack direction=vertical gap=medium\n  titulo Text \"Open tickets\" style=title\n  lista Table columns=[{\"key\":\"id\",\"label\":\"Id\"},{\"key\":\"title\",\"label\":\"Title\"}] rows=[{\"id\":\"T-1\",\"title\":\"Login fails\"}] @row_press={\"send\":\"abrir_ticket\"}\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "tickets",
+         "op": "replace",
+         "rev": 1,
+         "nodes": [
+          {
+           "id": "root",
+           "component": "Stack",
+           "props": {
+            "direction": "vertical",
+            "gap": "medium"
+           },
+           "children": [
+            "titulo",
+            "lista"
+           ]
+          },
+          {
+           "id": "titulo",
+           "component": "Text",
+           "props": {
+            "text": "Open tickets",
+            "style": "title"
+           }
+          },
+          {
+           "id": "lista",
+           "component": "Table",
+           "props": {
+            "columns": [
+             {
+              "key": "id",
+              "label": "Id"
+             },
+             {
+              "key": "title",
+              "label": "Title"
+             }
+            ],
+            "rows": [
+             {
+              "id": "T-1",
+              "title": "Login fails"
+             }
+            ]
+           },
+           "events": {
+            "row_press": {
+             "send": "abrir_ticket"
+            }
+           }
+          }
+         ],
+         "alt": "Pantalla: Open tickets"
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=tickets, rev 1), what you sent:\nroot Stack direction=vertical gap=medium > titulo,lista\ntitulo Text \"Open tickets\" style=title\nlista Table columns=[{\"key\":\"id\",\"label\":\"Id\"},{\"key\":\"title\",\"label\":\"Title\"}] rows=[{\"id\":\"T-1\",\"title\":\"Login fails\"}] @row_press={\"send\":\"abrir_ticket\"}\n\nHow to write a change to it: the same ```pacai-ui-lang view=tickets block. In a change the lines are flat, with no indentation, and the children go after > as in the screen above: id Comp … > child,child\n- Write only the lines of the nodes that change and of the new ones, each one whole. Everything you do not write stays as it is.\n- To add, remove, move or reorder children, write the whole line of their parent with its complete list of children in the final order. A child you leave out of that list is deleted with everything under it, unless another list in the block has it.\n- A new node needs its own line and its id in the list of its parent.\nExample: panel Card \"New title\" > note,extra  /  extra Text \"Done\" style=caption\nUse it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "I chose «T-1 · Login fails»\n\n[Acción en la pantalla] {\"view\": \"tickets\", \"node\": \"lista\", \"event\": \"row_press\", \"name\": \"abrir_ticket\", \"values\": {}, \"item\": {\"id\": \"T-1\", \"title\": \"Login fails\"}}"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "T-1 is about the login.\n```pacai-ui-lang view=tickets\ntitulo Text \"Ticket T-1\" style=title\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "tickets",
+         "op": "patch",
+         "rev": 2,
+         "nodes": [
+          {
+           "id": "titulo",
+           "component": "Text",
+           "props": {
+            "text": "Ticket T-1",
+            "style": "title"
+           }
+          }
+         ]
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=tickets, rev 2), what you sent:\nroot Stack direction=vertical gap=medium > titulo,lista\ntitulo Text \"Ticket T-1\" style=title\nlista Table columns=[{\"key\":\"id\",\"label\":\"Id\"},{\"key\":\"title\",\"label\":\"Title\"}] rows=[{\"id\":\"T-1\",\"title\":\"Login fails\"}] @row_press={\"send\":\"abrir_ticket\"}\n\nHow to write a change to it: the same ```pacai-ui-lang view=tickets block. In a change the lines are flat, with no indentation, and the children go after > as in the screen above: id Comp … > child,child\n- Write only the lines of the nodes that change and of the new ones, each one whole. Everything you do not write stays as it is.\n- To add, remove, move or reorder children, write the whole line of their parent with its complete list of children in the final order. A child you leave out of that list is deleted with everything under it, unless another list in the block has it.\n- A new node needs its own line and its id in the list of its parent.\nExample: panel Card \"New title\" > note,extra  /  extra Text \"Done\" style=caption\nUse it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "Thanks"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "You're welcome."
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "And now?"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "accion-desfasada-y-pantalla-que-no-existe",
+   "tipo": "conversacion",
+   "eventos": [
+    {
+     "tipo": "usuario",
+     "texto": "Panel"
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"A\"\n  ir Button \"Go\" @press={\"send\":\"ir\"}\n```"
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=panel\na Text \"A2\"\n```"
+    },
+    {
+     "tipo": "accion",
+     "textos": [],
+     "data": {
+      "view": "panel",
+      "rev": 1,
+      "node": "ir",
+      "event": "press",
+      "name": "ir",
+      "values": {}
+     }
+    },
+    {
+     "tipo": "accion",
+     "textos": [
+      "Hola"
+     ],
+     "data": {
+      "view": "nada",
+      "rev": 1,
+      "node": "x",
+      "event": "press",
+      "name": "x",
+      "values": {}
+     }
+    }
+   ],
+   "esperado": {
+    "pasos": [
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Panel"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"A\"\n  ir Button \"Go\" @press={\"send\":\"ir\"}\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "panel",
+         "op": "replace",
+         "rev": 1,
+         "nodes": [
+          {
+           "id": "root",
+           "component": "Stack",
+           "children": [
+            "a",
+            "ir"
+           ]
+          },
+          {
+           "id": "a",
+           "component": "Text",
+           "props": {
+            "text": "A"
+           }
+          },
+          {
+           "id": "ir",
+           "component": "Button",
+           "props": {
+            "label": "Go"
+           },
+           "events": {
+            "press": {
+             "send": "ir"
+            }
+           }
+          }
+         ],
+         "alt": "Pantalla: A · Go"
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=panel\na Text \"A2\"\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "panel",
+         "op": "patch",
+         "rev": 2,
+         "nodes": [
+          {
+           "id": "a",
+           "component": "Text",
+           "props": {
+            "text": "A2"
+           }
+          }
+         ]
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=panel, rev 2), what you sent:\nroot Stack > a,ir\na Text \"A2\"\nir Button \"Go\" @press={\"send\":\"ir\"}\n\nHow to write a change to it: the same ```pacai-ui-lang view=panel block. In a change the lines are flat, with no indentation, and the children go after > as in the screen above: id Comp … > child,child\n- Write only the lines of the nodes that change and of the new ones, each one whole. Everything you do not write stays as it is.\n- To add, remove, move or reorder children, write the whole line of their parent with its complete list of children in the final order. A child you leave out of that list is deleted with everything under it, unless another list in the block has it.\n- A new node needs its own line and its id in the list of its parent.\nExample: panel Card \"New title\" > note,extra  /  extra Text \"Done\" style=caption\nUse it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "[Acción en la pantalla] {\"view\": \"panel\", \"node\": \"ir\", \"event\": \"press\", \"name\": \"ir\", \"values\": {}}\nOjo: el usuario tenía delante la revisión 1 de la pantalla y ya va por la 2; puede que la acción esté desfasada."
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Hola\n\n[Acción en la pantalla] {\"view\": \"nada\", \"node\": \"x\", \"event\": \"press\", \"name\": \"x\", \"values\": {}}\nOjo: esa pantalla no existe en esta sesión."
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "dos-vistas-y-la-ultima",
+   "tipo": "conversacion",
+   "eventos": [
+    {
+     "tipo": "usuario",
+     "texto": "Dos pantallas"
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=uno\nroot Text \"1\"\n```\n```pacai-ui-lang view=dos\nroot Text \"2\"\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "Cambia algo"
+    },
+    {
+     "tipo": "accion",
+     "textos": [],
+     "data": {
+      "view": "uno",
+      "rev": 1,
+      "node": "root",
+      "event": "press",
+      "name": "x",
+      "values": {}
+     }
+    }
+   ],
+   "esperado": {
+    "pasos": [
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Dos pantallas"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=uno\nroot Text \"1\"\n```\n```pacai-ui-lang view=dos\nroot Text \"2\"\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "uno",
+         "op": "replace",
+         "rev": 1,
+         "nodes": [
+          {
+           "id": "root",
+           "component": "Text",
+           "props": {
+            "text": "1"
+           }
+          }
+         ],
+         "alt": "Pantalla: 1"
+        },
+        "errores": [],
+        "reparaciones": []
+       },
+       {
+        "data": {
+         "view": "dos",
+         "op": "replace",
+         "rev": 1,
+         "nodes": [
+          {
+           "id": "root",
+           "component": "Text",
+           "props": {
+            "text": "2"
+           }
+          }
+         ],
+         "alt": "Pantalla: 2"
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=dos, rev 1), what you sent:\nroot Text \"2\"\n\nHow to write a change to it: the same ```pacai-ui-lang view=dos block. In a change the lines are flat, with no indentation, and the children go after > as in the screen above: id Comp … > child,child\n- Write only the lines of the nodes that change and of the new ones, each one whole. Everything you do not write stays as it is.\n- To add, remove, move or reorder children, write the whole line of their parent with its complete list of children in the final order. A child you leave out of that list is deleted with everything under it, unless another list in the block has it.\n- A new node needs its own line and its id in the list of its parent.\nExample: panel Card \"New title\" > note,extra  /  extra Text \"Done\" style=caption\nUse it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "Cambia algo"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=uno, rev 1), what you sent:\nroot Text \"1\"\n\nHow to write a change to it: the same ```pacai-ui-lang view=uno block. In a change the lines are flat, with no indentation, and the children go after > as in the screen above: id Comp … > child,child\n- Write only the lines of the nodes that change and of the new ones, each one whole. Everything you do not write stays as it is.\n- To add, remove, move or reorder children, write the whole line of their parent with its complete list of children in the final order. A child you leave out of that list is deleted with everything under it, unless another list in the block has it.\n- A new node needs its own line and its id in the list of its parent.\nExample: panel Card \"New title\" > note,extra  /  extra Text \"Done\" style=caption\nUse it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "[Acción en la pantalla] {\"view\": \"uno\", \"node\": \"root\", \"event\": \"press\", \"name\": \"x\", \"values\": {}}"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "formulario-con-valores",
+   "tipo": "conversacion",
+   "eventos": [
+    {
+     "tipo": "usuario",
+     "texto": "Quiero reportar un problema"
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=reporte\nroot Card \"Reportar\"\n  form Form \"Enviar\" @submit={\"send\":\"crear\",\"with\":[\"email\",\"tema\"]}\n    email Input \"Correo\" name=email kind=email required=true\n    tema Select \"Tema\" name=tema options=[{\"value\":\"bug\",\"label\":\"Error\"},{\"value\":\"pago\",\"label\":\"Pago\"}]\n```"
+    },
+    {
+     "tipo": "accion",
+     "textos": [
+      "Enviar: ana@example.com, Error"
+     ],
+     "data": {
+      "view": "reporte",
+      "rev": 1,
+      "node": "form",
+      "event": "submit",
+      "name": "crear",
+      "values": {
+       "email": "ana@example.com",
+       "tema": "bug"
+      }
+     }
+    },
+    {
+     "tipo": "modelo",
+     "texto": "Listo, creé el ticket."
+    }
+   ],
+   "esperado": {
+    "pasos": [
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Quiero reportar un problema"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=reporte\nroot Card \"Reportar\"\n  form Form \"Enviar\" @submit={\"send\":\"crear\",\"with\":[\"email\",\"tema\"]}\n    email Input \"Correo\" name=email kind=email required=true\n    tema Select \"Tema\" name=tema options=[{\"value\":\"bug\",\"label\":\"Error\"},{\"value\":\"pago\",\"label\":\"Pago\"}]\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "reporte",
+         "op": "replace",
+         "rev": 1,
+         "nodes": [
+          {
+           "id": "root",
+           "component": "Card",
+           "props": {
+            "title": "Reportar"
+           },
+           "children": [
+            "form"
+           ]
+          },
+          {
+           "id": "form",
+           "component": "Form",
+           "props": {
+            "submit_label": "Enviar"
+           },
+           "events": {
+            "submit": {
+             "send": "crear",
+             "with": [
+              "email",
+              "tema"
+             ]
+            }
+           },
+           "children": [
+            "email",
+            "tema"
+           ]
+          },
+          {
+           "id": "email",
+           "component": "Input",
+           "props": {
+            "label": "Correo",
+            "name": "email",
+            "kind": "email",
+            "required": true
+           }
+          },
+          {
+           "id": "tema",
+           "component": "Select",
+           "props": {
+            "label": "Tema",
+            "name": "tema",
+            "options": [
+             {
+              "value": "bug",
+              "label": "Error"
+             },
+             {
+              "value": "pago",
+              "label": "Pago"
+             }
+            ]
+           }
+          }
+         ],
+         "alt": "Pantalla: Reportar · Correo · Tema"
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=reporte, rev 1), what you sent:\nroot Card \"Reportar\" > form\nform Form \"Enviar\" @submit={\"send\":\"crear\",\"with\":[\"email\",\"tema\"]} > email,tema\nemail Input \"Correo\" name=email kind=email required=true\ntema Select \"Tema\" name=tema options=[{\"value\":\"bug\",\"label\":\"Error\"},{\"value\":\"pago\",\"label\":\"Pago\"}]\n\nHow to write a change to it: the same ```pacai-ui-lang view=reporte block. In a change the lines are flat, with no indentation, and the children go after > as in the screen above: id Comp … > child,child\n- Write only the lines of the nodes that change and of the new ones, each one whole. Everything you do not write stays as it is.\n- To add, remove, move or reorder children, write the whole line of their parent with its complete list of children in the final order. A child you leave out of that list is deleted with everything under it, unless another list in the block has it.\n- A new node needs its own line and its id in the list of its parent.\nExample: panel Card \"New title\" > note,extra  /  extra Text \"Done\" style=caption\nUse it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "Enviar: ana@example.com, Error\n\n[Acción en la pantalla] {\"view\": \"reporte\", \"node\": \"form\", \"event\": \"submit\", \"name\": \"crear\", \"values\": {\"email\": \"ana@example.com\", \"tema\": \"bug\"}}"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "Listo, creé el ticket."
+       }
+      ],
+      "aplicado": []
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "pantalla-rechazada-no-se-adjunta",
+   "tipo": "conversacion",
+   "eventos": [
+    {
+     "tipo": "usuario",
+     "texto": "x"
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=mala\nroot Banana\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "y"
+    }
+   ],
+   "esperado": {
+    "pasos": [
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "x"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=mala\nroot Banana\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": null,
+        "errores": [
+         "línea 1 (root): Banana no está en el catálogo.",
+         "(root): Falta root."
+        ],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "y"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     }
+    ]
+   }
+  }
+ ]
+}

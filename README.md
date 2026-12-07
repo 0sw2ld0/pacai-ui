@@ -22,10 +22,11 @@ convierte en nodos `pacai.ui/1`; la app los dibuja y devuelve las acciones del u
 |---|---|
 | [`spec/`](spec) | La especificación de [PACAI UI Lang 1.0](spec/ui-lang-1.0.md), el esquema JSON de `pacai.ui/1` y el catálogo de ejemplo con `Metric`. |
 | [`conformance/`](conformance) | Los vectores de conformidad, generados con el motor de referencia, y el script que los genera. |
-| [`packages/lang-core`](packages/lang-core) | `@pacai-ui/lang-core`: lector en streaming, validador, cambios, sesión de pantallas, prompt de sistema y estado en tiempo de ejecución. Sin dependencias. |
+| [`packages/lang-core`](packages/lang-core) | `@pacai-ui/lang-core`: lector en streaming, validador, cambios, sesión de pantallas, prompt de sistema, el ciclo de la conversación para cualquier arnés y estado en tiempo de ejecución. Sin dependencias. |
 | [`packages/react-native`](packages/react-native) | `@pacai-ui/react-native`: `<PacaiScreen>` y `usePacaiStream` para dibujar las pantallas en React Native. |
 | [`examples/expo-demo`](examples/expo-demo) | Una app de Expo con pantallas de ejemplo que llegan en streaming y el registro de las acciones. |
 | [`examples/rn-cli-demo`](examples/rn-cli-demo) | La misma demo en una app creada con el CLI de React Native, sin Expo. |
+| [`examples/harness`](examples/harness) | `PacaiConversation` con el SDK de OpenAI y con el AI SDK de Vercel. |
 
 ## Empezar
 
@@ -34,27 +35,40 @@ npm install
 npm test
 ```
 
-## Uso en dos pasos
+## Uso con cualquier arnés
+
+`PacaiConversation` hace el ciclo entero. El arnés sólo pone la función que llama al modelo:
 
 ```ts
-import { createCatalog, systemPrompt, StreamParser } from '@pacai-ui/lang-core';
+import { PacaiConversation, createCatalog } from '@pacai-ui/lang-core';
 
 const catalog = createCatalog({ components: { /* los componentes propios de tu app */ } });
-const prompt = systemPrompt(catalog);   // va en el prompt de sistema del modelo
+const conv = new PacaiConversation({
+  catalog,
+  model: (messages, { signal }) => miModelo(messages, signal),   // AsyncIterable<string> o Promise<string>
+});
 
-const parser = new StreamParser(catalog);
-for await (const chunk of respuestaDelModelo) {
-  for (const publicacion of parser.push(chunk)) pintar(publicacion);   // cada publicación es un árbol válido
-}
-const { nodes, diagnostics } = parser.close();
+await conv.say('Show my open tickets', { onEvent: (e) => pintar(e) });   // text, screen, rejected, done…
+await conv.act({ view: 'tickets', rev: 1, node: 'lista', event: 'row_press', name: 'abrir_ticket', values: {},
+  item: { id: 'T-1' } });
+const guardada = JSON.stringify(conv);   // historial y pantallas; PacaiConversation.fromJSON la recupera
 ```
 
-En React Native, [`@pacai-ui/react-native`](packages/react-native) lo hace por ti con `usePacaiStream` y
-`<PacaiScreen>`.
+Lo que hace, en cuatro pasos, por si prefieres hacerlo a mano con las piezas sueltas:
+
+1. **Sistema**: `systemPrompt(catalog)` va en el mensaje de sistema.
+2. **Turno del usuario**: el contexto de la pantalla (`screenContext(view, rev, screens.lines(view))`) si cambió desde
+   la última vez que el modelo la vio, el mensaje y `LANGUAGE_REMINDER`, como tres mensajes de usuario.
+3. **Respuesta**: `StreamParser` la lee mientras llega y `Screens.apply` aplica cada bloque ```` ```pacai-ui-lang ````.
+4. **Acciones**: lo que pulsa el usuario vuelve al modelo como un turno con el texto de `actionMessage`.
+
+Hay dos ejemplos de unas 40 líneas en [`examples/harness`](examples/harness): el SDK de OpenAI y el AI SDK de Vercel.
+En React Native, [`@pacai-ui/react-native`](packages/react-native) dibuja las pantallas con `<PacaiScreen>` y
+`usePacaiStream`. La referencia completa está en [`packages/lang-core/API.md`](packages/lang-core/API.md).
 
 ## Estado
 
-- `@pacai-ui/lang-core` reproduce los 94 vectores de conformidad, y coincide con el motor de referencia en más de
+- `@pacai-ui/lang-core` reproduce los 100 vectores de conformidad, incluidas las conversaciones (los mensajes exactos que recibe el modelo en cada paso), y coincide con el motor de referencia en más de
   12.000 casos adicionales generados al azar y sacados de respuestas reales de modelos.
 - `@pacai-ui/react-native` dibuja los 12 componentes base y `Metric`, con `si`, `filter`, `search`, `set`, `send` y
   `open_url`. Sus pruebas usan un `react-native` simulado.
@@ -65,7 +79,8 @@ En React Native, [`@pacai-ui/react-native`](packages/react-native) lo hace por t
 
 ## Conformidad
 
-La referencia es el motor de [AlfalfaCode](https://github.com/yuntakit/AlfalfaCode) en Python. Los vectores se regeneran con:
+El núcleo no depende de AlfalfaCode: los vectores se generan una vez con su motor en Python, que es la implementación
+de referencia ([AlfalfaCode](https://github.com/yuntakit/AlfalfaCode)), y quedan en el repositorio. Se regeneran con:
 
 ```bash
 python conformance/generar.py --alfalfa /ruta/a/AlfalfaCode

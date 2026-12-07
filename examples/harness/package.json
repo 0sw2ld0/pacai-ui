@@ -1,0 +1,22 @@
+{
+  "name": "@pacai-ui/harness-examples",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dos ejemplos mínimos de PacaiConversation con un arnés cualquiera: el SDK de OpenAI y el AI SDK de Vercel.",
+  "scripts": {
+    "openai": "tsx openai.ts",
+    "ai-sdk": "tsx ai-sdk.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pacai-ui/lang-core": "1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "ai": "^7.1.1",
+    "openai": "^7.71.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

@@ -102,6 +102,66 @@ def sesion(caso: dict) -> dict:
     return {'turnos': turnos}
 
 
+def conversacion(caso: dict) -> dict:
+    """El ciclo de una conversación como lo hace el motor (`TransportePacai` y el runtime): antes de cada mensaje del
+    usuario o de cada acción, la pantalla actual si el modelo no la tiene ya en el historial con esa revisión
+    (`pantalla_para_el_modelo`); después, la línea de idioma; una acción `send` llega como `accion_para_el_modelo`.
+    Cada respuesta del modelo se aplica a las vistas. Devuelve los mensajes que ve el modelo y lo que se aplicó."""
+    from alfalfa.pacai.ui import Vistas, accion_para_el_modelo, partir
+    from alfalfa.pacai.ui_lang import LINEA_IDIOMA, cabecera_de_pantalla, pantalla_para_el_modelo
+
+    cat = catalogo_de(caso.get('catalogo', 'base+metric'))
+    vistas = Vistas(cat)
+    mensajes: list[dict] = []
+    pasos = []
+
+    def pantalla(vista):
+        nombre = vista or vistas.ultima
+        if not nombre or nombre not in vistas.vistas:
+            return ''
+        rev = vistas.rev(nombre)
+        cabecera = cabecera_de_pantalla(nombre, rev)
+        if any(m['role'] == 'user' and cabecera in m['content'] for m in mensajes):
+            return ''
+        return pantalla_para_el_modelo(nombre, rev, vistas.resumen_lang(nombre))
+
+    for evento in caso['eventos']:
+        antes = len(mensajes)
+        aplicado = []
+        if evento['tipo'] in ('usuario', 'accion'):
+            if evento['tipo'] == 'usuario':
+                texto, vista = evento['texto'], None
+            else:
+                data = evento['data']
+                texto = accion_para_el_modelo(evento.get('textos', []), data, vistas.rev(data['view']), '')
+                vista = data['view'] if data['view'] in vistas.vistas else None
+            previa = pantalla(vista)
+            if previa:
+                mensajes.append({'role': 'user', 'content': previa})
+            mensajes.append({'role': 'user', 'content': texto})
+            mensajes.append({'role': 'user', 'content': LINEA_IDIOMA})
+        else:                                   # la respuesta del modelo
+            mensajes.append({'role': 'assistant', 'content': evento['texto']})
+            for trozo in partir(evento['texto'], lang=True):
+                if trozo[0] == 'ui' and trozo[1].get('lang'):
+                    data, errores = vistas.aplicar_lang(trozo[1], trozo[2])
+                    aplicado.append({'data': data, 'errores': errores, 'reparaciones': list(vistas.reparaciones)})
+        pasos.append({'mensajes': mensajes[antes:], 'aplicado': aplicado})
+    return {'pasos': pasos}
+
+
+def piezas_de_conversacion(caso: dict) -> dict:
+    """Las funciones sueltas: la cabecera y la pantalla para el modelo, la línea de idioma y el texto de una acción."""
+    from alfalfa.pacai.ui import accion_para_el_modelo
+    from alfalfa.pacai.ui_lang import LINEA_IDIOMA, cabecera_de_pantalla, pantalla_para_el_modelo
+
+    return {'linea_idioma': LINEA_IDIOMA,
+            'cabecera': cabecera_de_pantalla(caso['vista'], caso['rev']),
+            'pantalla': pantalla_para_el_modelo(caso['vista'], caso['rev'], caso['lineas']),
+            'acciones': [accion_para_el_modelo(a.get('textos', []), a['data'], a.get('rev_actual'), a.get('pantalla', ''))
+                         for a in caso['acciones']]}
+
+
 def prompt(caso: dict) -> dict:
     cat = catalogo_de(caso.get('catalogo', 'base+metric'))
     return {'prompt': cat.manual()}
@@ -138,7 +198,8 @@ def main() -> None:
             grupos.setdefault(fichero.stem, []).append(caso)
     if not op.sin_pruebas:
         grupos['pruebas-del-motor'] = de_las_pruebas(op.alfalfa)
-    hacer = {'alta': alta, 'cambio': cambio, 'sesion': sesion, 'prompt': prompt}
+    hacer = {'alta': alta, 'cambio': cambio, 'sesion': sesion, 'prompt': prompt, 'conversacion': conversacion,
+             'piezas_conversacion': piezas_de_conversacion}
     destino = op.salida
     destino.mkdir(exist_ok=True)
     total = 0

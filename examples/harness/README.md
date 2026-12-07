@@ -1,0 +1,39 @@
+# Ejemplos de arnés
+
+Dos ejemplos mínimos de `PacaiConversation` (de `@pacai-ui/lang-core`) con un arnés cualquiera. El arnés sólo pone una
+función: la que recibe los mensajes y devuelve el texto del modelo, a trozos o entero. Todo lo demás (el prompt de
+sistema, el contexto de pantalla, la línea de idioma, leer la respuesta, aplicar las pantallas y convertir las
+acciones en mensajes) lo hace la conversación.
+
+| Fichero | Arnés |
+|---|---|
+| [`openai.ts`](openai.ts) | El SDK oficial de OpenAI, `chat.completions` en streaming. Sirve para cualquier API compatible con `OPENAI_BASE_URL`. |
+| [`ai-sdk.ts`](ai-sdk.ts) | El AI SDK de Vercel, `streamText`, con cualquier proveedor. |
+| [`common.ts`](common.ts) | El catálogo, cómo se imprimen los eventos y una acción de prueba (pulsar el primer botón o la primera fila). |
+
+Cada ejemplo pide una pantalla, imprime la prosa según llega y cada pantalla aplicada, y después pulsa el primer
+botón de la última pantalla con `act`, como lo haría la app.
+
+## Ejecutarlos
+
+Las claves se leen del entorno; no van en el código.
+
+```bash
+npm install                      # en la raíz del repositorio
+npm run build -w @pacai-ui/lang-core
+
+cd examples/harness
+OPENAI_API_KEY=… npx tsx openai.ts                                   # OPENAI_MODEL, opcional
+AI_MODEL=openai/gpt-4.1-mini AI_GATEWAY_API_KEY=… npx tsx ai-sdk.ts  # o cambia el modelo por el de tu proveedor
+```
+
+`npm run typecheck` comprueba los dos contra los tipos de `openai` y `ai`. Las pruebas del repositorio no llaman a
+ninguna API: usan un modelo falso.
+
+## En una app
+
+- `onEvent` recibe `text` (prosa), `screen` (con `partial: true` mientras se escribe una pantalla nueva, y al final el
+  cambio aplicado), `rejected`, `aborted` y `done`. Una app de React Native dibuja `conv.screens.get(view)` con
+  `<PacaiScreen>` y llama a `conv.act(...)` desde su `onAction`.
+- `JSON.stringify(conv)` guarda el historial y las pantallas; `PacaiConversation.fromJSON(json, { catalog, model })`
+  la recupera, por ejemplo en un servidor entre peticiones.

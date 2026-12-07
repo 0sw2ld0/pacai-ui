@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "paths": {
+      "@pacai-ui/lang-core": ["../../packages/lang-core/src/index.ts"]
+    }
+  },
+  "include": ["*.ts"]
+}
