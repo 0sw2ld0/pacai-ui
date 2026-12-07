@@ -57,8 +57,9 @@ En React Native, [`@pacai-ui/react-native`](packages/react-native) lo hace por t
   12.000 casos adicionales generados al azar y sacados de respuestas reales de modelos.
 - `@pacai-ui/react-native` dibuja los 12 componentes base y `Metric`, con `si`, `filter`, `search`, `set`, `send` y
   `open_url`. Sus pruebas usan un `react-native` simulado.
-- La demo se ha probado en el navegador (Expo web) y genera los bundles de iOS y Android, pero **aún no se ha
-  ejecutado en un simulador ni en un dispositivo**, ni con Hermes.
+- La demo funciona en el simulador de iOS (iPhone 17e, iOS 26.5) compilada en Release, con Hermes: streaming, filtro y
+  búsqueda, `si`, `row_press` y el envío de un formulario. También funciona en el navegador (Expo web). En Android sólo
+  se ha generado el bundle, y no se ha probado en un dispositivo real.
 - `examples/expo-demo/src/llm.ts` no se ha probado todavía contra un modelo real.
 
 ## Conformidad

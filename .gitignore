@@ -3,3 +3,7 @@ dist/
 .expo/
 *.tsbuildinfo
 .DS_Store
+
+# Carpetas nativas que genera `expo prebuild` / `expo run:*`
+examples/expo-demo/ios/
+examples/expo-demo/android/

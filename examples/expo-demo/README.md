@@ -30,6 +30,15 @@ No hace falta compilar los paquetes antes: `metro.config.js` vigila todo el mono
 
 `react-native-svg` viene en Expo Go, así que la demo no necesita una build nativa propia.
 
+Para compilarla en local, sin Expo Go y con Hermes, en modo Release (necesita Xcode; el JavaScript va dentro de la app,
+así que no hace falta el servidor de Metro):
+
+```sh
+npx expo run:ios --configuration Release --no-bundler
+```
+
+Las carpetas `ios/` y `android/` que genera no se suben al repo.
+
 ```sh
 npx tsc --noEmit                        # tipos
 npx expo export --platform web          # la web estática, en dist/
