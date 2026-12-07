@@ -1,0 +1,6941 @@
+{
+ "referencia": "AlfalfaCode 0.102.2 (71bded922d3f)",
+ "vectores": [
+  {
+   "nombre": "pruebas-001",
+   "tipo": "alta",
+   "texto": "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo,fuente\nfiltros Filters\ncifras Grid columns=4 > c_subieron,c_bajaron\nc_subieron Stat \"Subieron\" icon=subio query={\"tipo\":\"totales\",\"campo\":\"subieron\"}\nc_bajaron Stat \"Bajaron\" icon=bajo query={\"tipo\":\"totales\",\"campo\":\"bajaron\"}\np_bajo Panel \"Lo que más bajó\" > bajo_top\nbajo_top PriceBars query={\"tipo\":\"productos\",\"orden\":\"baja\",\"limite\":6}\nfuente Text \"Fuente: MIDAGRI · Gran Mercado Mayorista de Lima.\" style=caption",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical",
+       "gap": "medium"
+      },
+      "children": [
+       "fuente"
+      ]
+     },
+     {
+      "id": "fuente",
+      "component": "Text",
+      "props": {
+       "text": "Fuente: MIDAGRI · Gran Mercado Mayorista de Lima.",
+       "style": "caption"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "filtros",
+      "Filters no está en el catálogo."
+     ],
+     [
+      3,
+      "cifras",
+      "Grid no está en el catálogo."
+     ],
+     [
+      4,
+      "c_subieron",
+      "Stat no está en el catálogo."
+     ],
+     [
+      5,
+      "c_bajaron",
+      "Stat no está en el catálogo."
+     ],
+     [
+      6,
+      "p_bajo",
+      "Panel no está en el catálogo."
+     ],
+     [
+      7,
+      "bajo_top",
+      "PriceBars no está en el catálogo."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 2 (filtros): Filters no está en el catálogo.\n- línea 3 (cifras): Grid no está en el catálogo.\n- línea 4 (c_subieron): Stat no está en el catálogo.\n- línea 5 (c_bajaron): Stat no está en el catálogo.\n- línea 6 (p_bajo): Panel no está en el catálogo.\n- línea 7 (bajo_top): PriceBars no está en el catálogo.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo,fuente\n",
+      "filtros Filters\n",
+      "cifras Grid columns=4 > c_subieron,c_bajaron\n",
+      "c_subieron Stat \"Subieron\" icon=subio query={\"tipo\":\"totales\",\"campo\":\"subieron\"}\n",
+      "c_bajaron Stat \"Bajaron\" icon=bajo query={\"tipo\":\"totales\",\"campo\":\"bajaron\"}\n",
+      "p_bajo Panel \"Lo que más bajó\" > bajo_top\n",
+      "bajo_top PriceBars query={\"tipo\":\"productos\",\"orden\":\"baja\",\"limite\":6}\n",
+      "fuente Text \"Fuente: MIDAGRI · Gran Mercado Mayorista de Lima.\" style=caption\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": [
+        "fuente"
+       ]
+      },
+      {
+       "id": "fuente",
+       "component": "Text",
+       "props": {
+        "text": "Fuente: MIDAGRI · Gran Mercado Mayorista de Lima.",
+        "style": "caption"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "filtros",
+       "Filters no está en el catálogo."
+      ],
+      [
+       3,
+       "cifras",
+       "Grid no está en el catálogo."
+      ],
+      [
+       4,
+       "c_subieron",
+       "Stat no está en el catálogo."
+      ],
+      [
+       5,
+       "c_bajaron",
+       "Stat no está en el catálogo."
+      ],
+      [
+       6,
+       "p_bajo",
+       "Panel no está en el catálogo."
+      ],
+      [
+       7,
+       "bajo_top",
+       "PriceBars no está en el catálogo."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack dir",
+      "ection=",
+      "vertica",
+      "l gap=m",
+      "edium >",
+      " filtro",
+      "s,cifra",
+      "s,p_baj",
+      "o,fuent",
+      "e\nfiltr",
+      "os Filt",
+      "ers\ncif",
+      "ras Gri",
+      "d colum",
+      "ns=4 > ",
+      "c_subie",
+      "ron,c_b",
+      "ajaron\n",
+      "c_subie",
+      "ron Sta",
+      "t \"Subi",
+      "eron\" i",
+      "con=sub",
+      "io quer",
+      "y={\"tip",
+      "o\":\"tot",
+      "ales\",\"",
+      "campo\":",
+      "\"subier",
+      "on\"}\nc_",
+      "bajaron",
+      " Stat \"",
+      "Bajaron",
+      "\" icon=",
+      "bajo qu",
+      "ery={\"t",
+      "ipo\":\"t",
+      "otales\"",
+      ",\"campo",
+      "\":\"baja",
+      "ron\"}\np",
+      "_bajo P",
+      "anel \"L",
+      "o que m",
+      "ás bajó",
+      "\" > baj",
+      "o_top\nb",
+      "ajo_top",
+      " PriceB",
+      "ars que",
+      "ry={\"ti",
+      "po\":\"pr",
+      "oductos",
+      "\",\"orde",
+      "n\":\"baj",
+      "a\",\"lim",
+      "ite\":6}",
+      "\nfuente",
+      " Text \"",
+      "Fuente:",
+      " MIDAGR",
+      "I · Gra",
+      "n Merca",
+      "do Mayo",
+      "rista d",
+      "e Lima.",
+      "\" style",
+      "=captio",
+      "n"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": [
+        "fuente"
+       ]
+      },
+      {
+       "id": "fuente",
+       "component": "Text",
+       "props": {
+        "text": "Fuente: MIDAGRI · Gran Mercado Mayorista de Lima.",
+        "style": "caption"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "filtros",
+       "Filters no está en el catálogo."
+      ],
+      [
+       3,
+       "cifras",
+       "Grid no está en el catálogo."
+      ],
+      [
+       4,
+       "c_subieron",
+       "Stat no está en el catálogo."
+      ],
+      [
+       5,
+       "c_bajaron",
+       "Stat no está en el catálogo."
+      ],
+      [
+       6,
+       "p_bajo",
+       "Panel no está en el catálogo."
+      ],
+      [
+       7,
+       "bajo_top",
+       "PriceBars no está en el catálogo."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-002",
+   "tipo": "alta",
+   "texto": "```pacai-ui-lang view=t\nroot Stack\n```",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack"
+     }
+    ],
+    "diagnosticos": [
+     [
+      1,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      3,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1: Una línea empieza por un id [a-z][a-z0-9_]*.\n- línea 3: Una línea empieza por un id [a-z][a-z0-9_]*.",
+    "por_lineas": {
+     "trozos": [
+      "```pacai-ui-lang view=t\n",
+      "root Stack\n",
+      "```\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack"
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       3,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "```paca",
+      "i-ui-la",
+      "ng view",
+      "=t\nroot",
+      " Stack\n",
+      "```"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack"
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       3,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-003",
+   "tipo": "alta",
+   "texto": "root Stack > s\ns Stat \"Hoy\" period=$periodo_b query={\"tipo\":\"totales\",\"campo\":\"iguales\"}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "s",
+      "Stat no está en el catálogo."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 2 (s): Stat no está en el catálogo.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > s\n",
+      "s Stat \"Hoy\" period=$periodo_b query={\"tipo\":\"totales\",\"campo\":\"iguales\"}\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "s",
+       "Stat no está en el catálogo."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > s",
+      "\ns Stat",
+      " \"Hoy\" ",
+      "period=",
+      "$period",
+      "o_b que",
+      "ry={\"ti",
+      "po\":\"to",
+      "tales\",",
+      "\"campo\"",
+      ":\"igual",
+      "es\"}"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "s",
+       "Stat no está en el catálogo."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-004",
+   "tipo": "alta",
+   "texto": "root Stack direction=vertical gap=medium > fuente,cifras,filtros,p_bajo\n-p_bajo",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical",
+       "gap": "medium"
+      },
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "p_bajo",
+      "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+     ],
+     [
+      null,
+      "fuente",
+      "Falta la línea de fuente (hijo de root)."
+     ],
+     [
+      null,
+      "cifras",
+      "Falta la línea de cifras (hijo de root)."
+     ],
+     [
+      null,
+      "filtros",
+      "Falta la línea de filtros (hijo de root)."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 2 (p_bajo): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n- (fuente): Falta la línea de fuente (hijo de root).\n- (cifras): Falta la línea de cifras (hijo de root).\n- (filtros): Falta la línea de filtros (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "root Stack direction=vertical gap=medium > fuente,cifras,filtros,p_bajo\n",
+      "-p_bajo\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "p_bajo",
+       "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+      ],
+      [
+       null,
+       "fuente",
+       "Falta la línea de fuente (hijo de root)."
+      ],
+      [
+       null,
+       "cifras",
+       "Falta la línea de cifras (hijo de root)."
+      ],
+      [
+       null,
+       "filtros",
+       "Falta la línea de filtros (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack dir",
+      "ection=",
+      "vertica",
+      "l gap=m",
+      "edium >",
+      " fuente",
+      ",cifras",
+      ",filtro",
+      "s,p_baj",
+      "o\n-p_ba",
+      "jo"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "p_bajo",
+       "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+      ],
+      [
+       null,
+       "fuente",
+       "Falta la línea de fuente (hijo de root)."
+      ],
+      [
+       null,
+       "cifras",
+       "Falta la línea de cifras (hijo de root)."
+      ],
+      [
+       null,
+       "filtros",
+       "Falta la línea de filtros (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-005",
+   "tipo": "alta",
+   "texto": "```pacai-ui-lang view=tablero\nroot Stack > cifras\n-cifra?```pacai-ui-lang view=tablero\nroot Stack > p_bajo\n```",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      1,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      3,
+      null,
+      "Una baja es -id, sin nada más."
+     ],
+     [
+      5,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      null,
+      "p_bajo",
+      "Falta la línea de p_bajo (hijo de root)."
+     ]
+    ],
+    "reparaciones": [
+     "root va dos veces: vale la línea 4."
+    ],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1: Una línea empieza por un id [a-z][a-z0-9_]*.\n- línea 3: Una baja es -id, sin nada más.\n- línea 5: Una línea empieza por un id [a-z][a-z0-9_]*.\n- (p_bajo): Falta la línea de p_bajo (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "```pacai-ui-lang view=tablero\n",
+      "root Stack > cifras\n",
+      "-cifra?```pacai-ui-lang view=tablero\n",
+      "root Stack > p_bajo\n",
+      "```\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       3,
+       null,
+       "Una baja es -id, sin nada más."
+      ],
+      [
+       5,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       null,
+       "p_bajo",
+       "Falta la línea de p_bajo (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "```paca",
+      "i-ui-la",
+      "ng view",
+      "=tabler",
+      "o\nroot ",
+      "Stack >",
+      " cifras",
+      "\n-cifra",
+      "?```pac",
+      "ai-ui-l",
+      "ang vie",
+      "w=table",
+      "ro\nroot",
+      " Stack ",
+      "> p_baj",
+      "o\n```"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       3,
+       null,
+       "Una baja es -id, sin nada más."
+      ],
+      [
+       5,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       null,
+       "p_bajo",
+       "Falta la línea de p_bajo (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-006",
+   "tipo": "alta",
+   "texto": "root Stack > t\nt Text $moneda style=caption",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": {
+        "$": "moneda"
+       },
+       "style": "caption"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack > t\n",
+      "t Text $moneda style=caption\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": {
+           "$": "moneda"
+          },
+          "style": "caption"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": {
+         "$": "moneda"
+        },
+        "style": "caption"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > t",
+      "\nt Text",
+      " $moned",
+      "a style",
+      "=captio",
+      "n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": {
+           "$": "moned"
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": {
+           "$": "moneda"
+          },
+          "style": "caption"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": {
+         "$": "moneda"
+        },
+        "style": "caption"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-007",
+   "tipo": "alta",
+   "texto": "root Stack > t\nt Text $moneda \"otro\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "t",
+      "Un texto suelto sólo va justo después del componente."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 2 (t): Un texto suelto sólo va justo después del componente.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > t\n",
+      "t Text $moneda \"otro\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "t",
+       "Un texto suelto sólo va justo después del componente."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > t",
+      "\nt Text",
+      " $moned",
+      "a \"otro",
+      "\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": {
+           "$": "moned"
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "t",
+       "Un texto suelto sólo va justo después del componente."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-008",
+   "tipo": "alta",
+   "texto": "root Stack > s\ns Stat icon=subio",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "s",
+      "Stat no está en el catálogo."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 2 (s): Stat no está en el catálogo.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > s\n",
+      "s Stat icon=subio\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "s",
+       "Stat no está en el catálogo."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > s",
+      "\ns Stat",
+      " icon=s",
+      "ubio"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "s",
+       "Stat no está en el catálogo."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-009",
+   "tipo": "alta",
+   "texto": "root Stack > a,b\na Text \"A\"\na Text \"A\"\na Text \"otra\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "otra"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      null,
+      "b",
+      "Falta la línea de b (hijo de root)."
+     ]
+    ],
+    "reparaciones": [
+     "a va dos veces: vale la línea 4."
+    ],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- (b): Falta la línea de b (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > a,b\n",
+      "a Text \"A\"\n",
+      "a Text \"A\"\n",
+      "a Text \"otra\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "otra"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "otra"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "b",
+       "Falta la línea de b (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > a",
+      ",b\na Te",
+      "xt \"A\"\n",
+      "a Text ",
+      "\"A\"\na T",
+      "ext \"ot",
+      "ra\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "otra"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "b",
+       "Falta la línea de b (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-010",
+   "tipo": "alta",
+   "texto": "root Stack > a,b\na Text \"A\"\nsuelto Text \"S\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      null,
+      "b",
+      "Falta la línea de b (hijo de root)."
+     ],
+     [
+      null,
+      "suelto",
+      "suelto no cuelga de root."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- (b): Falta la línea de b (hijo de root).\n- (suelto): suelto no cuelga de root.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > a,b\n",
+      "a Text \"A\"\n",
+      "suelto Text \"S\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "b",
+       "Falta la línea de b (hijo de root)."
+      ],
+      [
+       null,
+       "suelto",
+       "suelto no cuelga de root."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > a",
+      ",b\na Te",
+      "xt \"A\"\n",
+      "suelto ",
+      "Text \"S",
+      "\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "b",
+       "Falta la línea de b (hijo de root)."
+      ],
+      [
+       null,
+       "suelto",
+       "suelto no cuelga de root."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-011",
+   "tipo": "alta",
+   "texto": "root Grid columns=2 inventada=1 > a,b\na Text \"A\"\nb Text \"B\"",
+   "esperado": {
+    "nodos": [],
+    "diagnosticos": [
+     [
+      1,
+      "root",
+      "Grid no está en el catálogo."
+     ],
+     [
+      null,
+      "root",
+      "Falta root."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1 (root): Grid no está en el catálogo.\n- (root): Falta root.",
+    "por_lineas": {
+     "trozos": [
+      "root Grid columns=2 inventada=1 > a,b\n",
+      "a Text \"A\"\n",
+      "b Text \"B\"\n"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      []
+     ],
+     "nodos": [],
+     "diagnosticos": [
+      [
+       1,
+       "root",
+       "Grid no está en el catálogo."
+      ],
+      [
+       null,
+       "root",
+       "Falta root."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root Gr",
+      "id colu",
+      "mns=2 i",
+      "nventad",
+      "a=1 > a",
+      ",b\na Te",
+      "xt \"A\"\n",
+      "b Text ",
+      "\"B\""
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [],
+     "diagnosticos": [
+      [
+       1,
+       "root",
+       "Grid no está en el catálogo."
+      ],
+      [
+       null,
+       "root",
+       "Falta root."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-012",
+   "tipo": "alta",
+   "texto": "root Grid columns=2 query={\"tipo\": > a,b\na Text \"A\"\nb Text \"B\"",
+   "esperado": {
+    "nodos": [],
+    "diagnosticos": [
+     [
+      1,
+      "root",
+      "JSON mal cerrado en «{\"tipo\": > a,b»."
+     ],
+     [
+      null,
+      "root",
+      "Falta root."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1 (root): JSON mal cerrado en «{\"tipo\": > a,b».\n- (root): Falta root.",
+    "por_lineas": {
+     "trozos": [
+      "root Grid columns=2 query={\"tipo\": > a,b\n",
+      "a Text \"A\"\n",
+      "b Text \"B\"\n"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      []
+     ],
+     "nodos": [],
+     "diagnosticos": [
+      [
+       1,
+       "root",
+       "JSON mal cerrado en «{\"tipo\": > a,b»."
+      ],
+      [
+       null,
+       "root",
+       "Falta root."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root Gr",
+      "id colu",
+      "mns=2 q",
+      "uery={\"",
+      "tipo\": ",
+      "> a,b\na",
+      " Text \"",
+      "A\"\nb Te",
+      "xt \"B\""
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [],
+     "diagnosticos": [
+      [
+       1,
+       "root",
+       "JSON mal cerrado en «{\"tipo\": > a,b»."
+      ],
+      [
+       null,
+       "root",
+       "Falta root."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-013",
+   "tipo": "alta",
+   "texto": "raiz Stack > a\na Text \"A\"\nroot Grid columns=2 inventada=1 > raiz",
+   "esperado": {
+    "nodos": [],
+    "diagnosticos": [
+     [
+      3,
+      "root",
+      "Grid no está en el catálogo."
+     ],
+     [
+      null,
+      "root",
+      "Falta root."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 3 (root): Grid no está en el catálogo.\n- (root): Falta root.",
+    "por_lineas": {
+     "trozos": [
+      "raiz Stack > a\n",
+      "a Text \"A\"\n",
+      "root Grid columns=2 inventada=1 > raiz\n"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      []
+     ],
+     "nodos": [],
+     "diagnosticos": [
+      [
+       3,
+       "root",
+       "Grid no está en el catálogo."
+      ],
+      [
+       null,
+       "root",
+       "Falta root."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "raiz St",
+      "ack > a",
+      "\na Text",
+      " \"A\"\nro",
+      "ot Grid",
+      " column",
+      "s=2 inv",
+      "entada=",
+      "1 > rai",
+      "z"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [],
+     "diagnosticos": [
+      [
+       3,
+       "root",
+       "Grid no está en el catálogo."
+      ],
+      [
+       null,
+       "root",
+       "Falta root."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-014",
+   "tipo": "alta",
+   "texto": "root Stack > a,b\na Card \"A\" > x,y\nx Text \"x\"\ny Card \"Y\"\nb Card \"B\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Card",
+      "props": {
+       "title": "A"
+      },
+      "children": [
+       "x",
+       "y"
+      ]
+     },
+     {
+      "id": "x",
+      "component": "Text",
+      "props": {
+       "text": "x"
+      }
+     },
+     {
+      "id": "y",
+      "component": "Card",
+      "props": {
+       "title": "Y"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Card",
+      "props": {
+       "title": "B"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack > a,b\n",
+      "a Card \"A\" > x,y\n",
+      "x Text \"x\"\n",
+      "y Card \"Y\"\n",
+      "b Card \"B\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Card",
+         "props": {
+          "title": "A"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Card",
+         "props": {
+          "title": "A"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "x"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Card",
+         "props": {
+          "title": "A"
+         },
+         "children": [
+          "x",
+          "y"
+         ]
+        },
+        {
+         "id": "y",
+         "component": "Card",
+         "props": {
+          "title": "Y"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Card",
+         "props": {
+          "title": "B"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Card",
+       "props": {
+        "title": "A"
+       },
+       "children": [
+        "x",
+        "y"
+       ]
+      },
+      {
+       "id": "x",
+       "component": "Text",
+       "props": {
+        "text": "x"
+       }
+      },
+      {
+       "id": "y",
+       "component": "Card",
+       "props": {
+        "title": "Y"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Card",
+       "props": {
+        "title": "B"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > a",
+      ",b\na Ca",
+      "rd \"A\" ",
+      "> x,y\nx",
+      " Text \"",
+      "x\"\ny Ca",
+      "rd \"Y\"\n",
+      "b Card ",
+      "\"B\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Card",
+         "props": {
+          "title": "A"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Card",
+         "props": {
+          "title": "A"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Card",
+         "props": {
+          "title": "A"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "x"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Card",
+         "props": {
+          "title": "A"
+         },
+         "children": [
+          "x",
+          "y"
+         ]
+        },
+        {
+         "id": "y",
+         "component": "Card",
+         "props": {
+          "title": "Y"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Card"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "b",
+         "component": "Card",
+         "props": {
+          "title": "B"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Card",
+       "props": {
+        "title": "A"
+       },
+       "children": [
+        "x",
+        "y"
+       ]
+      },
+      {
+       "id": "x",
+       "component": "Text",
+       "props": {
+        "text": "x"
+       }
+      },
+      {
+       "id": "y",
+       "component": "Card",
+       "props": {
+        "title": "Y"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Card",
+       "props": {
+        "title": "B"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-015",
+   "tipo": "alta",
+   "texto": "root Stack > a\na Text \"Uno\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "Uno"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack > a\n",
+      "a Text \"Uno\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "Uno"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "Uno"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > a",
+      "\na Text",
+      " \"Uno\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "Uno"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "Uno"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-016",
+   "tipo": "alta",
+   "texto": "~~~pacai-ui-lang\nroot Stack > adios\nadios Text \"Chau\"\n~~~",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "adios"
+      ]
+     },
+     {
+      "id": "adios",
+      "component": "Text",
+      "props": {
+       "text": "Chau"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      1,
+      null,
+      "Un cambio empieza por ~id."
+     ],
+     [
+      4,
+      null,
+      "Un cambio empieza por ~id."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1: Un cambio empieza por ~id.\n- línea 4: Un cambio empieza por ~id.",
+    "por_lineas": {
+     "trozos": [
+      "~~~pacai-ui-lang\n",
+      "root Stack > adios\n",
+      "adios Text \"Chau\"\n",
+      "~~~\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "adios"
+         ]
+        },
+        {
+         "id": "adios",
+         "component": "Text",
+         "props": {
+          "text": "Chau"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "adios"
+       ]
+      },
+      {
+       "id": "adios",
+       "component": "Text",
+       "props": {
+        "text": "Chau"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Un cambio empieza por ~id."
+      ],
+      [
+       4,
+       null,
+       "Un cambio empieza por ~id."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "~~~paca",
+      "i-ui-la",
+      "ng\nroot",
+      " Stack ",
+      "> adios",
+      "\nadios ",
+      "Text \"C",
+      "hau\"\n~~",
+      "~"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "adios"
+         ]
+        },
+        {
+         "id": "adios",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "adios",
+         "component": "Text",
+         "props": {
+          "text": "Chau"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "adios"
+       ]
+      },
+      {
+       "id": "adios",
+       "component": "Text",
+       "props": {
+        "text": "Chau"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Un cambio empieza por ~id."
+      ],
+      [
+       4,
+       null,
+       "Un cambio empieza por ~id."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-017",
+   "tipo": "alta",
+   "texto": "```text\nroot Stack > a\n```",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      1,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      3,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      null,
+      "a",
+      "Falta la línea de a (hijo de root)."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1: Una línea empieza por un id [a-z][a-z0-9_]*.\n- línea 3: Una línea empieza por un id [a-z][a-z0-9_]*.\n- (a): Falta la línea de a (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "```text\n",
+      "root Stack > a\n",
+      "```\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       3,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       null,
+       "a",
+       "Falta la línea de a (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "```text",
+      "\nroot S",
+      "tack > ",
+      "a\n```"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       3,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       null,
+       "a",
+       "Falta la línea de a (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-018",
+   "tipo": "alta",
+   "texto": "root Stack > a\nY esto es una frase.",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      null,
+      "a",
+      "Falta la línea de a (hijo de root)."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 2: Una línea empieza por un id [a-z][a-z0-9_]*.\n- (a): Falta la línea de a (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > a\n",
+      "Y esto es una frase.\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       null,
+       "a",
+       "Falta la línea de a (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > a",
+      "\nY esto",
+      " es una",
+      " frase."
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       null,
+       "a",
+       "Falta la línea de a (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-019",
+   "tipo": "alta",
+   "texto": "root Stack > filtros,cifras,p_bajo\n- fuente",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "fuente",
+      "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+     ],
+     [
+      null,
+      "filtros",
+      "Falta la línea de filtros (hijo de root)."
+     ],
+     [
+      null,
+      "cifras",
+      "Falta la línea de cifras (hijo de root)."
+     ],
+     [
+      null,
+      "p_bajo",
+      "Falta la línea de p_bajo (hijo de root)."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 2 (fuente): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n- (filtros): Falta la línea de filtros (hijo de root).\n- (cifras): Falta la línea de cifras (hijo de root).\n- (p_bajo): Falta la línea de p_bajo (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > filtros,cifras,p_bajo\n",
+      "- fuente\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "fuente",
+       "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+      ],
+      [
+       null,
+       "filtros",
+       "Falta la línea de filtros (hijo de root)."
+      ],
+      [
+       null,
+       "cifras",
+       "Falta la línea de cifras (hijo de root)."
+      ],
+      [
+       null,
+       "p_bajo",
+       "Falta la línea de p_bajo (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > f",
+      "iltros,",
+      "cifras,",
+      "p_bajo\n",
+      "- fuent",
+      "e"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "fuente",
+       "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+      ],
+      [
+       null,
+       "filtros",
+       "Falta la línea de filtros (hijo de root)."
+      ],
+      [
+       null,
+       "cifras",
+       "Falta la línea de cifras (hijo de root)."
+      ],
+      [
+       null,
+       "p_bajo",
+       "Falta la línea de p_bajo (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-020",
+   "tipo": "alta",
+   "texto": "root Stack > cifras,p_bajo,fuente\n-c_filtros",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "c_filtros",
+      "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+     ],
+     [
+      null,
+      "cifras",
+      "Falta la línea de cifras (hijo de root)."
+     ],
+     [
+      null,
+      "p_bajo",
+      "Falta la línea de p_bajo (hijo de root)."
+     ],
+     [
+      null,
+      "fuente",
+      "Falta la línea de fuente (hijo de root)."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 2 (c_filtros): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n- (cifras): Falta la línea de cifras (hijo de root).\n- (p_bajo): Falta la línea de p_bajo (hijo de root).\n- (fuente): Falta la línea de fuente (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > cifras,p_bajo,fuente\n",
+      "-c_filtros\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "c_filtros",
+       "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+      ],
+      [
+       null,
+       "cifras",
+       "Falta la línea de cifras (hijo de root)."
+      ],
+      [
+       null,
+       "p_bajo",
+       "Falta la línea de p_bajo (hijo de root)."
+      ],
+      [
+       null,
+       "fuente",
+       "Falta la línea de fuente (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > c",
+      "ifras,p",
+      "_bajo,f",
+      "uente\n-",
+      "c_filtr",
+      "os"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "c_filtros",
+       "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+      ],
+      [
+       null,
+       "cifras",
+       "Falta la línea de cifras (hijo de root)."
+      ],
+      [
+       null,
+       "p_bajo",
+       "Falta la línea de p_bajo (hijo de root)."
+      ],
+      [
+       null,
+       "fuente",
+       "Falta la línea de fuente (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-021",
+   "tipo": "alta",
+   "texto": "pacai-ui-lang view=resumen\nroot Stack > t\nt Text \"Hola\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Hola"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      1,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1: Una línea empieza por un id [a-z][a-z0-9_]*.",
+    "por_lineas": {
+     "trozos": [
+      "pacai-ui-lang view=resumen\n",
+      "root Stack > t\n",
+      "t Text \"Hola\"\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Hola"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "Hola"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "pacai-u",
+      "i-lang ",
+      "view=re",
+      "sumen\nr",
+      "oot Sta",
+      "ck > t\n",
+      "t Text ",
+      "\"Hola\""
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Hola"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "Hola"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-022",
+   "tipo": "alta",
+   "texto": "Aquí está:\n***pacai-ui-lang view=resumen\nroot Stack > t\nt Text \"Hola\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Hola"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      1,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      2,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1: Una línea empieza por un id [a-z][a-z0-9_]*.\n- línea 2: Una línea empieza por un id [a-z][a-z0-9_]*.",
+    "por_lineas": {
+     "trozos": [
+      "Aquí está:\n",
+      "***pacai-ui-lang view=resumen\n",
+      "root Stack > t\n",
+      "t Text \"Hola\"\n"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Hola"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "Hola"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       2,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "Aquí es",
+      "tá:\n***",
+      "pacai-u",
+      "i-lang ",
+      "view=re",
+      "sumen\nr",
+      "oot Sta",
+      "ck > t\n",
+      "t Text ",
+      "\"Hola\""
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Hola"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "Hola"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       2,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-023",
+   "tipo": "alta",
+   "texto": "```pacai-ui-lang view=a\nroot Stack > t\n```pacai-ui-lang view=b\nroot Stack > u\n```",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      1,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      3,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      5,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      null,
+      "u",
+      "Falta la línea de u (hijo de root)."
+     ]
+    ],
+    "reparaciones": [
+     "root va dos veces: vale la línea 4."
+    ],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1: Una línea empieza por un id [a-z][a-z0-9_]*.\n- línea 3: Una línea empieza por un id [a-z][a-z0-9_]*.\n- línea 5: Una línea empieza por un id [a-z][a-z0-9_]*.\n- (u): Falta la línea de u (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "```pacai-ui-lang view=a\n",
+      "root Stack > t\n",
+      "```pacai-ui-lang view=b\n",
+      "root Stack > u\n",
+      "```\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       3,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       5,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       null,
+       "u",
+       "Falta la línea de u (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "```paca",
+      "i-ui-la",
+      "ng view",
+      "=a\nroot",
+      " Stack ",
+      "> t\n```",
+      "pacai-u",
+      "i-lang ",
+      "view=b\n",
+      "root St",
+      "ack > u",
+      "\n```"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       3,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       5,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       null,
+       "u",
+       "Falta la línea de u (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-024",
+   "tipo": "alta",
+   "texto": "root Stack > c\nc Card \"Ahora\" >",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "c"
+      ]
+     },
+     {
+      "id": "c",
+      "component": "Card",
+      "props": {
+       "title": "Ahora"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack > c\n",
+      "c Card \"Ahora\" >\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "c"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Card",
+         "props": {
+          "title": "Ahora"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "c"
+       ]
+      },
+      {
+       "id": "c",
+       "component": "Card",
+       "props": {
+        "title": "Ahora"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > c",
+      "\nc Card",
+      " \"Ahora",
+      "\" >"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "c"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Card"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "c",
+         "component": "Card",
+         "props": {
+          "title": "Ahora"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "c"
+       ]
+      },
+      {
+       "id": "c",
+       "component": "Card",
+       "props": {
+        "title": "Ahora"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-025",
+   "tipo": "alta",
+   "texto": "root Stack > previsión,serviceTable\nprevisión Text \"Mañana\"\nserviceTable Text \"Pendientes\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "prevision",
+       "servicetable"
+      ]
+     },
+     {
+      "id": "prevision",
+      "component": "Text",
+      "props": {
+       "text": "Mañana"
+      }
+     },
+     {
+      "id": "servicetable",
+      "component": "Text",
+      "props": {
+       "text": "Pendientes"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "previsión → prevision: los ids van en a-z, 0-9 y _.",
+     "serviceTable → servicetable: los ids van en a-z, 0-9 y _."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack > previsión,serviceTable\n",
+      "previsión Text \"Mañana\"\n",
+      "serviceTable Text \"Pendientes\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "prevision"
+         ]
+        },
+        {
+         "id": "prevision",
+         "component": "Text",
+         "props": {
+          "text": "Mañana"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "prevision",
+          "servicetable"
+         ]
+        },
+        {
+         "id": "servicetable",
+         "component": "Text",
+         "props": {
+          "text": "Pendientes"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "prevision",
+        "servicetable"
+       ]
+      },
+      {
+       "id": "prevision",
+       "component": "Text",
+       "props": {
+        "text": "Mañana"
+       }
+      },
+      {
+       "id": "servicetable",
+       "component": "Text",
+       "props": {
+        "text": "Pendientes"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > p",
+      "revisió",
+      "n,servi",
+      "ceTable",
+      "\nprevis",
+      "ión Tex",
+      "t \"Maña",
+      "na\"\nser",
+      "viceTab",
+      "le Text",
+      " \"Pendi",
+      "entes\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "prevision"
+         ]
+        },
+        {
+         "id": "prevision",
+         "component": "Text",
+         "props": {
+          "text": "Maña"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "prevision",
+         "component": "Text",
+         "props": {
+          "text": "Mañana"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "prevision",
+          "servicetable"
+         ]
+        },
+        {
+         "id": "servicetable",
+         "component": "Text",
+         "props": {
+          "text": "Pendi"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "servicetable",
+         "component": "Text",
+         "props": {
+          "text": "Pendientes"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "prevision",
+        "servicetable"
+       ]
+      },
+      {
+       "id": "prevision",
+       "component": "Text",
+       "props": {
+        "text": "Mañana"
+       }
+      },
+      {
+       "id": "servicetable",
+       "component": "Text",
+       "props": {
+        "text": "Pendientes"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-026",
+   "tipo": "alta",
+   "texto": "root Form \"Añadir\" @submit={\"send\":\"añadir_gasto\",\"with\":[\"descripción\"]} > campo\ncampo Input \"Descripción\" name=descripción",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Form",
+      "props": {
+       "submit_label": "Añadir"
+      },
+      "children": [
+       "campo"
+      ],
+      "events": {
+       "submit": {
+        "send": "anadir_gasto",
+        "with": [
+         "descripcion"
+        ]
+       }
+      }
+     },
+     {
+      "id": "campo",
+      "component": "Input",
+      "props": {
+       "label": "Descripción",
+       "name": "descripcion"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "añadir_gasto → anadir_gasto: los nombres van en a-z, 0-9 y _.",
+     "descripción → descripcion: los nombres van en a-z, 0-9 y _.",
+     "descripción → descripcion: los nombres van en a-z, 0-9 y _."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Form \"Añadir\" @submit={\"send\":\"añadir_gasto\",\"with\":[\"descripción\"]} > campo\n",
+      "campo Input \"Descripción\" name=descripción\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Form",
+         "props": {
+          "submit_label": "Añadir"
+         },
+         "children": [],
+         "events": {
+          "submit": {
+           "send": "anadir_gasto",
+           "with": [
+            "descripcion"
+           ]
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Form",
+         "props": {
+          "submit_label": "Añadir"
+         },
+         "children": [
+          "campo"
+         ],
+         "events": {
+          "submit": {
+           "send": "anadir_gasto",
+           "with": [
+            "descripcion"
+           ]
+          }
+         }
+        },
+        {
+         "id": "campo",
+         "component": "Input",
+         "props": {
+          "label": "Descripción",
+          "name": "descripcion"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Form",
+       "props": {
+        "submit_label": "Añadir"
+       },
+       "children": [
+        "campo"
+       ],
+       "events": {
+        "submit": {
+         "send": "anadir_gasto",
+         "with": [
+          "descripcion"
+         ]
+        }
+       }
+      },
+      {
+       "id": "campo",
+       "component": "Input",
+       "props": {
+        "label": "Descripción",
+        "name": "descripcion"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root Fo",
+      "rm \"Aña",
+      "dir\" @s",
+      "ubmit={",
+      "\"send\":",
+      "\"añadir",
+      "_gasto\"",
+      ",\"with\"",
+      ":[\"desc",
+      "ripción",
+      "\"]} > c",
+      "ampo\nca",
+      "mpo Inp",
+      "ut \"Des",
+      "cripció",
+      "n\" name",
+      "=descri",
+      "pción"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Form",
+         "props": {
+          "submit_label": "Aña"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Form",
+         "props": {
+          "submit_label": "Añadir"
+         },
+         "events": {
+          "submit": {
+           "send": "anadir"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Form",
+         "props": {
+          "submit_label": "Añadir"
+         },
+         "events": {
+          "submit": {
+           "send": "anadir_gasto"
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Form",
+         "props": {
+          "submit_label": "Añadir"
+         },
+         "events": {
+          "submit": {
+           "send": "anadir_gasto",
+           "with": [
+            "desc"
+           ]
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Form",
+         "props": {
+          "submit_label": "Añadir"
+         },
+         "events": {
+          "submit": {
+           "send": "anadir_gasto",
+           "with": [
+            "descripcion"
+           ]
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Form",
+         "props": {
+          "submit_label": "Añadir"
+         },
+         "children": [],
+         "events": {
+          "submit": {
+           "send": "anadir_gasto",
+           "with": [
+            "descripcion"
+           ]
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Form",
+         "props": {
+          "submit_label": "Añadir"
+         },
+         "children": [
+          "campo"
+         ],
+         "events": {
+          "submit": {
+           "send": "anadir_gasto",
+           "with": [
+            "descripcion"
+           ]
+          }
+         }
+        },
+        {
+         "id": "campo",
+         "component": "Input",
+         "props": {
+          "label": "Descripción",
+          "name": "descri"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "campo",
+         "component": "Input",
+         "props": {
+          "label": "Descripción",
+          "name": "descripcion"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Form",
+       "props": {
+        "submit_label": "Añadir"
+       },
+       "children": [
+        "campo"
+       ],
+       "events": {
+        "submit": {
+         "send": "anadir_gasto",
+         "with": [
+          "descripcion"
+         ]
+        }
+       }
+      },
+      {
+       "id": "campo",
+       "component": "Input",
+       "props": {
+        "label": "Descripción",
+        "name": "descripcion"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-027",
+   "tipo": "alta",
+   "texto": "root Stack > prevision,previsión\nprevision Text \"A\"\nprevisión Text \"B\"",
+   "esperado": {
+    "nodos": [],
+    "diagnosticos": [
+     [
+      1,
+      "root",
+      "Un hijo repetido en la lista."
+     ],
+     [
+      3,
+      "prevision",
+      "«prevision» y «previsión» son ids distintos que sólo cambian en tildes o mayúsculas; los ids van en a-z, 0-9 y _."
+     ],
+     [
+      null,
+      "root",
+      "Falta root."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1 (root): Un hijo repetido en la lista.\n- línea 3 (prevision): «prevision» y «previsión» son ids distintos que sólo cambian en tildes o mayúsculas; los ids van en a-z, 0-9 y _.\n- (root): Falta root.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > prevision,previsión\n",
+      "prevision Text \"A\"\n",
+      "previsión Text \"B\"\n"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      []
+     ],
+     "nodos": [],
+     "diagnosticos": [
+      [
+       1,
+       "root",
+       "Un hijo repetido en la lista."
+      ],
+      [
+       3,
+       "prevision",
+       "«prevision» y «previsión» son ids distintos que sólo cambian en tildes o mayúsculas; los ids van en a-z, 0-9 y _."
+      ],
+      [
+       null,
+       "root",
+       "Falta root."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > p",
+      "revisio",
+      "n,previ",
+      "sión\npr",
+      "evision",
+      " Text \"",
+      "A\"\nprev",
+      "isión T",
+      "ext \"B\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [],
+     "diagnosticos": [
+      [
+       1,
+       "root",
+       "Un hijo repetido en la lista."
+      ],
+      [
+       3,
+       "prevision",
+       "«prevision» y «previsión» son ids distintos que sólo cambian en tildes o mayúsculas; los ids van en a-z, 0-9 y _."
+      ],
+      [
+       null,
+       "root",
+       "Falta root."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-028",
+   "tipo": "alta",
+   "texto": "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo,fuente,nota_más\nnota_más Text \"Más\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical",
+       "gap": "medium"
+      },
+      "children": [
+       "nota_mas"
+      ]
+     },
+     {
+      "id": "nota_mas",
+      "component": "Text",
+      "props": {
+       "text": "Más"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      null,
+      "filtros",
+      "Falta la línea de filtros (hijo de root)."
+     ],
+     [
+      null,
+      "cifras",
+      "Falta la línea de cifras (hijo de root)."
+     ],
+     [
+      null,
+      "p_bajo",
+      "Falta la línea de p_bajo (hijo de root)."
+     ],
+     [
+      null,
+      "fuente",
+      "Falta la línea de fuente (hijo de root)."
+     ]
+    ],
+    "reparaciones": [
+     "nota_más → nota_mas: los ids van en a-z, 0-9 y _."
+    ],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- (filtros): Falta la línea de filtros (hijo de root).\n- (cifras): Falta la línea de cifras (hijo de root).\n- (p_bajo): Falta la línea de p_bajo (hijo de root).\n- (fuente): Falta la línea de fuente (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo,fuente,nota_más\n",
+      "nota_más Text \"Más\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": [
+        "nota_mas"
+       ]
+      },
+      {
+       "id": "nota_mas",
+       "component": "Text",
+       "props": {
+        "text": "Más"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "filtros",
+       "Falta la línea de filtros (hijo de root)."
+      ],
+      [
+       null,
+       "cifras",
+       "Falta la línea de cifras (hijo de root)."
+      ],
+      [
+       null,
+       "p_bajo",
+       "Falta la línea de p_bajo (hijo de root)."
+      ],
+      [
+       null,
+       "fuente",
+       "Falta la línea de fuente (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack dir",
+      "ection=",
+      "vertica",
+      "l gap=m",
+      "edium >",
+      " filtro",
+      "s,cifra",
+      "s,p_baj",
+      "o,fuent",
+      "e,nota_",
+      "más\nnot",
+      "a_más T",
+      "ext \"Má",
+      "s\""
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": [
+        "nota_mas"
+       ]
+      },
+      {
+       "id": "nota_mas",
+       "component": "Text",
+       "props": {
+        "text": "Más"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "filtros",
+       "Falta la línea de filtros (hijo de root)."
+      ],
+      [
+       null,
+       "cifras",
+       "Falta la línea de cifras (hijo de root)."
+      ],
+      [
+       null,
+       "p_bajo",
+       "Falta la línea de p_bajo (hijo de root)."
+      ],
+      [
+       null,
+       "fuente",
+       "Falta la línea de fuente (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-029",
+   "tipo": "alta",
+   "texto": "Aquí está:\n\n```pacai-ui-lang view=resumen\nroot Stack direction=vertical > titulo,crear\ntitulo Text \"2 tickets\" style=title\ncrear Button \"Crear\" variant=primary @press={\"send\":\"crear_ticket\"}\n```",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical"
+      },
+      "children": [
+       "titulo",
+       "crear"
+      ]
+     },
+     {
+      "id": "titulo",
+      "component": "Text",
+      "props": {
+       "text": "2 tickets",
+       "style": "title"
+      }
+     },
+     {
+      "id": "crear",
+      "component": "Button",
+      "props": {
+       "label": "Crear",
+       "variant": "primary"
+      },
+      "events": {
+       "press": {
+        "send": "crear_ticket"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      1,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      2,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      6,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1: Una línea empieza por un id [a-z][a-z0-9_]*.\n- línea 2: Una línea empieza por un id [a-z][a-z0-9_]*.\n- línea 6: Una línea empieza por un id [a-z][a-z0-9_]*.",
+    "por_lineas": {
+     "trozos": [
+      "Aquí está:\n",
+      "\n",
+      "```pacai-ui-lang view=resumen\n",
+      "root Stack direction=vertical > titulo,crear\n",
+      "titulo Text \"2 tickets\" style=title\n",
+      "crear Button \"Crear\" variant=primary @press={\"send\":\"crear_ticket\"}\n",
+      "```\n"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": [
+          "titulo"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "2 tickets",
+          "style": "title"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": [
+          "titulo",
+          "crear"
+         ]
+        },
+        {
+         "id": "crear",
+         "component": "Button",
+         "props": {
+          "label": "Crear",
+          "variant": "primary"
+         },
+         "events": {
+          "press": {
+           "send": "crear_ticket"
+          }
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical"
+       },
+       "children": [
+        "titulo",
+        "crear"
+       ]
+      },
+      {
+       "id": "titulo",
+       "component": "Text",
+       "props": {
+        "text": "2 tickets",
+        "style": "title"
+       }
+      },
+      {
+       "id": "crear",
+       "component": "Button",
+       "props": {
+        "label": "Crear",
+        "variant": "primary"
+       },
+       "events": {
+        "press": {
+         "send": "crear_ticket"
+        }
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       2,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       6,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "Aquí es",
+      "tá:\n\n``",
+      "`pacai-",
+      "ui-lang",
+      " view=r",
+      "esumen\n",
+      "root St",
+      "ack dir",
+      "ection=",
+      "vertica",
+      "l > tit",
+      "ulo,cre",
+      "ar\ntitu",
+      "lo Text",
+      " \"2 tic",
+      "kets\" s",
+      "tyle=ti",
+      "tle\ncre",
+      "ar Butt",
+      "on \"Cre",
+      "ar\" var",
+      "iant=pr",
+      "imary @",
+      "press={",
+      "\"send\":",
+      "\"crear_",
+      "ticket\"",
+      "}\n```"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": [
+          "titulo"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "2 tic"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "2 tickets",
+          "style": "title"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": [
+          "titulo",
+          "crear"
+         ]
+        },
+        {
+         "id": "crear",
+         "component": "Button",
+         "props": {
+          "label": "Cre"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "crear",
+         "component": "Button",
+         "props": {
+          "label": "Crear",
+          "variant": "primary"
+         },
+         "events": {
+          "press": {
+           "send": "crear_"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "crear",
+         "component": "Button",
+         "props": {
+          "label": "Crear",
+          "variant": "primary"
+         },
+         "events": {
+          "press": {
+           "send": "crear_ticket"
+          }
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical"
+       },
+       "children": [
+        "titulo",
+        "crear"
+       ]
+      },
+      {
+       "id": "titulo",
+       "component": "Text",
+       "props": {
+        "text": "2 tickets",
+        "style": "title"
+       }
+      },
+      {
+       "id": "crear",
+       "component": "Button",
+       "props": {
+        "label": "Crear",
+        "variant": "primary"
+       },
+       "events": {
+        "press": {
+         "send": "crear_ticket"
+        }
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       2,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       6,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-030",
+   "tipo": "alta",
+   "texto": "```pacai-ui-lang view=resumen\nroot Stack direction=vertical > titulo\ntitulo Text \"2 tickets\" style=title\n```",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical"
+      },
+      "children": [
+       "titulo"
+      ]
+     },
+     {
+      "id": "titulo",
+      "component": "Text",
+      "props": {
+       "text": "2 tickets",
+       "style": "title"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      1,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      4,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1: Una línea empieza por un id [a-z][a-z0-9_]*.\n- línea 4: Una línea empieza por un id [a-z][a-z0-9_]*.",
+    "por_lineas": {
+     "trozos": [
+      "```pacai-ui-lang view=resumen\n",
+      "root Stack direction=vertical > titulo\n",
+      "titulo Text \"2 tickets\" style=title\n",
+      "```\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": [
+          "titulo"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "2 tickets",
+          "style": "title"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical"
+       },
+       "children": [
+        "titulo"
+       ]
+      },
+      {
+       "id": "titulo",
+       "component": "Text",
+       "props": {
+        "text": "2 tickets",
+        "style": "title"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       4,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "```paca",
+      "i-ui-la",
+      "ng view",
+      "=resume",
+      "n\nroot ",
+      "Stack d",
+      "irectio",
+      "n=verti",
+      "cal > t",
+      "itulo\nt",
+      "itulo T",
+      "ext \"2 ",
+      "tickets",
+      "\" style",
+      "=title\n",
+      "```"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": [
+          "titulo"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "2"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "2 tickets"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "2 tickets",
+          "style": "title"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical"
+       },
+       "children": [
+        "titulo"
+       ]
+      },
+      {
+       "id": "titulo",
+       "component": "Text",
+       "props": {
+        "text": "2 tickets",
+        "style": "title"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       4,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-031",
+   "tipo": "alta",
+   "texto": "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo\n-fuente",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical",
+       "gap": "medium"
+      },
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "fuente",
+      "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+     ],
+     [
+      null,
+      "filtros",
+      "Falta la línea de filtros (hijo de root)."
+     ],
+     [
+      null,
+      "cifras",
+      "Falta la línea de cifras (hijo de root)."
+     ],
+     [
+      null,
+      "p_bajo",
+      "Falta la línea de p_bajo (hijo de root)."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 2 (fuente): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n- (filtros): Falta la línea de filtros (hijo de root).\n- (cifras): Falta la línea de cifras (hijo de root).\n- (p_bajo): Falta la línea de p_bajo (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo\n",
+      "-fuente\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "fuente",
+       "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+      ],
+      [
+       null,
+       "filtros",
+       "Falta la línea de filtros (hijo de root)."
+      ],
+      [
+       null,
+       "cifras",
+       "Falta la línea de cifras (hijo de root)."
+      ],
+      [
+       null,
+       "p_bajo",
+       "Falta la línea de p_bajo (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack dir",
+      "ection=",
+      "vertica",
+      "l gap=m",
+      "edium >",
+      " filtro",
+      "s,cifra",
+      "s,p_baj",
+      "o\n-fuen",
+      "te"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "fuente",
+       "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+      ],
+      [
+       null,
+       "filtros",
+       "Falta la línea de filtros (hijo de root)."
+      ],
+      [
+       null,
+       "cifras",
+       "Falta la línea de cifras (hijo de root)."
+      ],
+      [
+       null,
+       "p_bajo",
+       "Falta la línea de p_bajo (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-032",
+   "tipo": "alta",
+   "texto": "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo,fuente\n-fuente",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical",
+       "gap": "medium"
+      },
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "fuente",
+      "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+     ],
+     [
+      null,
+      "filtros",
+      "Falta la línea de filtros (hijo de root)."
+     ],
+     [
+      null,
+      "cifras",
+      "Falta la línea de cifras (hijo de root)."
+     ],
+     [
+      null,
+      "p_bajo",
+      "Falta la línea de p_bajo (hijo de root)."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 2 (fuente): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n- (filtros): Falta la línea de filtros (hijo de root).\n- (cifras): Falta la línea de cifras (hijo de root).\n- (p_bajo): Falta la línea de p_bajo (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo,fuente\n",
+      "-fuente\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "fuente",
+       "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+      ],
+      [
+       null,
+       "filtros",
+       "Falta la línea de filtros (hijo de root)."
+      ],
+      [
+       null,
+       "cifras",
+       "Falta la línea de cifras (hijo de root)."
+      ],
+      [
+       null,
+       "p_bajo",
+       "Falta la línea de p_bajo (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack dir",
+      "ection=",
+      "vertica",
+      "l gap=m",
+      "edium >",
+      " filtro",
+      "s,cifra",
+      "s,p_baj",
+      "o,fuent",
+      "e\n-fuen",
+      "te"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "fuente",
+       "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+      ],
+      [
+       null,
+       "filtros",
+       "Falta la línea de filtros (hijo de root)."
+      ],
+      [
+       null,
+       "cifras",
+       "Falta la línea de cifras (hijo de root)."
+      ],
+      [
+       null,
+       "p_bajo",
+       "Falta la línea de p_bajo (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-033",
+   "tipo": "alta",
+   "texto": "root Stack > filtros,cifras,p_bajo\ncifras Grid columns=4 > c_subieron,c_bajaron,fuente\n-p_bajo",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "cifras",
+      "Grid no está en el catálogo."
+     ],
+     [
+      3,
+      "p_bajo",
+      "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+     ],
+     [
+      null,
+      "filtros",
+      "Falta la línea de filtros (hijo de root)."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 2 (cifras): Grid no está en el catálogo.\n- línea 3 (p_bajo): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n- (filtros): Falta la línea de filtros (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > filtros,cifras,p_bajo\n",
+      "cifras Grid columns=4 > c_subieron,c_bajaron,fuente\n",
+      "-p_bajo\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "cifras",
+       "Grid no está en el catálogo."
+      ],
+      [
+       3,
+       "p_bajo",
+       "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+      ],
+      [
+       null,
+       "filtros",
+       "Falta la línea de filtros (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > f",
+      "iltros,",
+      "cifras,",
+      "p_bajo\n",
+      "cifras ",
+      "Grid co",
+      "lumns=4",
+      " > c_su",
+      "bieron,",
+      "c_bajar",
+      "on,fuen",
+      "te\n-p_b",
+      "ajo"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "cifras",
+       "Grid no está en el catálogo."
+      ],
+      [
+       3,
+       "p_bajo",
+       "En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir)."
+      ],
+      [
+       null,
+       "filtros",
+       "Falta la línea de filtros (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-034",
+   "tipo": "alta",
+   "texto": "root Stack > y,b\ny Card \"Y\" > a",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "y"
+      ]
+     },
+     {
+      "id": "y",
+      "component": "Card",
+      "props": {
+       "title": "Y"
+      },
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      null,
+      "a",
+      "Falta la línea de a (hijo de y)."
+     ],
+     [
+      null,
+      "b",
+      "Falta la línea de b (hijo de root)."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- (a): Falta la línea de a (hijo de y).\n- (b): Falta la línea de b (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > y,b\n",
+      "y Card \"Y\" > a\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "y"
+         ]
+        },
+        {
+         "id": "y",
+         "component": "Card",
+         "props": {
+          "title": "Y"
+         },
+         "children": []
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "y"
+       ]
+      },
+      {
+       "id": "y",
+       "component": "Card",
+       "props": {
+        "title": "Y"
+       },
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "a",
+       "Falta la línea de a (hijo de y)."
+      ],
+      [
+       null,
+       "b",
+       "Falta la línea de b (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > y",
+      ",b\ny Ca",
+      "rd \"Y\" ",
+      "> a"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "y"
+         ]
+        },
+        {
+         "id": "y",
+         "component": "Card",
+         "props": {
+          "title": "Y"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "y",
+         "component": "Card",
+         "props": {
+          "title": "Y"
+         },
+         "children": []
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "y"
+       ]
+      },
+      {
+       "id": "y",
+       "component": "Card",
+       "props": {
+        "title": "Y"
+       },
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "a",
+       "Falta la línea de a (hijo de y)."
+      ],
+      [
+       null,
+       "b",
+       "Falta la línea de b (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-035",
+   "tipo": "alta",
+   "texto": "root Stack > a\nb Card \"B\" > x",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      null,
+      "a",
+      "Falta la línea de a (hijo de root)."
+     ],
+     [
+      null,
+      "b",
+      "b no cuelga de root."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- (a): Falta la línea de a (hijo de root).\n- (b): b no cuelga de root.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > a\n",
+      "b Card \"B\" > x\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "a",
+       "Falta la línea de a (hijo de root)."
+      ],
+      [
+       null,
+       "b",
+       "b no cuelga de root."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > a",
+      "\nb Card",
+      " \"B\" > ",
+      "x"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "a",
+       "Falta la línea de a (hijo de root)."
+      ],
+      [
+       null,
+       "b",
+       "b no cuelga de root."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-036",
+   "tipo": "alta",
+   "texto": "root Stack direction=vertical > titulo\ntitulo Text \"2 tickets\" style=title",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical"
+      },
+      "children": [
+       "titulo"
+      ]
+     },
+     {
+      "id": "titulo",
+      "component": "Text",
+      "props": {
+       "text": "2 tickets",
+       "style": "title"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack direction=vertical > titulo\n",
+      "titulo Text \"2 tickets\" style=title\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": [
+          "titulo"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "2 tickets",
+          "style": "title"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical"
+       },
+       "children": [
+        "titulo"
+       ]
+      },
+      {
+       "id": "titulo",
+       "component": "Text",
+       "props": {
+        "text": "2 tickets",
+        "style": "title"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack dir",
+      "ection=",
+      "vertica",
+      "l > tit",
+      "ulo\ntit",
+      "ulo Tex",
+      "t \"2 ti",
+      "ckets\" ",
+      "style=t",
+      "itle"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": [
+          "titulo"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "2 ti"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "2 tickets"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "2 tickets",
+          "style": "title"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical"
+       },
+       "children": [
+        "titulo"
+       ]
+      },
+      {
+       "id": "titulo",
+       "component": "Text",
+       "props": {
+        "text": "2 tickets",
+        "style": "title"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-037",
+   "tipo": "alta",
+   "texto": "root Stack > t\nt Text \"***Hola***\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "***Hola***"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack > t\n",
+      "t Text \"***Hola***\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "***Hola***"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "***Hola***"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > t",
+      "\nt Text",
+      " \"***Ho",
+      "la***\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "***Ho"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "***Hola***"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "***Hola***"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-038",
+   "tipo": "alta",
+   "texto": "root Stack > hola\nhola Text \"Otra\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "hola"
+      ]
+     },
+     {
+      "id": "hola",
+      "component": "Text",
+      "props": {
+       "text": "Otra"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack > hola\n",
+      "hola Text \"Otra\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "hola"
+         ]
+        },
+        {
+         "id": "hola",
+         "component": "Text",
+         "props": {
+          "text": "Otra"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "hola"
+       ]
+      },
+      {
+       "id": "hola",
+       "component": "Text",
+       "props": {
+        "text": "Otra"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > h",
+      "ola\nhol",
+      "a Text ",
+      "\"Otra\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "hola"
+         ]
+        },
+        {
+         "id": "hola",
+         "component": "Text",
+         "props": {
+          "text": "Otra"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "hola"
+       ]
+      },
+      {
+       "id": "hola",
+       "component": "Text",
+       "props": {
+        "text": "Otra"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-039",
+   "tipo": "alta",
+   "texto": "pacai-ui-lang view=a\nroot Stack > t",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      1,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      null,
+      "t",
+      "Falta la línea de t (hijo de root)."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1: Una línea empieza por un id [a-z][a-z0-9_]*.\n- (t): Falta la línea de t (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "pacai-ui-lang view=a\n",
+      "root Stack > t\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       null,
+       "t",
+       "Falta la línea de t (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "pacai-u",
+      "i-lang ",
+      "view=a\n",
+      "root St",
+      "ack > t"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       null,
+       "t",
+       "Falta la línea de t (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "pruebas-040",
+   "tipo": "alta",
+   "texto": "```pacai-ui-lang view=a\nroot Stack > t\n~~~\nt Text \"x\"\n```",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "x"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      1,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ],
+     [
+      3,
+      null,
+      "Un cambio empieza por ~id."
+     ],
+     [
+      5,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1: Una línea empieza por un id [a-z][a-z0-9_]*.\n- línea 3: Un cambio empieza por ~id.\n- línea 5: Una línea empieza por un id [a-z][a-z0-9_]*.",
+    "por_lineas": {
+     "trozos": [
+      "```pacai-ui-lang view=a\n",
+      "root Stack > t\n",
+      "~~~\n",
+      "t Text \"x\"\n",
+      "```\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "x"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "x"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       3,
+       null,
+       "Un cambio empieza por ~id."
+      ],
+      [
+       5,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "```paca",
+      "i-ui-la",
+      "ng view",
+      "=a\nroot",
+      " Stack ",
+      "> t\n~~~",
+      "\nt Text",
+      " \"x\"\n``",
+      "`"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "x"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "x"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       1,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      [
+       3,
+       null,
+       "Un cambio empieza por ~id."
+      ],
+      [
+       5,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    }
+   }
+  }
+ ]
+}

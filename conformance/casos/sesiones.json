@@ -1,0 +1,10 @@
+[
+ {"nombre": "texto-y-pantalla", "tipo": "sesion", "turnos": ["Here are your tickets:\n\n```pacai-ui-lang view=tickets\nroot Stack direction=vertical gap=medium\n  titulo Text \"Open tickets\" style=title\n  lista List items=[{\"id\":\"t1\",\"title\":\"Login fails\"}] @item_press={\"send\":\"abrir\"}\n```\n\nTell me if you want more."]},
+ {"nombre": "alta-y-cambio", "tipo": "sesion", "turnos": ["```pacai-ui-lang view=panel\nroot Stack\n  a Text \"A\"\n  b Text \"B\"\n```", "Done:\n```pacai-ui-lang view=panel\nb Text \"B changed\"\n```"]},
+ {"nombre": "pantalla-entera-otra-vez", "tipo": "sesion", "turnos": ["```pacai-ui-lang view=panel\nroot Stack\n  a Text \"A\"\n```", "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"A2\"\n  c Text \"C\"\n```"]},
+ {"nombre": "dos-vistas", "tipo": "sesion", "turnos": ["```pacai-ui-lang view=uno\nroot Text \"1\"\n```\nand\n```pacai-ui-lang view=dos\nroot Text \"2\"\n```"]},
+ {"nombre": "view-debajo-de-la-valla", "tipo": "sesion", "turnos": ["```pacai-ui-lang\nview=suelta\nroot Text \"x\"\n```"]},
+ {"nombre": "sin-cerrar", "tipo": "sesion", "turnos": ["```pacai-ui-lang view=abierta\nroot Stack\n  a Text \"A\""]},
+ {"nombre": "estado-inicial-de-si", "tipo": "sesion", "turnos": ["```pacai-ui-lang view=trimestre\nroot Stack\n  periodo Select \"Quarter\" name=periodo options=[{\"value\":\"q1\",\"label\":\"Q1\"},{\"value\":\"q2\",\"label\":\"Q2\"}]\n  v1 Stack si={\"$\":\"periodo\",\"es\":\"q1\"}\n    m1 Metric \"Revenue\" value=\"1\"\n  v2 Stack si={\"$\":\"periodo\",\"es\":\"q2\"}\n    m2 Metric \"Revenue\" value=\"2\"\n```"]},
+ {"nombre": "bloque-de-codigo-no-es-pantalla", "tipo": "sesion", "turnos": ["Example:\n```python\nprint(1)\n```\n```pacai-ui-lang view=x\nroot Text \"x\"\n```"]}
+]

@@ -1,0 +1,4 @@
+[
+ {"nombre": "prompt-base", "tipo": "prompt", "catalogo": "base"},
+ {"nombre": "prompt-base-metric", "tipo": "prompt", "catalogo": "base+metric"}
+]

@@ -1,0 +1,12 @@
+{
+  "name": "pacai-ui",
+  "private": true,
+  "description": "PACAI UI Lang 1.0: el formato compacto con el que un modelo escribe pantallas, con su núcleo en TypeScript y un renderizador para React Native.",
+  "license": "Apache-2.0",
+  "workspaces": ["packages/*", "examples/*"],
+  "scripts": {
+    "build": "npm run build -w @pacai-ui/lang-core && npm run build -w @pacai-ui/react-native",
+    "test": "npm test -w @pacai-ui/lang-core && npm test -w @pacai-ui/react-native",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

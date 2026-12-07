@@ -1,0 +1,19 @@
+{
+  "Metric": {
+    "description": "Una cifra cualquiera ya escrita (dinero, porcentajes, conteos, fechas): value es el texto que se ve; detail, una nota corta.",
+    "positional": "label",
+    "props": {
+      "type": "object",
+      "properties": {
+        "label": {"type": "string"},
+        "value": {"type": "string"},
+        "detail": {"type": "string"}
+      },
+      "required": ["label", "value"],
+      "additionalProperties": false
+    },
+    "example": [
+      {"id": "abiertos", "component": "Metric", "props": {"label": "Tickets abiertos", "value": "128", "detail": "12 más que ayer"}}
+    ]
+  }
+}

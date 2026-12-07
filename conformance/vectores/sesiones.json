@@ -1,0 +1,587 @@
+{
+ "referencia": "AlfalfaCode 0.102.2 (71bded922d3f)",
+ "vectores": [
+  {
+   "nombre": "texto-y-pantalla",
+   "tipo": "sesion",
+   "turnos": [
+    "Here are your tickets:\n\n```pacai-ui-lang view=tickets\nroot Stack direction=vertical gap=medium\n  titulo Text \"Open tickets\" style=title\n  lista List items=[{\"id\":\"t1\",\"title\":\"Login fails\"}] @item_press={\"send\":\"abrir\"}\n```\n\nTell me if you want more."
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "texto",
+       "texto": "Here are your tickets:\n\n"
+      },
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "tickets",
+        "lang": true
+       },
+       "lineas": [
+        "root Stack direction=vertical gap=medium",
+        "  titulo Text \"Open tickets\" style=title",
+        "  lista List items=[{\"id\":\"t1\",\"title\":\"Login fails\"}] @item_press={\"send\":\"abrir\"}"
+       ],
+       "data": {
+        "view": "tickets",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "props": {
+           "direction": "vertical",
+           "gap": "medium"
+          },
+          "children": [
+           "titulo",
+           "lista"
+          ]
+         },
+         {
+          "id": "titulo",
+          "component": "Text",
+          "props": {
+           "text": "Open tickets",
+           "style": "title"
+          }
+         },
+         {
+          "id": "lista",
+          "component": "List",
+          "props": {
+           "items": [
+            {
+             "id": "t1",
+             "title": "Login fails"
+            }
+           ]
+          },
+          "events": {
+           "item_press": {
+            "send": "abrir"
+           }
+          }
+         }
+        ],
+        "alt": "Pantalla: Open tickets"
+       },
+       "errores": [],
+       "reparaciones": []
+      },
+      {
+       "tipo": "texto",
+       "texto": "\nTell me if you want more."
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "alta-y-cambio",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"A\"\n  b Text \"B\"\n```",
+    "Done:\n```pacai-ui-lang view=panel\nb Text \"B changed\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "panel",
+        "lang": true
+       },
+       "lineas": [
+        "root Stack",
+        "  a Text \"A\"",
+        "  b Text \"B\""
+       ],
+       "data": {
+        "view": "panel",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "a",
+           "b"
+          ]
+         },
+         {
+          "id": "a",
+          "component": "Text",
+          "props": {
+           "text": "A"
+          }
+         },
+         {
+          "id": "b",
+          "component": "Text",
+          "props": {
+           "text": "B"
+          }
+         }
+        ],
+        "alt": "Pantalla: A · B"
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ],
+     [
+      {
+       "tipo": "texto",
+       "texto": "Done:\n"
+      },
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "panel",
+        "lang": true
+       },
+       "lineas": [
+        "b Text \"B changed\""
+       ],
+       "data": {
+        "view": "panel",
+        "op": "patch",
+        "rev": 2,
+        "nodes": [
+         {
+          "id": "b",
+          "component": "Text",
+          "props": {
+           "text": "B changed"
+          }
+         }
+        ]
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "pantalla-entera-otra-vez",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"A\"\n```",
+    "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"A2\"\n  c Text \"C\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "panel",
+        "lang": true
+       },
+       "lineas": [
+        "root Stack",
+        "  a Text \"A\""
+       ],
+       "data": {
+        "view": "panel",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "a"
+          ]
+         },
+         {
+          "id": "a",
+          "component": "Text",
+          "props": {
+           "text": "A"
+          }
+         }
+        ],
+        "alt": "Pantalla: A"
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "panel",
+        "lang": true
+       },
+       "lineas": [
+        "root Stack",
+        "  a Text \"A2\"",
+        "  c Text \"C\""
+       ],
+       "data": {
+        "view": "panel",
+        "op": "replace",
+        "rev": 2,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "a",
+           "c"
+          ]
+         },
+         {
+          "id": "a",
+          "component": "Text",
+          "props": {
+           "text": "A2"
+          }
+         },
+         {
+          "id": "c",
+          "component": "Text",
+          "props": {
+           "text": "C"
+          }
+         }
+        ],
+        "alt": "Pantalla: A2 · C"
+       },
+       "errores": [],
+       "reparaciones": [
+        "panel se escribió entera desde root con sangría: sustituye a la anterior."
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "dos-vistas",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang view=uno\nroot Text \"1\"\n```\nand\n```pacai-ui-lang view=dos\nroot Text \"2\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "uno",
+        "lang": true
+       },
+       "lineas": [
+        "root Text \"1\""
+       ],
+       "data": {
+        "view": "uno",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Text",
+          "props": {
+           "text": "1"
+          }
+         }
+        ],
+        "alt": "Pantalla: 1"
+       },
+       "errores": [],
+       "reparaciones": []
+      },
+      {
+       "tipo": "texto",
+       "texto": "and\n"
+      },
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "dos",
+        "lang": true
+       },
+       "lineas": [
+        "root Text \"2\""
+       ],
+       "data": {
+        "view": "dos",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Text",
+          "props": {
+           "text": "2"
+          }
+         }
+        ],
+        "alt": "Pantalla: 2"
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "view-debajo-de-la-valla",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang\nview=suelta\nroot Text \"x\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "lang": true
+       },
+       "lineas": [
+        "view=suelta",
+        "root Text \"x\""
+       ],
+       "data": {
+        "view": "suelta",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Text",
+          "props": {
+           "text": "x"
+          }
+         }
+        ],
+        "alt": "Pantalla: x"
+       },
+       "errores": [],
+       "reparaciones": [
+        "view=suelta iba debajo de la valla."
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "sin-cerrar",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang view=abierta\nroot Stack\n  a Text \"A\""
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "abierta",
+        "lang": true
+       },
+       "lineas": [
+        "root Stack",
+        "  a Text \"A\""
+       ],
+       "data": {
+        "view": "abierta",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "a"
+          ]
+         },
+         {
+          "id": "a",
+          "component": "Text",
+          "props": {
+           "text": "A"
+          }
+         }
+        ],
+        "alt": "Pantalla: A"
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "estado-inicial-de-si",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang view=trimestre\nroot Stack\n  periodo Select \"Quarter\" name=periodo options=[{\"value\":\"q1\",\"label\":\"Q1\"},{\"value\":\"q2\",\"label\":\"Q2\"}]\n  v1 Stack si={\"$\":\"periodo\",\"es\":\"q1\"}\n    m1 Metric \"Revenue\" value=\"1\"\n  v2 Stack si={\"$\":\"periodo\",\"es\":\"q2\"}\n    m2 Metric \"Revenue\" value=\"2\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "trimestre",
+        "lang": true
+       },
+       "lineas": [
+        "root Stack",
+        "  periodo Select \"Quarter\" name=periodo options=[{\"value\":\"q1\",\"label\":\"Q1\"},{\"value\":\"q2\",\"label\":\"Q2\"}]",
+        "  v1 Stack si={\"$\":\"periodo\",\"es\":\"q1\"}",
+        "    m1 Metric \"Revenue\" value=\"1\"",
+        "  v2 Stack si={\"$\":\"periodo\",\"es\":\"q2\"}",
+        "    m2 Metric \"Revenue\" value=\"2\""
+       ],
+       "data": {
+        "view": "trimestre",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "periodo",
+           "v1",
+           "v2"
+          ]
+         },
+         {
+          "id": "periodo",
+          "component": "Select",
+          "props": {
+           "label": "Quarter",
+           "name": "periodo",
+           "options": [
+            {
+             "value": "q1",
+             "label": "Q1"
+            },
+            {
+             "value": "q2",
+             "label": "Q2"
+            }
+           ]
+          }
+         },
+         {
+          "id": "v1",
+          "component": "Stack",
+          "props": {
+           "si": {
+            "$": "periodo",
+            "es": "q1"
+           }
+          },
+          "children": [
+           "m1"
+          ]
+         },
+         {
+          "id": "m1",
+          "component": "Metric",
+          "props": {
+           "label": "Revenue",
+           "value": "1"
+          }
+         },
+         {
+          "id": "v2",
+          "component": "Stack",
+          "props": {
+           "si": {
+            "$": "periodo",
+            "es": "q2"
+           }
+          },
+          "children": [
+           "m2"
+          ]
+         },
+         {
+          "id": "m2",
+          "component": "Metric",
+          "props": {
+           "label": "Revenue",
+           "value": "2"
+          }
+         }
+        ],
+        "alt": "Pantalla: Quarter · Revenue · Revenue",
+        "state": {
+         "periodo": "q1"
+        }
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "bloque-de-codigo-no-es-pantalla",
+   "tipo": "sesion",
+   "turnos": [
+    "Example:\n```python\nprint(1)\n```\n```pacai-ui-lang view=x\nroot Text \"x\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "texto",
+       "texto": "Example:\n```python\nprint(1)\n```\n"
+      },
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "x",
+        "lang": true
+       },
+       "lineas": [
+        "root Text \"x\""
+       ],
+       "data": {
+        "view": "x",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Text",
+          "props": {
+           "text": "x"
+          }
+         }
+        ],
+        "alt": "Pantalla: x"
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ]
+    ]
+   }
+  }
+ ]
+}

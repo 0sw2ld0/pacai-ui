@@ -1,0 +1,10 @@
+[
+ {"nombre": "cambiar-un-texto", "tipo": "cambio", "base": "root Stack direction=vertical\n  titulo Text \"Tickets\" style=title\n  lista List items=[{\"id\":\"t1\",\"title\":\"Login fails\"}]", "texto": "titulo Text \"3 open tickets\" style=title"},
+ {"nombre": "anadir-un-hijo", "tipo": "cambio", "base": "root Stack direction=vertical\n  titulo Text \"Tickets\"", "texto": "root Stack direction=vertical > titulo,nuevo\nnuevo Button \"Create\" @press={\"send\":\"crear\"}"},
+ {"nombre": "borrar", "tipo": "cambio", "base": "root Stack\n  a Text \"A\"\n  b Stack\n    c Text \"C\"", "texto": "-b"},
+ {"nombre": "id-suelto-que-da-igual", "tipo": "cambio", "base": "root Stack\n  a Text \"A\"\n  b Text \"B\"", "texto": "root Stack > a\nb"},
+ {"nombre": "linea-identica", "tipo": "cambio", "base": "root Stack\n  a Text \"A\"", "texto": "a Text \"A\""},
+ {"nombre": "cambio-invalido-se-rechaza-entero", "tipo": "cambio", "base": "root Stack\n  a Text \"A\"", "texto": "a Text \"Bien\"\nb Banana"},
+ {"nombre": "borrar-root-no", "tipo": "cambio", "base": "root Stack\n  a Text \"A\"", "texto": "-root"},
+ {"nombre": "cambio-con-tabla", "tipo": "cambio", "base": "root Stack\n  t Table columns=[{\"key\":\"a\",\"label\":\"A\"}] rows=[{\"a\":\"1\"}]", "texto": "t Table columns=[{\"key\":\"a\",\"label\":\"A\"}] rows=[{\"a\":\"1\"},{\"a\":\"2\"}]"}
+]

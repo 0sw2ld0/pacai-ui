@@ -1,0 +1,10365 @@
+{
+ "referencia": "AlfalfaCode 0.102.2 (71bded922d3f)",
+ "vectores": [
+  {
+   "nombre": "minima",
+   "tipo": "alta",
+   "texto": "root Text \"Hola\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Text",
+      "props": {
+       "text": "Hola"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Text \"Hola\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Text",
+         "props": {
+          "text": "Hola"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Text",
+       "props": {
+        "text": "Hola"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root Te",
+      "xt \"Hol",
+      "a\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Text",
+         "props": {
+          "text": "Hol"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Text",
+         "props": {
+          "text": "Hola"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Text",
+       "props": {
+        "text": "Hola"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "sangria-basica",
+   "tipo": "alta",
+   "texto": "root Stack direction=vertical gap=medium\n  titulo Text \"Open tickets\" style=title\n  cifras Stack direction=grid gap=small\n    abiertos Metric \"Open\" value=\"128\" detail=\"12 more than yesterday\"\n    cerrados Metric \"Closed\" value=\"54\"\n  nota Text \"Updated 5 minutes ago\" style=caption",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical",
+       "gap": "medium"
+      },
+      "children": [
+       "titulo",
+       "cifras",
+       "nota"
+      ]
+     },
+     {
+      "id": "titulo",
+      "component": "Text",
+      "props": {
+       "text": "Open tickets",
+       "style": "title"
+      }
+     },
+     {
+      "id": "cifras",
+      "component": "Stack",
+      "props": {
+       "direction": "grid",
+       "gap": "small"
+      },
+      "children": [
+       "abiertos",
+       "cerrados"
+      ]
+     },
+     {
+      "id": "abiertos",
+      "component": "Metric",
+      "props": {
+       "label": "Open",
+       "value": "128",
+       "detail": "12 more than yesterday"
+      }
+     },
+     {
+      "id": "cerrados",
+      "component": "Metric",
+      "props": {
+       "label": "Closed",
+       "value": "54"
+      }
+     },
+     {
+      "id": "nota",
+      "component": "Text",
+      "props": {
+       "text": "Updated 5 minutes ago",
+       "style": "caption"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack direction=vertical gap=medium\n",
+      "  titulo Text \"Open tickets\" style=title\n",
+      "  cifras Stack direction=grid gap=small\n",
+      "    abiertos Metric \"Open\" value=\"128\" detail=\"12 more than yesterday\"\n",
+      "    cerrados Metric \"Closed\" value=\"54\"\n",
+      "  nota Text \"Updated 5 minutes ago\" style=caption\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "titulo"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Open tickets",
+          "style": "title"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "titulo",
+          "cifras"
+         ]
+        },
+        {
+         "id": "cifras",
+         "component": "Stack",
+         "props": {
+          "direction": "grid",
+          "gap": "small"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "cifras",
+         "component": "Stack",
+         "props": {
+          "direction": "grid",
+          "gap": "small"
+         },
+         "children": [
+          "abiertos"
+         ]
+        },
+        {
+         "id": "abiertos",
+         "component": "Metric",
+         "props": {
+          "label": "Open",
+          "value": "128",
+          "detail": "12 more than yesterday"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "cifras",
+         "component": "Stack",
+         "props": {
+          "direction": "grid",
+          "gap": "small"
+         },
+         "children": [
+          "abiertos",
+          "cerrados"
+         ]
+        },
+        {
+         "id": "cerrados",
+         "component": "Metric",
+         "props": {
+          "label": "Closed",
+          "value": "54"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "titulo",
+          "cifras",
+          "nota"
+         ]
+        },
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "Updated 5 minutes ago",
+          "style": "caption"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": [
+        "titulo",
+        "cifras",
+        "nota"
+       ]
+      },
+      {
+       "id": "titulo",
+       "component": "Text",
+       "props": {
+        "text": "Open tickets",
+        "style": "title"
+       }
+      },
+      {
+       "id": "cifras",
+       "component": "Stack",
+       "props": {
+        "direction": "grid",
+        "gap": "small"
+       },
+       "children": [
+        "abiertos",
+        "cerrados"
+       ]
+      },
+      {
+       "id": "abiertos",
+       "component": "Metric",
+       "props": {
+        "label": "Open",
+        "value": "128",
+        "detail": "12 more than yesterday"
+       }
+      },
+      {
+       "id": "cerrados",
+       "component": "Metric",
+       "props": {
+        "label": "Closed",
+        "value": "54"
+       }
+      },
+      {
+       "id": "nota",
+       "component": "Text",
+       "props": {
+        "text": "Updated 5 minutes ago",
+        "style": "caption"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack dir",
+      "ection=",
+      "vertica",
+      "l gap=m",
+      "edium\n ",
+      " titulo",
+      " Text \"",
+      "Open ti",
+      "ckets\" ",
+      "style=t",
+      "itle\n  ",
+      "cifras ",
+      "Stack d",
+      "irectio",
+      "n=grid ",
+      "gap=sma",
+      "ll\n    ",
+      "abierto",
+      "s Metri",
+      "c \"Open",
+      "\" value",
+      "=\"128\" ",
+      "detail=",
+      "\"12 mor",
+      "e than ",
+      "yesterd",
+      "ay\"\n   ",
+      " cerrad",
+      "os Metr",
+      "ic \"Clo",
+      "sed\" va",
+      "lue=\"54",
+      "\"\n  not",
+      "a Text ",
+      "\"Update",
+      "d 5 min",
+      "utes ag",
+      "o\" styl",
+      "e=capti",
+      "on"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "titulo"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Open ti"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Open tickets"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Open tickets",
+          "style": "title"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "titulo",
+          "cifras"
+         ]
+        },
+        {
+         "id": "cifras",
+         "component": "Stack",
+         "props": {
+          "direction": "grid"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "cifras",
+         "component": "Stack",
+         "props": {
+          "direction": "grid",
+          "gap": "small"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "cifras",
+         "component": "Stack",
+         "props": {
+          "direction": "grid",
+          "gap": "small"
+         },
+         "children": [
+          "abiertos"
+         ]
+        },
+        {
+         "id": "abiertos",
+         "component": "Metric",
+         "props": {
+          "label": "Open",
+          "value": "128"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "abiertos",
+         "component": "Metric",
+         "props": {
+          "label": "Open",
+          "value": "128",
+          "detail": "12 mor"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "abiertos",
+         "component": "Metric",
+         "props": {
+          "label": "Open",
+          "value": "128",
+          "detail": "12 more than"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "abiertos",
+         "component": "Metric",
+         "props": {
+          "label": "Open",
+          "value": "128",
+          "detail": "12 more than yesterd"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "abiertos",
+         "component": "Metric",
+         "props": {
+          "label": "Open",
+          "value": "128",
+          "detail": "12 more than yesterday"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "cifras",
+         "component": "Stack",
+         "props": {
+          "direction": "grid",
+          "gap": "small"
+         },
+         "children": [
+          "abiertos",
+          "cerrados"
+         ]
+        },
+        {
+         "id": "cerrados",
+         "component": "Metric",
+         "props": {
+          "label": "Closed",
+          "value": "54"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "titulo",
+          "cifras",
+          "nota"
+         ]
+        },
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "Update"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "Updated 5 min"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "Updated 5 minutes ag"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "Updated 5 minutes ago",
+          "style": "caption"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": [
+        "titulo",
+        "cifras",
+        "nota"
+       ]
+      },
+      {
+       "id": "titulo",
+       "component": "Text",
+       "props": {
+        "text": "Open tickets",
+        "style": "title"
+       }
+      },
+      {
+       "id": "cifras",
+       "component": "Stack",
+       "props": {
+        "direction": "grid",
+        "gap": "small"
+       },
+       "children": [
+        "abiertos",
+        "cerrados"
+       ]
+      },
+      {
+       "id": "abiertos",
+       "component": "Metric",
+       "props": {
+        "label": "Open",
+        "value": "128",
+        "detail": "12 more than yesterday"
+       }
+      },
+      {
+       "id": "cerrados",
+       "component": "Metric",
+       "props": {
+        "label": "Closed",
+        "value": "54"
+       }
+      },
+      {
+       "id": "nota",
+       "component": "Text",
+       "props": {
+        "text": "Updated 5 minutes ago",
+        "style": "caption"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "lista-de-hijos",
+   "tipo": "alta",
+   "texto": "root Card \"Palta Hass\" meta=\"hoy · fruta\" > nota,ver\nnota Text \"Sube un 3 % esta semana.\"\nver Button \"Ver historial\" variant=primary @press={\"send\":\"ver_historial\"}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Card",
+      "props": {
+       "title": "Palta Hass",
+       "meta": "hoy · fruta"
+      },
+      "children": [
+       "nota",
+       "ver"
+      ]
+     },
+     {
+      "id": "nota",
+      "component": "Text",
+      "props": {
+       "text": "Sube un 3 % esta semana."
+      }
+     },
+     {
+      "id": "ver",
+      "component": "Button",
+      "props": {
+       "label": "Ver historial",
+       "variant": "primary"
+      },
+      "events": {
+       "press": {
+        "send": "ver_historial"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Card \"Palta Hass\" meta=\"hoy · fruta\" > nota,ver\n",
+      "nota Text \"Sube un 3 % esta semana.\"\n",
+      "ver Button \"Ver historial\" variant=primary @press={\"send\":\"ver_historial\"}\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Card",
+         "props": {
+          "title": "Palta Hass",
+          "meta": "hoy · fruta"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Card",
+         "props": {
+          "title": "Palta Hass",
+          "meta": "hoy · fruta"
+         },
+         "children": [
+          "nota"
+         ]
+        },
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "Sube un 3 % esta semana."
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Card",
+         "props": {
+          "title": "Palta Hass",
+          "meta": "hoy · fruta"
+         },
+         "children": [
+          "nota",
+          "ver"
+         ]
+        },
+        {
+         "id": "ver",
+         "component": "Button",
+         "props": {
+          "label": "Ver historial",
+          "variant": "primary"
+         },
+         "events": {
+          "press": {
+           "send": "ver_historial"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Card",
+       "props": {
+        "title": "Palta Hass",
+        "meta": "hoy · fruta"
+       },
+       "children": [
+        "nota",
+        "ver"
+       ]
+      },
+      {
+       "id": "nota",
+       "component": "Text",
+       "props": {
+        "text": "Sube un 3 % esta semana."
+       }
+      },
+      {
+       "id": "ver",
+       "component": "Button",
+       "props": {
+        "label": "Ver historial",
+        "variant": "primary"
+       },
+       "events": {
+        "press": {
+         "send": "ver_historial"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root Ca",
+      "rd \"Pal",
+      "ta Hass",
+      "\" meta=",
+      "\"hoy · ",
+      "fruta\" ",
+      "> nota,",
+      "ver\nnot",
+      "a Text ",
+      "\"Sube u",
+      "n 3 % e",
+      "sta sem",
+      "ana.\"\nv",
+      "er Butt",
+      "on \"Ver",
+      " histor",
+      "ial\" va",
+      "riant=p",
+      "rimary ",
+      "@press=",
+      "{\"send\"",
+      ":\"ver_h",
+      "istoria",
+      "l\"}"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Card",
+         "props": {
+          "title": "Pal"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Card",
+         "props": {
+          "title": "Palta Hass"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Card",
+         "props": {
+          "title": "Palta Hass",
+          "meta": "hoy ·"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Card",
+         "props": {
+          "title": "Palta Hass",
+          "meta": "hoy · fruta"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Card",
+         "props": {
+          "title": "Palta Hass",
+          "meta": "hoy · fruta"
+         },
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Card",
+         "props": {
+          "title": "Palta Hass",
+          "meta": "hoy · fruta"
+         },
+         "children": [
+          "nota"
+         ]
+        },
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "Sube u"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "Sube un 3 % e"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "Sube un 3 % esta sem"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "Sube un 3 % esta semana."
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Card",
+         "props": {
+          "title": "Palta Hass",
+          "meta": "hoy · fruta"
+         },
+         "children": [
+          "nota",
+          "ver"
+         ]
+        },
+        {
+         "id": "ver",
+         "component": "Button",
+         "props": {
+          "label": "Ver"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "ver",
+         "component": "Button",
+         "props": {
+          "label": "Ver histor"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "ver",
+         "component": "Button",
+         "props": {
+          "label": "Ver historial",
+          "variant": "primary"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "ver",
+         "component": "Button",
+         "props": {
+          "label": "Ver historial",
+          "variant": "primary"
+         },
+         "events": {
+          "press": {
+           "send": "ver_h"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "ver",
+         "component": "Button",
+         "props": {
+          "label": "Ver historial",
+          "variant": "primary"
+         },
+         "events": {
+          "press": {
+           "send": "ver_historia"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "ver",
+         "component": "Button",
+         "props": {
+          "label": "Ver historial",
+          "variant": "primary"
+         },
+         "events": {
+          "press": {
+           "send": "ver_historial"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Card",
+       "props": {
+        "title": "Palta Hass",
+        "meta": "hoy · fruta"
+       },
+       "children": [
+        "nota",
+        "ver"
+       ]
+      },
+      {
+       "id": "nota",
+       "component": "Text",
+       "props": {
+        "text": "Sube un 3 % esta semana."
+       }
+      },
+      {
+       "id": "ver",
+       "component": "Button",
+       "props": {
+        "label": "Ver historial",
+        "variant": "primary"
+       },
+       "events": {
+        "press": {
+         "send": "ver_historial"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "sangria-y-lista-juntas",
+   "tipo": "alta",
+   "texto": "root Stack > b,a\n  a Text \"A\"\n  b Text \"B\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "b",
+       "a"
+      ]
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "B"
+      }
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack > b,a\n",
+      "  a Text \"A\"\n",
+      "  b Text \"B\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "b",
+          "a"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "b",
+        "a"
+       ]
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "B"
+       }
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > b",
+      ",a\n  a ",
+      "Text \"A",
+      "\"\n  b T",
+      "ext \"B\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "b",
+          "a"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "b",
+        "a"
+       ]
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "B"
+       }
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "tabla-con-filtro-y-busqueda",
+   "tipo": "alta",
+   "texto": "root Stack direction=vertical gap=medium\n  prio Select \"Priority\" name=prio options=[{\"value\":\"\",\"label\":\"All\"},{\"value\":\"high\",\"label\":\"High\"},{\"value\":\"low\",\"label\":\"Low\"}]\n  q Input \"Search\" name=q placeholder=\"Title\"\n  tickets Table columns=[{\"key\":\"id\",\"label\":\"Id\"},{\"key\":\"title\",\"label\":\"Title\"},{\"key\":\"priority\",\"label\":\"Priority\"}] rows=[{\"id\":\"T-1\",\"title\":\"Login fails\",\"priority\":\"high\"},{\"id\":\"T-2\",\"title\":\"Slow search\",\"priority\":\"low\"}] filter={\"$\":\"prio\",\"key\":\"priority\"} search=$q @row_press={\"send\":\"abrir_ticket\"}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical",
+       "gap": "medium"
+      },
+      "children": [
+       "prio",
+       "q",
+       "tickets"
+      ]
+     },
+     {
+      "id": "prio",
+      "component": "Select",
+      "props": {
+       "label": "Priority",
+       "name": "prio",
+       "options": [
+        {
+         "value": "",
+         "label": "All"
+        },
+        {
+         "value": "high",
+         "label": "High"
+        },
+        {
+         "value": "low",
+         "label": "Low"
+        }
+       ]
+      }
+     },
+     {
+      "id": "q",
+      "component": "Input",
+      "props": {
+       "label": "Search",
+       "name": "q",
+       "placeholder": "Title"
+      }
+     },
+     {
+      "id": "tickets",
+      "component": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "id",
+         "label": "Id"
+        },
+        {
+         "key": "title",
+         "label": "Title"
+        },
+        {
+         "key": "priority",
+         "label": "Priority"
+        }
+       ],
+       "rows": [
+        {
+         "id": "T-1",
+         "title": "Login fails",
+         "priority": "high"
+        },
+        {
+         "id": "T-2",
+         "title": "Slow search",
+         "priority": "low"
+        }
+       ],
+       "filter": {
+        "$": "prio",
+        "key": "priority"
+       },
+       "search": {
+        "$": "q"
+       }
+      },
+      "events": {
+       "row_press": {
+        "send": "abrir_ticket"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack direction=vertical gap=medium\n",
+      "  prio Select \"Priority\" name=prio options=[{\"value\":\"\",\"label\":\"All\"},{\"value\":\"high\",\"label\":\"High\"},{\"value\":\"low\",\"label\":\"Low\"}]\n",
+      "  q Input \"Search\" name=q placeholder=\"Title\"\n",
+      "  tickets Table columns=[{\"key\":\"id\",\"label\":\"Id\"},{\"key\":\"title\",\"label\":\"Title\"},{\"key\":\"priority\",\"label\":\"Priority\"}] rows=[{\"id\":\"T-1\",\"title\":\"Login fails\",\"priority\":\"high\"},{\"id\":\"T-2\",\"title\":\"Slow search\",\"priority\":\"low\"}] filter={\"$\":\"prio\",\"key\":\"priority\"} search=$q @row_press={\"send\":\"abrir_ticket\"}\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "prio"
+         ]
+        },
+        {
+         "id": "prio",
+         "component": "Select",
+         "props": {
+          "label": "Priority",
+          "name": "prio",
+          "options": [
+           {
+            "value": "",
+            "label": "All"
+           },
+           {
+            "value": "high",
+            "label": "High"
+           },
+           {
+            "value": "low",
+            "label": "Low"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "prio",
+          "q"
+         ]
+        },
+        {
+         "id": "q",
+         "component": "Input",
+         "props": {
+          "label": "Search",
+          "name": "q",
+          "placeholder": "Title"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "prio",
+          "q",
+          "tickets"
+         ]
+        },
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T-1",
+            "title": "Login fails",
+            "priority": "high"
+           },
+           {
+            "id": "T-2",
+            "title": "Slow search",
+            "priority": "low"
+           }
+          ],
+          "filter": {
+           "$": "prio",
+           "key": "priority"
+          },
+          "search": {
+           "$": "q"
+          }
+         },
+         "events": {
+          "row_press": {
+           "send": "abrir_ticket"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": [
+        "prio",
+        "q",
+        "tickets"
+       ]
+      },
+      {
+       "id": "prio",
+       "component": "Select",
+       "props": {
+        "label": "Priority",
+        "name": "prio",
+        "options": [
+         {
+          "value": "",
+          "label": "All"
+         },
+         {
+          "value": "high",
+          "label": "High"
+         },
+         {
+          "value": "low",
+          "label": "Low"
+         }
+        ]
+       }
+      },
+      {
+       "id": "q",
+       "component": "Input",
+       "props": {
+        "label": "Search",
+        "name": "q",
+        "placeholder": "Title"
+       }
+      },
+      {
+       "id": "tickets",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id",
+          "label": "Id"
+         },
+         {
+          "key": "title",
+          "label": "Title"
+         },
+         {
+          "key": "priority",
+          "label": "Priority"
+         }
+        ],
+        "rows": [
+         {
+          "id": "T-1",
+          "title": "Login fails",
+          "priority": "high"
+         },
+         {
+          "id": "T-2",
+          "title": "Slow search",
+          "priority": "low"
+         }
+        ],
+        "filter": {
+         "$": "prio",
+         "key": "priority"
+        },
+        "search": {
+         "$": "q"
+        }
+       },
+       "events": {
+        "row_press": {
+         "send": "abrir_ticket"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack dir",
+      "ection=",
+      "vertica",
+      "l gap=m",
+      "edium\n ",
+      " prio S",
+      "elect \"",
+      "Priorit",
+      "y\" name",
+      "=prio o",
+      "ptions=",
+      "[{\"valu",
+      "e\":\"\",\"",
+      "label\":",
+      "\"All\"},",
+      "{\"value",
+      "\":\"high",
+      "\",\"labe",
+      "l\":\"Hig",
+      "h\"},{\"v",
+      "alue\":\"",
+      "low\",\"l",
+      "abel\":\"",
+      "Low\"}]\n",
+      "  q Inp",
+      "ut \"Sea",
+      "rch\" na",
+      "me=q pl",
+      "acehold",
+      "er=\"Tit",
+      "le\"\n  t",
+      "ickets ",
+      "Table c",
+      "olumns=",
+      "[{\"key\"",
+      ":\"id\",\"",
+      "label\":",
+      "\"Id\"},{",
+      "\"key\":\"",
+      "title\",",
+      "\"label\"",
+      ":\"Title",
+      "\"},{\"ke",
+      "y\":\"pri",
+      "ority\",",
+      "\"label\"",
+      ":\"Prior",
+      "ity\"}] ",
+      "rows=[{",
+      "\"id\":\"T",
+      "-1\",\"ti",
+      "tle\":\"L",
+      "ogin fa",
+      "ils\",\"p",
+      "riority",
+      "\":\"high",
+      "\"},{\"id",
+      "\":\"T-2\"",
+      ",\"title",
+      "\":\"Slow",
+      " search",
+      "\",\"prio",
+      "rity\":\"",
+      "low\"}] ",
+      "filter=",
+      "{\"$\":\"p",
+      "rio\",\"k",
+      "ey\":\"pr",
+      "iority\"",
+      "} searc",
+      "h=$q @r",
+      "ow_pres",
+      "s={\"sen",
+      "d\":\"abr",
+      "ir_tick",
+      "et\"}"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "prio"
+         ]
+        },
+        {
+         "id": "prio",
+         "component": "Select",
+         "props": {
+          "label": "Priority",
+          "name": "prio",
+          "options": [
+           {
+            "value": "",
+            "label": "All"
+           },
+           {
+            "value": "high"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "prio",
+         "component": "Select",
+         "props": {
+          "label": "Priority",
+          "name": "prio",
+          "options": [
+           {
+            "value": "",
+            "label": "All"
+           },
+           {
+            "value": "high",
+            "label": "Hig"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "prio",
+         "component": "Select",
+         "props": {
+          "label": "Priority",
+          "name": "prio",
+          "options": [
+           {
+            "value": "",
+            "label": "All"
+           },
+           {
+            "value": "high",
+            "label": "High"
+           },
+           {
+            "value": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "prio",
+         "component": "Select",
+         "props": {
+          "label": "Priority",
+          "name": "prio",
+          "options": [
+           {
+            "value": "",
+            "label": "All"
+           },
+           {
+            "value": "high",
+            "label": "High"
+           },
+           {
+            "value": "low",
+            "label": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "prio",
+         "component": "Select",
+         "props": {
+          "label": "Priority",
+          "name": "prio",
+          "options": [
+           {
+            "value": "",
+            "label": "All"
+           },
+           {
+            "value": "high",
+            "label": "High"
+           },
+           {
+            "value": "low",
+            "label": "Low"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "prio",
+          "q"
+         ]
+        },
+        {
+         "id": "q",
+         "component": "Input",
+         "props": {
+          "label": "Search",
+          "name": "q",
+          "placeholder": "Tit"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "q",
+         "component": "Input",
+         "props": {
+          "label": "Search",
+          "name": "q",
+          "placeholder": "Title"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "prio",
+          "q",
+          "tickets"
+         ]
+        },
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {}
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T-1",
+            "title": "L"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T-1",
+            "title": "Login fa"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T-1",
+            "title": "Login fails",
+            "priority": "high"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T-1",
+            "title": "Login fails",
+            "priority": "high"
+           },
+           {
+            "id": "T-2"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T-1",
+            "title": "Login fails",
+            "priority": "high"
+           },
+           {
+            "id": "T-2",
+            "title": "Slow"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T-1",
+            "title": "Login fails",
+            "priority": "high"
+           },
+           {
+            "id": "T-2",
+            "title": "Slow search"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T-1",
+            "title": "Login fails",
+            "priority": "high"
+           },
+           {
+            "id": "T-2",
+            "title": "Slow search",
+            "priority": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T-1",
+            "title": "Login fails",
+            "priority": "high"
+           },
+           {
+            "id": "T-2",
+            "title": "Slow search",
+            "priority": "low"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T-1",
+            "title": "Login fails",
+            "priority": "high"
+           },
+           {
+            "id": "T-2",
+            "title": "Slow search",
+            "priority": "low"
+           }
+          ],
+          "filter": {
+           "$": "prio",
+           "key": "priority"
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T-1",
+            "title": "Login fails",
+            "priority": "high"
+           },
+           {
+            "id": "T-2",
+            "title": "Slow search",
+            "priority": "low"
+           }
+          ],
+          "filter": {
+           "$": "prio",
+           "key": "priority"
+          },
+          "search": {
+           "$": "q"
+          }
+         },
+         "events": {
+          "row_press": {
+           "send": "abr"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T-1",
+            "title": "Login fails",
+            "priority": "high"
+           },
+           {
+            "id": "T-2",
+            "title": "Slow search",
+            "priority": "low"
+           }
+          ],
+          "filter": {
+           "$": "prio",
+           "key": "priority"
+          },
+          "search": {
+           "$": "q"
+          }
+         },
+         "events": {
+          "row_press": {
+           "send": "abrir_tick"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "tickets",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           },
+           {
+            "key": "title",
+            "label": "Title"
+           },
+           {
+            "key": "priority",
+            "label": "Priority"
+           }
+          ],
+          "rows": [
+           {
+            "id": "T-1",
+            "title": "Login fails",
+            "priority": "high"
+           },
+           {
+            "id": "T-2",
+            "title": "Slow search",
+            "priority": "low"
+           }
+          ],
+          "filter": {
+           "$": "prio",
+           "key": "priority"
+          },
+          "search": {
+           "$": "q"
+          }
+         },
+         "events": {
+          "row_press": {
+           "send": "abrir_ticket"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": [
+        "prio",
+        "q",
+        "tickets"
+       ]
+      },
+      {
+       "id": "prio",
+       "component": "Select",
+       "props": {
+        "label": "Priority",
+        "name": "prio",
+        "options": [
+         {
+          "value": "",
+          "label": "All"
+         },
+         {
+          "value": "high",
+          "label": "High"
+         },
+         {
+          "value": "low",
+          "label": "Low"
+         }
+        ]
+       }
+      },
+      {
+       "id": "q",
+       "component": "Input",
+       "props": {
+        "label": "Search",
+        "name": "q",
+        "placeholder": "Title"
+       }
+      },
+      {
+       "id": "tickets",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id",
+          "label": "Id"
+         },
+         {
+          "key": "title",
+          "label": "Title"
+         },
+         {
+          "key": "priority",
+          "label": "Priority"
+         }
+        ],
+        "rows": [
+         {
+          "id": "T-1",
+          "title": "Login fails",
+          "priority": "high"
+         },
+         {
+          "id": "T-2",
+          "title": "Slow search",
+          "priority": "low"
+         }
+        ],
+        "filter": {
+         "$": "prio",
+         "key": "priority"
+        },
+        "search": {
+         "$": "q"
+        }
+       },
+       "events": {
+        "row_press": {
+         "send": "abrir_ticket"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "lista-con-busqueda",
+   "tipo": "alta",
+   "texto": "root Stack\n  q Input \"Find\" name=q\n  tareas List items=[{\"id\":\"t1\",\"title\":\"Buy avocado\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Call Ana\"}] search=$q @item_press={\"send\":\"ver_tarea\"}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "q",
+       "tareas"
+      ]
+     },
+     {
+      "id": "q",
+      "component": "Input",
+      "props": {
+       "label": "Find",
+       "name": "q"
+      }
+     },
+     {
+      "id": "tareas",
+      "component": "List",
+      "props": {
+       "items": [
+        {
+         "id": "t1",
+         "title": "Buy avocado",
+         "subtitle": "today"
+        },
+        {
+         "id": "t2",
+         "title": "Call Ana"
+        }
+       ],
+       "search": {
+        "$": "q"
+       }
+      },
+      "events": {
+       "item_press": {
+        "send": "ver_tarea"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  q Input \"Find\" name=q\n",
+      "  tareas List items=[{\"id\":\"t1\",\"title\":\"Buy avocado\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Call Ana\"}] search=$q @item_press={\"send\":\"ver_tarea\"}\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "q"
+         ]
+        },
+        {
+         "id": "q",
+         "component": "Input",
+         "props": {
+          "label": "Find",
+          "name": "q"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "q",
+          "tareas"
+         ]
+        },
+        {
+         "id": "tareas",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "t1",
+            "title": "Buy avocado",
+            "subtitle": "today"
+           },
+           {
+            "id": "t2",
+            "title": "Call Ana"
+           }
+          ],
+          "search": {
+           "$": "q"
+          }
+         },
+         "events": {
+          "item_press": {
+           "send": "ver_tarea"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "q",
+        "tareas"
+       ]
+      },
+      {
+       "id": "q",
+       "component": "Input",
+       "props": {
+        "label": "Find",
+        "name": "q"
+       }
+      },
+      {
+       "id": "tareas",
+       "component": "List",
+       "props": {
+        "items": [
+         {
+          "id": "t1",
+          "title": "Buy avocado",
+          "subtitle": "today"
+         },
+         {
+          "id": "t2",
+          "title": "Call Ana"
+         }
+        ],
+        "search": {
+         "$": "q"
+        }
+       },
+       "events": {
+        "item_press": {
+         "send": "ver_tarea"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  q",
+      " Input ",
+      "\"Find\" ",
+      "name=q\n",
+      "  tarea",
+      "s List ",
+      "items=[",
+      "{\"id\":\"",
+      "t1\",\"ti",
+      "tle\":\"B",
+      "uy avoc",
+      "ado\",\"s",
+      "ubtitle",
+      "\":\"toda",
+      "y\"},{\"i",
+      "d\":\"t2\"",
+      ",\"title",
+      "\":\"Call",
+      " Ana\"}]",
+      " search",
+      "=$q @it",
+      "em_pres",
+      "s={\"sen",
+      "d\":\"ver",
+      "_tarea\"",
+      "}"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "q"
+         ]
+        },
+        {
+         "id": "q",
+         "component": "Input",
+         "props": {
+          "label": "Find",
+          "name": "q"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "q",
+          "tareas"
+         ]
+        },
+        {
+         "id": "tareas",
+         "component": "List",
+         "props": {
+          "items": []
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "tareas",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "t1",
+            "title": "B"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "tareas",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "t1",
+            "title": "Buy avoc"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "tareas",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "t1",
+            "title": "Buy avocado",
+            "subtitle": "toda"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "tareas",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "t1",
+            "title": "Buy avocado",
+            "subtitle": "today"
+           },
+           {
+            "id": "t2",
+            "title": "Call"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "tareas",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "t1",
+            "title": "Buy avocado",
+            "subtitle": "today"
+           },
+           {
+            "id": "t2",
+            "title": "Call Ana"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "tareas",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "t1",
+            "title": "Buy avocado",
+            "subtitle": "today"
+           },
+           {
+            "id": "t2",
+            "title": "Call Ana"
+           }
+          ],
+          "search": {
+           "$": "q"
+          }
+         },
+         "events": {
+          "item_press": {
+           "send": "ver"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "tareas",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "t1",
+            "title": "Buy avocado",
+            "subtitle": "today"
+           },
+           {
+            "id": "t2",
+            "title": "Call Ana"
+           }
+          ],
+          "search": {
+           "$": "q"
+          }
+         },
+         "events": {
+          "item_press": {
+           "send": "ver_tarea"
+          }
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "q",
+        "tareas"
+       ]
+      },
+      {
+       "id": "q",
+       "component": "Input",
+       "props": {
+        "label": "Find",
+        "name": "q"
+       }
+      },
+      {
+       "id": "tareas",
+       "component": "List",
+       "props": {
+        "items": [
+         {
+          "id": "t1",
+          "title": "Buy avocado",
+          "subtitle": "today"
+         },
+         {
+          "id": "t2",
+          "title": "Call Ana"
+         }
+        ],
+        "search": {
+         "$": "q"
+        }
+       },
+       "events": {
+        "item_press": {
+         "send": "ver_tarea"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "vistas-con-si",
+   "tipo": "alta",
+   "texto": "root Stack direction=vertical gap=medium\n  periodo Select \"Quarter\" name=periodo options=[{\"value\":\"q1\",\"label\":\"Q1\"},{\"value\":\"q2\",\"label\":\"Q2\"}]\n  vista_q1 Stack si={\"$\":\"periodo\",\"es\":\"q1\"}\n    ventas_q1 Metric \"Revenue · Q1\" value=\"$1.2M\"\n  vista_q2 Stack si={\"$\":\"periodo\",\"es\":\"q2\"}\n    ventas_q2 Metric \"Revenue · Q2\" value=\"$1.4M\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical",
+       "gap": "medium"
+      },
+      "children": [
+       "periodo",
+       "vista_q1",
+       "vista_q2"
+      ]
+     },
+     {
+      "id": "periodo",
+      "component": "Select",
+      "props": {
+       "label": "Quarter",
+       "name": "periodo",
+       "options": [
+        {
+         "value": "q1",
+         "label": "Q1"
+        },
+        {
+         "value": "q2",
+         "label": "Q2"
+        }
+       ]
+      }
+     },
+     {
+      "id": "vista_q1",
+      "component": "Stack",
+      "props": {
+       "si": {
+        "$": "periodo",
+        "es": "q1"
+       }
+      },
+      "children": [
+       "ventas_q1"
+      ]
+     },
+     {
+      "id": "ventas_q1",
+      "component": "Metric",
+      "props": {
+       "label": "Revenue · Q1",
+       "value": "$1.2M"
+      }
+     },
+     {
+      "id": "vista_q2",
+      "component": "Stack",
+      "props": {
+       "si": {
+        "$": "periodo",
+        "es": "q2"
+       }
+      },
+      "children": [
+       "ventas_q2"
+      ]
+     },
+     {
+      "id": "ventas_q2",
+      "component": "Metric",
+      "props": {
+       "label": "Revenue · Q2",
+       "value": "$1.4M"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack direction=vertical gap=medium\n",
+      "  periodo Select \"Quarter\" name=periodo options=[{\"value\":\"q1\",\"label\":\"Q1\"},{\"value\":\"q2\",\"label\":\"Q2\"}]\n",
+      "  vista_q1 Stack si={\"$\":\"periodo\",\"es\":\"q1\"}\n",
+      "    ventas_q1 Metric \"Revenue · Q1\" value=\"$1.2M\"\n",
+      "  vista_q2 Stack si={\"$\":\"periodo\",\"es\":\"q2\"}\n",
+      "    ventas_q2 Metric \"Revenue · Q2\" value=\"$1.4M\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "periodo"
+         ]
+        },
+        {
+         "id": "periodo",
+         "component": "Select",
+         "props": {
+          "label": "Quarter",
+          "name": "periodo",
+          "options": [
+           {
+            "value": "q1",
+            "label": "Q1"
+           },
+           {
+            "value": "q2",
+            "label": "Q2"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "periodo",
+          "vista_q1"
+         ]
+        },
+        {
+         "id": "vista_q1",
+         "component": "Stack",
+         "props": {
+          "si": {
+           "$": "periodo",
+           "es": "q1"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "vista_q1",
+         "component": "Stack",
+         "props": {
+          "si": {
+           "$": "periodo",
+           "es": "q1"
+          }
+         },
+         "children": [
+          "ventas_q1"
+         ]
+        },
+        {
+         "id": "ventas_q1",
+         "component": "Metric",
+         "props": {
+          "label": "Revenue · Q1",
+          "value": "$1.2M"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "periodo",
+          "vista_q1",
+          "vista_q2"
+         ]
+        },
+        {
+         "id": "vista_q2",
+         "component": "Stack",
+         "props": {
+          "si": {
+           "$": "periodo",
+           "es": "q2"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "vista_q2",
+         "component": "Stack",
+         "props": {
+          "si": {
+           "$": "periodo",
+           "es": "q2"
+          }
+         },
+         "children": [
+          "ventas_q2"
+         ]
+        },
+        {
+         "id": "ventas_q2",
+         "component": "Metric",
+         "props": {
+          "label": "Revenue · Q2",
+          "value": "$1.4M"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": [
+        "periodo",
+        "vista_q1",
+        "vista_q2"
+       ]
+      },
+      {
+       "id": "periodo",
+       "component": "Select",
+       "props": {
+        "label": "Quarter",
+        "name": "periodo",
+        "options": [
+         {
+          "value": "q1",
+          "label": "Q1"
+         },
+         {
+          "value": "q2",
+          "label": "Q2"
+         }
+        ]
+       }
+      },
+      {
+       "id": "vista_q1",
+       "component": "Stack",
+       "props": {
+        "si": {
+         "$": "periodo",
+         "es": "q1"
+        }
+       },
+       "children": [
+        "ventas_q1"
+       ]
+      },
+      {
+       "id": "ventas_q1",
+       "component": "Metric",
+       "props": {
+        "label": "Revenue · Q1",
+        "value": "$1.2M"
+       }
+      },
+      {
+       "id": "vista_q2",
+       "component": "Stack",
+       "props": {
+        "si": {
+         "$": "periodo",
+         "es": "q2"
+        }
+       },
+       "children": [
+        "ventas_q2"
+       ]
+      },
+      {
+       "id": "ventas_q2",
+       "component": "Metric",
+       "props": {
+        "label": "Revenue · Q2",
+        "value": "$1.4M"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack dir",
+      "ection=",
+      "vertica",
+      "l gap=m",
+      "edium\n ",
+      " period",
+      "o Selec",
+      "t \"Quar",
+      "ter\" na",
+      "me=peri",
+      "odo opt",
+      "ions=[{",
+      "\"value\"",
+      ":\"q1\",\"",
+      "label\":",
+      "\"Q1\"},{",
+      "\"value\"",
+      ":\"q2\",\"",
+      "label\":",
+      "\"Q2\"}]\n",
+      "  vista",
+      "_q1 Sta",
+      "ck si={",
+      "\"$\":\"pe",
+      "riodo\",",
+      "\"es\":\"q",
+      "1\"}\n   ",
+      " ventas",
+      "_q1 Met",
+      "ric \"Re",
+      "venue ·",
+      " Q1\" va",
+      "lue=\"$1",
+      ".2M\"\n  ",
+      "vista_q",
+      "2 Stack",
+      " si={\"$",
+      "\":\"peri",
+      "odo\",\"e",
+      "s\":\"q2\"",
+      "}\n    v",
+      "entas_q",
+      "2 Metri",
+      "c \"Reve",
+      "nue · Q",
+      "2\" valu",
+      "e=\"$1.4",
+      "M\""
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "periodo"
+         ]
+        },
+        {
+         "id": "periodo",
+         "component": "Select",
+         "props": {
+          "label": "Quarter",
+          "name": "periodo",
+          "options": [
+           {
+            "value": "q1",
+            "label": "Q1"
+           },
+           {
+            "value": "q2",
+            "label": "Q2"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "periodo",
+          "vista_q1"
+         ]
+        },
+        {
+         "id": "vista_q1",
+         "component": "Stack",
+         "props": {
+          "si": {
+           "$": "periodo",
+           "es": "q"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "vista_q1",
+         "component": "Stack",
+         "props": {
+          "si": {
+           "$": "periodo",
+           "es": "q1"
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "vista_q1",
+         "component": "Stack",
+         "props": {
+          "si": {
+           "$": "periodo",
+           "es": "q1"
+          }
+         },
+         "children": [
+          "ventas_q1"
+         ]
+        },
+        {
+         "id": "ventas_q1",
+         "component": "Metric",
+         "props": {
+          "label": "Revenue · Q1",
+          "value": "$1"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "ventas_q1",
+         "component": "Metric",
+         "props": {
+          "label": "Revenue · Q1",
+          "value": "$1.2M"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical",
+          "gap": "medium"
+         },
+         "children": [
+          "periodo",
+          "vista_q1",
+          "vista_q2"
+         ]
+        },
+        {
+         "id": "vista_q2",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "vista_q2",
+         "component": "Stack",
+         "props": {
+          "si": {
+           "$": "periodo",
+           "es": "q2"
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "vista_q2",
+         "component": "Stack",
+         "props": {
+          "si": {
+           "$": "periodo",
+           "es": "q2"
+          }
+         },
+         "children": [
+          "ventas_q2"
+         ]
+        },
+        {
+         "id": "ventas_q2",
+         "component": "Metric",
+         "props": {
+          "label": "Revenue · Q2",
+          "value": "$1.4"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "ventas_q2",
+         "component": "Metric",
+         "props": {
+          "label": "Revenue · Q2",
+          "value": "$1.4M"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical",
+        "gap": "medium"
+       },
+       "children": [
+        "periodo",
+        "vista_q1",
+        "vista_q2"
+       ]
+      },
+      {
+       "id": "periodo",
+       "component": "Select",
+       "props": {
+        "label": "Quarter",
+        "name": "periodo",
+        "options": [
+         {
+          "value": "q1",
+          "label": "Q1"
+         },
+         {
+          "value": "q2",
+          "label": "Q2"
+         }
+        ]
+       }
+      },
+      {
+       "id": "vista_q1",
+       "component": "Stack",
+       "props": {
+        "si": {
+         "$": "periodo",
+         "es": "q1"
+        }
+       },
+       "children": [
+        "ventas_q1"
+       ]
+      },
+      {
+       "id": "ventas_q1",
+       "component": "Metric",
+       "props": {
+        "label": "Revenue · Q1",
+        "value": "$1.2M"
+       }
+      },
+      {
+       "id": "vista_q2",
+       "component": "Stack",
+       "props": {
+        "si": {
+         "$": "periodo",
+         "es": "q2"
+        }
+       },
+       "children": [
+        "ventas_q2"
+       ]
+      },
+      {
+       "id": "ventas_q2",
+       "component": "Metric",
+       "props": {
+        "label": "Revenue · Q2",
+        "value": "$1.4M"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "formulario",
+   "tipo": "alta",
+   "texto": "root Stack\n  contacto Form \"Send\" @submit={\"send\":\"enviar\",\"with\":[\"email\",\"mensaje\"]}\n    f_email Input \"Email\" name=email kind=email required=true\n    f_mensaje Input \"Message\" name=mensaje kind=multiline\n    f_cantidad Input \"Quantity\" name=cantidad kind=number placeholder=\"e.g. 20\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "contacto"
+      ]
+     },
+     {
+      "id": "contacto",
+      "component": "Form",
+      "props": {
+       "submit_label": "Send"
+      },
+      "events": {
+       "submit": {
+        "send": "enviar",
+        "with": [
+         "email",
+         "mensaje"
+        ]
+       }
+      },
+      "children": [
+       "f_email",
+       "f_mensaje",
+       "f_cantidad"
+      ]
+     },
+     {
+      "id": "f_email",
+      "component": "Input",
+      "props": {
+       "label": "Email",
+       "name": "email",
+       "kind": "email",
+       "required": true
+      }
+     },
+     {
+      "id": "f_mensaje",
+      "component": "Input",
+      "props": {
+       "label": "Message",
+       "name": "mensaje",
+       "kind": "multiline"
+      }
+     },
+     {
+      "id": "f_cantidad",
+      "component": "Input",
+      "props": {
+       "label": "Quantity",
+       "name": "cantidad",
+       "kind": "number",
+       "placeholder": "e.g. 20"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  contacto Form \"Send\" @submit={\"send\":\"enviar\",\"with\":[\"email\",\"mensaje\"]}\n",
+      "    f_email Input \"Email\" name=email kind=email required=true\n",
+      "    f_mensaje Input \"Message\" name=mensaje kind=multiline\n",
+      "    f_cantidad Input \"Quantity\" name=cantidad kind=number placeholder=\"e.g. 20\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "contacto"
+         ]
+        },
+        {
+         "id": "contacto",
+         "component": "Form",
+         "props": {
+          "submit_label": "Send"
+         },
+         "events": {
+          "submit": {
+           "send": "enviar",
+           "with": [
+            "email",
+            "mensaje"
+           ]
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "contacto",
+         "component": "Form",
+         "props": {
+          "submit_label": "Send"
+         },
+         "events": {
+          "submit": {
+           "send": "enviar",
+           "with": [
+            "email",
+            "mensaje"
+           ]
+          }
+         },
+         "children": [
+          "f_email"
+         ]
+        },
+        {
+         "id": "f_email",
+         "component": "Input",
+         "props": {
+          "label": "Email",
+          "name": "email",
+          "kind": "email",
+          "required": true
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "contacto",
+         "component": "Form",
+         "props": {
+          "submit_label": "Send"
+         },
+         "events": {
+          "submit": {
+           "send": "enviar",
+           "with": [
+            "email",
+            "mensaje"
+           ]
+          }
+         },
+         "children": [
+          "f_email",
+          "f_mensaje"
+         ]
+        },
+        {
+         "id": "f_mensaje",
+         "component": "Input",
+         "props": {
+          "label": "Message",
+          "name": "mensaje",
+          "kind": "multiline"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "contacto",
+         "component": "Form",
+         "props": {
+          "submit_label": "Send"
+         },
+         "events": {
+          "submit": {
+           "send": "enviar",
+           "with": [
+            "email",
+            "mensaje"
+           ]
+          }
+         },
+         "children": [
+          "f_email",
+          "f_mensaje",
+          "f_cantidad"
+         ]
+        },
+        {
+         "id": "f_cantidad",
+         "component": "Input",
+         "props": {
+          "label": "Quantity",
+          "name": "cantidad",
+          "kind": "number",
+          "placeholder": "e.g. 20"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "contacto"
+       ]
+      },
+      {
+       "id": "contacto",
+       "component": "Form",
+       "props": {
+        "submit_label": "Send"
+       },
+       "events": {
+        "submit": {
+         "send": "enviar",
+         "with": [
+          "email",
+          "mensaje"
+         ]
+        }
+       },
+       "children": [
+        "f_email",
+        "f_mensaje",
+        "f_cantidad"
+       ]
+      },
+      {
+       "id": "f_email",
+       "component": "Input",
+       "props": {
+        "label": "Email",
+        "name": "email",
+        "kind": "email",
+        "required": true
+       }
+      },
+      {
+       "id": "f_mensaje",
+       "component": "Input",
+       "props": {
+        "label": "Message",
+        "name": "mensaje",
+        "kind": "multiline"
+       }
+      },
+      {
+       "id": "f_cantidad",
+       "component": "Input",
+       "props": {
+        "label": "Quantity",
+        "name": "cantidad",
+        "kind": "number",
+        "placeholder": "e.g. 20"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  c",
+      "ontacto",
+      " Form \"",
+      "Send\" @",
+      "submit=",
+      "{\"send\"",
+      ":\"envia",
+      "r\",\"wit",
+      "h\":[\"em",
+      "ail\",\"m",
+      "ensaje\"",
+      "]}\n    ",
+      "f_email",
+      " Input ",
+      "\"Email\"",
+      " name=e",
+      "mail ki",
+      "nd=emai",
+      "l requi",
+      "red=tru",
+      "e\n    f",
+      "_mensaj",
+      "e Input",
+      " \"Messa",
+      "ge\" nam",
+      "e=mensa",
+      "je kind",
+      "=multil",
+      "ine\n   ",
+      " f_cant",
+      "idad In",
+      "put \"Qu",
+      "antity\"",
+      " name=c",
+      "antidad",
+      " kind=n",
+      "umber p",
+      "lacehol",
+      "der=\"e.",
+      "g. 20\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "contacto"
+         ]
+        },
+        {
+         "id": "contacto",
+         "component": "Form",
+         "props": {
+          "submit_label": ""
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "contacto",
+         "component": "Form",
+         "props": {
+          "submit_label": "Send"
+         },
+         "events": {
+          "submit": {
+           "send": "envia"
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "contacto",
+         "component": "Form",
+         "props": {
+          "submit_label": "Send"
+         },
+         "events": {
+          "submit": {
+           "send": "enviar",
+           "with": [
+            "em"
+           ]
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "contacto",
+         "component": "Form",
+         "props": {
+          "submit_label": "Send"
+         },
+         "events": {
+          "submit": {
+           "send": "enviar",
+           "with": [
+            "email",
+            "m"
+           ]
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "contacto",
+         "component": "Form",
+         "props": {
+          "submit_label": "Send"
+         },
+         "events": {
+          "submit": {
+           "send": "enviar",
+           "with": [
+            "email",
+            "mensaje"
+           ]
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "contacto",
+         "component": "Form",
+         "props": {
+          "submit_label": "Send"
+         },
+         "events": {
+          "submit": {
+           "send": "enviar",
+           "with": [
+            "email",
+            "mensaje"
+           ]
+          }
+         },
+         "children": [
+          "f_email"
+         ]
+        },
+        {
+         "id": "f_email",
+         "component": "Input",
+         "props": {
+          "label": "Email",
+          "name": "e"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "f_email",
+         "component": "Input",
+         "props": {
+          "label": "Email",
+          "name": "email",
+          "kind": "email",
+          "required": true
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "contacto",
+         "component": "Form",
+         "props": {
+          "submit_label": "Send"
+         },
+         "events": {
+          "submit": {
+           "send": "enviar",
+           "with": [
+            "email",
+            "mensaje"
+           ]
+          }
+         },
+         "children": [
+          "f_email",
+          "f_mensaje"
+         ]
+        },
+        {
+         "id": "f_mensaje",
+         "component": "Input",
+         "props": {
+          "label": "Message",
+          "name": "mensa"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "f_mensaje",
+         "component": "Input",
+         "props": {
+          "label": "Message",
+          "name": "mensaje",
+          "kind": "multiline"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "contacto",
+         "component": "Form",
+         "props": {
+          "submit_label": "Send"
+         },
+         "events": {
+          "submit": {
+           "send": "enviar",
+           "with": [
+            "email",
+            "mensaje"
+           ]
+          }
+         },
+         "children": [
+          "f_email",
+          "f_mensaje",
+          "f_cantidad"
+         ]
+        },
+        {
+         "id": "f_cantidad",
+         "component": "Input",
+         "props": {
+          "label": "Quantity",
+          "name": "c"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "f_cantidad",
+         "component": "Input",
+         "props": {
+          "label": "Quantity",
+          "name": "cantidad"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "f_cantidad",
+         "component": "Input",
+         "props": {
+          "label": "Quantity",
+          "name": "cantidad",
+          "kind": "number",
+          "placeholder": "e."
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "f_cantidad",
+         "component": "Input",
+         "props": {
+          "label": "Quantity",
+          "name": "cantidad",
+          "kind": "number",
+          "placeholder": "e.g. 20"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "contacto"
+       ]
+      },
+      {
+       "id": "contacto",
+       "component": "Form",
+       "props": {
+        "submit_label": "Send"
+       },
+       "events": {
+        "submit": {
+         "send": "enviar",
+         "with": [
+          "email",
+          "mensaje"
+         ]
+        }
+       },
+       "children": [
+        "f_email",
+        "f_mensaje",
+        "f_cantidad"
+       ]
+      },
+      {
+       "id": "f_email",
+       "component": "Input",
+       "props": {
+        "label": "Email",
+        "name": "email",
+        "kind": "email",
+        "required": true
+       }
+      },
+      {
+       "id": "f_mensaje",
+       "component": "Input",
+       "props": {
+        "label": "Message",
+        "name": "mensaje",
+        "kind": "multiline"
+       }
+      },
+      {
+       "id": "f_cantidad",
+       "component": "Input",
+       "props": {
+        "label": "Quantity",
+        "name": "cantidad",
+        "kind": "number",
+        "placeholder": "e.g. 20"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "grafica-imagen-codigo",
+   "tipo": "alta",
+   "texto": "root Stack\n  ventas Chart kind=bar labels=[\"Jan\",\"Feb\"] series=[{\"name\":\"Sales\",\"values\":[10,14]}]\n  foto Image src=\"https://example.pe/palta.jpg\" alt=\"Avocado\"\n  ejemplo Code \"print('hello')\" language=python",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "ventas",
+       "foto",
+       "ejemplo"
+      ]
+     },
+     {
+      "id": "ventas",
+      "component": "Chart",
+      "props": {
+       "kind": "bar",
+       "labels": [
+        "Jan",
+        "Feb"
+       ],
+       "series": [
+        {
+         "name": "Sales",
+         "values": [
+          10,
+          14
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "id": "foto",
+      "component": "Image",
+      "props": {
+       "src": "https://example.pe/palta.jpg",
+       "alt": "Avocado"
+      }
+     },
+     {
+      "id": "ejemplo",
+      "component": "Code",
+      "props": {
+       "code": "print('hello')",
+       "language": "python"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  ventas Chart kind=bar labels=[\"Jan\",\"Feb\"] series=[{\"name\":\"Sales\",\"values\":[10,14]}]\n",
+      "  foto Image src=\"https://example.pe/palta.jpg\" alt=\"Avocado\"\n",
+      "  ejemplo Code \"print('hello')\" language=python\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "ventas"
+         ]
+        },
+        {
+         "id": "ventas",
+         "component": "Chart",
+         "props": {
+          "kind": "bar",
+          "labels": [
+           "Jan",
+           "Feb"
+          ],
+          "series": [
+           {
+            "name": "Sales",
+            "values": [
+             10,
+             14
+            ]
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "ventas",
+          "foto"
+         ]
+        },
+        {
+         "id": "foto",
+         "component": "Image",
+         "props": {
+          "src": "https://example.pe/palta.jpg",
+          "alt": "Avocado"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "ventas",
+          "foto",
+          "ejemplo"
+         ]
+        },
+        {
+         "id": "ejemplo",
+         "component": "Code",
+         "props": {
+          "code": "print('hello')",
+          "language": "python"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "ventas",
+        "foto",
+        "ejemplo"
+       ]
+      },
+      {
+       "id": "ventas",
+       "component": "Chart",
+       "props": {
+        "kind": "bar",
+        "labels": [
+         "Jan",
+         "Feb"
+        ],
+        "series": [
+         {
+          "name": "Sales",
+          "values": [
+           10,
+           14
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "foto",
+       "component": "Image",
+       "props": {
+        "src": "https://example.pe/palta.jpg",
+        "alt": "Avocado"
+       }
+      },
+      {
+       "id": "ejemplo",
+       "component": "Code",
+       "props": {
+        "code": "print('hello')",
+        "language": "python"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  v",
+      "entas C",
+      "hart ki",
+      "nd=bar ",
+      "labels=",
+      "[\"Jan\",",
+      "\"Feb\"] ",
+      "series=",
+      "[{\"name",
+      "\":\"Sale",
+      "s\",\"val",
+      "ues\":[1",
+      "0,14]}]",
+      "\n  foto",
+      " Image ",
+      "src=\"ht",
+      "tps://e",
+      "xample.",
+      "pe/palt",
+      "a.jpg\" ",
+      "alt=\"Av",
+      "ocado\"\n",
+      "  ejemp",
+      "lo Code",
+      " \"print",
+      "('hello",
+      "')\" lan",
+      "guage=p",
+      "ython"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "ventas"
+         ]
+        },
+        {
+         "id": "ventas",
+         "component": "Chart",
+         "props": {
+          "kind": "bar",
+          "labels": [
+           "Jan",
+           "Feb"
+          ],
+          "series": [
+           {
+            "name": "Sales",
+            "values": [
+             1
+            ]
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "ventas",
+         "component": "Chart",
+         "props": {
+          "kind": "bar",
+          "labels": [
+           "Jan",
+           "Feb"
+          ],
+          "series": [
+           {
+            "name": "Sales",
+            "values": [
+             10,
+             14
+            ]
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "ventas",
+          "foto"
+         ]
+        },
+        {
+         "id": "foto",
+         "component": "Image",
+         "props": {
+          "src": "https://example.pe/palta.jpg",
+          "alt": "Av"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "foto",
+         "component": "Image",
+         "props": {
+          "src": "https://example.pe/palta.jpg",
+          "alt": "Avocado"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "ventas",
+          "foto",
+          "ejemplo"
+         ]
+        },
+        {
+         "id": "ejemplo",
+         "component": "Code",
+         "props": {
+          "code": "print"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "ejemplo",
+         "component": "Code",
+         "props": {
+          "code": "print('hello"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "ejemplo",
+         "component": "Code",
+         "props": {
+          "code": "print('hello')",
+          "language": "p"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "ejemplo",
+         "component": "Code",
+         "props": {
+          "code": "print('hello')",
+          "language": "python"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "ventas",
+        "foto",
+        "ejemplo"
+       ]
+      },
+      {
+       "id": "ventas",
+       "component": "Chart",
+       "props": {
+        "kind": "bar",
+        "labels": [
+         "Jan",
+         "Feb"
+        ],
+        "series": [
+         {
+          "name": "Sales",
+          "values": [
+           10,
+           14
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "foto",
+       "component": "Image",
+       "props": {
+        "src": "https://example.pe/palta.jpg",
+        "alt": "Avocado"
+       }
+      },
+      {
+       "id": "ejemplo",
+       "component": "Code",
+       "props": {
+        "code": "print('hello')",
+        "language": "python"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "abrir-enlace-y-set",
+   "tipo": "alta",
+   "texto": "root Stack\n  fuente Button \"Open source\" variant=secondary @press={\"open_url\":\"https://example.pe\"}\n  marcar Button \"Mark\" @press={\"set\":{\"marcado\":true}}\n  estado Text $marcado",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "fuente",
+       "marcar",
+       "estado"
+      ]
+     },
+     {
+      "id": "fuente",
+      "component": "Button",
+      "props": {
+       "label": "Open source",
+       "variant": "secondary"
+      },
+      "events": {
+       "press": {
+        "open_url": "https://example.pe"
+       }
+      }
+     },
+     {
+      "id": "marcar",
+      "component": "Button",
+      "props": {
+       "label": "Mark"
+      },
+      "events": {
+       "press": {
+        "set": {
+         "marcado": true
+        }
+       }
+      }
+     },
+     {
+      "id": "estado",
+      "component": "Text",
+      "props": {
+       "text": {
+        "$": "marcado"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  fuente Button \"Open source\" variant=secondary @press={\"open_url\":\"https://example.pe\"}\n",
+      "  marcar Button \"Mark\" @press={\"set\":{\"marcado\":true}}\n",
+      "  estado Text $marcado\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "fuente"
+         ]
+        },
+        {
+         "id": "fuente",
+         "component": "Button",
+         "props": {
+          "label": "Open source",
+          "variant": "secondary"
+         },
+         "events": {
+          "press": {
+           "open_url": "https://example.pe"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "fuente",
+          "marcar"
+         ]
+        },
+        {
+         "id": "marcar",
+         "component": "Button",
+         "props": {
+          "label": "Mark"
+         },
+         "events": {
+          "press": {
+           "set": {
+            "marcado": true
+           }
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "fuente",
+          "marcar",
+          "estado"
+         ]
+        },
+        {
+         "id": "estado",
+         "component": "Text",
+         "props": {
+          "text": {
+           "$": "marcado"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "fuente",
+        "marcar",
+        "estado"
+       ]
+      },
+      {
+       "id": "fuente",
+       "component": "Button",
+       "props": {
+        "label": "Open source",
+        "variant": "secondary"
+       },
+       "events": {
+        "press": {
+         "open_url": "https://example.pe"
+        }
+       }
+      },
+      {
+       "id": "marcar",
+       "component": "Button",
+       "props": {
+        "label": "Mark"
+       },
+       "events": {
+        "press": {
+         "set": {
+          "marcado": true
+         }
+        }
+       }
+      },
+      {
+       "id": "estado",
+       "component": "Text",
+       "props": {
+        "text": {
+         "$": "marcado"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  f",
+      "uente B",
+      "utton \"",
+      "Open so",
+      "urce\" v",
+      "ariant=",
+      "seconda",
+      "ry @pre",
+      "ss={\"op",
+      "en_url\"",
+      ":\"https",
+      "://exam",
+      "ple.pe\"",
+      "}\n  mar",
+      "car But",
+      "ton \"Ma",
+      "rk\" @pr",
+      "ess={\"s",
+      "et\":{\"m",
+      "arcado\"",
+      ":true}}",
+      "\n  esta",
+      "do Text",
+      " $marca",
+      "do"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "fuente"
+         ]
+        },
+        {
+         "id": "fuente",
+         "component": "Button",
+         "props": {
+          "label": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "fuente",
+         "component": "Button",
+         "props": {
+          "label": "Open so"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "fuente",
+         "component": "Button",
+         "props": {
+          "label": "Open source",
+          "variant": "secondary"
+         },
+         "events": {
+          "press": {
+           "open_url": "https://exam"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "fuente",
+         "component": "Button",
+         "props": {
+          "label": "Open source",
+          "variant": "secondary"
+         },
+         "events": {
+          "press": {
+           "open_url": "https://example.pe"
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "fuente",
+          "marcar"
+         ]
+        },
+        {
+         "id": "marcar",
+         "component": "Button",
+         "props": {
+          "label": "Ma"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "marcar",
+         "component": "Button",
+         "props": {
+          "label": "Mark"
+         },
+         "events": {
+          "press": {
+           "set": {
+            "marcado": true
+           }
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "fuente",
+          "marcar",
+          "estado"
+         ]
+        },
+        {
+         "id": "estado",
+         "component": "Text",
+         "props": {
+          "text": {
+           "$": "marca"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "estado",
+         "component": "Text",
+         "props": {
+          "text": {
+           "$": "marcado"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "fuente",
+        "marcar",
+        "estado"
+       ]
+      },
+      {
+       "id": "fuente",
+       "component": "Button",
+       "props": {
+        "label": "Open source",
+        "variant": "secondary"
+       },
+       "events": {
+        "press": {
+         "open_url": "https://example.pe"
+        }
+       }
+      },
+      {
+       "id": "marcar",
+       "component": "Button",
+       "props": {
+        "label": "Mark"
+       },
+       "events": {
+        "press": {
+         "set": {
+          "marcado": true
+         }
+        }
+       }
+      },
+      {
+       "id": "estado",
+       "component": "Text",
+       "props": {
+        "text": {
+         "$": "marcado"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "reparacion-hijo-sin-id",
+   "tipo": "alta",
+   "texto": "root Stack\n  panel Card \"Rooms free right now\"\n    Text \"Room 2 · Room 4\" style=body\n    Text \"Room 7\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "panel"
+      ]
+     },
+     {
+      "id": "panel",
+      "component": "Card",
+      "props": {
+       "title": "Rooms free right now"
+      },
+      "children": [
+       "text_1",
+       "text_2"
+      ]
+     },
+     {
+      "id": "text_1",
+      "component": "Text",
+      "props": {
+       "text": "Room 2 · Room 4",
+       "style": "body"
+      }
+     },
+     {
+      "id": "text_2",
+      "component": "Text",
+      "props": {
+       "text": "Room 7"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "Una línea Text sin id: se llama text_1.",
+     "Una línea Text sin id: se llama text_2."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  panel Card \"Rooms free right now\"\n",
+      "    Text \"Room 2 · Room 4\" style=body\n",
+      "    Text \"Room 7\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "panel"
+         ]
+        },
+        {
+         "id": "panel",
+         "component": "Card",
+         "props": {
+          "title": "Rooms free right now"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "panel",
+         "component": "Card",
+         "props": {
+          "title": "Rooms free right now"
+         },
+         "children": [
+          "text_1"
+         ]
+        },
+        {
+         "id": "text_1",
+         "component": "Text",
+         "props": {
+          "text": "Room 2 · Room 4",
+          "style": "body"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "panel",
+         "component": "Card",
+         "props": {
+          "title": "Rooms free right now"
+         },
+         "children": [
+          "text_1",
+          "text_2"
+         ]
+        },
+        {
+         "id": "text_2",
+         "component": "Text",
+         "props": {
+          "text": "Room 7"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "panel"
+       ]
+      },
+      {
+       "id": "panel",
+       "component": "Card",
+       "props": {
+        "title": "Rooms free right now"
+       },
+       "children": [
+        "text_1",
+        "text_2"
+       ]
+      },
+      {
+       "id": "text_1",
+       "component": "Text",
+       "props": {
+        "text": "Room 2 · Room 4",
+        "style": "body"
+       }
+      },
+      {
+       "id": "text_2",
+       "component": "Text",
+       "props": {
+        "text": "Room 7"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  p",
+      "anel Ca",
+      "rd \"Roo",
+      "ms free",
+      " right ",
+      "now\"\n  ",
+      "  Text ",
+      "\"Room 2",
+      " · Room",
+      " 4\" sty",
+      "le=body",
+      "\n    Te",
+      "xt \"Roo",
+      "m 7\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "panel"
+         ]
+        },
+        {
+         "id": "panel",
+         "component": "Card",
+         "props": {
+          "title": "Roo"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "panel",
+         "component": "Card",
+         "props": {
+          "title": "Rooms free"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "panel",
+         "component": "Card",
+         "props": {
+          "title": "Rooms free right"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "panel",
+         "component": "Card",
+         "props": {
+          "title": "Rooms free right now"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "panel",
+         "component": "Card",
+         "props": {
+          "title": "Rooms free right now"
+         },
+         "children": [
+          "text_1"
+         ]
+        },
+        {
+         "id": "text_1",
+         "component": "Text",
+         "props": {
+          "text": "Room 2 · Room 4",
+          "style": "body"
+         }
+        }
+       ]
+      ],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "panel"
+       ]
+      },
+      {
+       "id": "panel",
+       "component": "Card",
+       "props": {
+        "title": "Rooms free right now"
+       },
+       "children": [
+        "text_1",
+        "text_2"
+       ]
+      },
+      {
+       "id": "text_1",
+       "component": "Text",
+       "props": {
+        "text": "Room 2 · Room 4",
+        "style": "body"
+       }
+      },
+      {
+       "id": "text_2",
+       "component": "Text",
+       "props": {
+        "text": "Room 7"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "reparacion-sin-componente",
+   "tipo": "alta",
+   "texto": "root Stack\n  turno \"On duty\"\n    ana Text \"Ana\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "turno"
+      ]
+     },
+     {
+      "id": "turno",
+      "component": "Card",
+      "props": {
+       "title": "On duty"
+      },
+      "children": [
+       "ana"
+      ]
+     },
+     {
+      "id": "ana",
+      "component": "Text",
+      "props": {
+       "text": "Ana"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "turno: sin componente; con su texto, se lee como Card."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  turno \"On duty\"\n",
+      "    ana Text \"Ana\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "turno"
+         ]
+        },
+        {
+         "id": "turno",
+         "component": "Card",
+         "props": {
+          "title": "On duty"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "turno",
+         "component": "Card",
+         "props": {
+          "title": "On duty"
+         },
+         "children": [
+          "ana"
+         ]
+        },
+        {
+         "id": "ana",
+         "component": "Text",
+         "props": {
+          "text": "Ana"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "turno"
+       ]
+      },
+      {
+       "id": "turno",
+       "component": "Card",
+       "props": {
+        "title": "On duty"
+       },
+       "children": [
+        "ana"
+       ]
+      },
+      {
+       "id": "ana",
+       "component": "Text",
+       "props": {
+        "text": "Ana"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  t",
+      "urno \"O",
+      "n duty\"",
+      "\n    an",
+      "a Text ",
+      "\"Ana\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "turno"
+         ]
+        },
+        {
+         "id": "turno",
+         "component": "Card",
+         "props": {
+          "title": "On duty"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "turno",
+         "component": "Card",
+         "props": {
+          "title": "On duty"
+         },
+         "children": [
+          "ana"
+         ]
+        },
+        {
+         "id": "ana",
+         "component": "Text",
+         "props": {
+          "text": "Ana"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "turno"
+       ]
+      },
+      {
+       "id": "turno",
+       "component": "Card",
+       "props": {
+        "title": "On duty"
+       },
+       "children": [
+        "ana"
+       ]
+      },
+      {
+       "id": "ana",
+       "component": "Text",
+       "props": {
+        "text": "Ana"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "reparacion-titulo-de-tabla",
+   "tipo": "alta",
+   "texto": "root Stack\n  ventas Table \"Best sellers\" columns=[{\"key\":\"p\",\"label\":\"Product\"}] rows=[{\"p\":\"Avocado\"}]",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "ventas_titulo",
+       "ventas"
+      ]
+     },
+     {
+      "id": "ventas_titulo",
+      "component": "Text",
+      "props": {
+       "text": "Best sellers",
+       "style": "subtitle"
+      }
+     },
+     {
+      "id": "ventas",
+      "component": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "p",
+         "label": "Product"
+        }
+       ],
+       "rows": [
+        {
+         "p": "Avocado"
+        }
+       ]
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "ventas: Table no lleva título; \"Best sellers\" va encima, como ventas_titulo."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  ventas Table \"Best sellers\" columns=[{\"key\":\"p\",\"label\":\"Product\"}] rows=[{\"p\":\"Avocado\"}]\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "ventas_titulo",
+          "ventas"
+         ]
+        },
+        {
+         "id": "ventas_titulo",
+         "component": "Text",
+         "props": {
+          "text": "Best sellers",
+          "style": "subtitle"
+         }
+        },
+        {
+         "id": "ventas",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "p",
+            "label": "Product"
+           }
+          ],
+          "rows": [
+           {
+            "p": "Avocado"
+           }
+          ]
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "ventas_titulo",
+        "ventas"
+       ]
+      },
+      {
+       "id": "ventas_titulo",
+       "component": "Text",
+       "props": {
+        "text": "Best sellers",
+        "style": "subtitle"
+       }
+      },
+      {
+       "id": "ventas",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "p",
+          "label": "Product"
+         }
+        ],
+        "rows": [
+         {
+          "p": "Avocado"
+         }
+        ]
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  v",
+      "entas T",
+      "able \"B",
+      "est sel",
+      "lers\" c",
+      "olumns=",
+      "[{\"key\"",
+      ":\"p\",\"l",
+      "abel\":\"",
+      "Product",
+      "\"}] row",
+      "s=[{\"p\"",
+      ":\"Avoca",
+      "do\"}]"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "ventas"
+         ]
+        },
+        {
+         "id": "ventas",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "p",
+            "label": "Product"
+           }
+          ],
+          "rows": [
+           {
+            "p": "Avoca"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "ventas",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "p",
+            "label": "Product"
+           }
+          ],
+          "rows": [
+           {
+            "p": "Avocado"
+           }
+          ]
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "ventas_titulo",
+        "ventas"
+       ]
+      },
+      {
+       "id": "ventas_titulo",
+       "component": "Text",
+       "props": {
+        "text": "Best sellers",
+        "style": "subtitle"
+       }
+      },
+      {
+       "id": "ventas",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "p",
+          "label": "Product"
+         }
+        ],
+        "rows": [
+         {
+          "p": "Avocado"
+         }
+        ]
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "reparacion-ids-con-tildes",
+   "tipo": "alta",
+   "texto": "root Stack\n  previsión_panel Text \"Forecast\"\n  serviceTable Text \"Services\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "prevision_panel",
+       "servicetable"
+      ]
+     },
+     {
+      "id": "prevision_panel",
+      "component": "Text",
+      "props": {
+       "text": "Forecast"
+      }
+     },
+     {
+      "id": "servicetable",
+      "component": "Text",
+      "props": {
+       "text": "Services"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "previsión_panel → prevision_panel: los ids van en a-z, 0-9 y _.",
+     "serviceTable → servicetable: los ids van en a-z, 0-9 y _."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  previsión_panel Text \"Forecast\"\n",
+      "  serviceTable Text \"Services\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "prevision_panel"
+         ]
+        },
+        {
+         "id": "prevision_panel",
+         "component": "Text",
+         "props": {
+          "text": "Forecast"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "prevision_panel",
+          "servicetable"
+         ]
+        },
+        {
+         "id": "servicetable",
+         "component": "Text",
+         "props": {
+          "text": "Services"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "prevision_panel",
+        "servicetable"
+       ]
+      },
+      {
+       "id": "prevision_panel",
+       "component": "Text",
+       "props": {
+        "text": "Forecast"
+       }
+      },
+      {
+       "id": "servicetable",
+       "component": "Text",
+       "props": {
+        "text": "Services"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  p",
+      "revisió",
+      "n_panel",
+      " Text \"",
+      "Forecas",
+      "t\"\n  se",
+      "rviceTa",
+      "ble Tex",
+      "t \"Serv",
+      "ices\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "prevision_panel"
+         ]
+        },
+        {
+         "id": "prevision_panel",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "prevision_panel",
+         "component": "Text",
+         "props": {
+          "text": "Forecas"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "prevision_panel",
+         "component": "Text",
+         "props": {
+          "text": "Forecast"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "prevision_panel",
+          "servicetable"
+         ]
+        },
+        {
+         "id": "servicetable",
+         "component": "Text",
+         "props": {
+          "text": "Serv"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "servicetable",
+         "component": "Text",
+         "props": {
+          "text": "Services"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "prevision_panel",
+        "servicetable"
+       ]
+      },
+      {
+       "id": "prevision_panel",
+       "component": "Text",
+       "props": {
+        "text": "Forecast"
+       }
+      },
+      {
+       "id": "servicetable",
+       "component": "Text",
+       "props": {
+        "text": "Services"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "reparacion-numero-como-texto",
+   "tipo": "alta",
+   "texto": "root Stack\n  vencidos Metric \"Overdue\" value=7",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "vencidos"
+      ]
+     },
+     {
+      "id": "vencidos",
+      "component": "Metric",
+      "props": {
+       "label": "Overdue",
+       "value": "7"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "vencidos: value=7 se lee como texto."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  vencidos Metric \"Overdue\" value=7\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "vencidos"
+         ]
+        },
+        {
+         "id": "vencidos",
+         "component": "Metric",
+         "props": {
+          "label": "Overdue",
+          "value": "7"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "vencidos"
+       ]
+      },
+      {
+       "id": "vencidos",
+       "component": "Metric",
+       "props": {
+        "label": "Overdue",
+        "value": "7"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  v",
+      "encidos",
+      " Metric",
+      " \"Overd",
+      "ue\" val",
+      "ue=7"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "vencidos"
+         ]
+        },
+        {
+         "id": "vencidos",
+         "component": "Metric",
+         "props": {
+          "label": "Overdue",
+          "value": "7"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "vencidos"
+       ]
+      },
+      {
+       "id": "vencidos",
+       "component": "Metric",
+       "props": {
+        "label": "Overdue",
+        "value": "7"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "reparacion-root-con-otro-nombre",
+   "tipo": "alta",
+   "texto": "raiz Stack direction=vertical\n  a Text \"A\"\n  b Text \"B\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical"
+      },
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "B"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "Faltaba root: raiz va primero, no cuelga de nadie y es un contenedor; pasa a llamarse root."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "raiz Stack direction=vertical\n",
+      "  a Text \"A\"\n",
+      "  b Text \"B\"\n"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical"
+       },
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "B"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "raiz St",
+      "ack dir",
+      "ection=",
+      "vertica",
+      "l\n  a T",
+      "ext \"A\"",
+      "\n  b Te",
+      "xt \"B\""
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical"
+       },
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "B"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "reparacion-envolver-en-root",
+   "tipo": "alta",
+   "texto": "a Text \"A\"\nb Text \"B\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical"
+      },
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "B"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "Faltaba root: un Stack vertical envuelve a, b."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "a Text \"A\"\n",
+      "b Text \"B\"\n"
+     ],
+     "publicaciones": [
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical"
+       },
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "B"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "a Text ",
+      "\"A\"\nb T",
+      "ext \"B\""
+     ],
+     "publicaciones": [
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "vertical"
+       },
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "B"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "reparacion-hijo-de-una-hoja",
+   "tipo": "alta",
+   "texto": "root Stack\n  cifra Metric \"Users\" value=\"10\"\n    nota Text \"since Monday\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "cifra",
+       "nota"
+      ]
+     },
+     {
+      "id": "cifra",
+      "component": "Metric",
+      "props": {
+       "label": "Users",
+       "value": "10"
+      }
+     },
+     {
+      "id": "nota",
+      "component": "Text",
+      "props": {
+       "text": "since Monday"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "nota iba dentro de cifra, que no admite hijos: va detrás, en root."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  cifra Metric \"Users\" value=\"10\"\n",
+      "    nota Text \"since Monday\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "cifra"
+         ]
+        },
+        {
+         "id": "cifra",
+         "component": "Metric",
+         "props": {
+          "label": "Users",
+          "value": "10"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "cifra",
+          "nota"
+         ]
+        },
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "since Monday"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "cifra",
+        "nota"
+       ]
+      },
+      {
+       "id": "cifra",
+       "component": "Metric",
+       "props": {
+        "label": "Users",
+        "value": "10"
+       }
+      },
+      {
+       "id": "nota",
+       "component": "Text",
+       "props": {
+        "text": "since Monday"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  c",
+      "ifra Me",
+      "tric \"U",
+      "sers\" v",
+      "alue=\"1",
+      "0\"\n    ",
+      "nota Te",
+      "xt \"sin",
+      "ce Mond",
+      "ay\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "cifra"
+         ]
+        },
+        {
+         "id": "cifra",
+         "component": "Metric",
+         "props": {
+          "label": "Users",
+          "value": "1"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "cifra",
+         "component": "Metric",
+         "props": {
+          "label": "Users",
+          "value": "10"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "cifra",
+          "nota"
+         ]
+        },
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "sin"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "since Mond"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "since Monday"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "cifra",
+        "nota"
+       ]
+      },
+      {
+       "id": "cifra",
+       "component": "Metric",
+       "props": {
+        "label": "Users",
+        "value": "10"
+       }
+      },
+      {
+       "id": "nota",
+       "component": "Text",
+       "props": {
+        "text": "since Monday"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "reparacion-mismo-id-dentro",
+   "tipo": "alta",
+   "texto": "root Stack\n  nota Form \"Save\" @submit={\"send\":\"guardar\",\"with\":[\"nota\"]}\n    nota Input \"Note\" name=nota",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "nota"
+      ]
+     },
+     {
+      "id": "nota",
+      "component": "Form",
+      "props": {
+       "submit_label": "Save"
+      },
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "nota"
+        ]
+       }
+      },
+      "children": [
+       "nota_2"
+      ]
+     },
+     {
+      "id": "nota_2",
+      "component": "Input",
+      "props": {
+       "label": "Note",
+       "name": "nota"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "nota va dentro de otro nota: el de dentro se llama nota_2."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  nota Form \"Save\" @submit={\"send\":\"guardar\",\"with\":[\"nota\"]}\n",
+      "    nota Input \"Note\" name=nota\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "nota"
+         ]
+        },
+        {
+         "id": "nota",
+         "component": "Form",
+         "props": {
+          "submit_label": "Save"
+         },
+         "events": {
+          "submit": {
+           "send": "guardar",
+           "with": [
+            "nota"
+           ]
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Form",
+         "props": {
+          "submit_label": "Save"
+         },
+         "events": {
+          "submit": {
+           "send": "guardar",
+           "with": [
+            "nota"
+           ]
+          }
+         },
+         "children": [
+          "nota_2"
+         ]
+        },
+        {
+         "id": "nota_2",
+         "component": "Input",
+         "props": {
+          "label": "Note",
+          "name": "nota"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "nota"
+       ]
+      },
+      {
+       "id": "nota",
+       "component": "Form",
+       "props": {
+        "submit_label": "Save"
+       },
+       "events": {
+        "submit": {
+         "send": "guardar",
+         "with": [
+          "nota"
+         ]
+        }
+       },
+       "children": [
+        "nota_2"
+       ]
+      },
+      {
+       "id": "nota_2",
+       "component": "Input",
+       "props": {
+        "label": "Note",
+        "name": "nota"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  n",
+      "ota For",
+      "m \"Save",
+      "\" @subm",
+      "it={\"se",
+      "nd\":\"gu",
+      "ardar\",",
+      "\"with\":",
+      "[\"nota\"",
+      "]}\n    ",
+      "nota In",
+      "put \"No",
+      "te\" nam",
+      "e=nota"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "nota"
+         ]
+        },
+        {
+         "id": "nota",
+         "component": "Form",
+         "props": {
+          "submit_label": "Save"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Form",
+         "props": {
+          "submit_label": "Save"
+         },
+         "events": {
+          "submit": {
+           "send": "gu"
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Form",
+         "props": {
+          "submit_label": "Save"
+         },
+         "events": {
+          "submit": {
+           "send": "guardar",
+           "with": [
+            "nota"
+           ]
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "nota"
+       ]
+      },
+      {
+       "id": "nota",
+       "component": "Form",
+       "props": {
+        "submit_label": "Save"
+       },
+       "events": {
+        "submit": {
+         "send": "guardar",
+         "with": [
+          "nota"
+         ]
+        }
+       },
+       "children": [
+        "nota_2"
+       ]
+      },
+      {
+       "id": "nota_2",
+       "component": "Input",
+       "props": {
+        "label": "Note",
+        "name": "nota"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "reparacion-kind-text-en-select",
+   "tipo": "alta",
+   "texto": "root Select \"Currency\" name=moneda kind=text options=[{\"value\":\"pen\",\"label\":\"Soles\"}]",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Select",
+      "props": {
+       "label": "Currency",
+       "name": "moneda",
+       "options": [
+        {
+         "value": "pen",
+         "label": "Soles"
+        }
+       ]
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "root: kind=text ignorado, Select no lo tiene."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Select \"Currency\" name=moneda kind=text options=[{\"value\":\"pen\",\"label\":\"Soles\"}]\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Select",
+         "props": {
+          "label": "Currency",
+          "name": "moneda",
+          "options": [
+           {
+            "value": "pen",
+            "label": "Soles"
+           }
+          ]
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Select",
+       "props": {
+        "label": "Currency",
+        "name": "moneda",
+        "options": [
+         {
+          "value": "pen",
+          "label": "Soles"
+         }
+        ]
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root Se",
+      "lect \"C",
+      "urrency",
+      "\" name=",
+      "moneda ",
+      "kind=te",
+      "xt opti",
+      "ons=[{\"",
+      "value\":",
+      "\"pen\",\"",
+      "label\":",
+      "\"Soles\"",
+      "}]"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Select",
+         "props": {
+          "label": "Currency",
+          "name": "moneda",
+          "options": [
+           {
+            "value": "pen",
+            "label": "Soles"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Select",
+       "props": {
+        "label": "Currency",
+        "name": "moneda",
+        "options": [
+         {
+          "value": "pen",
+          "label": "Soles"
+         }
+        ]
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "error-componente-desconocido",
+   "tipo": "alta",
+   "texto": "root Stack\n  a Banana \"x\"\n  b Text \"ok\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "b"
+      ]
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "ok"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "a",
+      "Banana no está en el catálogo."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 2 (a): Banana no está en el catálogo.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  a Banana \"x\"\n",
+      "  b Text \"ok\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "b"
+       ]
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "ok"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "a",
+       "Banana no está en el catálogo."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      " Banana",
+      " \"x\"\n  ",
+      "b Text ",
+      "\"ok\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "b"
+       ]
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "ok"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "a",
+       "Banana no está en el catálogo."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "error-json-mal-cerrado",
+   "tipo": "alta",
+   "texto": "root Stack\n  t Table columns=[{\"key\":\"a\",\"label\":\"A\"}] rows=[{\"a\":\"1\"}\n  b Text \"ok\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "b"
+      ]
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "ok"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "t",
+      "JSON mal cerrado en «[{\"a\":\"1\"}»."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 2 (t): JSON mal cerrado en «[{\"a\":\"1\"}».",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  t Table columns=[{\"key\":\"a\",\"label\":\"A\"}] rows=[{\"a\":\"1\"}\n",
+      "  b Text \"ok\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "ok"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "b"
+       ]
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "ok"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "t",
+       "JSON mal cerrado en «[{\"a\":\"1\"}»."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  t",
+      " Table ",
+      "columns",
+      "=[{\"key",
+      "\":\"a\",\"",
+      "label\":",
+      "\"A\"}] r",
+      "ows=[{\"",
+      "a\":\"1\"}",
+      "\n  b Te",
+      "xt \"ok\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "a",
+            "label": "A"
+           }
+          ],
+          "rows": [
+           {
+            "a": "1"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "ok"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "b"
+       ]
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "ok"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "t",
+       "JSON mal cerrado en «[{\"a\":\"1\"}»."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "error-prop-desconocida",
+   "tipo": "alta",
+   "texto": "root Stack\n  a Text \"x\" color=red\n  b Text \"ok\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "b"
+      ]
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "ok"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "a",
+      "Additional properties are not allowed ('color' was unexpected)"
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 2 (a): Additional properties are not allowed ('color' was unexpected)",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  a Text \"x\" color=red\n",
+      "  b Text \"ok\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "b"
+       ]
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "ok"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "a",
+       "Additional properties are not allowed ('color' was unexpected)"
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      " Text \"",
+      "x\" colo",
+      "r=red\n ",
+      " b Text",
+      " \"ok\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "b"
+       ]
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "ok"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "a",
+       "Additional properties are not allowed ('color' was unexpected)"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "error-evento-que-no-existe",
+   "tipo": "alta",
+   "texto": "root Stack\n  b Button \"Go\" @open_url={\"open_url\":\"https://example.pe\"}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "b",
+      "Button no tiene el evento open_url (tiene press)."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 2 (b): Button no tiene el evento open_url (tiene press).",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  b Button \"Go\" @open_url={\"open_url\":\"https://example.pe\"}\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "b",
+       "Button no tiene el evento open_url (tiene press)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  b",
+      " Button",
+      " \"Go\" @",
+      "open_ur",
+      "l={\"ope",
+      "n_url\":",
+      "\"https:",
+      "//examp",
+      "le.pe\"}"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "b",
+       "Button no tiene el evento open_url (tiene press)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "error-falta-root",
+   "tipo": "alta",
+   "texto": "root Banana\n  a Text \"x\"",
+   "esperado": {
+    "nodos": [],
+    "diagnosticos": [
+     [
+      1,
+      "root",
+      "Banana no está en el catálogo."
+     ],
+     [
+      null,
+      "root",
+      "Falta root."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 1 (root): Banana no está en el catálogo.\n- (root): Falta root.",
+    "por_lineas": {
+     "trozos": [
+      "root Banana\n",
+      "  a Text \"x\"\n"
+     ],
+     "publicaciones": [
+      [],
+      []
+     ],
+     "nodos": [],
+     "diagnosticos": [
+      [
+       1,
+       "root",
+       "Banana no está en el catálogo."
+      ],
+      [
+       null,
+       "root",
+       "Falta root."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root Ba",
+      "nana\n  ",
+      "a Text ",
+      "\"x\""
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [],
+     "diagnosticos": [
+      [
+       1,
+       "root",
+       "Banana no está en el catálogo."
+      ],
+      [
+       null,
+       "root",
+       "Falta root."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "error-hijo-que-falta",
+   "tipo": "alta",
+   "texto": "root Stack > a,b\na Text \"A\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      null,
+      "b",
+      "Falta la línea de b (hijo de root)."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- (b): Falta la línea de b (hijo de root).",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > a,b\n",
+      "a Text \"A\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "b",
+       "Falta la línea de b (hijo de root)."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > a",
+      ",b\na Te",
+      "xt \"A\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "b",
+       "Falta la línea de b (hijo de root)."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "error-dos-padres",
+   "tipo": "alta",
+   "texto": "root Stack > a,b\na Stack > c\nb Stack > c\nc Text \"C\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Stack",
+      "children": [
+       "c"
+      ]
+     },
+     {
+      "id": "c",
+      "component": "Text",
+      "props": {
+       "text": "C"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      null,
+      "c",
+      "c cuelga de más de un sitio."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- (c): c cuelga de más de un sitio.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > a,b\n",
+      "a Stack > c\n",
+      "b Stack > c\n",
+      "c Text \"C\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Stack",
+         "children": [
+          "c"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Stack",
+       "children": [
+        "c"
+       ]
+      },
+      {
+       "id": "c",
+       "component": "Text",
+       "props": {
+        "text": "C"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "c",
+       "c cuelga de más de un sitio."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > a",
+      ",b\na St",
+      "ack > c",
+      "\nb Stac",
+      "k > c\nc",
+      " Text \"",
+      "C\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Stack",
+         "children": [
+          "c"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Stack",
+       "children": [
+        "c"
+       ]
+      },
+      {
+       "id": "c",
+       "component": "Text",
+       "props": {
+        "text": "C"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       null,
+       "c",
+       "c cuelga de más de un sitio."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "error-si-sin-select",
+   "tipo": "alta",
+   "texto": "root Stack\n  v Stack si={\"$\":\"periodo\",\"es\":\"q1\"}\n    a Text \"x\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "v"
+      ]
+     },
+     {
+      "id": "v",
+      "component": "Stack",
+      "props": {},
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "x"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "v: si ignorado, ningún Select guarda periodo; se ve siempre."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  v Stack si={\"$\":\"periodo\",\"es\":\"q1\"}\n",
+      "    a Text \"x\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "v"
+         ]
+        },
+        {
+         "id": "v",
+         "component": "Stack",
+         "props": {}
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "v",
+         "component": "Stack",
+         "props": {},
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "x"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "v"
+       ]
+      },
+      {
+       "id": "v",
+       "component": "Stack",
+       "props": {},
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "x"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  v",
+      " Stack ",
+      "si={\"$\"",
+      ":\"perio",
+      "do\",\"es",
+      "\":\"q1\"}",
+      "\n    a ",
+      "Text \"x",
+      "\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "v"
+         ]
+        },
+        {
+         "id": "v",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "v",
+         "component": "Stack",
+         "props": {
+          "si": {
+           "$": "periodo",
+           "es": "q1"
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "v",
+         "component": "Stack",
+         "props": {},
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "x"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "v"
+       ]
+      },
+      {
+       "id": "v",
+       "component": "Stack",
+       "props": {},
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "x"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "error-linea-ilegible",
+   "tipo": "alta",
+   "texto": "root Stack\n  ¿qué? esto no es una línea\n  b Text \"ok\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "b"
+      ]
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "ok"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 2: Una línea empieza por un id [a-z][a-z0-9_]*.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  ¿qué? esto no es una línea\n",
+      "  b Text \"ok\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "ok"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "b"
+       ]
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "ok"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  ¿",
+      "qué? es",
+      "to no e",
+      "s una l",
+      "ínea\n  ",
+      "b Text ",
+      "\"ok\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "ok"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "b"
+       ]
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "ok"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "reintento-arregla",
+   "tipo": "alta",
+   "texto": "root Stack > a,b\na Text \"A\"\nb Banana",
+   "reintento": "b Text \"B\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      3,
+      "b",
+      "Banana no está en el catálogo."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 3 (b): Banana no está en el catálogo.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack > a,b\n",
+      "a Text \"A\"\n",
+      "b Banana\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       3,
+       "b",
+       "Banana no está en el catálogo."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > a",
+      ",b\na Te",
+      "xt \"A\"\n",
+      "b Banan",
+      "a"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       3,
+       "b",
+       "Banana no está en el catálogo."
+      ]
+     ]
+    },
+    "reintento": {
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "B"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "reintento-con-sangria",
+   "tipo": "alta",
+   "texto": "root Stack\n  a Text \"A\"\n  b Banana",
+   "reintento": "root Stack\n  a Text \"A\"\n  b Text \"B\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      3,
+      "b",
+      "Banana no está en el catálogo."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 3 (b): Banana no está en el catálogo.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  a Text \"A\"\n",
+      "  b Banana\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       3,
+       "b",
+       "Banana no está en el catálogo."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      " Text \"",
+      "A\"\n  b ",
+      "Banana"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       3,
+       "b",
+       "Banana no está en el catálogo."
+      ]
+     ]
+    },
+    "reintento": {
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "B"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "solo-base",
+   "tipo": "alta",
+   "catalogo": "base",
+   "texto": "root Stack\n  m Metric \"x\" value=\"1\"\n  t Text \"ok\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "ok"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "m",
+      "Metric no está en el catálogo."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 2 (m): Metric no está en el catálogo.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  m Metric \"x\" value=\"1\"\n",
+      "  t Text \"ok\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "ok"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "m",
+       "Metric no está en el catálogo."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  m",
+      " Metric",
+      " \"x\" va",
+      "lue=\"1\"",
+      "\n  t Te",
+      "xt \"ok\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "ok"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "m",
+       "Metric no está en el catálogo."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "textos-con-escapes",
+   "tipo": "alta",
+   "texto": "root Stack\n  a Text \"Dice \\\"hola\\\" y se va\"\n  b Text \"Línea con emoji 🥑 y ñ\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "Dice \"hola\" y se va"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "Línea con emoji 🥑 y ñ"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  a Text \"Dice \\\"hola\\\" y se va\"\n",
+      "  b Text \"Línea con emoji 🥑 y ñ\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "Dice \"hola\" y se va"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Línea con emoji 🥑 y ñ"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "Dice \"hola\" y se va"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "Línea con emoji 🥑 y ñ"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      " Text \"",
+      "Dice \\\"",
+      "hola\\\" ",
+      "y se va",
+      "\"\n  b T",
+      "ext \"Lí",
+      "nea con",
+      " emoji ",
+      "🥑 y ñ\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "Dice \""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "Dice \"hola\""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "Dice \"hola\" y se va"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Lí"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Línea con"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Línea con emoji"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Línea con emoji 🥑 y ñ"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "Dice \"hola\" y se va"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "Línea con emoji 🥑 y ñ"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "tabulador-cuenta-dos",
+   "tipo": "alta",
+   "texto": "root Stack\n\ta Text \"A\"\n\tb Stack\n\t\tc Text \"C\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Stack",
+      "children": [
+       "c"
+      ]
+     },
+     {
+      "id": "c",
+      "component": "Text",
+      "props": {
+       "text": "C"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "\ta Text \"A\"\n",
+      "\tb Stack\n",
+      "\t\tc Text \"C\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "b",
+         "component": "Stack",
+         "children": [
+          "c"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Stack",
+       "children": [
+        "c"
+       ]
+      },
+      {
+       "id": "c",
+       "component": "Text",
+       "props": {
+        "text": "C"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n\ta ",
+      "Text \"A",
+      "\"\n\tb St",
+      "ack\n\t\tc",
+      " Text \"",
+      "C\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "b",
+         "component": "Stack",
+         "children": [
+          "c"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Stack",
+       "children": [
+        "c"
+       ]
+      },
+      {
+       "id": "c",
+       "component": "Text",
+       "props": {
+        "text": "C"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "bloque-sangrado-entero",
+   "tipo": "alta",
+   "texto": "    root Stack\n      a Text \"A\"\n      b Text \"B\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "B"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "    root Stack\n",
+      "      a Text \"A\"\n",
+      "      b Text \"B\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "B"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "    roo",
+      "t Stack",
+      "\n      ",
+      "a Text ",
+      "\"A\"\n   ",
+      "   b Te",
+      "xt \"B\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "B"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "lineas-vacias",
+   "tipo": "alta",
+   "texto": "root Stack\n\n  a Text \"A\"\n\n\n  b Text \"B\"\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "B"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "\n",
+      "  a Text \"A\"\n",
+      "\n",
+      "\n",
+      "  b Text \"B\"\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "B"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n\n  ",
+      "a Text ",
+      "\"A\"\n\n\n ",
+      " b Text",
+      " \"B\"\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "B"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  }
+ ]
+}
