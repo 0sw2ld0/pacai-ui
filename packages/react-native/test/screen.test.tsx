@@ -2,7 +2,8 @@ import React, { act } from 'react';
 import TestRenderer from 'react-test-renderer';
 import type { ReactTestInstance, ReactTestRenderer } from 'react-test-renderer';
 import { describe, expect, it, vi } from 'vitest';
-import type { UINode } from '@pacai-ui/lang-core';
+import { createCatalog, parse } from '@pacai-ui/lang-core';
+import type { ToolProvider, UINode } from '@pacai-ui/lang-core';
 import { PacaiScreen } from '../src/PacaiScreen';
 import type { PacaiScreenProps } from '../src/PacaiScreen';
 import { opened } from './mocks/react-native';
@@ -94,6 +95,27 @@ describe('PacaiScreen', () => {
     expect(action).toEqual({ view: 'tickets', rev: 3, node: 'table', event: 'row_press', name: 'open_ticket',
       values: {}, item: { id: 'T-2', title: 'Typo on pricing page', priority: 'Low' } });
     expect(summary).toBe('Elegí «T-2 · Low · Typo on pricing page»');
+  });
+
+  it('combina argumentos de la fila y de un Select con nombres distintos', async () => {
+    const str = { type: 'string' };
+    const catalog = createCatalog({ tools: { assign: { kind: 'mutation', description: 'Asignar',
+      inputSchema: { type: 'object', properties: { id: str, assignee: str },
+        required: ['id', 'assignee'], additionalProperties: false }, outputSchema: true,
+    } } });
+    const { nodes, diagnostics } = parse([
+      'root Stack',
+      '  selected Select "Asignar a" name=asignado_a options=[{"value":"ana","label":"Ana"}]',
+      '  tickets Table columns=[{"key":"ticket_id","label":"Ticket"}] rows=[{"ticket_id":"T-1"}] @row_press={"call":"assign","fromItem":{"id":"ticket_id"},"with":{"assignee":"asignado_a"}}',
+    ].join('\n'), catalog, '1.1');
+    expect(diagnostics).toEqual([]);
+    const provider = vi.fn<ToolProvider>().mockResolvedValue(true);
+    const r = render({ nodes, catalog, version: '1.1', toolProvider: provider });
+    press(r, 'Ana');
+    await act(async () => { pressable(r, 'Ticket: T-1').props.onPress(); });
+    expect(provider).toHaveBeenCalledTimes(1);
+    expect(provider.mock.calls[0][0]).toMatchObject({ name: 'assign', args: { id: 'T-1', assignee: 'ana' } });
+    act(() => r.unmount());
   });
 
   it('si: un panel por opción, empezando por la primera', () => {

@@ -3,6 +3,8 @@ import { asciiDe, hasKey, isObj } from './py.ts';
 import { Validador } from './schema.ts';
 
 export const FENCE_11 = 'pacai-ui-lang-1.1';
+export const FENCE_ALIAS_11 = 'pacai-ui-1.1';
+export const FENCE_REPAIR_11 = `${FENCE_ALIAS_11} → ${FENCE_11}`;
 export const CANONICAL_QUERY_NOTE = 'referencias de consulta en forma canónica.';
 const NAME = /^[a-z][a-z0-9_]{0,63}$/;
 const KEY = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
@@ -232,11 +234,16 @@ export function toolValueErrors(schema: ToolSchema, value: unknown): string[] {
   }
 }
 
+/** El mismo mapa argumento → origen para las dos formas de with. */
+function stateSources(withState: ToolCall['with']): [string, string][] {
+  return Array.isArray(withState) ? withState.map((key) => [key, key]) : Object.entries(withState ?? {});
+}
+
 export function callArgs(action: ToolCall, state: ScreenState, item: Json | undefined): Record<string, Json> {
   const entries: [string, Json][] = [];
-  for (const key of action.with ?? []) {
+  for (const [arg, key] of stateSources(action.with)) {
     if (!hasKey(state, key) || state[key] === undefined) throw new Error(`Falta el argumento «${key}» en el estado.`);
-    entries.push([key, state[key]]);
+    entries.push([arg, state[key]]);
   }
   for (const [key, field] of Object.entries(action.fromItem ?? {})) {
     if (!isObj(item) || !hasKey(item, field)) throw new Error(`Falta el campo «${field}» en el elemento pulsado.`);
@@ -252,16 +259,20 @@ export function callErrors(node: UINode, event: string, action: ToolCall, tools:
   if (typeof action.call !== 'string' || !hasKey(tools, action.call) || tools[action.call].kind !== 'mutation') {
     return [`Mutación desconocida: ${String(action.call)}.`];
   }
-  const withKeys = action.with ?? [];
+  const hasWith = hasKey(action, 'with');
+  const validWith = Array.isArray(action.with) || isObj(action.with);
   const fromItem = action.fromItem ?? {};
   if (Object.keys(action).some((key) => !['call', 'with', 'fromItem'].includes(key)) ||
-    (hasKey(action, 'with') && !Array.isArray(action.with)) ||
-    (itemEvent ? !isObj(action.fromItem) || !Object.keys(fromItem).length : hasKey(action, 'fromItem') || !Array.isArray(action.with)) ||
-    !withKeys.every((key) => typeof key === 'string' && KEY.test(key)) ||
+    (hasWith && !validWith) ||
+    (itemEvent ? !isObj(action.fromItem) || !Object.keys(fromItem).length : hasKey(action, 'fromItem') || !hasWith) ||
     Object.entries(fromItem).some(([key, field]) => !KEY.test(key) || typeof field !== 'string' || !field.length)) {
     return ['Argumentos inválidos en call. Usa with para estado y fromItem en una fila o elemento.'];
   }
-  const keys = [...withKeys, ...Object.keys(fromItem)];
+  const sources = stateSources(action.with);
+  if (sources.some(([arg, key]) => typeof key !== 'string' || !KEY.test(key) || !KEY.test(arg))) {
+    return ['Argumentos inválidos en call. Usa with para estado y fromItem en una fila o elemento.'];
+  }
+  const keys = [...sources.map(([arg]) => arg), ...Object.keys(fromItem)];
   if (new Set(keys).size !== keys.length) return ['Un argumento de call tiene más de una fuente.'];
   return validateArguments(tools[action.call].inputSchema, Object.fromEntries(keys.map((key) => [key, { $: key }])));
 }
@@ -310,11 +321,18 @@ export function toolNode(node: UINode, tools: Readonly<Record<string, ToolSpec>>
 export function toolPrompt(tools: Readonly<Record<string, ToolSpec>>): string {
   if (!Object.keys(tools).length) return '';
   return '\n\nPACAI UI Lang 1.1 tools:\n'
-    + 'Use a ```pacai-ui-lang-1.1 view=name fence. Keep each view on its original version.\n'
     + 'Table.rows, List.items and Chart.series accept {"tool":"query_name","args":{"field":"$state_key"}}. '
     + 'Use {"$":"state_key"} for a reference or "$$state_key" for literal "$state_key". Queries update on argument changes.\n'
-    + 'Use a single {"call":"mutation_name","with":["state_key"]} on press or submit; with is required (use [] if there are no arguments). Each key in with must match the state key and the mutation argument name. On Table row_press and List '
-    + 'item_press use {"call":"mutation_name","fromItem":{"argument":"field"}} with optional additional state keys in with. Use fromItem to map an argument to a field with a different name. '
+    + 'Use a single call on press or submit; with is required (use [] if there are no arguments). '
+    + 'Use "with":["key"] when the state key and the mutation argument name match, or "with":{"argument":"state_key"} to map different names. '
+    + 'On Table row_press and List item_press use "fromItem":{"argument":"field"}, with optional additional arguments from state in with. '
+    + 'Give each argument one source. Use the argument names from the mutation input schema. '
     + 'Mutations only run on user interaction. Data may still be loading.\n'
+    + 'Example of the syntax (tool names are illustrative; use the tools declared below):\n'
+    + '```' + FENCE_11 + ' view=tickets\n'
+    + 'root Stack\n'
+    + '  assigned Select name=asignado_a label="Assignee" options=[{"value":"ana","label":"Ana"}] required=true\n'
+    + '  tickets Table columns=[{"key":"title","label":"Ticket"}] rows={"tool":"list_tickets","args":{}} @row_press={"call":"assign_ticket","fromItem":{"id":"ticket_id"},"with":{"assignee":"asignado_a"}}\n'
+    + '```\n'
     + JSON.stringify(tools, null, 2) + '\n';
 }

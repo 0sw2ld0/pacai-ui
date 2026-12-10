@@ -1039,6 +1039,26 @@
       ],
       "additionalProperties": false
     },
+    "call_state": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/key"
+          },
+          "uniqueItems": true
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/key"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/key"
+          }
+        }
+      ]
+    },
     "call": {
       "type": "object",
       "properties": {
@@ -1046,11 +1066,7 @@
           "$ref": "#/$defs/tool_name"
         },
         "with": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/key"
-          },
-          "uniqueItems": true
+          "$ref": "#/$defs/call_state"
         }
       },
       "required": [
@@ -1066,11 +1082,7 @@
           "$ref": "#/$defs/tool_name"
         },
         "with": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/key"
-          },
-          "uniqueItems": true
+          "$ref": "#/$defs/call_state"
         },
         "fromItem": {
           "type": "object",

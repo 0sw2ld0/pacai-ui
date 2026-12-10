@@ -11,7 +11,7 @@ export type ToolSpec = { description: string; inputSchema: Record<string, unknow
   | { kind: 'query' }
   | { kind: 'mutation'; invalidates?: readonly string[] }
 );
-export type ToolCall = { call: string; with?: string[]; fromItem?: Record<string, string> };
+export type ToolCall = { call: string; with?: string[] | Record<string, string>; fromItem?: Record<string, string> };
 export type ToolQuery = { tool: string; args: Record<string, Json> };
 
 export type Action =

@@ -3,7 +3,7 @@
  */
 import type { CatalogDeclaration, Diagnostic, LanguageVersion, ScreenState, UINode } from '../types.ts';
 import { Catalogo, erroresDe } from './catalog.ts';
-import { CANONICAL_QUERY_NOTE, FENCE_11, queryProp, toolPrompt } from './tools.ts';
+import { CANONICAL_QUERY_NOTE, FENCE_11, FENCE_ALIAS_11, queryProp, toolPrompt } from './tools.ts';
 import { manual } from './prompt.ts';
 import { Vistas, partir } from './session.ts';
 import type { Attrs, ScreenUpdate, Trozo } from './session.ts';
@@ -117,7 +117,11 @@ export interface SystemPromptOptions {
 
 /** `Catalogo.manual()` con PACAI UI Lang y las instrucciones opcionales de la app. */
 export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): string {
-  const base = manual(catalog) + toolPrompt(catalog.tools);
+  const fenceRule = Object.keys(catalog.tools).length
+    ? `\nPACAI UI Lang 1.1 with tools: open the block exactly with \`\`\`${FENCE_11} view=name. `
+      + `Do not use ${FENCE_ALIAS_11} or pacai-ui. Keep each view on its original version.\n`
+    : '';
+  const base = fenceRule + manual(catalog) + toolPrompt(catalog.tools);
   if (!options) return base;
 
   const preamble = options.preamble?.trim();
@@ -127,7 +131,7 @@ export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): 
     const parts = splitMessage(example, catalog);
     const block = parts.find((part) => part.type === 'ui');
     const fenced = block?.type === 'ui';
-    if (fenced && (!block.attrs.lang || parts.some((part) => part !== block &&
+    if (fenced && (!block.attrs.lang || block.attrs.alias11 === true || parts.some((part) => part !== block &&
       (part.type === 'ui' || part.text.trim())))) continue;
     const version = fenced ? block.attrs.lang11 === true ? '1.1' : '1.0' : languageVersion(catalog);
     const { nodes, diagnostics, repairs } = parse(fenced ? block.lines.join('\n') : example, catalog, version);

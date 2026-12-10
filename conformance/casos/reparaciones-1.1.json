@@ -1,0 +1,95 @@
+[
+ {
+  "nombre": "valla abreviada en alta y cambio 1.1",
+  "tipo": "sesion",
+  "catalogo": "herramientas",
+  "turnos": [
+   "```pacai-ui-1.1 view=demo\n\nroot Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```",
+   "```pacai-ui-1.1 view=demo\nroot Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"cerrado\"}}\n```"
+  ]
+ },
+ {
+  "nombre": "ignora la abreviatura sin 1.1 y conserva la valla JSON",
+  "tipo": "compatibilidad",
+  "catalogo": "herramientas",
+  "texto": "```pacai-ui-1.1 view=demo\n\n{\"profile\":\"pacai.ui/1.1\",\"nodes\":[]}\n```\n```pacai-ui\n{\"profile\":\"pacai.ui/1.1\",\"nodes\":[]}\n```\n```pacai-ui-1.1 view=demo\nroot Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```"
+ },
+ {
+  "nombre": "valla abreviada y descriptor partidos entre trozos",
+  "tipo": "stream_con_valla",
+  "catalogo": "herramientas",
+  "trozos": [
+   "```pacai-ui-1",
+   ".1 view=demo\n\n",
+   "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abi",
+   "erto\"}}",
+   "\n",
+   "```"
+  ]
+ },
+ {
+  "nombre": "valla abreviada con un array JSON tras espacios",
+  "tipo": "stream_con_valla",
+  "catalogo": "herramientas",
+  "trozos": [
+   "```pacai-ui-1.1 view=demo\n\n",
+   "  ",
+   "[",
+   "{\"profile\":\"pacai.ui/1.1\",\"nodes\":[]}]\n",
+   "```"
+  ]
+ },
+ {
+  "nombre": "with objeto repara sólo la clave de estado y se conserva al escribir",
+  "tipo": "alta",
+  "catalogo": "herramientas",
+  "version": "1.1",
+  "texto": "root Form @submit={\"call\":\"cerrar\",\"with\":{\"id\":\"identificación\"}}\n  ident Input name=identificación"
+ },
+ {
+  "nombre": "with objeto rechaza un argumento no declarado",
+  "tipo": "alta",
+  "catalogo": "herramientas",
+  "version": "1.1",
+  "texto": "root Button \"Cerrar\" @press={\"call\":\"cerrar\",\"with\":{\"id\":\"identificacion\",\"otro\":\"razon\"}}"
+ },
+ {
+  "nombre": "with objeto y fromItem rechazan dos fuentes para un argumento",
+  "tipo": "alta",
+  "catalogo": "herramientas",
+  "version": "1.1",
+  "texto": "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"with\":{\"id\":\"clave\"},\"fromItem\":{\"id\":\"ticket_id\"}}"
+ },
+ {
+  "nombre": "mutación reúne el id de la fila y el motivo del estado",
+  "tipo": "runtime_herramientas",
+  "catalogo": "herramientas",
+  "texto": "root Table columns=[{\"key\":\"ticket_id\"}] rows=[{\"ticket_id\":\"T-1\"}] @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"ticket_id\"},\"with\":{\"motivo\":\"razon\"}}",
+  "pasos": [
+   {
+    "tipo": "update",
+    "state": {
+     "razon": "Duplicado"
+    }
+   },
+   {
+    "tipo": "call",
+    "node": "root",
+    "event": "row_press",
+    "item": {
+     "ticket_id": "T-1"
+    }
+   },
+   {
+    "tipo": "resolve",
+    "request": 1,
+    "value": true
+   }
+  ]
+ },
+ {
+  "nombre": "manual 1.1 destaca la valla canónica y ejemplifica with objeto",
+  "tipo": "prompt",
+  "catalogo": "herramientas"
+ }
+]

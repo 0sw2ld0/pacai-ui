@@ -1,7 +1,9 @@
 import { StreamParser, languageVersion } from '../lang/api.ts';
 import type { Catalog } from '../lang/api.ts';
 import type { Diagnostic, LanguageVersion, UINode } from '../types.ts';
+import { FENCE_REPAIR_11 } from '../lang/tools.ts';
 import { FenceSplitter } from './fence.ts';
+import type { FenceEvent } from './fence.ts';
 
 export interface PacaiStreamSnapshot {
   /** Los nodos de la pantalla hasta ahora, en orden de llegada. Cada publicación es un árbol válido que sólo crece. */
@@ -69,21 +71,27 @@ export class PacaiStream {
   push(chunk: string): UINode[][] {
     if (this.snap.done) return [];
     if (!this.splitter) return this.feed(chunk);
+    return this.consume(this.splitter.push(chunk));
+  }
+
+  private consume(events: FenceEvent[], notify = true): UINode[][] {
     const published: UINode[][] = [];
     let text = this.snap.text;
     let attrs = this.snap.attrs;
     let json = this.snap.json;
-    for (const event of this.splitter.push(chunk)) {
+    for (const event of events) {
       if (event.type === 'text') text += event.text;
       else if (event.type === 'open') {
         attrs = event.attrs;
-        json = !this.splitter.lang;
+        json = attrs.lang !== true;
         this.opened = true;
         this.parser = new StreamParser(this.catalog, attrs.lang11 === true ? '1.1' : '1.0');
       } else if (event.type === 'body' && !json) published.push(...this.feed(event.text, false));
     }
     if (text !== this.snap.text || attrs !== this.snap.attrs || json !== this.snap.json || published.length) {
-      this.update({ ...this.restOf(), text, attrs, json });
+      const rest = { ...this.restOf(attrs), text, attrs, json };
+      if (notify) this.update(rest);
+      else this.snap = snapshotOf(this.map, rest);
     }
     return published;
   }
@@ -91,18 +99,15 @@ export class PacaiStream {
   /** El final: la foto que gana a lo que se fue montando, y los diagnósticos. */
   close(): { nodes: UINode[]; diagnostics: Diagnostic[] } {
     if (this.snap.done) return { nodes: this.snap.nodes, diagnostics: this.snap.diagnostics };
-    let text = this.snap.text;
     if (this.splitter) {
-      for (const event of this.splitter.end()) {
-        if (event.type === 'text') text += event.text;
-        else if (event.type === 'body' && !this.snap.json) this.feed(event.text, false);
-      }
+      // Un encabezado suelto al final conserva el comportamiento histórico. El alias sólo abre con cuerpo.
+      this.consume(this.splitter.end().filter((event) => event.type !== 'open' || event.attrs.alias11 === true), false);
     }
     const result = !this.splitter || (this.opened && !this.snap.json)
       ? this.parser.close()
       : { nodes: [] as UINode[], diagnostics: [] as Diagnostic[] };
     this.map = new Map(result.nodes.map((n) => [n.id, n]));
-    this.update({ ...this.restOf(), text, diagnostics: result.diagnostics, repairs: [...this.parser.repairs], done: true });
+    this.update({ ...this.restOf(), diagnostics: result.diagnostics, done: true });
     return result;
   }
 
@@ -115,7 +120,7 @@ export class PacaiStream {
   retry(text: string): { nodes: UINode[]; diagnostics: Diagnostic[] } {
     const result = this.parser.retry(text);
     this.map = new Map(result.nodes.map((n) => [n.id, n]));
-    this.update({ ...this.restOf(), diagnostics: result.diagnostics, repairs: [...this.parser.repairs], done: true });
+    this.update({ ...this.restOf(), diagnostics: result.diagnostics, done: true });
     return result;
   }
 
@@ -139,9 +144,9 @@ export class PacaiStream {
     return publications;
   }
 
-  private restOf(): Omit<PacaiStreamSnapshot, 'nodes' | 'nodeMap'> {
+  private restOf(attrs = this.snap.attrs): Omit<PacaiStreamSnapshot, 'nodes' | 'nodeMap'> {
     const { nodes: _n, nodeMap: _m, ...rest } = this.snap;
-    return { ...rest, repairs: [...this.parser.repairs] };
+    return { ...rest, repairs: [...(attrs?.alias11 === true ? [FENCE_REPAIR_11] : []), ...this.parser.repairs] };
   }
 
   private update(rest: Omit<PacaiStreamSnapshot, 'nodes' | 'nodeMap'> | PacaiStreamSnapshot): void {

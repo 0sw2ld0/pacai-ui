@@ -57,6 +57,10 @@ function normalizarAccion(accion: any, version: LanguageVersion): any {
   const salida: Record<string, any> = { ...accion };
   if (typeof salida.send === 'string') salida.send = asciiDe(salida.send, true);
   if (Array.isArray(salida.with)) salida.with = salida.with.map((k: any) => (typeof k === 'string' ? asciiDe(k) : k));
+  if (version === '1.1' && Object.prototype.hasOwnProperty.call(salida, 'call') && isObj(salida.with)) {
+    salida.with = Object.fromEntries(Object.entries(salida.with)
+      .map(([arg, key]) => [arg, typeof key === 'string' ? asciiDe(key) : key]));
+  }
   if (version === '1.1' && Object.prototype.hasOwnProperty.call(salida, 'call') && isObj(salida.fromItem)) {
     const entries = Object.entries(salida.fromItem).map(([arg, field]) => [asciiDe(arg), field] as const);
     // Conserva el mapa inválido si dos argumentos colisionan. La validación lo rechazará.

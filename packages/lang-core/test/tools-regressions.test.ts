@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import {
-  createCatalog, PacaiConversation, PacaiStream, parse, parseMessage, Screens, splitMessage, StreamParser,
-  systemPrompt, toolValueErrors,
+  createCatalog, FenceSplitter, PacaiConversation, PacaiStream, parse, parseMessage, Screens, splitMessage, StreamParser,
+  systemPrompt, toLang, toolValueErrors,
 } from '../src/index.ts';
-import type { Json, ToolSpec } from '../src/index.ts';
+import type { ConversationEvent, Json, ToolSpec } from '../src/index.ts';
 
 const input = (key: string) => ({
   type: 'object', properties: { [key]: { type: 'string' } }, required: [key], additionalProperties: false,
@@ -45,6 +45,25 @@ it('repara las claves with y fromItem de call y conserva literal el nombre de la
     .toContainEqual(expect.objectContaining({ line: 1, id: 'root', message: expect.stringContaining('Argumentos inválidos en call') }));
 });
 
+it('mapea argumentos a claves ASCII de estado, conserva el mapa al escribir y valida cada fuente', () => {
+  const form = 'root Form @submit={"call":"cerrar","with":{"id":"identificación"}}\n  ident Input name=identificación';
+  const parsed = parse(form, catalog, '1.1');
+  expect(parsed.diagnostics).toEqual([]);
+  expect(parsed.repairs).toEqual(expect.arrayContaining([expect.stringContaining('identificación → identificacion')]));
+  expect(parsed.nodes[0].events?.submit).toEqual({ call: 'cerrar', with: { id: 'identificacion' } });
+  expect(parse(toLang(parsed.nodes, catalog), catalog, '1.1').nodes).toEqual(parsed.nodes);
+  const row = table('abierto') + ' @row_press={"call":"cerrar","fromItem":{"id":"ticket_id"},"with":{"id":"seleccion"}}';
+  expect(parse(row, catalog, '1.1').diagnostics).toContainEqual(
+    { line: 1, id: 'root', message: 'Un argumento de call tiene más de una fuente.' },
+  );
+  const wrongArg = form.replace('"id":"identificación"', '"otro":"identificación"');
+  expect(parse(wrongArg, catalog, '1.1').diagnostics[0]).toMatchObject({ line: 1, id: 'root',
+    message: expect.stringContaining("('otro' was unexpected)") });
+  const wrongKey = form.replace('"id":"identificación"', '"id":"1identificación"');
+  expect(parse(wrongKey, catalog, '1.1').diagnostics[0].message).toContain('Argumentos inválidos en call');
+  expect(parse(form, catalog).diagnostics).not.toEqual([]);
+});
+
 it('usa la versión de cada ejemplo y documenta los argumentos de call en el manual', () => {
   const source = table('$estado');
   const prompt = systemPrompt(catalog, { examples: [source, block(source), block(source, '1.0'), block('root Text "Hola"', '1.0')] });
@@ -54,8 +73,83 @@ it('usa la versión de cada ejemplo y documenta los argumentos de call en el man
   expect(examples).toContain('"estado":{"$":"estado"}');
   expect(prompt).toContain('Actions: call, open_url, send, set');
   expect(prompt).toContain('with is required');
-  expect(prompt).toContain('must match the state key and the mutation argument name');
+  expect(prompt.trimStart().split('\n')[0]).toContain('exactly with ```pacai-ui-lang-1.1 view=name');
+  expect(prompt).toContain('Do not use pacai-ui-1.1 or pacai-ui.');
+  expect(prompt).toContain('```pacai-ui-lang-1.1 view=tickets\nroot Stack');
+  expect(prompt).toContain('"with":{"assignee":"asignado_a"}');
   expect(systemPrompt(createCatalog())).not.toContain('Actions: call');
+});
+
+const aliasBlock = (body: string) => block(body).replace('pacai-ui-lang-1.1', 'pacai-ui-1.1');
+const fenceRepair = 'pacai-ui-1.1 → pacai-ui-lang-1.1';
+
+it('repara la valla abreviada en el lector, en un alta, en un cambio y en el stream dividido', () => {
+  const body = table('abierto');
+  const source = aliasBlock('\n' + body);
+  const attrs = { view: 'demo', lang: true, lang11: true, alias11: true };
+  expect(splitMessage(source, catalog)).toEqual([{ type: 'ui', attrs, lines: [body] }]);
+  expect(splitMessage(source, '1.1')).toEqual(splitMessage(source, catalog));
+  expect(splitMessage(source)).toEqual([{ type: 'text', text: source }]);
+  const screens = new Screens(catalog);
+  expect(screens.apply(attrs, [body])).toMatchObject({ data: { rev: 1, version: '1.1' }, errors: [], repairs: [fenceRepair] });
+  expect(parseMessage(aliasBlock(table('cerrado')), screens)).toMatchObject([{ type: 'ui', rev: 2, repairs: [fenceRepair] }]);
+  expect(new Screens(createCatalog()).apply(attrs, [body]).data).toBeNull();
+
+  const splitter = new FenceSplitter(true);
+  expect(splitter.push('```pacai-ui-1')).toEqual([]);
+  expect(splitter.push('.1 view=demo\n \n')).toEqual([]);
+  expect(splitter.push(body).slice(0, 1)).toEqual([{ type: 'open', attrs }]);
+  const stream = new PacaiStream(catalog, { fenced: true });
+  for (const ch of source.slice(0, source.indexOf(body))) stream.push(ch);
+  expect(stream.snapshot.attrs).toBeNull();
+  expect(stream.push(body)).toEqual([]);
+  expect(stream.snapshot.repairs).toEqual([fenceRepair]);
+  expect(stream.push('\n').flat()).toMatchObject([{ id: 'root' }]);
+  stream.push('```');
+  expect(stream.close().diagnostics).toEqual([]);
+  expect(stream.snapshot).toMatchObject({ text: '', json: false, attrs, repairs: [fenceRepair] });
+
+  const disabled = new PacaiStream(createCatalog(), { fenced: true });
+  disabled.push(source);
+  disabled.close();
+  expect(disabled.snapshot).toMatchObject({ text: source, nodes: [], repairs: [] });
+
+  const json = new PacaiStream(catalog, { fenced: true });
+  json.push('```pacai-ui\n{"profile":"pacai.ui/1.1"}\n```');
+  json.close();
+  expect(json.snapshot).toMatchObject({ json: true, text: '', nodes: [], repairs: [] });
+});
+
+it.each(['\n  {"profile":"pacai.ui/1.1"}', '\n  [{"id":"root"}]', '\n '])(
+  'deja como texto una valla abreviada vacía o con cuerpo JSON (%s)',
+  async (body) => {
+    const source = aliasBlock(body) + '\n' + block('root Text "Después"');
+    const parts = splitMessage(source, catalog);
+    expect(parts.map((part) => part.type)).toEqual(['text', 'ui']);
+    const stream = new PacaiStream(catalog, { fenced: true });
+    for (const ch of source) stream.push(ch);
+    stream.close();
+    expect(stream.snapshot.repairs).toEqual([]);
+    expect(stream.snapshot.text).toBe(aliasBlock(body) + '\n');
+    const events: ConversationEvent[] = [];
+    const conversation = new PacaiConversation({ catalog, model: async function* () { yield* source; } });
+    const { applied } = await conversation.say('Hola', { onEvent: (e) => events.push(e) });
+    expect(applied).toMatchObject([{ errors: [], repairs: [], data: { version: '1.1' } }]);
+    expect(events.flatMap((e) => e.type === 'text' ? [e.delta] : []).join('')).toBe(aliasBlock(body) + '\n');
+  },
+);
+
+it('emite la reparación de la valla en los eventos parciales y finales de PacaiConversation', async () => {
+  const source = aliasBlock('root Text "Hola"');
+  const events: ConversationEvent[] = [];
+  const conversation = new PacaiConversation({ catalog: createCatalog(), version: '1.1',
+    model: async function* () { yield* source; } });
+  const { applied } = await conversation.say('Hola', { onEvent: (e) => events.push(e) });
+  expect(applied).toMatchObject([{ errors: [], repairs: [fenceRepair], data: { version: '1.1' } }]);
+  expect(events.filter((e) => e.type === 'screen')).toMatchObject([
+    { partial: true, repairs: [fenceRepair] }, { partial: false, repairs: [fenceRepair] },
+  ]);
+  expect(events.some((e) => e.type === 'text')).toBe(false);
 });
 
 it('mantiene la valla 1.1 como texto salvo habilitación por catálogo o versión explícita', async () => {

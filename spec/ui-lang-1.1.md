@@ -39,7 +39,12 @@ La app elige qué herramientas expone en cada sesión.
 ## Sintaxis y versión
 
 Un bloque con herramientas usa la valla `pacai-ui-lang-1.1`, con el mismo `view=` y las mismas reglas
-de árbol, sangría y cambios de la 1.0. Los únicos destinos de consulta son `Table.rows`,
+de árbol, sangría y cambios de la 1.0. Con la 1.1 habilitada, el lector acepta `pacai-ui-1.1` como
+reparación de la apertura y registra «pacai-ui-1.1 → pacai-ui-lang-1.1». Espera al primer carácter
+no blanco del cuerpo, también en streaming. Si es `{` o `[`, o el cuerpo está vacío, conserva el
+bloque como texto. La valla JSON `pacai-ui` mantiene su lectura propia.
+
+Los únicos destinos de consulta son `Table.rows`,
 `List.items` y `Chart.series`. Cada destino admite su valor literal habitual o un descriptor con exactamente
 `tool` y `args`.
 
@@ -62,8 +67,11 @@ Una mutación usa una acción única del evento:
 @submit={"call":"cerrar_ticket","with":["id"]}
 ```
 
-`with` recoge claves únicas del estado con su nombre original. Es obligatorio en `press` y `submit`
-y admite `[]`. En `Table.row_press` y `List.item_press` se usa además `fromItem`, un mapa de
+`with` toma valores del estado. La lista usa el mismo nombre para la clave de estado y el argumento
+de la mutación. El objeto permite nombres distintos. Cada entrada mapea un argumento del esquema
+de entrada a una clave del estado, por ejemplo `"with":{"assignee":"asignado_a"}` al seleccionar
+un valor con `name=asignado_a`. En `press` y `submit`, `with` es obligatorio y admite `[]` o `{}`.
+En `Table.row_press` y `List.item_press` se usa además `fromItem`, un mapa de
 argumento a campo propio de la fila o elemento pulsado:
 
 ```text
@@ -71,8 +79,9 @@ argumento a campo propio de la fila o elemento pulsado:
 ```
 
 En eventos de fila y elemento, `fromItem` es obligatorio y no vacío. `with` es opcional y permite
-combinar estado con las columnas o campos. Los nombres de argumentos siguen el patrón de clave de estado. El lector aplica la misma reparación ASCII
-a las claves de `with` y a los nombres de argumentos de `fromItem`.
+combinar estado con las columnas o campos. Los nombres de argumentos deben estar declarados en el esquema de entrada.
+El lector aplica la misma reparación ASCII a las claves de estado de `with` (elementos de lista o valores del objeto)
+y a los nombres de argumentos de `fromItem`. Las claves del objeto `with` se validan tal como se escribieron.
 Los nombres de campos son cadenas no vacías, se leen literalmente y no representan rutas. Una colisión
 entre fuentes o una clave obligatoria que no aporta ninguna fuente se rechaza en el lector. Una fuente
 ausente al pulsar produce un error de argumentos y se omite la llamada. `call` es la única acción del
@@ -98,7 +107,9 @@ evento que lo usa. `change` conserva las reglas de 1.0. Una mutación requiere u
   siendo vista, versión y revisión. Las consultas se resuelven fuera del árbol y sus resultados, estados
   de carga y errores quedan en el renderizador. Cambiar un filtro local o refrescar una consulta conserva la
   revisión. La app puede decidir qué información de negocio adjuntar explícitamente a un turno.
-- `systemPrompt` con herramientas añade la valla nueva, los destinos permitidos, las reglas de argumentos y
+- `systemPrompt` con herramientas destaca la apertura exacta `pacai-ui-lang-1.1` al comienzo y la usa
+  en su ejemplo de herramientas. Distingue esa apertura de `pacai-ui-1.1` y `pacai-ui`. También añade
+  los destinos permitidos, las reglas de argumentos y
   eventos, y las declaraciones de herramientas con tipo, descripción y esquemas. Enseña consultas reactivas,
   la necesidad de una interacción para mutar y la posibilidad de que aún no haya datos. Con el catálogo
   1.0, el manual y la composición de preámbulo, reglas y ejemplos conservan los textos de la 1.0.
@@ -171,7 +182,7 @@ Un lector 1.1 sigue aplicando los bloques `pacai-ui-lang` según la 1.0, con el 
 y contexto. Una vista conserva su versión durante sus cambios. Para cambiar de versión
 se crea una vista con otro `view=`. Las vistas de ambas versiones pueden coexistir.
 
-El lector 1.0 trata la valla de tres acentos con nombre `pacai-ui-lang-1.1` como bloque de código ordinario
+El lector 1.0 trata las vallas de tres acentos con nombre `pacai-ui-lang-1.1` o `pacai-ui-1.1` como bloques de código ordinario
 en el texto. No arma nodos ni ejecuta acciones de ese bloque. Así se evita que pinte sólo una parte de una
 vista que requiere herramientas. La app puede acompañar una respuesta con un resumen de texto. El esquema
 1.0 de nodos y acciones permanece intacto. La vista extendida tiene un perfil JSON aparte `pacai.ui/1.1` y lleva `version: "1.1"` en sus
@@ -292,8 +303,8 @@ root List items={"tool":"list_tags","args":{"inbox":"soporte"}}
 | Grupo | Casos mínimos |
 |---|---|
 | Catálogo | Consultas y mutaciones válidas, nombres o tipos inválidos, entrada abierta, referencia de esquema externa, invalidación de un nombre que no es consulta. |
-| Lectura y escritura | Consulta literal, referencias anidadas y su forma canónica, escape del dólar, destino prohibido, herramienta desconocida, argumento obligatorio ausente, `call` válido en formulario y prohibido en `change` o como parte de una lista. |
-| Streaming y vistas | Descriptor incompleto entre trozos, alta con línea rechazada, cambio inválido atómico, consulta sólo tras aplicar la revisión final, mezcla de vistas 1.0 y 1.1 y rechazo de cambios de versión sobre la misma vista. |
+| Lectura y escritura | Consulta literal, referencias anidadas y su forma canónica, escape del dólar, destino prohibido, herramienta desconocida, argumento obligatorio ausente, `call` válido en formulario y prohibido en `change` o como parte de una lista, objeto `with` con reparación ASCII, argumento desconocido y colisión con `fromItem`. |
+| Streaming y vistas | Descriptor incompleto entre trozos, alta con línea rechazada, cambio inválido atómico, consulta sólo tras aplicar la revisión final, mezcla de vistas 1.0 y 1.1, rechazo de cambios de versión sobre la misma vista, y valla abreviada partida con cuerpo de lenguaje o JSON. |
 | Prompt y conversación | El prompt 1.0 sigue byte por byte, catálogo de herramientas en el prompt 1.1, contexto con descriptores, deduplicación por revisión y resultados del proveedor ausentes del historial implícito. |
 | Contrato de renderizado | Argumento ausente y luego válido, argumentos iguales y distintos, dos consumidores y caché, caducidad, cancelación y respuesta tardía, salida inválida para la herramienta o la prop, proveedor ausente, mutación explícita y refresco tras éxito, error de mutación sin reintento automático. |
 | Compatibilidad | Lector 1.1 con todo el corpus 1.0, lector 1.0 con la valla nueva como texto, y mensaje mixto en ambos lectores. |

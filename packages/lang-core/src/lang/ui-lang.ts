@@ -620,7 +620,8 @@ function accionesEnAscii(escritos: Record<string, any>, leidos: Record<string, a
         if (isObj(accion)) {
           const a: any = accion;
           yield a.send ?? null;
-          yield* pyIter(truthy(a.with) ? a.with : []);
+          if (isObj(a.with) && hasKey(a, 'call')) yield* Object.values(a.with);
+          else yield* pyIter(truthy(a.with) ? a.with : []);
           yield* pyIter(truthy(a.set) ? a.set : {});
           if (isObj(a.fromItem)) yield* Object.keys(a.fromItem);
         }

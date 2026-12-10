@@ -10,7 +10,7 @@ export type FenceEvent =
   | { type: 'body'; text: string }
   | { type: 'close' };
 
-const OPEN = /^\s*(```|~~~|:::|\*\*\*)pacai-ui(-lang(-1[.]1)?)?((?:\s+[a-z_]+=\S+)*)\s*$/;
+const OPEN = /^\s*(```|~~~|:::|\*\*\*)pacai-ui(?:(-lang)(-1[.]1)?|(-1[.]1))?((?:\s+[a-z_]+=\S+)*)\s*$/;
 
 function closes(line: string, marker: string): boolean {
   const text = line.trim();
@@ -32,6 +32,7 @@ export class FenceSplitter {
   /** Si el bloque abierto es PACAI UI Lang (`pacai-ui-lang`) y no JSON (`pacai-ui`). */
   lang = false;
   private ignoredMarker: string | null = null;
+  private alias: { open: RegExpExecArray; text: string } | null = null;
 
   constructor(private readonly allow11 = false) {}
 
@@ -39,6 +40,7 @@ export class FenceSplitter {
     const events: FenceEvent[] = [];
     for (const ch of chunk) {
       this.line += ch;
+      if (this.alias && ch !== '\n' && !couldClose(this.line, this.alias.open[1])) this.resolveAlias(events, false);
       if (ch === '\n') {
         this.endLine(events, true);
       } else if (this.marker !== null && !couldClose(this.line, this.marker)) {
@@ -55,6 +57,10 @@ export class FenceSplitter {
   end(): FenceEvent[] {
     const events: FenceEvent[] = [];
     if (this.line) this.endLine(events, false);
+    if (this.alias) {
+      events.push({ type: 'text', text: this.alias.text });
+      this.alias = null;
+    }
     if (this.marker !== null) {
       events.push({ type: 'close' });
       this.marker = null;
@@ -66,6 +72,7 @@ export class FenceSplitter {
   private flushingLine = false;
 
   private endLine(events: FenceEvent[], newline: boolean): void {
+    if (this.alias && this.resolveAlias(events, true)) return;
     const line = this.line;
     this.line = '';
     const bare = newline ? line.slice(0, -1) : line;
@@ -86,25 +93,49 @@ export class FenceSplitter {
       events.push({ type: 'text', text: line });
       return;
     }
-    if (open?.[3] && !this.allow11) {
+    if ((open?.[3] || open?.[4]) && !this.allow11) {
       this.ignoredMarker = open[1];
       events.push({ type: 'text', text: line });
       return;
     }
-    if (open) {
-      this.marker = open[1];
-      this.lang = Boolean(open[2]);
-      const attrs: Record<string, string | boolean> = {};
-      for (const pair of open[4].trim().split(/\s+/).filter(Boolean)) {
-        const i = pair.indexOf('=');
-        attrs[pair.slice(0, i)] = pair.slice(i + 1);
-      }
-      if (this.lang) attrs.lang = true;
-      if (open[3]) attrs.lang11 = true;
-      events.push({ type: 'open', attrs });
-      return;
+    if (open?.[4]) this.alias = { open, text: line };
+    else if (open) this.start(events, open);
+    else events.push({ type: 'text', text: line });
+  }
+
+  private resolveAlias(events: FenceEvent[], endLine: boolean): boolean {
+    const { open, text } = this.alias!;
+    const content = this.line.trimStart();
+    if (!content) {
+      this.alias!.text += this.line;
+      this.line = '';
+      return true;
     }
-    events.push({ type: 'text', text: line });
+    this.alias = null;
+    if (endLine && closes(this.line, open[1])) {
+      events.push({ type: 'text', text: text + this.line });
+      this.line = '';
+      return true;
+    }
+    if (content.startsWith('{') || content.startsWith('[')) {
+      events.push({ type: 'text', text });
+      this.ignoredMarker = open[1];
+    } else this.start(events, open);
+    return false;
+  }
+
+  private start(events: FenceEvent[], open: RegExpExecArray): void {
+    this.marker = open[1];
+    this.lang = Boolean(open[2] || open[4]);
+    const attrs: Record<string, string | boolean> = {};
+    for (const pair of open[5].trim().split(/\s+/).filter(Boolean)) {
+      const i = pair.indexOf('=');
+      attrs[pair.slice(0, i)] = pair.slice(i + 1);
+    }
+    if (this.lang) attrs.lang = true;
+    if (open[3] || open[4]) attrs.lang11 = true;
+    if (open[4]) attrs.alias11 = true;
+    events.push({ type: 'open', attrs });
   }
 }
 

@@ -181,6 +181,8 @@ Los renderizadores también comparten estas piezas sin React:
 - `splitMessage(text, catalog)` reconoce las dos vallas cuando el catálogo tiene herramientas. También puedes
   pasar `'1.1'` como segundo argumento para habilitarla explícitamente. Sin habilitarla, el bloque 1.1 queda
   como texto. En una valla 1.1 reconocida, `attrs.lang11` es `true`.
+  Con la 1.1 habilitada, `pacai-ui-1.1` se repara a la valla canónica en bloques de lenguaje (`attrs.alias11`).
+  Los cuerpos vacíos o que empiezan por `{` o `[` se conservan como texto.
   `new Screens(catalog, version?)` usa la misma regla y `parseMessage` sigue lo que permite `Screens`.
   En modo con valla, `PacaiStream` elige el lector por el nombre de la valla.
 - Para leer cuerpos sueltos, pasa `'1.1'` a `new StreamParser(catalog, version)`,
@@ -206,6 +208,7 @@ Los renderizadores también comparten estas piezas sin React:
 
 `ToolRuntime` permite usar el mismo controlador sin React. `update(nodesActivos, state, context, editedTextKey)`
 recibe los nodos visibles y aplicados. `call(node, event, spec, state, item)` toma la fila o el elemento completo
-para `fromItem`. Usa `subscribe` y `getSnapshot` para observar consultas y mutaciones, `retry(id)` para repetir una
+para `fromItem`. En `with`, una lista usa el mismo nombre para argumento y clave de estado. Un objeto
+como `{assignee: 'asignado_a'}` mapea argumento a clave de estado. Usa `subscribe` y `getSnapshot` para observar consultas y mutaciones, `retry(id)` para repetir una
 consulta fallida y `dispose()` cuando se cierre la instancia. El [ejemplo sin React](../../examples/harness/tools.ts)
 lee una vista 1.1 con `PacaiConversation`, cierra una fila y observa la consulta refrescada.

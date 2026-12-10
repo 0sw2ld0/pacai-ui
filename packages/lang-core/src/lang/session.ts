@@ -7,6 +7,7 @@
 import type { LanguageVersion, ScreenState, UINode } from '../types.ts';
 import { Catalogo } from './catalog.ts';
 import { ESP, cpSlice, hasKey, rstrip, splitWs, splitlines, strip } from './py.ts';
+import { FENCE_REPAIR_11 } from './tools.ts';
 import {
   ErrorDeLinea, Flujo, aLang, aplicarCambio, estadoDeSi, fichas, lecturaDeCambio, leerLinea, textoDe,
 } from './ui-lang.ts';
@@ -18,7 +19,7 @@ const VIEW_SUELTO = new RegExp(`^[${ESP}]*view=([a-z][a-z0-9_]*)[${ESP}]*(?=\\n?
 // La valla de un bloque: ```, ~~~, ::: y *** (sólo pegada al nombre del perfil). `$` de Python: también antes de un
 // salto de línea final.
 const MARCA = '(?<marca>```|~~~|:::|\\*\\*\\*)';
-const ATTRS = `(?<lang>-lang(?<v11>-1[.]1)?)?(?<attrs>(?:[${ESP}]+[a-z_]+=[^${ESP}]+)*)[${ESP}]*(?=\\n?$)`;
+const ATTRS = `(?:(?<lang>-lang(?<v11>-1[.]1)?)|(?<alias>-1[.]1))?(?<attrs>(?:[${ESP}]+[a-z_]+=[^${ESP}]+)*)[${ESP}]*(?=\\n?$)`;
 const APERTURA = new RegExp(`^[${ESP}]*${MARCA}${VALLA}${ATTRS}`, 'u');
 const APERTURA_A_MEDIA_LINEA = new RegExp(`${MARCA}${VALLA}${ATTRS}`, 'u');
 const OTRA_VALLA = new RegExp(`^[${ESP}]*\`\`\``, 'u');
@@ -32,15 +33,16 @@ function attrsDe(m: RegExpExecArray): Attrs {
     const k = a.indexOf('=');
     attrs[a.slice(0, k)] = a.slice(k + 1);
   }
-  if (m.groups!.lang) attrs.lang = true;
-  if (m.groups!.v11) attrs.lang11 = true;
+  if (m.groups!.lang || m.groups!.alias) attrs.lang = true;
+  if (m.groups!.v11 || m.groups!.alias) attrs.lang11 = true;
+  if (m.groups!.alias) attrs.alias11 = true;
   return attrs;
 }
 
 /** Los atributos y la marca de una valla del perfil dentro de un bloque todavía abierto, o null. */
 function reapertura(linea: string, lang: boolean, v11: boolean): [Attrs, string] | null {
   const abre = APERTURA.exec(linea) ?? APERTURA_A_MEDIA_LINEA.exec(linea);
-  if (abre === null || (abre.groups!.lang && !lang) || (abre.groups!.v11 && !v11)) return null;
+  if (abre === null || abre.groups!.alias || (abre.groups!.lang && !lang) || (abre.groups!.v11 && !v11)) return null;
   return [attrsDe(abre), abre.groups!.marca];
 }
 
@@ -54,18 +56,49 @@ function cierra(linea: string, marca: string): boolean {
 /** `ui.partir`: trozos del texto del modelo, `text` o `ui` (atributos y líneas). Una valla sin cerrar llega al
  * final. Con `lang`, una valla ```pacai-ui-lang lleva `lang: true` en sus atributos. */
 export function partir(texto: string, lang = true, v11 = true): Trozo[] {
-  return partirConEstado(texto, lang, v11).trozos;
+  return partirConEstado(texto, lang, v11, true).trozos;
 }
 
 /** `partir` y si el último trozo `ui` sigue abierto (su valla no se cerró): lo que necesita quien lee la respuesta
  * mientras llega. Mismo recorrido que `partir`, línea a línea y sin mirar adelante. */
-export function partirConEstado(texto: string, lang = true, v11 = true): { trozos: Trozo[]; abierto: boolean } {
+export function partirConEstado(texto: string, lang = true, v11 = true, final = false):
+  { trozos: Trozo[]; abierto: boolean; pendiente: boolean } {
   const trozos: Trozo[] = [];
   let textoActual: string[] = [];
   let ui: [Attrs, string[]] | null = null;
   let marca = '';
   let enCodigo = false;                      // dentro de otro bloque ``` (que no es pacai-ui)
+  let alias: { abre: RegExpExecArray; lineas: string[]; delante: string } | null = null;
+  let marcaJson = '';
   for (const linea of splitlines(texto, true)) {
+    if (marcaJson) {
+      textoActual.push(linea);
+      if (cierra(linea, marcaJson)) marcaJson = '';
+      continue;
+    }
+    if (alias) {
+      const contenido = strip(linea);
+      const marcaAlias = alias.abre.groups!.marca;
+      if (!contenido) {
+        alias.lineas.push(linea);
+        continue;
+      }
+      const cerrado = cierra(linea, marcaAlias);
+      if (cerrado || contenido.startsWith('{') || contenido.startsWith('[')) {
+        textoActual.push(...alias.lineas, linea);
+        alias = null;
+        if (!cerrado) marcaJson = marcaAlias;
+        continue;
+      }
+      if (alias.delante) textoActual.push(alias.delante);
+      if (textoActual.length) {
+        trozos.push({ type: 'text', text: textoActual.join('') });
+        textoActual = [];
+      }
+      ui = [attrsDe(alias.abre), []];
+      marca = marcaAlias;
+      alias = null;
+    }
     if (ui === null) {
       let abre = APERTURA.exec(linea);
       let delante = '';
@@ -76,9 +109,14 @@ export function partirConEstado(texto: string, lang = true, v11 = true): { trozo
           delante = rstrip(linea.slice(0, media.index)) + '\n';
         }
       }
-      if (abre && ((!lang && abre.groups!.lang) || (!v11 && abre.groups!.v11))) {
+      if (abre && ((!lang && (abre.groups!.lang || abre.groups!.alias)) ||
+        (!v11 && (abre.groups!.v11 || abre.groups!.alias)))) {
         abre = null;                         // sin el flag, una valla pacai-ui-lang es texto
         delante = '';
+      }
+      if (abre?.groups!.alias) {
+        alias = { abre, lineas: [linea], delante };
+        continue;
       }
       if (abre) {
         if (delante) textoActual.push(delante);
@@ -111,8 +149,9 @@ export function partirConEstado(texto: string, lang = true, v11 = true): { trozo
   }
   const abierto = ui !== null;
   if (ui !== null) trozos.push({ type: 'ui', attrs: ui[0], lines: ui[1] });
+  if (final && alias) textoActual.push(...alias.lineas);
   if (textoActual.length) trozos.push({ type: 'text', text: textoActual.join('') });
-  return { trozos, abierto };
+  return { trozos, abierto, pendiente: alias !== null && !final };
 }
 
 export interface ScreenUpdate {
@@ -190,6 +229,7 @@ export class Vistas {
     let attrs = attrsDados;
     let lineas = lineasDadas;
     this.reparaciones = [];
+    if (attrs.alias11 === true && attrs.lang11 === true) this.reparaciones.push(FENCE_REPAIR_11);
     if (!hasKey(attrs, 'view')) {
       // Un modelo lo olvida o lo escribe en la línea siguiente a la valla.
       const suelto = lineas.length ? VIEW_SUELTO.exec(lineas[0]) : null;

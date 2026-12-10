@@ -47,6 +47,21 @@ it('muestra el error de consulta y permite reintentar', async () => {
   expect(await screen.findByRole('button', { name: 'Ticket: T-3' })).toBeTruthy();
 });
 
+it('envía el nombre de argumento del proveedor al pulsar con un Select de nombre distinto', async () => {
+  const mapped = parse([
+    'root Stack',
+    '  selected Select "Selección" name=asignado_a options=[{"value":"T-1"},{"value":"T-2"}]',
+    '  close Button "Cerrar selección" @press={"call":"cerrar","with":{"id":"asignado_a"}}',
+  ].join('\n'), catalog, '1.1');
+  expect(mapped.diagnostics).toEqual([]);
+  const provider = vi.fn<ToolProvider>().mockResolvedValue(true);
+  render(<PacaiScreen nodes={mapped.nodes} catalog={catalog} version="1.1" toolProvider={provider} />);
+  fireEvent.change(screen.getByRole('combobox', { name: 'Selección' }), { target: { value: '1' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Cerrar selección' }));
+  await waitFor(() => expect(provider).toHaveBeenCalledTimes(1));
+  expect(provider.mock.calls[0][0]).toMatchObject({ name: 'cerrar', args: { id: 'T-2' } });
+});
+
 it('conserva consultas y mutación al cambiar un proveedor en línea y usa el último para refrescar', async () => {
   let close!: (value: Json) => void;
   const mutation = new Promise<Json>((resolve) => { close = resolve; });

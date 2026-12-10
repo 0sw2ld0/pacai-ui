@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import {
-  LANGUAGE_REMINDER, PacaiConversation, Screens, StreamParser, actionMessage, applyChange, createCatalog, parse,
+  LANGUAGE_REMINDER, PacaiConversation, PacaiStream, Screens, StreamParser, actionMessage, applyChange, createCatalog, parse,
   screenContext, screenHeader, splitMessage, systemPrompt, toLang,
 } from '../packages/lang-core/src/index.ts';
 import type { Catalog, CatalogDeclaration, Diagnostic, LanguageVersion, ScreenActionData, ToolSpec } from '../packages/lang-core/src/index.ts';
@@ -30,6 +30,7 @@ type Caso = { nombre: string; catalogo?: string; version?: LanguageVersion; tool
   | { tipo: 'prompt'; ejemplos?: string[] }
   | { tipo: 'catalogo_herramientas' }
   | { tipo: 'compatibilidad'; texto: string }
+  | { tipo: 'stream_con_valla'; trozos: string[] }
   | ({ tipo: 'runtime_herramientas' } & ToolRuntimeCase)
   | { tipo: 'conversacion'; eventos: ConversacionEvento[] }
   | { tipo: 'piezas_conversacion'; vista: string; rev: number | null; lineas: string;
@@ -129,6 +130,16 @@ function generar(caso: Caso) {
     case 'conversacion': return conversacion(caso, cat);
     case 'compatibilidad': return { lector10: splitMessage(caso.texto, '1.0'), lector11: splitMessage(caso.texto, '1.1'),
       catalogo: splitMessage(caso.texto, cat), sinCatalogo: splitMessage(caso.texto) };
+    case 'stream_con_valla': {
+      const stream = new PacaiStream(cat, { fenced: true, version: caso.version });
+      const pasos = caso.trozos.map((trozo) => {
+        const publicados = stream.push(trozo);
+        const { attrs, repairs, text } = stream.snapshot;
+        return { publicados, attrs, reparaciones: repairs, texto: text };
+      });
+      stream.close();
+      return { pasos, final: stream.snapshot };
+    }
     case 'runtime_herramientas': return runtimeVector(caso, cat);
     case 'piezas_conversacion': return {
       linea_idioma: LANGUAGE_REMINDER,

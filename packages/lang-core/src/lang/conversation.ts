@@ -9,6 +9,7 @@ import type { ScreenUpdate, ScreensJSON, SystemPromptOptions } from './api.ts';
 import type { Catalogo } from './catalog.ts';
 import { dumps, hasKey, isObj, rstrip, strip } from './py.ts';
 import { NOMBRE, partir, partirConEstado } from './session.ts';
+import { FENCE_REPAIR_11 } from './tools.ts';
 import type { Attrs, Trozo } from './session.ts';
 import { FENCE_11 } from './tools.ts';
 import { VALLA_LANG, aLang, fichas, textoDe } from './ui-lang.ts';
@@ -184,7 +185,7 @@ function prosa(trozos: Trozo[]): string {
 class Lector {
   texto = '';
   private completo = '';                  // hasta el último salto de línea
-  private leido: { trozos: Trozo[]; abierto: boolean } = { trozos: [], abierto: false };
+  private leido: ReturnType<typeof partirConEstado> = { trozos: [], abierto: false, pendiente: false };
   private enviado = '';                   // la prosa que ya salió
   private flujo: StreamParser | null = null;
   private vista = '';
@@ -203,7 +204,7 @@ class Lector {
       this.leido = partirConEstado(this.completo, true, this.screens.language === '1.1');
     }
     const aMedias = this.texto.slice(fin);
-    this.prosa(prosa(this.leido.trozos) + (this.leido.abierto ? '' : principioSeguro(aMedias)));
+    this.prosa(prosa(this.leido.trozos) + (this.leido.abierto || this.leido.pendiente ? '' : principioSeguro(aMedias)));
     this.pantalla(aMedias);
   }
 
@@ -250,7 +251,7 @@ class Lector {
     if (!nuevo) return;
     for (const nodos of this.flujo.push(nuevo)) {
       if (!nodos.length) continue;
-      this.emitir({ type: 'screen', partial: true, errors: [], repairs: [],
+      this.emitir({ type: 'screen', partial: true, errors: [], repairs: bloque.attrs.alias11 === true ? [FENCE_REPAIR_11] : [],
         update: { view: this.vista, op: 'patch', rev: this.rev, nodes: copia(nodos), ...(this.version === '1.1' && { version: this.version }) } });
     }
   }
@@ -400,11 +401,12 @@ export class PacaiConversation {
     const lineas = bloque ? bloque.lines : text.split('\n').filter((l) => strip(l));
     const { nodes, diagnostics } = reintento.parser.retry(lineas.join('\n'));
     const errores = diagnostics.map(textoDe);
-    if (!nodes.length) return [{ view: reintento.view, data: null, errors: errores, repairs: [] }];
+    const repairs = bloque?.attrs.alias11 === true ? [FENCE_REPAIR_11] : [];
+    if (!nodes.length) return [{ view: reintento.view, data: null, errors: errores, repairs }];
     const vistas = vistasDe(this.screens);
-    vistas.reparaciones = [...reintento.parser.repairs];
+    vistas.reparaciones = [...repairs, ...reintento.parser.repairs];
     const data = vistas.reemplazar(reintento.view, nodes, reintento.version);
-    return [{ view: reintento.view, data, errors: errores, repairs: [...reintento.parser.repairs] }];
+    return [{ view: reintento.view, data, errors: errores, repairs: [...vistas.reparaciones] }];
   }
 
   // -- con el modelo ----------------------------------------------------------------------------------------------
