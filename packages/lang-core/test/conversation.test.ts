@@ -32,6 +32,22 @@ function prosaDe(texto: string): string {
 }
 
 describe('PacaiConversation', () => {
+  it('envía las opciones del prompt junto con las instrucciones del arnés', async () => {
+    const { model, llamadas } = falso([PANTALLA]);
+    const promptOptions = {
+      preamble: 'Estás en soporte.',
+      rules: ['Muestra los tickets recientes primero.'],
+      examples: ['root Text "Sin tickets"'],
+    };
+    const options = { catalog: cat, model, system: 'Help with tickets.', promptOptions };
+    const conv = new PacaiConversation(options);
+    await conv.say('Show my tickets');
+    expect(llamadas[0][0]).toEqual({
+      role: 'system', content: 'Help with tickets.\n\n' + systemPrompt(cat, promptOptions),
+    });
+    expect(PacaiConversation.fromJSON(conv.toJSON(), options).systemMessage).toEqual(conv.systemMessage);
+  });
+
   it('manda el sistema, el mensaje y la línea de idioma, y emite la prosa y la pantalla mientras llegan', async () => {
     for (const n of [1, 2, 7, 1000]) {
       const { model, llamadas } = falso([PANTALLA], n);

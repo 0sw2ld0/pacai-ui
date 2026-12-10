@@ -31,10 +31,32 @@ applyChange(screen: Record<string, UINode>, text: string, catalog: Catalog):
   { ok: true; nodes: UINode[]; updated: UINode[]; removed: string[]; notices: string[]; diagnostics: Diagnostic[] }
   | { ok: false; diagnostics: Diagnostic[] }                   // aplicar_cambio
 toLang(nodes: UINode[], catalog: Catalog): string              // a_lang_sangria
-systemPrompt(catalog: Catalog): string                          // Catalogo.manual() con lang y sin web
+systemPrompt(catalog: Catalog, options?: SystemPromptOptions): string
 ```
 
 `Diagnostic` es `{line, id, message}`. En el vector es `[linea, ident, motivo]`.
+
+### Personalizar el prompt
+
+```ts
+interface SystemPromptOptions {
+  preamble?: string;
+  rules?: readonly string[];
+  examples?: readonly string[];
+}
+
+const promptOptions: SystemPromptOptions = {
+  preamble: 'Estás en el panel de soporte.',
+  rules: ['Ordena los tickets por prioridad.'],
+  examples: ['root Stack\n  title Text "Tickets abiertos" style=title'],
+};
+const prompt = systemPrompt(catalog, promptOptions);
+```
+
+El preámbulo va delante del manual del formato. Las reglas y los ejemplos se añaden después, en el orden recibido.
+Cada ejemplo es una pantalla completa en PACAI UI Lang, sin valla. Se lee con el catálogo recibido y se omite entero
+si no genera una pantalla válida o si el lector emite diagnósticos o reparaciones. Los ejemplos válidos se escriben con
+la sangría de `toLang`. Sin opciones, se devuelve el manual original byte por byte.
 
 ## Mensajes del modelo y sesión (`src/lang/session.ts`)
 
@@ -87,10 +109,11 @@ type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string }
 type ModelFunction = (messages: ChatMessage[], options: { signal?: AbortSignal }) => AsyncIterable<string> | Promise<string>
 
 class PacaiConversation {
-  constructor(options: { catalog: Catalog; model: ModelFunction; system?: string; retry?: boolean })
+  constructor(options: { catalog: Catalog; model: ModelFunction; system?: string;
+                         promptOptions?: SystemPromptOptions; retry?: boolean })
   messages: ChatMessage[]                  // el historial, SIN el mensaje de sistema
   screens: Screens
-  readonly systemMessage: ChatMessage      // system + '\n\n' + systemPrompt(catalog), o sólo systemPrompt(catalog)
+  readonly systemMessage: ChatMessage      // system (si se dio) + manual con promptOptions
   modelMessages(): ChatMessage[]           // lo que recibe model: [systemMessage, ...messages]
 
   say(text: string, opts?: { signal?; onEvent? }): Promise<TurnResult>
@@ -110,6 +133,10 @@ class PacaiConversation {
 type AppliedBlock = { view: string | null; data: ScreenUpdate | null; errors: string[]; repairs: string[] }
 type TurnResult = { text: string; applied: AppliedBlock[]; retry?: { request; text; applied } }
 ```
+
+Pasa `promptOptions` a `PacaiConversation` para usar las mismas opciones que en `systemPrompt`. Si también das
+`system`, las instrucciones del arnés van primero. Al recuperar una conversación con `fromJSON`, vuelve a pasar estas
+opciones junto con el catálogo y el modelo.
 
 Eventos de `onEvent`, en orden:
 

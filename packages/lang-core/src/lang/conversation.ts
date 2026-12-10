@@ -11,7 +11,7 @@
 
 import type { Json, UINode } from '../types';
 import { Screens, StreamParser, systemPrompt, vistasDe } from './api';
-import type { ScreenUpdate, ScreensJSON } from './api';
+import type { ScreenUpdate, ScreensJSON, SystemPromptOptions } from './api';
 import type { Catalogo } from './catalog';
 import { dumps, hasKey, isObj, rstrip, strip } from './py';
 import { NOMBRE, partir, partirConEstado } from './session';
@@ -144,6 +144,8 @@ export interface ConversationOptions {
   model: ModelFunction;
   /** Las instrucciones propias del arnés: van delante del prompt del formato, separadas por una línea en blanco. */
   system?: string;
+  /** Preámbulo, reglas y pantallas de ejemplo para el manual de PACAI UI Lang. */
+  promptOptions?: SystemPromptOptions;
   /** Pedir al modelo, una vez, que corrija un bloque con errores. Apagado por defecto, como en AlfalfaCode. */
   retry?: boolean;
 }
@@ -273,6 +275,7 @@ export class PacaiConversation {
   readonly catalog: Catalogo;
   readonly model: ModelFunction;
   readonly system: string | undefined;
+  readonly promptOptions: SystemPromptOptions | undefined;
   readonly retry: boolean;
   messages: ChatMessage[] = [];
   screens: Screens;
@@ -282,15 +285,15 @@ export class PacaiConversation {
     this.catalog = options.catalog;
     this.model = options.model;
     this.system = options.system;
+    this.promptOptions = options.promptOptions;
     this.retry = options.retry ?? false;
     this.screens = new Screens(options.catalog);
   }
 
-  /** El mensaje de sistema: `system` (si se dio), una línea en blanco y `systemPrompt(catalog)`. */
+  /** El mensaje de sistema: `system` (si se dio), una línea en blanco y `systemPrompt(catalog, promptOptions)`. */
   get systemMessage(): ChatMessage {
-    const formato = systemPrompt(this.catalog);
-    // systemPrompt empieza con un salto de línea (como el manual del motor): detrás de `system` se quita, para que
-    // quede una sola línea en blanco entre los dos.
+    const formato = systemPrompt(this.catalog, this.promptOptions);
+    // El manual base empieza con un salto de línea: detrás de `system` se quita para dejar una línea en blanco.
     return { role: 'system', content: this.system ? this.system.trimEnd() + '\n\n' + formato.trimStart() : formato };
   }
 

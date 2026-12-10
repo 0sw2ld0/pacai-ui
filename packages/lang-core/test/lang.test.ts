@@ -1,6 +1,6 @@
 /** Pruebas propias del port: el validador, la semántica de Python que se replica y la API pública. */
 import { describe, expect, it } from 'vitest';
-import { Screens, StreamParser, applyChange, createCatalog, parse, splitMessage, toLang } from '../src/index';
+import { Screens, StreamParser, applyChange, createCatalog, parse, splitMessage, systemPrompt, toLang } from '../src/index';
 import { Validador } from '../src/lang/schema';
 import { dumps, floatRepr, pyEq, rawDecode, splitlines, strip } from '../src/lang/py';
 
@@ -71,6 +71,38 @@ describe('semántica de Python', () => {
   it('== de Python: True == 1 y los dicts sin orden', () => {
     expect(pyEq({ a: true, b: [1] }, { b: [1.0], a: 1 })).toBe(true);
     expect(pyEq('1', 1)).toBe(false);
+  });
+});
+
+describe('opciones del prompt', () => {
+  it('conserva el manual si las opciones están vacías o ningún ejemplo vale', () => {
+    expect(systemPrompt(cat, {})).toBe(systemPrompt(cat));
+    expect(systemPrompt(cat, {
+      preamble: '  ', rules: ['', '  '], examples: ['', 'root Desconocido "Inválido"'],
+    })).toBe(systemPrompt(cat));
+  });
+
+  it('incluye el preámbulo, las reglas y sólo ejemplos válidos contra ese catálogo', () => {
+    const metric = 'root Stack\n  ventas Metric "Ingresos" value="7"';
+    const text = 'root Text "Otro ejemplo"';
+    const options = {
+      preamble: '  Estás en el panel de ventas.  ',
+      rules: ['Usa importes en soles.', 'Usa el nombre comercial.'],
+      examples: [
+        metric,
+        'root Stack\n  parcialmente Text "Descarta el ejemplo entero"\n  mal Unknown',
+        'root Stack\n  reparado Metric "Importe" value=7',
+        'root Stack > faltante',
+        text,
+      ],
+    };
+    const base = systemPrompt(cat);
+    expect(systemPrompt(cat, options)).toBe(
+      'Estás en el panel de ventas.\n\n' + base.trimStart()
+      + '\nApplication rules:\n- Usa importes en soles.\n- Usa el nombre comercial.\n'
+      + '\nApplication screen examples:\n' + metric + '\n\n' + text + '\n',
+    );
+    expect(systemPrompt(createCatalog(), { examples: [metric] })).toBe(systemPrompt(createCatalog()));
   });
 });
 

@@ -48,6 +48,7 @@ const catalog = createCatalog({ components: { /* los componentes propios de tu a
 const conv = new PacaiConversation({
   catalog,
   model: (messages, { signal }) => miModelo(messages, signal),   // AsyncIterable<string> o Promise<string>
+  promptOptions: { rules: ['Ordena los tickets por prioridad.'] },
 });
 
 await conv.say('Show my open tickets', { onEvent: (e) => pintar(e) });   // text, screen, rejected, done…
@@ -66,7 +67,8 @@ Lo que hace, en cuatro pasos, por si prefieres hacerlo a mano con las piezas sue
 
 Hay dos ejemplos de unas 40 líneas en [`examples/harness`](examples/harness): el SDK de OpenAI y el AI SDK de Vercel.
 En React Native, [`@pacai-ui/react-native`](packages/react-native) dibuja las pantallas con `<PacaiScreen>` y
-`usePacaiStream`. La referencia completa está en [`packages/lang-core/API.md`](packages/lang-core/API.md).
+`usePacaiStream`. Puedes añadir un preámbulo, reglas y ejemplos de pantallas validados contra el catálogo.
+La referencia completa está en [`packages/lang-core/API.md`](packages/lang-core/API.md).
 
 ## Estado
 

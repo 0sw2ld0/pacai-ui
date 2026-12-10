@@ -3,7 +3,7 @@ export * from './types';
 export {
   Catalog, StreamParser, Screens, applyChange, createCatalog, parse, splitMessage, systemPrompt, toLang,
 } from './lang/api';
-export type { ChangeResult, MessagePart, ParseResult, ScreenSnapshot, ScreenUpdate, ScreensJSON } from './lang/api';
+export type { ChangeResult, MessagePart, ParseResult, ScreenSnapshot, ScreenUpdate, ScreensJSON, SystemPromptOptions } from './lang/api';
 export {
   LANGUAGE_REMINDER, PacaiConversation, actionMessage, screenContext, screenHeader, screenLines,
 } from './lang/conversation';

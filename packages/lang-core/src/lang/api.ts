@@ -99,9 +99,32 @@ export function toLang(nodes: UINode[], catalog: Catalogo): string {
   return aLangSangria(nodes, fichas(catalog));
 }
 
-/** `Catalogo.manual()` con PACAI UI Lang, sin búsqueda web y con ejemplos. */
-export function systemPrompt(catalog: Catalogo): string {
-  return manual(catalog);
+export interface SystemPromptOptions {
+  /** Texto que va delante del manual del formato. */
+  preamble?: string;
+  /** Reglas de la app que se añaden después del manual. */
+  rules?: readonly string[];
+  /** Pantallas completas en PACAI UI Lang. Se omiten si dan diagnósticos o requieren reparaciones. */
+  examples?: readonly string[];
+}
+
+/** `Catalogo.manual()` con PACAI UI Lang y las instrucciones opcionales de la app. */
+export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): string {
+  const base = manual(catalog);
+  if (!options) return base;
+
+  const preamble = options.preamble?.trim();
+  const rules = options.rules?.map((rule) => rule.trim()).filter(Boolean) ?? [];
+  const examples: string[] = [];
+  for (const example of options.examples ?? []) {
+    const { nodes, diagnostics, repairs } = parse(example, catalog);
+    if (nodes.length && !diagnostics.length && !repairs.length) examples.push(toLang(nodes, catalog));
+  }
+
+  let prompt = preamble ? preamble + '\n\n' + base.trimStart() : base;
+  if (rules.length) prompt += '\nApplication rules:\n' + rules.map((rule) => '- ' + rule).join('\n') + '\n';
+  if (examples.length) prompt += '\nApplication screen examples:\n' + examples.join('\n\n') + '\n';
+  return prompt;
 }
 
 /** `ui.partir(texto, lang=True)`. */
