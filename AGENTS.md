@@ -1,0 +1,60 @@
+# Cómo se trabaja en pacai-ui
+
+Reglas para cualquier agente (Codex, Claude Code…) y persona que cambie este repositorio. Si algo de aquí choca con lo
+que te pidieron, pregunta antes de hacerlo.
+
+## Qué es
+
+PACAI UI Lang 1.0 es un formato de texto, una línea por nodo, con el que un modelo escribe pantallas. Un núcleo lo lee,
+también mientras llega, y lo convierte en nodos JSON `pacai.ui/1`, que es lo único que dibuja la app.
+
+| Carpeta | Qué es |
+|---|---|
+| `spec/` | La especificación (`ui-lang-1.0.md`), el esquema (`pacai-ui-1.schema.json`) y un componente propio de ejemplo (`catalogos/metric.json`). |
+| `packages/lang-core` | `@pacai-ui/lang-core`: TypeScript sin dependencias y sin `eval` (corre en Hermes). Lector en streaming, reparaciones, cambios, varias pantallas, `systemPrompt`, validador de JSON Schema propio, estado en tiempo de ejecución y `PacaiConversation`. Lee `packages/lang-core/API.md` antes de tocarlo. |
+| `packages/react-native` | `@pacai-ui/react-native`: `<PacaiScreen>`, `usePacaiStream` y `<PacaiMessage>`, con los 12 componentes base y `Metric`. |
+| `examples/` | `expo-demo` (Expo), `rn-cli-demo` (CLI de React Native, sin Expo) y `harness` (`PacaiConversation` con el SDK de OpenAI y con Vercel AI SDK). |
+| `conformance/` | Los vectores normativos y `generar.py`, que los genera con el motor de referencia en Python (AlfalfaCode). |
+
+## Los vectores mandan
+
+- Si el código y un vector no coinciden, gana el vector. **Nunca edites `conformance/vectores/` a mano.**
+- Para añadir casos, edita `conformance/casos/*.json` y regenera los vectores. Hace falta un checkout de AlfalfaCode
+  0.102.2 y Python 3.12 con `httpx`, `PyJWT[crypto]` y `jsonschema`:
+
+  ```sh
+  python conformance/generar.py --alfalfa /ruta/a/AlfalfaCode
+  ```
+
+  Los vectores que ya existían no deben cambiar.
+- El formato está congelado en la 1.0. Si un cambio toca el formato, el prompt o los mensajes de diagnóstico, para y
+  pregunta.
+
+## Antes de hacer commit
+
+- En la raíz: `npm test`, `npm run typecheck` y `npm run build`. La CI de GitHub hace lo mismo.
+- Si tocas `packages/react-native` o los ejemplos, compila una demo en el simulador de iOS si puedes (ver el README de
+  cada ejemplo). La CI no compila las apps.
+- Los paquetes se leen desde su código con el Babel de cada app: no uses `export * as` (una prueba lo impide).
+
+## Commits y publicación
+
+- En español, con un título corto que diga qué cambia para quien lo usa.
+- Autor y committer: `Oswaldo Leon <3227113+0sw2ld0@users.noreply.github.com>`. Exporta `GIT_AUTHOR_*` y
+  `GIT_COMMITTER_*` en la misma orden, también al hacer `amend` o `rebase`. Nunca un correo personal.
+- La línea de coautor de quien hizo el trabajo.
+- Nunca escribas claves, tokens ni secretos en el código, los commits ni los README: los ejemplos los leen del entorno.
+- El repo es público: no nombres otros proyectos de lenguajes de UI ni metas datos de benchmarks.
+- Un cambio pequeño que te pidieron y que pasa las pruebas puede ir directo a `main`. Lo grande va en una rama con su
+  PR, que describe qué cambia, por qué y cómo se probó, incluido lo que no se pudo probar.
+- No publiques en npm ni crees releases sin que el dueño lo pida.
+
+## Lo que está pendiente
+
+- `examples/harness/ai-sdk.ts` y el panel «Ask a model» de `examples/expo-demo` no se han ejecutado contra un modelo
+  real (`examples/harness/openai.ts` sí).
+- Android no se ha probado en un emulador ni en un dispositivo.
+- `PacaiConversation` compila en Hermes, pero no se ha ejecutado dentro de una app.
+- Falta añadir opciones del prompt (preámbulo, reglas, ejemplos) a `systemPrompt`, un paquete para React en web y la
+  publicación en npm. No hay consultas ni herramientas dentro de la pantalla: los datos van escritos y se pide más con
+  `send`.

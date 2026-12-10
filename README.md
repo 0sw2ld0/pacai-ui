@@ -28,6 +28,8 @@ convierte en nodos `pacai.ui/1`; la app los dibuja y devuelve las acciones del u
 | [`examples/rn-cli-demo`](examples/rn-cli-demo) | La misma demo en una app creada con el CLI de React Native, sin Expo. |
 | [`examples/harness`](examples/harness) | `PacaiConversation` con el SDK de OpenAI y con el AI SDK de Vercel. |
 
+Quien cambie el repo, persona o agente, sigue [`AGENTS.md`](AGENTS.md).
+
 ## Empezar
 
 ```bash
