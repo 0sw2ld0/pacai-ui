@@ -57,11 +57,12 @@ export function manual(catalogo: Catalogo): string {
       + 'contain the text of an Input with search=$q. Wire every filter or search of the screen this '
       + 'way.\n'
     : '';
+  const acciones = Object.keys(catalogo.tools).length ? [...catalogo.acciones, 'call'] : catalogo.acciones;
   return '\nScreens in the chat (ui profile): the client draws screens inside the conversation. Answer with a screen when the\n'
     + 'answer is a list, a table, something to choose or fill in, a chart, or something you are asked to show here; for a short\n'
     + 'answer write plain text. Do not create files to show something in the chat.\n'
     + promptSangria(catalogo, tabla) + '\n' + bloque
-    + `Actions: ${sorted(catalogo.acciones).join(', ')}; at most one send per event. Input and Select `
+    + `Actions: ${sorted(acciones).join(', ')}; at most one send per event. Input and Select `
     + 'store their value in name by themselves: do not give them @change (it only accepts set, written '
     + '{"set":{"key":value}}). with names fields (the name of an Input or Select), never values: to '
     + 'say which item, give each button its own action (ver_t104) or use a List or Table, which sends '

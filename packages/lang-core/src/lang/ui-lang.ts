@@ -11,8 +11,8 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { Diagnostic, UINode } from '../types.ts';
-import { normalizeToolQueries } from './tools.ts';
+import type { Diagnostic, LanguageVersion, UINode } from '../types.ts';
+import { CANONICAL_QUERY_NOTE, isToolQuery, normalizeToolQueries, queryProp, renameQueryReference } from './tools.ts';
 import { BASE, CON_HIJOS, Catalogo, EVENTOS, asciiDe, eventosEnAscii, plano } from './catalog.ts';
 import {
   ESP, ErrorJson, cmpStr, cpSlice, deepCopy, dumps, dumpsCompacto, floatRepr, hasKey, isObj, isSpace, lstrip, pyEq, pyIn,
@@ -366,7 +366,7 @@ function filaDe(f: any, clave: any): any {
 
 /** `filtros_que_casan`: lo que hace que el filtro de una Table esconda filas sin querer, arreglado en la pantalla
  * entera. Devuelve las notas; cambia los nodos en su sitio. */
-export function filtrosQueCasan(nodos: Map<string, any>): string[] {
+export function filtrosQueCasan(nodos: Map<string, any>, version: LanguageVersion = '1.0'): string[] {
   const notas: string[] = [];
   const padres = new Map<string, string>();
   for (const n of nodos.values()) for (const h of pyIter(truthy(n.children) ? n.children : [])) padres.set(h, n.id);
@@ -393,6 +393,7 @@ export function filtrosQueCasan(nodos: Map<string, any>): string[] {
       const nuevo = clave + '_filtro';
       selects[0].props.name = nuevo;
       for (const otra of nodos.values()) {
+        if (version === '1.1') renameQueryReference(otra, clave, nuevo);
         for (const prop of ['filter', 'search']) {
           const enlace = (truthy(otra.props) ? otra.props : {})[prop];
           if (isObj(enlace) && pyEq(enlace.$, clave)) enlace.$ = nuevo;
@@ -605,7 +606,7 @@ export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Fich
     }
   }
   if (catalogo.version === '1.1' && normalizeToolQueries(nodo)) {
-    anotar(`${linea.ident}: referencias de consulta en forma canónica.`);
+    anotar(`${linea.ident}: ${CANONICAL_QUERY_NOTE}`);
   }
   validar(nodo, catalogo, linea.ident);
   return nodo;
@@ -621,6 +622,7 @@ function accionesEnAscii(escritos: Record<string, any>, leidos: Record<string, a
           yield a.send ?? null;
           yield* pyIter(truthy(a.with) ? a.with : []);
           yield* pyIter(truthy(a.set) ? a.set : {});
+          if (isObj(a.fromItem)) yield* Object.keys(a.fromItem);
         }
       }
     }
@@ -867,6 +869,8 @@ export class Flujo {
       const leida = leerLinea(cerrarCola(texto));
       if (leida.tipo !== 'alta' || this.nodos.has(leida.ident)) return new Map();   // nunca pisa una línea entera
       const nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: [] });
+      const prop = queryProp(nodo.component);
+      if (this.catalogo.version === '1.1' && prop && isToolQuery(nodo.props?.[prop])) return new Map();
       let [, padre, alMargen] = this.situar(sangria(this.pendiente), leida.ident);
       if (alMargen && !this.con_sangria) padre = null;
       if (padre !== null) [padre] = this.padreQueAdmite(padre, leida.ident);
@@ -1080,7 +1084,7 @@ export class Flujo {
     for (const ident of nodos.keys()) {
       if (!salida.has(ident)) diagnosticos.push(diag(null, ident, `${ident} no cuelga de root.`));
     }
-    const notas = [...filtrosQueCasan(salida), ...siQueVale(salida)];
+    const notas = [...filtrosQueCasan(salida, this.catalogo.version), ...siQueVale(salida)];
     for (const nota of notas) if (!this.reparaciones.includes(nota)) this.reparaciones.push(nota);
     return [orden.map((i) => salida.get(i)!), diagnosticos];
   }

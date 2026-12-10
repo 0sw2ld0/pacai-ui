@@ -1,4 +1,4 @@
-import { StreamParser } from '../lang/api.ts';
+import { StreamParser, languageVersion } from '../lang/api.ts';
 import type { Catalog } from '../lang/api.ts';
 import type { Diagnostic, LanguageVersion, UINode } from '../types.ts';
 import { FenceSplitter } from './fence.ts';
@@ -51,7 +51,7 @@ export class PacaiStream {
 
   constructor(private readonly catalog: Catalog, private readonly options: PacaiStreamOptions = {}) {
     this.parser = new StreamParser(catalog, options.version);
-    this.splitter = options.fenced ? new FenceSplitter() : null;
+    this.splitter = this.makeSplitter();
   }
 
   get snapshot(): PacaiStreamSnapshot {
@@ -79,7 +79,7 @@ export class PacaiStream {
         attrs = event.attrs;
         json = !this.splitter.lang;
         this.opened = true;
-        if (attrs.lang11 === true) this.parser = new StreamParser(this.catalog, '1.1');
+        this.parser = new StreamParser(this.catalog, attrs.lang11 === true ? '1.1' : '1.0');
       } else if (event.type === 'body' && !json) published.push(...this.feed(event.text, false));
     }
     if (text !== this.snap.text || attrs !== this.snap.attrs || json !== this.snap.json || published.length) {
@@ -122,10 +122,14 @@ export class PacaiStream {
   /** Empieza otra pantalla desde cero. */
   reset(): void {
     this.parser = new StreamParser(this.catalog, this.options.version);
-    this.splitter = this.options.fenced ? new FenceSplitter() : null;
+    this.splitter = this.makeSplitter();
     this.map = new Map();
     this.opened = false;
     this.update(EMPTY);
+  }
+
+  private makeSplitter(): FenceSplitter | null {
+    return this.options.fenced ? new FenceSplitter((this.options.version ?? languageVersion(this.catalog)) === '1.1') : null;
   }
 
   private feed(chunk: string, notify = true): UINode[][] {

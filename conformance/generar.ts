@@ -27,7 +27,7 @@ type Caso = { nombre: string; catalogo?: string; version?: LanguageVersion; tool
   | { tipo: 'alta'; texto: string; reintento?: string | null }
   | { tipo: 'cambio'; texto: string; base: string }
   | { tipo: 'sesion'; turnos: string[] }
-  | { tipo: 'prompt' }
+  | { tipo: 'prompt'; ejemplos?: string[] }
   | { tipo: 'catalogo_herramientas' }
   | { tipo: 'compatibilidad'; texto: string }
   | ({ tipo: 'runtime_herramientas' } & ToolRuntimeCase)
@@ -93,8 +93,8 @@ function cambio(caso: Extract<Caso, { tipo: 'cambio' }>, cat: Catalog) {
 }
 
 function sesion(caso: Extract<Caso, { tipo: 'sesion' }>, cat: Catalog) {
-  const pantallas = new Screens(cat);
-  return { turnos: caso.turnos.map((texto) => splitMessage(texto).map((trozo) => {
+  const pantallas = new Screens(cat, caso.version);
+  return { turnos: caso.turnos.map((texto) => splitMessage(texto, pantallas.language).map((trozo) => {
     if (trozo.type === 'text') return { tipo: 'texto', texto: trozo.text };
     const { attrs, lines: lineas } = trozo;
     if (!attrs.lang) return { tipo: 'json', attrs, lineas };
@@ -125,9 +125,10 @@ function generar(caso: Caso) {
     case 'alta': return alta(caso, cat);
     case 'cambio': return cambio(caso, cat);
     case 'sesion': return sesion(caso, cat);
-    case 'prompt': return { prompt: systemPrompt(cat) };
+    case 'prompt': return { prompt: systemPrompt(cat, caso.ejemplos ? { examples: caso.ejemplos } : undefined) };
     case 'conversacion': return conversacion(caso, cat);
-    case 'compatibilidad': return { lector10: splitMessage(caso.texto, '1.0'), lector11: splitMessage(caso.texto) };
+    case 'compatibilidad': return { lector10: splitMessage(caso.texto, '1.0'), lector11: splitMessage(caso.texto, '1.1'),
+      catalogo: splitMessage(caso.texto, cat), sinCatalogo: splitMessage(caso.texto) };
     case 'runtime_herramientas': return runtimeVector(caso, cat);
     case 'piezas_conversacion': return {
       linea_idioma: LANGUAGE_REMINDER,

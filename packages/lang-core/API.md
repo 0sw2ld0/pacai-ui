@@ -178,8 +178,11 @@ Los renderizadores también comparten estas piezas sin React:
 `inputSchema` y `outputSchema`. Las mutaciones pueden declarar las consultas que refrescan con
 `invalidates`. La [especificación 1.1](../../spec/ui-lang-1.1.md) define las operaciones y sus argumentos.
 
-- `splitMessage(text)` reconoce las dos vallas. En una valla 1.1, `attrs.lang11` es `true`.
-  Pasa `'1.0'` como segundo argumento para leer con las vallas de la 1.0.
+- `splitMessage(text, catalog)` reconoce las dos vallas cuando el catálogo tiene herramientas. También puedes
+  pasar `'1.1'` como segundo argumento para habilitarla explícitamente. Sin habilitarla, el bloque 1.1 queda
+  como texto. En una valla 1.1 reconocida, `attrs.lang11` es `true`.
+  `new Screens(catalog, version?)` usa la misma regla y `parseMessage` sigue lo que permite `Screens`.
+  En modo con valla, `PacaiStream` elige el lector por el nombre de la valla.
 - Para leer cuerpos sueltos, pasa `'1.1'` a `new StreamParser(catalog, version)`,
   `parse(text, catalog, version)`, `applyChange(nodes, text, catalog, version)` o
   `catalog.nodeErrors(node, version)`. Las APIs usan 1.0 por defecto. `toLang` escribe las referencias
@@ -192,7 +195,9 @@ Los renderizadores también comparten estas piezas sin React:
 - En React, monta `<PacaiScreen {...update} catalog={catalog} toolProvider={provider} />`.
   Pasa `partial={event.partial}` para que las consultas y mutaciones sólo se habiliten al aplicar la
   revisión. `PacaiMessage` toma del objeto `Screens` la versión y el catálogo. `toolCache` admite
-  `ttlMs` (30 000), `maxEntries` (64) y `debounceMs` (300).
+  `ttlMs` (30 000), `maxEntries` (64) y `debounceMs` (300). Cambia `toolSession` al cambiar de
+  sesión para descartar la caché y cancelar las llamadas locales. Una función `toolProvider` nueva se
+  usa para las llamadas siguientes y conserva las operaciones en curso.
 - Un `ToolProvider` recibe `name`, `kind`, `args`, `node`, `view`, `rev`, `signal` y `callId`.
   Usa `callId` para la idempotencia de una mutación. Indica un fallo de transporte incierto con
   `ToolTransportError`; el control muestra «Resultado desconocido» y refresca las consultas

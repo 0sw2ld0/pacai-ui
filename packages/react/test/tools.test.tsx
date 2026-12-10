@@ -46,3 +46,55 @@ it('muestra el error de consulta y permite reintentar', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar consulta' }));
   expect(await screen.findByRole('button', { name: 'Ticket: T-3' })).toBeTruthy();
 });
+
+it('conserva consultas y mutación al cambiar un proveedor en línea y usa el último para refrescar', async () => {
+  let close!: (value: Json) => void;
+  const mutation = new Promise<Json>((resolve) => { close = resolve; });
+  const first = vi.fn<ToolProvider>();
+  first.mockResolvedValueOnce([{ id: 'T-1' }]).mockReturnValueOnce(mutation);
+  const latest = vi.fn<ToolProvider>().mockResolvedValue([{ id: 'T-2' }]);
+  const props = { nodes, catalog, version: '1.1' as const, defaultState: { status: 'open' } };
+  const { rerender } = render(<PacaiScreen {...props} toolProvider={(req) => first(req)} />);
+  const button = await screen.findByRole<HTMLButtonElement>('button', { name: 'Ticket: T-1' });
+  rerender(<PacaiScreen {...props} toolProvider={(req) => first(req)} />);
+  expect(first).toHaveBeenCalledTimes(1);
+  fireEvent.click(button);
+  const sent = first.mock.calls[1][0];
+  rerender(<PacaiScreen {...props} toolProvider={(req) => latest(req)} />);
+  expect(sent.signal.aborted).toBe(false);
+  expect(button.disabled).toBe(true);
+  fireEvent.click(button);
+  expect(latest).not.toHaveBeenCalled();
+  expect(first.mock.calls.filter(([request]) => request.kind === 'mutation')).toHaveLength(1);
+  close(true);
+  expect(await screen.findByRole('button', { name: 'Ticket: T-2' })).toBeTruthy();
+  expect(latest.mock.calls.map(([request]) => request.kind)).toEqual(['query']);
+});
+
+it('mantiene un indicador durante la mutación anterior sin aplicar su error al nodo de la revisión nueva', async () => {
+  let fail!: (error: Error) => void;
+  const provider = vi.fn<ToolProvider>().mockResolvedValueOnce([{ id: 'T-1' }])
+    .mockReturnValueOnce(new Promise<Json>((_, reject) => { fail = reject; }));
+  const props = { nodes, catalog, version: '1.1' as const, toolProvider: provider, defaultState: { status: 'open' } };
+  const { rerender } = render(<PacaiScreen {...props} rev={1} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Ticket: T-1' }));
+  rerender(<PacaiScreen {...props} rev={2} />);
+  const button = await screen.findByRole<HTMLButtonElement>('button', { name: 'Ticket: T-1' });
+  expect(button.disabled).toBe(true);
+  expect(screen.getByRole('status').textContent).toBe('Guardando…');
+  fail(new Error('Error de la revisión anterior'));
+  await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Ticket: T-1' }).disabled).toBe(false));
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+it('sólo vuelve a consultar resultados cacheados al cambiar toolSession', async () => {
+  const provider = vi.fn<ToolProvider>().mockResolvedValueOnce([{ id: 'T-1' }]).mockResolvedValueOnce([{ id: 'T-2' }]);
+  const props = { nodes, catalog, version: '1.1' as const, defaultState: { status: 'open' } };
+  const { rerender } = render(<PacaiScreen {...props} toolProvider={(req) => provider(req)} toolSession="a" />);
+  await screen.findByRole('button', { name: 'Ticket: T-1' });
+  rerender(<PacaiScreen {...props} toolProvider={(req) => provider(req)} toolSession="a" rev={2} />);
+  expect(provider).toHaveBeenCalledTimes(1);
+  rerender(<PacaiScreen {...props} toolProvider={(req) => provider(req)} toolSession="b" rev={2} />);
+  expect(await screen.findByRole('button', { name: 'Ticket: T-2' })).toBeTruthy();
+  expect(provider).toHaveBeenCalledTimes(2);
+});

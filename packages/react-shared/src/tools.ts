@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { RefObject } from 'react';
 import { MAX_DEPTH, ToolRuntime, isToolQuery, isVisible, queryProp } from '@pacai-ui/lang-core';
-import type { MutationStatus, QueryStatus, ScreenState, ToolSnapshot, UINode } from '@pacai-ui/lang-core';
+import type { MutationStatus, QueryStatus, ScreenState, ToolProvider, ToolSnapshot, UINode } from '@pacai-ui/lang-core';
 import type { SharedScreenProps } from './screen.tsx';
 
 const NO_TOOLS = Object.freeze({});
@@ -9,11 +9,15 @@ const NO_NODES: UINode[] = [];
 
 export function useScreenTools(props: SharedScreenProps, map: Record<string, UINode>, state: ScreenState,
   lastTextKey: RefObject<string | undefined>): { runtime: ToolRuntime; status: ToolSnapshot; active: UINode[] } {
-  const { toolProvider, view, rev, version, partial } = props;
+  const { toolProvider, toolSession, view, rev, version, partial } = props;
   const tools = props.catalog?.tools ?? NO_TOOLS;
   const { ttlMs, maxEntries, debounceMs } = props.toolCache ?? {};
-  const runtime = useMemo(() => new ToolRuntime(tools, toolProvider, { ttlMs, maxEntries, debounceMs }),
-    [tools, toolProvider, view, ttlMs, maxEntries, debounceMs]);
+  const providerRef = useRef(toolProvider);
+  const runtime = useMemo(() => new ToolRuntime(NO_TOOLS), [toolSession]);
+  const provider = useMemo<ToolProvider>(() => (request) => {
+    const current = providerRef.current;
+    return current ? current(request) : Promise.reject(new Error('Falta el proveedor de herramientas.'));
+  }, []);
   const active = useMemo(() => {
     if (version !== '1.1' || partial) return NO_NODES;
     const nodes: UINode[] = [];
@@ -29,8 +33,12 @@ export function useScreenTools(props: SharedScreenProps, map: Record<string, UIN
   }, [version, partial, map, state]);
 
   useEffect(() => () => runtime.dispose(), [runtime]);
-  useEffect(() => runtime.update(active, state, { view, rev }, lastTextKey.current),
-    [runtime, active, state, view, rev, lastTextKey]);
+  useEffect(() => { providerRef.current = toolProvider; }, [toolProvider]);
+  const hasProvider = toolProvider !== undefined;
+  useEffect(() => {
+    runtime.configure(tools, hasProvider ? provider : undefined, { ttlMs, maxEntries, debounceMs });
+    runtime.update(active, state, { view, rev }, lastTextKey.current);
+  }, [runtime, tools, hasProvider, provider, ttlMs, maxEntries, debounceMs, active, state, view, rev, lastTextKey]);
 
   const status = useSyncExternalStore(runtime.subscribe, runtime.getSnapshot, runtime.getSnapshot);
   return { runtime, status, active };

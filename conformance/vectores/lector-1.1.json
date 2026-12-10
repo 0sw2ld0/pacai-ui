@@ -510,48 +510,8 @@
       [],
       [],
       [],
-      [
-       [
-        {
-         "id": "root",
-         "component": "Table",
-         "props": {
-          "columns": [
-           {
-            "key": "id"
-           }
-          ],
-          "rows": {
-           "tool": "tickets",
-           "args": {
-            "estado": "op"
-           }
-          }
-         }
-        }
-       ]
-      ],
-      [
-       [
-        {
-         "id": "root",
-         "component": "Table",
-         "props": {
-          "columns": [
-           {
-            "key": "id"
-           }
-          ],
-          "rows": {
-           "tool": "tickets",
-           "args": {
-            "estado": "open"
-           }
-          }
-         }
-        }
-       ]
-      ]
+      [],
+      []
      ],
      "nodos": [
       {
@@ -999,6 +959,15 @@
       [],
       [],
       [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
       [
        [
         {
@@ -1009,36 +978,6 @@
           "tabla"
          ]
         },
-        {
-         "id": "tabla",
-         "component": "Table",
-         "props": {
-          "columns": [
-           {
-            "key": "id"
-           }
-          ],
-          "rows": {
-           "tool": "tickets",
-           "args": {
-            "estado": {
-             "$": "esta"
-            }
-           }
-          }
-         }
-        }
-       ]
-      ],
-      [],
-      [],
-      [],
-      [],
-      [],
-      [],
-      [],
-      [
-       [
         {
          "id": "tabla",
          "component": "Table",
@@ -1118,80 +1057,14 @@
       [],
       [],
       [],
-      [
-       [
-        {
-         "id": "root",
-         "component": "Stack",
-         "children": [
-          "txt",
-          "tabla",
-          "otra",
-          "lista"
-         ]
-        },
-        {
-         "id": "lista",
-         "component": "List",
-         "props": {
-          "items": {
-           "tool": "libre",
-           "args": {}
-          }
-         }
-        }
-       ]
-      ],
       [],
       [],
       [],
       [],
       [],
       [],
-      [
-       [
-        {
-         "id": "lista",
-         "component": "List",
-         "props": {
-          "items": {
-           "tool": "libre",
-           "args": {}
-          }
-         },
-         "events": {
-          "item_press": {
-           "call": "cerrar",
-           "fromItem": {
-            "id": "i"
-           }
-          }
-         }
-        }
-       ]
-      ],
-      [
-       [
-        {
-         "id": "lista",
-         "component": "List",
-         "props": {
-          "items": {
-           "tool": "libre",
-           "args": {}
-          }
-         },
-         "events": {
-          "item_press": {
-           "call": "cerrar",
-           "fromItem": {
-            "id": "id"
-           }
-          }
-         }
-        }
-       ]
-      ]
+      [],
+      []
      ],
      "nodos": [
       {
@@ -1419,93 +1292,15 @@
       [],
       [],
       [],
-      [
-       [
-        {
-         "id": "root",
-         "component": "Table",
-         "props": {
-          "columns": [
-           {
-            "key": "id"
-           }
-          ],
-          "rows": {
-           "tool": "tickets",
-           "args": {
-            "estado": {
-             "$": "e"
-            }
-           }
-          }
-         }
-        }
-       ]
-      ],
       [],
       [],
       [],
       [],
       [],
       [],
-      [
-       [
-        {
-         "id": "root",
-         "component": "Table",
-         "props": {
-          "columns": [
-           {
-            "key": "id"
-           }
-          ],
-          "rows": {
-           "tool": "tickets",
-           "args": {
-            "estado": {
-             "$": "estado"
-            },
-            "meta": {
-             "texto": {
-              "$": "q"
-             },
-             "literal": "$$lit"
-            }
-           }
-          }
-         }
-        }
-       ]
-      ],
-      [
-       [
-        {
-         "id": "root",
-         "component": "Table",
-         "props": {
-          "columns": [
-           {
-            "key": "id"
-           }
-          ],
-          "rows": {
-           "tool": "tickets",
-           "args": {
-            "estado": {
-             "$": "estado"
-            },
-            "meta": {
-             "texto": {
-              "$": "q"
-             },
-             "literal": "$$literal"
-            }
-           }
-          }
-         }
-        }
-       ]
-      ],
+      [],
+      [],
+      [],
       []
      ],
      "nodos": [
@@ -2548,27 +2343,7 @@
       [],
       [],
       [],
-      [
-       [
-        {
-         "id": "root",
-         "component": "Table",
-         "props": {
-          "columns": [
-           {
-            "key": "id"
-           }
-          ],
-          "rows": {
-           "tool": "tickets",
-           "args": {
-            "estado": "op"
-           }
-          }
-         }
-        }
-       ]
-      ],
+      [],
       [],
       [],
       [],
@@ -2673,27 +2448,7 @@
       [],
       [],
       [],
-      [
-       [
-        {
-         "id": "root",
-         "component": "Table",
-         "props": {
-          "columns": [
-           {
-            "key": "id"
-           }
-          ],
-          "rows": {
-           "tool": "tickets",
-           "args": {
-            "estado": "op"
-           }
-          }
-         }
-        }
-       ]
-      ],
+      [],
       [],
       [],
       [],
@@ -3494,6 +3249,53 @@
        "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"open\"}}"
       ]
      }
+    ],
+    "catalogo": [
+     {
+      "type": "text",
+      "text": "Hay tickets.\n"
+     },
+     {
+      "type": "ui",
+      "attrs": {
+       "view": "antigua",
+       "lang": true
+      },
+      "lines": [
+       "root Text \"Hola\""
+      ]
+     },
+     {
+      "type": "ui",
+      "attrs": {
+       "view": "nueva",
+       "lang": true,
+       "lang11": true
+      },
+      "lines": [
+       "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"open\"}}"
+      ]
+     }
+    ],
+    "sinCatalogo": [
+     {
+      "type": "text",
+      "text": "Hay tickets.\n"
+     },
+     {
+      "type": "ui",
+      "attrs": {
+       "view": "antigua",
+       "lang": true
+      },
+      "lines": [
+       "root Text \"Hola\""
+      ]
+     },
+     {
+      "type": "text",
+      "text": "```pacai-ui-lang-1.1 view=nueva\nroot Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"open\"}}\n```"
+     }
     ]
    }
   },
@@ -3502,7 +3304,7 @@
    "tipo": "prompt",
    "catalogo": "herramientas",
    "esperado": {
-    "prompt": "\nScreens in the chat (ui profile): the client draws screens inside the conversation. Answer with a screen when the\nanswer is a list, a table, something to choose or fill in, a chart, or something you are asked to show here; for a short\nanswer write plain text. Do not create files to show something in the chat.\nLanguage: every text people see on the screen (titles, labels, values, notes, options) goes in the language of the user's message, even though these instructions are in English. If the user writes in Spanish, the screen is in Spanish: proxima Card \"Próxima donación\", not proxima Card \"Next donation\". If the user writes in English, it is in English: proxima Card \"Next donation\", not proxima Card \"Próxima donación\". Ids, view, action names and keys stay in ASCII.\nNew screen: a ```pacai-ui-lang view=name block with one line per node, id Comp [\"pos\"] key=value …. The root is called root and goes first: it is the only line without indentation. Each child goes below its parent, two spaces further in; the children of root take two. Do not write lists of children.\nValues: \"text\", numbers, true/false, enums without quotes, $key reads the state; objects and lists in compact JSON; @event={\"send\":\"x\",\"with\":[\"k\"]}.\nIDs are literal [a-z][a-z0-9_]*, each one once; no prose or comments inside the block.\nTree: a line further in is a child of the closest less indented line above it, and only the components marked (takes children) accept them. Everything goes inside root, including the fields of a Form. The id of a field does not repeat the id of a section or of another field: f_email Input \"Email\" name=email.\nStack direction=vertical|horizontal|grid gap=none|small|medium|large (takes children)\nCard \"title\" subtitle=\"…\" meta=\"…\" tags=[…] detail=\"…\" image=\"https://…\" @press={…} (takes children)\nText \"text\" style=body|title|subtitle|caption|muted\nTable columns=[{\"key\":…,\"label\":…}] rows=[…] filter={\"$\":\"key\",\"key\":\"column\"} search=$key @row_press={…}\nList items=[{\"id\":…,\"title\":…,\"subtitle\":…}] search=$key @item_press={…}; Button \"label\" variant=primary|secondary|danger disabled=true @press={…}\nForm \"submit_label\" @submit={…} (takes children); Input \"label\" name=… kind=text|number|multiline|email|date placeholder=\"…\" required=true @change={…}\nSelect \"label\" name=… options=[{\"value\":…,\"label\":…}] multiple=true required=true @change={…}\nChart kind=bar|line|pie labels=[…] series=[{\"name\":…,\"values\":[…]}]; Image src=\"https://…\" alt=\"…\"; Code \"code\" language=…\nExample of a screen, one line per node (copy the form; the ids and texts are yours):\nroot Stack direction=vertical gap=medium\n  tarjetas Stack direction=grid gap=small\n    palta Card \"Avocado\" meta=\"today · fruit\" tags=[\"fruit\"] detail=\"Up 3% this week.\" @press={\"send\":\"abrir_producto\"}\n  nota Text \"Prices per kilo\" style=caption\n  eleccion Text text=$moneda\n  tickets Table columns=[{\"key\":\"id\",\"label\":\"Id\"},{\"key\":\"titulo\",\"label\":\"Title\"}] rows=[{\"id\":\"T-1\",\"titulo\":\"Login fails\"}] @row_press={\"send\":\"abrir_ticket\"}\n  tareas List items=[{\"id\":\"t1\",\"title\":\"Buy avocado\",\"subtitle\":\"today\"}] @item_press={\"send\":\"ver_tarea\"}\n  guardar Button \"Save\" variant=primary @press={\"send\":\"guardar\",\"with\":[\"nombre\"]}\n  abrir_nota Button \"Open source\" @press={\"open_url\":\"https://example.pe/nota\"}\n  contacto Form \"Send\" @submit={\"send\":\"contacto\",\"with\":[\"correo\",\"mensaje\"]}\n    correo Input \"Email\" name=correo kind=email required=true\n    mensaje Input \"Message\" name=mensaje kind=multiline\n  cantidad Input \"Quantity\" name=cantidad kind=number placeholder=\"e.g. 20\"\n  fecha Input \"Date\" name=fecha kind=date\n  moneda Select \"Currency\" name=moneda required=true options=[{\"value\":\"pen\",\"label\":\"Soles\"},{\"value\":\"usd\",\"label\":\"Dollars\"}]\n  ventas Chart kind=line labels=[\"Jan\",\"Feb\"] series=[{\"name\":\"Avocado\",\"values\":[6.2,6.4]}]\n  foto Image src=\"https://example.pe/palta.png\" alt=Palta\n  codigo Code \"print(\\\"hello\\\")\" language=python\nActions: open_url, send, set; at most one send per event. Input and Select store their value in name by themselves: do not give them @change (it only accepts set, written {\"set\":{\"key\":value}}). with names fields (the name of an Input or Select), never values: to say which item, give each button its own action (ver_t104) or use a List or Table, which sends the item. open_url opens only https:// links (never tel: or mailto:): write a phone number or an email as text, not as a button. options, labels and series are never empty. Plain text, no HTML or markdown in the nodes. At most 300 nodes.\nFilters: a Table shows only the rows whose column equals what a Select stores with filter={\"$\":\"prio\",\"key\":\"priority\"}; give that Select a first option {\"value\":\"\",\"label\":\"All\"}, which shows every row. A Table or List shows only the rows that contain the text of an Input with search=$q. Wire every filter or search of the screen this way.\nViews: si={\"$\":\"key\",\"es\":\"value\"} on any node shows it, with its children, only while that Select stores value. For a month, quarter, period or region selector, give each option its own Stack with si and that option's figures, so choosing it changes what is shown.\nContent: show each fact once (not the same figure or status in a Card and again in a Text). Make the figures agree: a total is the sum of its parts, a percentage matches its numbers, and a count matches the rows listed (or say \"5 of 128 shown\"). The values of a filter Select are the exact values of that column. Never link to example.com or a made-up address: leave that button out.\n\n\nPACAI UI Lang 1.1 tools:\nUse a ```pacai-ui-lang-1.1 view=name fence. Keep each view on its original version.\nTable.rows, List.items and Chart.series accept {\"tool\":\"query_name\",\"args\":{\"field\":\"$state_key\"}}. Use {\"$\":\"state_key\"} for a reference or \"$$state_key\" for literal \"$state_key\". Queries update on argument changes.\nUse a single {\"call\":\"mutation_name\",\"with\":[\"state_key\"]} on press or submit. On Table row_press and List item_press use {\"call\":\"mutation_name\",\"fromItem\":{\"argument\":\"field\"}} with optional additional state keys in with. Mutations only run on user interaction. Data may still be loading.\n{\n  \"tickets\": {\n    \"kind\": \"query\",\n    \"description\": \"Consulta tickets\",\n    \"inputSchema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"estado\": {\n          \"type\": \"string\"\n        },\n        \"meta\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"literal\": {\n              \"type\": \"string\"\n            },\n            \"texto\": {\n              \"type\": \"string\"\n            }\n          },\n          \"required\": [\n            \"literal\",\n            \"texto\"\n          ],\n          \"additionalProperties\": false\n        }\n      },\n      \"required\": [\n        \"estado\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"outputSchema\": {\n      \"type\": \"array\"\n    }\n  },\n  \"cerrar\": {\n    \"kind\": \"mutation\",\n    \"description\": \"Cierra el ticket\",\n    \"inputSchema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\"\n        },\n        \"motivo\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"id\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"outputSchema\": {\n      \"type\": \"boolean\"\n    },\n    \"invalidates\": [\n      \"tickets\"\n    ]\n  },\n  \"libre\": {\n    \"kind\": \"query\",\n    \"description\": \"Resultado libre\",\n    \"inputSchema\": {\n      \"type\": \"object\",\n      \"properties\": {},\n      \"required\": [],\n      \"additionalProperties\": false\n    },\n    \"outputSchema\": true\n  }\n}\n"
+    "prompt": "\nScreens in the chat (ui profile): the client draws screens inside the conversation. Answer with a screen when the\nanswer is a list, a table, something to choose or fill in, a chart, or something you are asked to show here; for a short\nanswer write plain text. Do not create files to show something in the chat.\nLanguage: every text people see on the screen (titles, labels, values, notes, options) goes in the language of the user's message, even though these instructions are in English. If the user writes in Spanish, the screen is in Spanish: proxima Card \"Próxima donación\", not proxima Card \"Next donation\". If the user writes in English, it is in English: proxima Card \"Next donation\", not proxima Card \"Próxima donación\". Ids, view, action names and keys stay in ASCII.\nNew screen: a ```pacai-ui-lang view=name block with one line per node, id Comp [\"pos\"] key=value …. The root is called root and goes first: it is the only line without indentation. Each child goes below its parent, two spaces further in; the children of root take two. Do not write lists of children.\nValues: \"text\", numbers, true/false, enums without quotes, $key reads the state; objects and lists in compact JSON; @event={\"send\":\"x\",\"with\":[\"k\"]}.\nIDs are literal [a-z][a-z0-9_]*, each one once; no prose or comments inside the block.\nTree: a line further in is a child of the closest less indented line above it, and only the components marked (takes children) accept them. Everything goes inside root, including the fields of a Form. The id of a field does not repeat the id of a section or of another field: f_email Input \"Email\" name=email.\nStack direction=vertical|horizontal|grid gap=none|small|medium|large (takes children)\nCard \"title\" subtitle=\"…\" meta=\"…\" tags=[…] detail=\"…\" image=\"https://…\" @press={…} (takes children)\nText \"text\" style=body|title|subtitle|caption|muted\nTable columns=[{\"key\":…,\"label\":…}] rows=[…] filter={\"$\":\"key\",\"key\":\"column\"} search=$key @row_press={…}\nList items=[{\"id\":…,\"title\":…,\"subtitle\":…}] search=$key @item_press={…}; Button \"label\" variant=primary|secondary|danger disabled=true @press={…}\nForm \"submit_label\" @submit={…} (takes children); Input \"label\" name=… kind=text|number|multiline|email|date placeholder=\"…\" required=true @change={…}\nSelect \"label\" name=… options=[{\"value\":…,\"label\":…}] multiple=true required=true @change={…}\nChart kind=bar|line|pie labels=[…] series=[{\"name\":…,\"values\":[…]}]; Image src=\"https://…\" alt=\"…\"; Code \"code\" language=…\nExample of a screen, one line per node (copy the form; the ids and texts are yours):\nroot Stack direction=vertical gap=medium\n  tarjetas Stack direction=grid gap=small\n    palta Card \"Avocado\" meta=\"today · fruit\" tags=[\"fruit\"] detail=\"Up 3% this week.\" @press={\"send\":\"abrir_producto\"}\n  nota Text \"Prices per kilo\" style=caption\n  eleccion Text text=$moneda\n  tickets Table columns=[{\"key\":\"id\",\"label\":\"Id\"},{\"key\":\"titulo\",\"label\":\"Title\"}] rows=[{\"id\":\"T-1\",\"titulo\":\"Login fails\"}] @row_press={\"send\":\"abrir_ticket\"}\n  tareas List items=[{\"id\":\"t1\",\"title\":\"Buy avocado\",\"subtitle\":\"today\"}] @item_press={\"send\":\"ver_tarea\"}\n  guardar Button \"Save\" variant=primary @press={\"send\":\"guardar\",\"with\":[\"nombre\"]}\n  abrir_nota Button \"Open source\" @press={\"open_url\":\"https://example.pe/nota\"}\n  contacto Form \"Send\" @submit={\"send\":\"contacto\",\"with\":[\"correo\",\"mensaje\"]}\n    correo Input \"Email\" name=correo kind=email required=true\n    mensaje Input \"Message\" name=mensaje kind=multiline\n  cantidad Input \"Quantity\" name=cantidad kind=number placeholder=\"e.g. 20\"\n  fecha Input \"Date\" name=fecha kind=date\n  moneda Select \"Currency\" name=moneda required=true options=[{\"value\":\"pen\",\"label\":\"Soles\"},{\"value\":\"usd\",\"label\":\"Dollars\"}]\n  ventas Chart kind=line labels=[\"Jan\",\"Feb\"] series=[{\"name\":\"Avocado\",\"values\":[6.2,6.4]}]\n  foto Image src=\"https://example.pe/palta.png\" alt=Palta\n  codigo Code \"print(\\\"hello\\\")\" language=python\nActions: call, open_url, send, set; at most one send per event. Input and Select store their value in name by themselves: do not give them @change (it only accepts set, written {\"set\":{\"key\":value}}). with names fields (the name of an Input or Select), never values: to say which item, give each button its own action (ver_t104) or use a List or Table, which sends the item. open_url opens only https:// links (never tel: or mailto:): write a phone number or an email as text, not as a button. options, labels and series are never empty. Plain text, no HTML or markdown in the nodes. At most 300 nodes.\nFilters: a Table shows only the rows whose column equals what a Select stores with filter={\"$\":\"prio\",\"key\":\"priority\"}; give that Select a first option {\"value\":\"\",\"label\":\"All\"}, which shows every row. A Table or List shows only the rows that contain the text of an Input with search=$q. Wire every filter or search of the screen this way.\nViews: si={\"$\":\"key\",\"es\":\"value\"} on any node shows it, with its children, only while that Select stores value. For a month, quarter, period or region selector, give each option its own Stack with si and that option's figures, so choosing it changes what is shown.\nContent: show each fact once (not the same figure or status in a Card and again in a Text). Make the figures agree: a total is the sum of its parts, a percentage matches its numbers, and a count matches the rows listed (or say \"5 of 128 shown\"). The values of a filter Select are the exact values of that column. Never link to example.com or a made-up address: leave that button out.\n\n\nPACAI UI Lang 1.1 tools:\nUse a ```pacai-ui-lang-1.1 view=name fence. Keep each view on its original version.\nTable.rows, List.items and Chart.series accept {\"tool\":\"query_name\",\"args\":{\"field\":\"$state_key\"}}. Use {\"$\":\"state_key\"} for a reference or \"$$state_key\" for literal \"$state_key\". Queries update on argument changes.\nUse a single {\"call\":\"mutation_name\",\"with\":[\"state_key\"]} on press or submit; with is required (use [] if there are no arguments). Each key in with must match the state key and the mutation argument name. On Table row_press and List item_press use {\"call\":\"mutation_name\",\"fromItem\":{\"argument\":\"field\"}} with optional additional state keys in with. Use fromItem to map an argument to a field with a different name. Mutations only run on user interaction. Data may still be loading.\n{\n  \"tickets\": {\n    \"kind\": \"query\",\n    \"description\": \"Consulta tickets\",\n    \"inputSchema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"estado\": {\n          \"type\": \"string\"\n        },\n        \"meta\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"literal\": {\n              \"type\": \"string\"\n            },\n            \"texto\": {\n              \"type\": \"string\"\n            }\n          },\n          \"required\": [\n            \"literal\",\n            \"texto\"\n          ],\n          \"additionalProperties\": false\n        }\n      },\n      \"required\": [\n        \"estado\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"outputSchema\": {\n      \"type\": \"array\"\n    }\n  },\n  \"cerrar\": {\n    \"kind\": \"mutation\",\n    \"description\": \"Cierra el ticket\",\n    \"inputSchema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\"\n        },\n        \"motivo\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"id\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"outputSchema\": {\n      \"type\": \"boolean\"\n    },\n    \"invalidates\": [\n      \"tickets\"\n    ]\n  },\n  \"libre\": {\n    \"kind\": \"query\",\n    \"description\": \"Resultado libre\",\n    \"inputSchema\": {\n      \"type\": \"object\",\n      \"properties\": {},\n      \"required\": [],\n      \"additionalProperties\": false\n    },\n    \"outputSchema\": true\n  }\n}\n"
    }
   },
   {
@@ -3680,6 +3482,1995 @@
       "aplicado": []
      }
     ]
+   }
+  },
+  {
+   "nombre": "referencias-ascii-desde-ambas-sintaxis",
+   "tipo": "alta",
+   "catalogo": "herramientas",
+   "version": "1.1",
+   "texto": "root Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$descripción\"}}\n  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"descripción\"}}}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "tabla",
+       "otra"
+      ]
+     },
+     {
+      "id": "tabla",
+      "component": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "id"
+        }
+       ],
+       "rows": {
+        "tool": "tickets",
+        "args": {
+         "estado": {
+          "$": "descripcion"
+         }
+        }
+       }
+      }
+     },
+     {
+      "id": "otra",
+      "component": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "id"
+        }
+       ],
+       "rows": {
+        "tool": "tickets",
+        "args": {
+         "estado": {
+          "$": "descripcion"
+         }
+        }
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "tabla: referencias de consulta en forma canónica.",
+     "otra: referencias de consulta en forma canónica."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$descripción\"}}\n",
+      "  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"descripción\"}}}\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "tabla"
+         ]
+        },
+        {
+         "id": "tabla",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id"
+           }
+          ],
+          "rows": {
+           "tool": "tickets",
+           "args": {
+            "estado": {
+             "$": "descripcion"
+            }
+           }
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "tabla",
+          "otra"
+         ]
+        },
+        {
+         "id": "otra",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id"
+           }
+          ],
+          "rows": {
+           "tool": "tickets",
+           "args": {
+            "estado": {
+             "$": "descripcion"
+            }
+           }
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "tabla",
+        "otra"
+       ]
+      },
+      {
+       "id": "tabla",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id"
+         }
+        ],
+        "rows": {
+         "tool": "tickets",
+         "args": {
+          "estado": {
+           "$": "descripcion"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "otra",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id"
+         }
+        ],
+        "rows": {
+         "tool": "tickets",
+         "args": {
+          "estado": {
+           "$": "descripcion"
+          }
+         }
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  t",
+      "abla Ta",
+      "ble col",
+      "umns=[{",
+      "\"key\":\"",
+      "id\"}] r",
+      "ows={\"t",
+      "ool\":\"t",
+      "ickets\"",
+      ",\"args\"",
+      ":{\"esta",
+      "do\":\"$d",
+      "escripc",
+      "ión\"}}\n",
+      "  otra ",
+      "Table c",
+      "olumns=",
+      "[{\"key\"",
+      ":\"id\"}]",
+      " rows={",
+      "\"tool\":",
+      "\"ticket",
+      "s\",\"arg",
+      "s\":{\"es",
+      "tado\":{",
+      "\"$\":\"de",
+      "scripci",
+      "ón\"}}}"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "tabla"
+         ]
+        },
+        {
+         "id": "tabla",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id"
+           }
+          ],
+          "rows": {
+           "tool": "tickets",
+           "args": {
+            "estado": {
+             "$": "descripcion"
+            }
+           }
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "tabla",
+        "otra"
+       ]
+      },
+      {
+       "id": "tabla",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id"
+         }
+        ],
+        "rows": {
+         "tool": "tickets",
+         "args": {
+          "estado": {
+           "$": "descripcion"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "otra",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id"
+         }
+        ],
+        "rows": {
+         "tool": "tickets",
+         "args": {
+          "estado": {
+           "$": "descripcion"
+          }
+         }
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "lang": "root Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"descripcion\"}}}\n  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"descripcion\"}}}"
+   }
+  },
+  {
+   "nombre": "diagnostica-referencia-invalida-en-ambas-sintaxis",
+   "tipo": "alta",
+   "catalogo": "herramientas",
+   "version": "1.1",
+   "texto": "root Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$1abc\"}}\n  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"1abc\"}}}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "tabla",
+      "Referencia de estado inválida en args."
+     ],
+     [
+      3,
+      "otra",
+      "Referencia de estado inválida en args."
+     ]
+    ],
+    "reparaciones": [
+     "tabla: referencias de consulta en forma canónica."
+    ],
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 2 (tabla): Referencia de estado inválida en args.\n- línea 3 (otra): Referencia de estado inválida en args.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$1abc\"}}\n",
+      "  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"1abc\"}}}\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "tabla",
+       "Referencia de estado inválida en args."
+      ],
+      [
+       3,
+       "otra",
+       "Referencia de estado inválida en args."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  t",
+      "abla Ta",
+      "ble col",
+      "umns=[{",
+      "\"key\":\"",
+      "id\"}] r",
+      "ows={\"t",
+      "ool\":\"t",
+      "ickets\"",
+      ",\"args\"",
+      ":{\"esta",
+      "do\":\"$1",
+      "abc\"}}\n",
+      "  otra ",
+      "Table c",
+      "olumns=",
+      "[{\"key\"",
+      ":\"id\"}]",
+      " rows={",
+      "\"tool\":",
+      "\"ticket",
+      "s\",\"arg",
+      "s\":{\"es",
+      "tado\":{",
+      "\"$\":\"1a",
+      "bc\"}}}"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "tabla",
+       "Referencia de estado inválida en args."
+      ],
+      [
+       3,
+       "otra",
+       "Referencia de estado inválida en args."
+      ]
+     ]
+    },
+    "lang": "root Stack"
+   }
+  },
+  {
+   "nombre": "descriptor-partido-entre-trozos",
+   "tipo": "alta",
+   "catalogo": "herramientas",
+   "version": "1.1",
+   "texto": "root Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\"}}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "tabla"
+      ]
+     },
+     {
+      "id": "tabla",
+      "component": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "id"
+        }
+       ],
+       "rows": {
+        "tool": "tickets",
+        "args": {
+         "estado": {
+          "$": "estado"
+         }
+        }
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "tabla: referencias de consulta en forma canónica."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\"}}\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "tabla"
+         ]
+        },
+        {
+         "id": "tabla",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id"
+           }
+          ],
+          "rows": {
+           "tool": "tickets",
+           "args": {
+            "estado": {
+             "$": "estado"
+            }
+           }
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "tabla"
+       ]
+      },
+      {
+       "id": "tabla",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id"
+         }
+        ],
+        "rows": {
+         "tool": "tickets",
+         "args": {
+          "estado": {
+           "$": "estado"
+          }
+         }
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  t",
+      "abla Ta",
+      "ble col",
+      "umns=[{",
+      "\"key\":\"",
+      "id\"}] r",
+      "ows={\"t",
+      "ool\":\"t",
+      "ickets\"",
+      ",\"args\"",
+      ":{\"esta",
+      "do\":\"$e",
+      "stado\"}",
+      "}"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "tabla"
+       ]
+      },
+      {
+       "id": "tabla",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id"
+         }
+        ],
+        "rows": {
+         "tool": "tickets",
+         "args": {
+          "estado": {
+           "$": "estado"
+          }
+         }
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "lang": "root Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"estado\"}}}"
+   }
+  },
+  {
+   "nombre": "clave-de-call-reparada-en-with-y-from-item",
+   "tipo": "alta",
+   "catalogo": "herramientas",
+   "version": "1.1",
+   "texto": "root Stack\n  cerrar Button \"Cerrar\" @press={\"call\":\"cerrar\",\"with\":[\"íd\"]}\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"íd\":\"identificación\"}}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "cerrar",
+       "tabla"
+      ]
+     },
+     {
+      "id": "cerrar",
+      "component": "Button",
+      "props": {
+       "label": "Cerrar"
+      },
+      "events": {
+       "press": {
+        "call": "cerrar",
+        "with": [
+         "id"
+        ]
+       }
+      }
+     },
+     {
+      "id": "tabla",
+      "component": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "id"
+        }
+       ],
+       "rows": {
+        "tool": "tickets",
+        "args": {
+         "estado": "abierto"
+        }
+       }
+      },
+      "events": {
+       "row_press": {
+        "call": "cerrar",
+        "fromItem": {
+         "id": "identificación"
+        }
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "íd → id: los nombres van en a-z, 0-9 y _."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  cerrar Button \"Cerrar\" @press={\"call\":\"cerrar\",\"with\":[\"íd\"]}\n",
+      "  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"íd\":\"identificación\"}}\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "cerrar"
+         ]
+        },
+        {
+         "id": "cerrar",
+         "component": "Button",
+         "props": {
+          "label": "Cerrar"
+         },
+         "events": {
+          "press": {
+           "call": "cerrar",
+           "with": [
+            "id"
+           ]
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "cerrar",
+          "tabla"
+         ]
+        },
+        {
+         "id": "tabla",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id"
+           }
+          ],
+          "rows": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         },
+         "events": {
+          "row_press": {
+           "call": "cerrar",
+           "fromItem": {
+            "id": "identificación"
+           }
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "cerrar",
+        "tabla"
+       ]
+      },
+      {
+       "id": "cerrar",
+       "component": "Button",
+       "props": {
+        "label": "Cerrar"
+       },
+       "events": {
+        "press": {
+         "call": "cerrar",
+         "with": [
+          "id"
+         ]
+        }
+       }
+      },
+      {
+       "id": "tabla",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id"
+         }
+        ],
+        "rows": {
+         "tool": "tickets",
+         "args": {
+          "estado": "abierto"
+         }
+        }
+       },
+       "events": {
+        "row_press": {
+         "call": "cerrar",
+         "fromItem": {
+          "id": "identificación"
+         }
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  c",
+      "errar B",
+      "utton \"",
+      "Cerrar\"",
+      " @press",
+      "={\"call",
+      "\":\"cerr",
+      "ar\",\"wi",
+      "th\":[\"í",
+      "d\"]}\n  ",
+      "tabla T",
+      "able co",
+      "lumns=[",
+      "{\"key\":",
+      "\"id\"}] ",
+      "rows={\"",
+      "tool\":\"",
+      "tickets",
+      "\",\"args",
+      "\":{\"est",
+      "ado\":\"a",
+      "bierto\"",
+      "}} @row",
+      "_press=",
+      "{\"call\"",
+      ":\"cerra",
+      "r\",\"fro",
+      "mItem\":",
+      "{\"íd\":\"",
+      "identif",
+      "icación",
+      "\"}}"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "cerrar"
+         ]
+        },
+        {
+         "id": "cerrar",
+         "component": "Button",
+         "props": {
+          "label": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "cerrar",
+         "component": "Button",
+         "props": {
+          "label": "Cerrar"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "cerrar",
+         "component": "Button",
+         "props": {
+          "label": "Cerrar"
+         },
+         "events": {
+          "press": {
+           "call": "cerrar",
+           "with": [
+            "id"
+           ]
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "cerrar",
+        "tabla"
+       ]
+      },
+      {
+       "id": "cerrar",
+       "component": "Button",
+       "props": {
+        "label": "Cerrar"
+       },
+       "events": {
+        "press": {
+         "call": "cerrar",
+         "with": [
+          "id"
+         ]
+        }
+       }
+      },
+      {
+       "id": "tabla",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id"
+         }
+        ],
+        "rows": {
+         "tool": "tickets",
+         "args": {
+          "estado": "abierto"
+         }
+        }
+       },
+       "events": {
+        "row_press": {
+         "call": "cerrar",
+         "fromItem": {
+          "id": "identificación"
+         }
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "lang": "root Stack\n  cerrar Button \"Cerrar\" @press={\"call\":\"cerrar\",\"with\":[\"id\"]}\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"identificación\"}}"
+   }
+  },
+  {
+   "nombre": "colision-de-claves-reparadas-en-from-item",
+   "tipo": "alta",
+   "catalogo": "herramientas",
+   "version": "1.1",
+   "texto": "root Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\",\"íd\":\"otra\"}}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "tabla",
+      "Argumentos inválidos en call. Usa with para estado y fromItem en una fila o elemento."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 2 (tabla): Argumentos inválidos en call. Usa with para estado y fromItem en una fila o elemento.",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\",\"íd\":\"otra\"}}\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "tabla",
+       "Argumentos inválidos en call. Usa with para estado y fromItem en una fila o elemento."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  t",
+      "abla Ta",
+      "ble col",
+      "umns=[{",
+      "\"key\":\"",
+      "id\"}] r",
+      "ows={\"t",
+      "ool\":\"t",
+      "ickets\"",
+      ",\"args\"",
+      ":{\"esta",
+      "do\":\"ab",
+      "ierto\"}",
+      "} @row_",
+      "press={",
+      "\"call\":",
+      "\"cerrar",
+      "\",\"from",
+      "Item\":{",
+      "\"id\":\"i",
+      "d\",\"íd\"",
+      ":\"otra\"",
+      "}}"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "tabla",
+       "Argumentos inválidos en call. Usa with para estado y fromItem en una fila o elemento."
+      ]
+     ]
+    },
+    "lang": "root Stack"
+   }
+  },
+  {
+   "nombre": "filtro-renombrado-actualiza-la-consulta",
+   "tipo": "alta",
+   "catalogo": "herramientas",
+   "version": "1.1",
+   "texto": "root Stack\n  select Select name=prio options=[{\"value\":\"open\",\"label\":\"Abierto\"}]\n  form Form\n    prio Input name=prio\n  tabla Table columns=[{\"key\":\"id\"},{\"key\":\"estado\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$prio\"}} filter={\"$\":\"prio\",\"key\":\"estado\"}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "select",
+       "form",
+       "tabla"
+      ]
+     },
+     {
+      "id": "select",
+      "component": "Select",
+      "props": {
+       "name": "prio_filtro",
+       "options": [
+        {
+         "value": "open",
+         "label": "Abierto"
+        }
+       ]
+      }
+     },
+     {
+      "id": "form",
+      "component": "Form",
+      "children": [
+       "prio"
+      ]
+     },
+     {
+      "id": "prio",
+      "component": "Input",
+      "props": {
+       "name": "prio"
+      }
+     },
+     {
+      "id": "tabla",
+      "component": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "id"
+        },
+        {
+         "key": "estado"
+        }
+       ],
+       "rows": {
+        "tool": "tickets",
+        "args": {
+         "estado": {
+          "$": "prio_filtro"
+         }
+        }
+       },
+       "filter": {
+        "$": "prio_filtro",
+        "key": "estado"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "tabla: referencias de consulta en forma canónica.",
+     "select: name=prio también es un campo de un Form; el filtro pasa a prio_filtro."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  select Select name=prio options=[{\"value\":\"open\",\"label\":\"Abierto\"}]\n",
+      "  form Form\n",
+      "    prio Input name=prio\n",
+      "  tabla Table columns=[{\"key\":\"id\"},{\"key\":\"estado\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$prio\"}} filter={\"$\":\"prio\",\"key\":\"estado\"}\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "select"
+         ]
+        },
+        {
+         "id": "select",
+         "component": "Select",
+         "props": {
+          "name": "prio_filtro",
+          "options": [
+           {
+            "value": "open",
+            "label": "Abierto"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "select",
+          "form"
+         ]
+        },
+        {
+         "id": "form",
+         "component": "Form"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "form",
+         "component": "Form",
+         "children": [
+          "prio"
+         ]
+        },
+        {
+         "id": "prio",
+         "component": "Input",
+         "props": {
+          "name": "prio"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "select",
+          "form",
+          "tabla"
+         ]
+        },
+        {
+         "id": "tabla",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id"
+           },
+           {
+            "key": "estado"
+           }
+          ],
+          "rows": {
+           "tool": "tickets",
+           "args": {
+            "estado": {
+             "$": "prio_filtro"
+            }
+           }
+          },
+          "filter": {
+           "$": "prio_filtro",
+           "key": "estado"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "select",
+        "form",
+        "tabla"
+       ]
+      },
+      {
+       "id": "select",
+       "component": "Select",
+       "props": {
+        "name": "prio_filtro",
+        "options": [
+         {
+          "value": "open",
+          "label": "Abierto"
+         }
+        ]
+       }
+      },
+      {
+       "id": "form",
+       "component": "Form",
+       "children": [
+        "prio"
+       ]
+      },
+      {
+       "id": "prio",
+       "component": "Input",
+       "props": {
+        "name": "prio"
+       }
+      },
+      {
+       "id": "tabla",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id"
+         },
+         {
+          "key": "estado"
+         }
+        ],
+        "rows": {
+         "tool": "tickets",
+         "args": {
+          "estado": {
+           "$": "prio_filtro"
+          }
+         }
+        },
+        "filter": {
+         "$": "prio_filtro",
+         "key": "estado"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  s",
+      "elect S",
+      "elect n",
+      "ame=pri",
+      "o optio",
+      "ns=[{\"v",
+      "alue\":\"",
+      "open\",\"",
+      "label\":",
+      "\"Abiert",
+      "o\"}]\n  ",
+      "form Fo",
+      "rm\n    ",
+      "prio In",
+      "put nam",
+      "e=prio\n",
+      "  tabla",
+      " Table ",
+      "columns",
+      "=[{\"key",
+      "\":\"id\"}",
+      ",{\"key\"",
+      ":\"estad",
+      "o\"}] ro",
+      "ws={\"to",
+      "ol\":\"ti",
+      "ckets\",",
+      "\"args\":",
+      "{\"estad",
+      "o\":\"$pr",
+      "io\"}} f",
+      "ilter={",
+      "\"$\":\"pr",
+      "io\",\"ke",
+      "y\":\"est",
+      "ado\"}"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "select"
+         ]
+        },
+        {
+         "id": "select",
+         "component": "Select",
+         "props": {
+          "name": "prio",
+          "options": [
+           {
+            "value": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "select",
+         "component": "Select",
+         "props": {
+          "name": "prio",
+          "options": [
+           {
+            "value": "open",
+            "label": "Abiert"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "select",
+         "component": "Select",
+         "props": {
+          "name": "prio_filtro",
+          "options": [
+           {
+            "value": "open",
+            "label": "Abierto"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "select",
+          "form"
+         ]
+        },
+        {
+         "id": "form",
+         "component": "Form"
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "form",
+         "component": "Form",
+         "children": [
+          "prio"
+         ]
+        },
+        {
+         "id": "prio",
+         "component": "Input",
+         "props": {
+          "name": "prio"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "select",
+        "form",
+        "tabla"
+       ]
+      },
+      {
+       "id": "select",
+       "component": "Select",
+       "props": {
+        "name": "prio_filtro",
+        "options": [
+         {
+          "value": "open",
+          "label": "Abierto"
+         }
+        ]
+       }
+      },
+      {
+       "id": "form",
+       "component": "Form",
+       "children": [
+        "prio"
+       ]
+      },
+      {
+       "id": "prio",
+       "component": "Input",
+       "props": {
+        "name": "prio"
+       }
+      },
+      {
+       "id": "tabla",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id"
+         },
+         {
+          "key": "estado"
+         }
+        ],
+        "rows": {
+         "tool": "tickets",
+         "args": {
+          "estado": {
+           "$": "prio_filtro"
+          }
+         }
+        },
+        "filter": {
+         "$": "prio_filtro",
+         "key": "estado"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "lang": "root Stack\n  select Select name=prio_filtro options=[{\"value\":\"open\",\"label\":\"Abierto\"}]\n  form Form\n    prio Input name=prio\n  tabla Table columns=[{\"key\":\"id\"},{\"key\":\"estado\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"prio_filtro\"}}} filter={\"$\":\"prio_filtro\",\"key\":\"estado\"}"
+   }
+  },
+  {
+   "nombre": "ejemplos-del-prompt-con-su-version",
+   "tipo": "prompt",
+   "catalogo": "herramientas",
+   "ejemplos": [
+    "root Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\"}}",
+    "```pacai-ui-lang-1.1 view=consulta\nroot Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```",
+    "```pacai-ui-lang view=texto\nroot Text \"Sólo 1.0\"\n```",
+    "```pacai-ui-lang view=no_subir_version\nroot Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```"
+   ],
+   "esperado": {
+    "prompt": "\nScreens in the chat (ui profile): the client draws screens inside the conversation. Answer with a screen when the\nanswer is a list, a table, something to choose or fill in, a chart, or something you are asked to show here; for a short\nanswer write plain text. Do not create files to show something in the chat.\nLanguage: every text people see on the screen (titles, labels, values, notes, options) goes in the language of the user's message, even though these instructions are in English. If the user writes in Spanish, the screen is in Spanish: proxima Card \"Próxima donación\", not proxima Card \"Next donation\". If the user writes in English, it is in English: proxima Card \"Next donation\", not proxima Card \"Próxima donación\". Ids, view, action names and keys stay in ASCII.\nNew screen: a ```pacai-ui-lang view=name block with one line per node, id Comp [\"pos\"] key=value …. The root is called root and goes first: it is the only line without indentation. Each child goes below its parent, two spaces further in; the children of root take two. Do not write lists of children.\nValues: \"text\", numbers, true/false, enums without quotes, $key reads the state; objects and lists in compact JSON; @event={\"send\":\"x\",\"with\":[\"k\"]}.\nIDs are literal [a-z][a-z0-9_]*, each one once; no prose or comments inside the block.\nTree: a line further in is a child of the closest less indented line above it, and only the components marked (takes children) accept them. Everything goes inside root, including the fields of a Form. The id of a field does not repeat the id of a section or of another field: f_email Input \"Email\" name=email.\nStack direction=vertical|horizontal|grid gap=none|small|medium|large (takes children)\nCard \"title\" subtitle=\"…\" meta=\"…\" tags=[…] detail=\"…\" image=\"https://…\" @press={…} (takes children)\nText \"text\" style=body|title|subtitle|caption|muted\nTable columns=[{\"key\":…,\"label\":…}] rows=[…] filter={\"$\":\"key\",\"key\":\"column\"} search=$key @row_press={…}\nList items=[{\"id\":…,\"title\":…,\"subtitle\":…}] search=$key @item_press={…}; Button \"label\" variant=primary|secondary|danger disabled=true @press={…}\nForm \"submit_label\" @submit={…} (takes children); Input \"label\" name=… kind=text|number|multiline|email|date placeholder=\"…\" required=true @change={…}\nSelect \"label\" name=… options=[{\"value\":…,\"label\":…}] multiple=true required=true @change={…}\nChart kind=bar|line|pie labels=[…] series=[{\"name\":…,\"values\":[…]}]; Image src=\"https://…\" alt=\"…\"; Code \"code\" language=…\nExample of a screen, one line per node (copy the form; the ids and texts are yours):\nroot Stack direction=vertical gap=medium\n  tarjetas Stack direction=grid gap=small\n    palta Card \"Avocado\" meta=\"today · fruit\" tags=[\"fruit\"] detail=\"Up 3% this week.\" @press={\"send\":\"abrir_producto\"}\n  nota Text \"Prices per kilo\" style=caption\n  eleccion Text text=$moneda\n  tickets Table columns=[{\"key\":\"id\",\"label\":\"Id\"},{\"key\":\"titulo\",\"label\":\"Title\"}] rows=[{\"id\":\"T-1\",\"titulo\":\"Login fails\"}] @row_press={\"send\":\"abrir_ticket\"}\n  tareas List items=[{\"id\":\"t1\",\"title\":\"Buy avocado\",\"subtitle\":\"today\"}] @item_press={\"send\":\"ver_tarea\"}\n  guardar Button \"Save\" variant=primary @press={\"send\":\"guardar\",\"with\":[\"nombre\"]}\n  abrir_nota Button \"Open source\" @press={\"open_url\":\"https://example.pe/nota\"}\n  contacto Form \"Send\" @submit={\"send\":\"contacto\",\"with\":[\"correo\",\"mensaje\"]}\n    correo Input \"Email\" name=correo kind=email required=true\n    mensaje Input \"Message\" name=mensaje kind=multiline\n  cantidad Input \"Quantity\" name=cantidad kind=number placeholder=\"e.g. 20\"\n  fecha Input \"Date\" name=fecha kind=date\n  moneda Select \"Currency\" name=moneda required=true options=[{\"value\":\"pen\",\"label\":\"Soles\"},{\"value\":\"usd\",\"label\":\"Dollars\"}]\n  ventas Chart kind=line labels=[\"Jan\",\"Feb\"] series=[{\"name\":\"Avocado\",\"values\":[6.2,6.4]}]\n  foto Image src=\"https://example.pe/palta.png\" alt=Palta\n  codigo Code \"print(\\\"hello\\\")\" language=python\nActions: call, open_url, send, set; at most one send per event. Input and Select store their value in name by themselves: do not give them @change (it only accepts set, written {\"set\":{\"key\":value}}). with names fields (the name of an Input or Select), never values: to say which item, give each button its own action (ver_t104) or use a List or Table, which sends the item. open_url opens only https:// links (never tel: or mailto:): write a phone number or an email as text, not as a button. options, labels and series are never empty. Plain text, no HTML or markdown in the nodes. At most 300 nodes.\nFilters: a Table shows only the rows whose column equals what a Select stores with filter={\"$\":\"prio\",\"key\":\"priority\"}; give that Select a first option {\"value\":\"\",\"label\":\"All\"}, which shows every row. A Table or List shows only the rows that contain the text of an Input with search=$q. Wire every filter or search of the screen this way.\nViews: si={\"$\":\"key\",\"es\":\"value\"} on any node shows it, with its children, only while that Select stores value. For a month, quarter, period or region selector, give each option its own Stack with si and that option's figures, so choosing it changes what is shown.\nContent: show each fact once (not the same figure or status in a Card and again in a Text). Make the figures agree: a total is the sum of its parts, a percentage matches its numbers, and a count matches the rows listed (or say \"5 of 128 shown\"). The values of a filter Select are the exact values of that column. Never link to example.com or a made-up address: leave that button out.\n\n\nPACAI UI Lang 1.1 tools:\nUse a ```pacai-ui-lang-1.1 view=name fence. Keep each view on its original version.\nTable.rows, List.items and Chart.series accept {\"tool\":\"query_name\",\"args\":{\"field\":\"$state_key\"}}. Use {\"$\":\"state_key\"} for a reference or \"$$state_key\" for literal \"$state_key\". Queries update on argument changes.\nUse a single {\"call\":\"mutation_name\",\"with\":[\"state_key\"]} on press or submit; with is required (use [] if there are no arguments). Each key in with must match the state key and the mutation argument name. On Table row_press and List item_press use {\"call\":\"mutation_name\",\"fromItem\":{\"argument\":\"field\"}} with optional additional state keys in with. Use fromItem to map an argument to a field with a different name. Mutations only run on user interaction. Data may still be loading.\n{\n  \"tickets\": {\n    \"kind\": \"query\",\n    \"description\": \"Consulta tickets\",\n    \"inputSchema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"estado\": {\n          \"type\": \"string\"\n        },\n        \"meta\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"literal\": {\n              \"type\": \"string\"\n            },\n            \"texto\": {\n              \"type\": \"string\"\n            }\n          },\n          \"required\": [\n            \"literal\",\n            \"texto\"\n          ],\n          \"additionalProperties\": false\n        }\n      },\n      \"required\": [\n        \"estado\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"outputSchema\": {\n      \"type\": \"array\"\n    }\n  },\n  \"cerrar\": {\n    \"kind\": \"mutation\",\n    \"description\": \"Cierra el ticket\",\n    \"inputSchema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\"\n        },\n        \"motivo\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"id\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"outputSchema\": {\n      \"type\": \"boolean\"\n    },\n    \"invalidates\": [\n      \"tickets\"\n    ]\n  },\n  \"libre\": {\n    \"kind\": \"query\",\n    \"description\": \"Resultado libre\",\n    \"inputSchema\": {\n      \"type\": \"object\",\n      \"properties\": {},\n      \"required\": [],\n      \"additionalProperties\": false\n    },\n    \"outputSchema\": true\n  }\n}\n\nApplication screen examples:\n```pacai-ui-lang-1.1 view=example\nroot Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"estado\"}}}\n```\n\n```pacai-ui-lang-1.1 view=consulta\nroot Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```\n\nroot Text \"Sólo 1.0\"\n"
+   }
+  },
+  {
+   "nombre": "sin-herramientas-la-valla-11-es-texto",
+   "tipo": "sesion",
+   "catalogo": "base",
+   "turnos": [
+    "```pacai-ui-lang-1.1 view=nueva\nroot Text \"Vista 1.1\"\n```\n```pacai-ui-lang view=vieja\nroot Text \"Vista 1.0\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "texto",
+       "texto": "```pacai-ui-lang-1.1 view=nueva\nroot Text \"Vista 1.1\"\n```\n"
+      },
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "vieja",
+        "lang": true
+       },
+       "lineas": [
+        "root Text \"Vista 1.0\""
+       ],
+       "data": {
+        "view": "vieja",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Text",
+          "props": {
+           "text": "Vista 1.0"
+          }
+         }
+        ],
+        "alt": "Pantalla: Vista 1.0"
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "habilitacion-explicita-sin-herramientas",
+   "tipo": "sesion",
+   "catalogo": "base",
+   "version": "1.1",
+   "turnos": [
+    "```pacai-ui-lang-1.1 view=nueva\nroot Text \"Vista 1.1\"\n```\n```pacai-ui-lang view=vieja\nroot Text \"Vista 1.0\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "nueva",
+        "lang": true,
+        "lang11": true
+       },
+       "lineas": [
+        "root Text \"Vista 1.1\""
+       ],
+       "data": {
+        "view": "nueva",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Text",
+          "props": {
+           "text": "Vista 1.1"
+          }
+         }
+        ],
+        "alt": "Pantalla: Vista 1.1",
+        "version": "1.1"
+       },
+       "errores": [],
+       "reparaciones": []
+      },
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "vieja",
+        "lang": true
+       },
+       "lineas": [
+        "root Text \"Vista 1.0\""
+       ],
+       "data": {
+        "view": "vieja",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Text",
+          "props": {
+           "text": "Vista 1.0"
+          }
+         }
+        ],
+        "alt": "Pantalla: Vista 1.0"
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "rechaza-referencia-directa-al-mismo-esquema",
+   "tipo": "catalogo_herramientas",
+   "tools": {
+    "op": {
+     "kind": "query",
+     "description": "Operación",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "$ref": "#"
+     }
+    }
+   },
+   "esperado": {
+    "error": "Herramienta «op»: esquemas inválidos."
+   }
+  },
+  {
+   "nombre": "rechaza-referencia-mutua",
+   "tipo": "catalogo_herramientas",
+   "tools": {
+    "op": {
+     "kind": "query",
+     "description": "Operación",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "$ref": "#/$defs/a",
+      "$defs": {
+       "a": {
+        "$ref": "#/$defs/b"
+       },
+       "b": {
+        "$ref": "#/$defs/a"
+       }
+      }
+     }
+    }
+   },
+   "esperado": {
+    "error": "Herramienta «op»: esquemas inválidos."
+   }
+  },
+  {
+   "nombre": "permite-referencia-al-documento-sin-ciclo",
+   "tipo": "catalogo_herramientas",
+   "tools": {
+    "op": {
+     "kind": "query",
+     "description": "Operación",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "string",
+      "format": "date",
+      "$defs": {
+       "raiz": {
+        "$ref": "#"
+       }
+      }
+     }
+    }
+   },
+   "esperado": {
+    "tools": {
+     "op": {
+      "kind": "query",
+      "description": "Operación",
+      "inputSchema": {
+       "type": "object",
+       "properties": {},
+       "additionalProperties": false
+      },
+      "outputSchema": {
+       "type": "string",
+       "format": "date",
+       "$defs": {
+        "raiz": {
+         "$ref": "#"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "nombre": "rechaza-pattern-properties-de-entrada",
+   "tipo": "catalogo_herramientas",
+   "tools": {
+    "op": {
+     "kind": "query",
+     "description": "Operación",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "patternProperties": {
+       "^x": {
+        "type": "string"
+       }
+      }
+     },
+     "outputSchema": true
+    }
+   },
+   "esperado": {
+    "error": "Herramienta «op»: esquemas inválidos."
+   }
+  },
+  {
+   "nombre": "rechaza-claves-de-mutacion-invalidas",
+   "tipo": "catalogo_herramientas",
+   "tools": {
+    "op": {
+     "kind": "mutation",
+     "description": "Operación",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "1-id": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "1-id"
+      ]
+     },
+     "outputSchema": true
+    }
+   },
+   "esperado": {
+    "error": "Herramienta «op»: esquemas inválidos."
    }
   }
  ]

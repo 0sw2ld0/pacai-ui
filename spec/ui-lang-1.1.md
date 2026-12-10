@@ -51,7 +51,8 @@ En `args`, una cadena completa `"$estado"` lee la clave `estado`. La forma expl�
 es equivalente. La forma canónica de la referencia es el objeto. Para entregar la cadena literal
 `"$estado"` se escribe `"$$estado"`; el escritor conserva ese escape al volver a emitir un literal.
 Se recorren objetos y listas y se sustituyen únicamente valores.
-Las claves referenciadas deben cumplir el patrón de las claves de estado de la 1.0. Una clave ausente deja
+El lector aplica la reparación ASCII de la 1.0 a las claves referenciadas de ambas formas.
+Si la clave reparada incumple el patrón de la 1.0, el lector emite un diagnóstico con línea e id. Una clave ausente deja
 la consulta en espera. Un `null` presente se valida como valor. Cada cambio que altere los argumentos
 resueltos vuelve a pedir el resultado o reutiliza uno vigente en caché.
 
@@ -70,7 +71,8 @@ argumento a campo propio de la fila o elemento pulsado:
 ```
 
 En eventos de fila y elemento, `fromItem` es obligatorio y no vacío. `with` es opcional y permite
-combinar estado con las columnas o campos. Los nombres de argumentos siguen el patrón de clave de estado.
+combinar estado con las columnas o campos. Los nombres de argumentos siguen el patrón de clave de estado. El lector aplica la misma reparación ASCII
+a las claves de `with` y a los nombres de argumentos de `fromItem`.
 Los nombres de campos son cadenas no vacías, se leen literalmente y no representan rutas. Una colisión
 entre fuentes o una clave obligatoria que no aporta ninguna fuente se rechaza en el lector. Una fuente
 ausente al pulsar produce un error de argumentos y se omite la llamada. `call` es la única acción del
@@ -90,7 +92,7 @@ evento que lo usa. `change` conserva las reglas de 1.0. Una mutación requiere u
   El lector conserva los nombres y los argumentos explícitos. La autorización y los efectos corresponden al
   proveedor de la app.
 - Una publicación parcial puede mostrar un hueco de datos. Las consultas se habilitan al aplicar la
-  revisión completa. Los controles de mutación se habilitan sólo en una revisión aplicada y visible.
+  revisión completa. El lector publica el nodo con su descriptor cuando recibe la línea completa. Los controles de mutación se habilitan sólo en una revisión aplicada y visible.
 - En una vista 1.1, `screenContext` identifica la versión y serializa el árbol declarativo, incluidos los
   nombres de herramientas, las referencias de estado y los `call`. La identidad de ese contexto sigue
   siendo vista, versión y revisión. Las consultas se resuelven fuera del árbol y sus resultados, estados
@@ -145,7 +147,8 @@ type ToolProvider = (request: {
   control. Al fallar muestra un error local; queda a la app ofrecer una nueva acción tras aclarar el estado.
 - **Caché.** Las consultas idénticas comparten ejecución en una misma instancia de pantalla. La clave es
   el nombre de herramienta y los argumentos serializados como JSON canónico, con claves de objeto
-  ordenadas y orden de listas conservado. Se guardan sólo resultados validados, con caducidad de 30 000 ms y un máximo de 64 entradas por defecto. Ambos valores son configurables. Cambiar de proveedor o de sesión vacía la caché. Tras un éxito o un resultado desconocido de mutación, se eliminan las entradas de sus consultas declaradas en `invalidates`. Se cancelan
+  ordenadas y orden de listas conservado. Se guardan sólo resultados validados, con caducidad de 30 000 ms y un máximo de 64 entradas por defecto. Ambos valores son configurables. Cambiar explícitamente `toolSession` vacía la caché y cancela las operaciones locales de la sesión anterior.
+  Cambiar la identidad de `toolProvider` conserva la sesión y afecta a las llamadas nuevas. Tras un éxito o un resultado desconocido de mutación, se eliminan las entradas de sus consultas declaradas en `invalidates`. Se cancelan
   las solicitudes previas de esas consultas y se vuelven a pedir las que estén activas. Las mutaciones
   siempre son llamadas individuales.
 - **Espera al escribir.** Un cambio desde un `Input` de texto o multilínea que afecte a los argumentos espera
@@ -173,7 +176,8 @@ en el texto. No arma nodos ni ejecuta acciones de ese bloque. Así se evita que 
 vista que requiere herramientas. La app puede acompañar una respuesta con un resumen de texto. El esquema
 1.0 de nodos y acciones permanece intacto. La vista extendida tiene un perfil JSON aparte `pacai.ui/1.1` y lleva `version: "1.1"` en sus
 actualizaciones y snapshots. `send` conserva su salida `pacai.ui.action/1` en ambas versiones.
-El anfitrión no negocia la versión: el prompt publicita la 1.1 cuando el catálogo declara herramientas.
+El prompt publicita la 1.1 cuando el catálogo declara herramientas. El lector reconoce su valla
+con ese catálogo o si la app la habilita explícitamente. Una valla 1.0 siempre se lee con las reglas 1.0.
 
 ## Ejemplos completos
 

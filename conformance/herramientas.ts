@@ -5,7 +5,7 @@ export type RuntimeStep =
   | { tipo: 'update'; ids?: string[]; state: ScreenState; text?: string; rev?: number }
   | { tipo: 'advance'; ms: number }
   | { tipo: 'resolve'; request: number; value: Json }
-  | { tipo: 'reject'; request: number; message: string; transport?: boolean }
+  | { tipo: 'reject'; request: number; message: string; transport?: boolean; errorName?: string }
   | { tipo: 'call'; node: string; event: string; item?: Json }
   | { tipo: 'retry'; node: string }
   | { tipo: 'dispose' };
@@ -64,7 +64,7 @@ export async function runtimeVector(caso: ToolRuntimeCase, catalog: Catalog) {
       }
       case 'resolve': requests[step.request - 1].resolve(step.value); break;
       case 'reject': requests[step.request - 1].reject(step.transport
-        ? new ToolTransportError(step.message) : new Error(step.message)); break;
+        ? new ToolTransportError(step.message) : Object.assign(new Error(step.message), step.errorName ? { name: step.errorName } : {})); break;
       case 'call': {
         const node = nodes.find((n) => n.id === step.node)!;
         void runtime.call(node, step.event, node.events![step.event] as ToolCall, state, step.item);

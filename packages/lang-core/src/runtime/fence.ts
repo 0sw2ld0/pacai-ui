@@ -31,6 +31,9 @@ export class FenceSplitter {
   private done = false;
   /** Si el bloque abierto es PACAI UI Lang (`pacai-ui-lang`) y no JSON (`pacai-ui`). */
   lang = false;
+  private ignoredMarker: string | null = null;
+
+  constructor(private readonly allow11 = false) {}
 
   push(chunk: string): FenceEvent[] {
     const events: FenceEvent[] = [];
@@ -78,6 +81,16 @@ export class FenceSplitter {
       return;
     }
     const open = this.done ? null : OPEN.exec(bare);
+    if (this.ignoredMarker !== null) {
+      if (closes(bare, this.ignoredMarker)) this.ignoredMarker = null;
+      events.push({ type: 'text', text: line });
+      return;
+    }
+    if (open?.[3] && !this.allow11) {
+      this.ignoredMarker = open[1];
+      events.push({ type: 'text', text: line });
+      return;
+    }
     if (open) {
       this.marker = open[1];
       this.lang = Boolean(open[2]);

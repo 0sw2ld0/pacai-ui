@@ -1745,6 +1745,763 @@
      }
     ]
    }
+  },
+  {
+   "nombre": "abort-del-proveedor-y-error-de-otra-copia",
+   "tipo": "runtime_herramientas",
+   "catalogo": "herramientas",
+   "texto": "root Stack\n  txt Input \"Texto\" name=estado\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}\n  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"estado\"}}}\n  lista List items={\"tool\":\"libre\",\"args\":{}} @item_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}",
+   "pasos": [
+    {
+     "tipo": "update",
+     "ids": [
+      "tabla"
+     ],
+     "state": {
+      "estado": "abierto"
+     },
+     "rev": 1
+    },
+    {
+     "tipo": "resolve",
+     "request": 1,
+     "value": [
+      {
+       "id": "T-1",
+       "title": "Ticket"
+      }
+     ]
+    },
+    {
+     "tipo": "call",
+     "node": "tabla",
+     "event": "row_press",
+     "item": {
+      "id": "T-1"
+     }
+    },
+    {
+     "tipo": "reject",
+     "request": 2,
+     "message": "No llegó la respuesta",
+     "errorName": "AbortError"
+    },
+    {
+     "tipo": "resolve",
+     "request": 3,
+     "value": [
+      {
+       "id": "T-1",
+       "title": "Ticket"
+      }
+     ]
+    },
+    {
+     "tipo": "call",
+     "node": "tabla",
+     "event": "row_press",
+     "item": {
+      "id": "T-1"
+     }
+    },
+    {
+     "tipo": "reject",
+     "request": 4,
+     "message": "No llegó la respuesta",
+     "errorName": "ToolTransportError"
+    },
+    {
+     "tipo": "resolve",
+     "request": 5,
+     "value": []
+    }
+   ],
+   "esperado": {
+    "snapshots": [
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 1,
+        "name": "tickets",
+        "kind": "query",
+        "args": {
+         "estado": "abierto"
+        },
+        "node": "tabla",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "tabla": {
+        "status": "loading"
+       }
+      },
+      "mutations": {},
+      "pending": null
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "tabla": {
+        "status": "ready",
+        "value": [
+         {
+          "id": "T-1",
+          "title": "Ticket"
+         }
+        ]
+       }
+      },
+      "mutations": {},
+      "pending": null
+     },
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 2,
+        "name": "cerrar",
+        "kind": "mutation",
+        "args": {
+         "id": "T-1"
+        },
+        "node": "tabla",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "tabla": {
+        "status": "ready",
+        "value": [
+         {
+          "id": "T-1",
+          "title": "Ticket"
+         }
+        ]
+       }
+      },
+      "mutations": {
+       "tabla": {
+        "status": "loading"
+       }
+      },
+      "pending": "tabla"
+     },
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 3,
+        "name": "tickets",
+        "kind": "query",
+        "args": {
+         "estado": "abierto"
+        },
+        "node": "tabla",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "tabla": {
+        "status": "loading"
+       }
+      },
+      "mutations": {
+       "tabla": {
+        "status": "unknown",
+        "message": "Resultado desconocido"
+       }
+      },
+      "pending": null
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "tabla": {
+        "status": "ready",
+        "value": [
+         {
+          "id": "T-1",
+          "title": "Ticket"
+         }
+        ]
+       }
+      },
+      "mutations": {
+       "tabla": {
+        "status": "unknown",
+        "message": "Resultado desconocido"
+       }
+      },
+      "pending": null
+     },
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 4,
+        "name": "cerrar",
+        "kind": "mutation",
+        "args": {
+         "id": "T-1"
+        },
+        "node": "tabla",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "tabla": {
+        "status": "ready",
+        "value": [
+         {
+          "id": "T-1",
+          "title": "Ticket"
+         }
+        ]
+       }
+      },
+      "mutations": {
+       "tabla": {
+        "status": "loading"
+       }
+      },
+      "pending": "tabla"
+     },
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 5,
+        "name": "tickets",
+        "kind": "query",
+        "args": {
+         "estado": "abierto"
+        },
+        "node": "tabla",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "tabla": {
+        "status": "loading"
+       }
+      },
+      "mutations": {
+       "tabla": {
+        "status": "unknown",
+        "message": "Resultado desconocido"
+       }
+      },
+      "pending": null
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "tabla": {
+        "status": "ready",
+        "value": []
+       }
+      },
+      "mutations": {
+       "tabla": {
+        "status": "unknown",
+        "message": "Resultado desconocido"
+       }
+      },
+      "pending": null
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "salida-invalida-de-mutacion-invalida-consultas",
+   "tipo": "runtime_herramientas",
+   "catalogo": "herramientas",
+   "texto": "root Stack\n  txt Input \"Texto\" name=estado\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}\n  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"estado\"}}}\n  lista List items={\"tool\":\"libre\",\"args\":{}} @item_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}",
+   "pasos": [
+    {
+     "tipo": "update",
+     "ids": [
+      "tabla"
+     ],
+     "state": {
+      "estado": "abierto"
+     },
+     "rev": 1
+    },
+    {
+     "tipo": "resolve",
+     "request": 1,
+     "value": [
+      {
+       "id": "T-1",
+       "title": "Ticket"
+      }
+     ]
+    },
+    {
+     "tipo": "call",
+     "node": "tabla",
+     "event": "row_press",
+     "item": {
+      "id": "T-1"
+     }
+    },
+    {
+     "tipo": "resolve",
+     "request": 2,
+     "value": {
+      "invalida": true
+     }
+    },
+    {
+     "tipo": "resolve",
+     "request": 3,
+     "value": []
+    }
+   ],
+   "esperado": {
+    "snapshots": [
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 1,
+        "name": "tickets",
+        "kind": "query",
+        "args": {
+         "estado": "abierto"
+        },
+        "node": "tabla",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "tabla": {
+        "status": "loading"
+       }
+      },
+      "mutations": {},
+      "pending": null
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "tabla": {
+        "status": "ready",
+        "value": [
+         {
+          "id": "T-1",
+          "title": "Ticket"
+         }
+        ]
+       }
+      },
+      "mutations": {},
+      "pending": null
+     },
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 2,
+        "name": "cerrar",
+        "kind": "mutation",
+        "args": {
+         "id": "T-1"
+        },
+        "node": "tabla",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "tabla": {
+        "status": "ready",
+        "value": [
+         {
+          "id": "T-1",
+          "title": "Ticket"
+         }
+        ]
+       }
+      },
+      "mutations": {
+       "tabla": {
+        "status": "loading"
+       }
+      },
+      "pending": "tabla"
+     },
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 3,
+        "name": "tickets",
+        "kind": "query",
+        "args": {
+         "estado": "abierto"
+        },
+        "node": "tabla",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "tabla": {
+        "status": "loading"
+       }
+      },
+      "mutations": {
+       "tabla": {
+        "status": "error",
+        "message": "{'invalida': True} is not of type 'boolean'"
+       }
+      },
+      "pending": null
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "tabla": {
+        "status": "ready",
+        "value": []
+       }
+      },
+      "mutations": {
+       "tabla": {
+        "status": "error",
+        "message": "{'invalida': True} is not of type 'boolean'"
+       }
+      },
+      "pending": null
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "reintentar-consulta-actualiza-a-los-dos-consumidores",
+   "tipo": "runtime_herramientas",
+   "catalogo": "herramientas",
+   "texto": "root Stack\n  txt Input \"Texto\" name=estado\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}\n  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"estado\"}}}\n  lista List items={\"tool\":\"libre\",\"args\":{}} @item_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}",
+   "pasos": [
+    {
+     "tipo": "update",
+     "ids": [
+      "tabla",
+      "otra"
+     ],
+     "state": {
+      "estado": "abierto"
+     },
+     "rev": 1
+    },
+    {
+     "tipo": "reject",
+     "request": 1,
+     "message": "No llegó la respuesta"
+    },
+    {
+     "tipo": "retry",
+     "node": "otra"
+    },
+    {
+     "tipo": "resolve",
+     "request": 2,
+     "value": [
+      {
+       "id": "T-1",
+       "title": "Ticket"
+      }
+     ]
+    }
+   ],
+   "esperado": {
+    "snapshots": [
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 1,
+        "name": "tickets",
+        "kind": "query",
+        "args": {
+         "estado": "abierto"
+        },
+        "node": "tabla",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "tabla": {
+        "status": "loading"
+       },
+       "otra": {
+        "status": "loading"
+       }
+      },
+      "mutations": {},
+      "pending": null
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "tabla": {
+        "status": "error",
+        "message": "No llegó la respuesta"
+       },
+       "otra": {
+        "status": "error",
+        "message": "No llegó la respuesta"
+       }
+      },
+      "mutations": {},
+      "pending": null
+     },
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 2,
+        "name": "tickets",
+        "kind": "query",
+        "args": {
+         "estado": "abierto"
+        },
+        "node": "tabla",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "tabla": {
+        "status": "loading"
+       },
+       "otra": {
+        "status": "loading"
+       }
+      },
+      "mutations": {},
+      "pending": null
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "tabla": {
+        "status": "ready",
+        "value": [
+         {
+          "id": "T-1",
+          "title": "Ticket"
+         }
+        ]
+       },
+       "otra": {
+        "status": "ready",
+        "value": [
+         {
+          "id": "T-1",
+          "title": "Ticket"
+         }
+        ]
+       }
+      },
+      "mutations": {},
+      "pending": null
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "mutacion-pendiente-no-contamina-la-revision-nueva",
+   "tipo": "runtime_herramientas",
+   "catalogo": "herramientas",
+   "texto": "root Stack\n  txt Input \"Texto\" name=estado\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}\n  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"estado\"}}}\n  lista List items={\"tool\":\"libre\",\"args\":{}} @item_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}",
+   "pasos": [
+    {
+     "tipo": "update",
+     "ids": [
+      "tabla"
+     ],
+     "state": {
+      "estado": "abierto"
+     },
+     "rev": 1
+    },
+    {
+     "tipo": "resolve",
+     "request": 1,
+     "value": [
+      {
+       "id": "T-1",
+       "title": "Ticket"
+      }
+     ]
+    },
+    {
+     "tipo": "call",
+     "node": "tabla",
+     "event": "row_press",
+     "item": {
+      "id": "T-1"
+     }
+    },
+    {
+     "tipo": "update",
+     "ids": [
+      "tabla"
+     ],
+     "state": {
+      "estado": "abierto"
+     },
+     "rev": 2
+    },
+    {
+     "tipo": "reject",
+     "request": 2,
+     "message": "No llegó la respuesta"
+    }
+   ],
+   "esperado": {
+    "snapshots": [
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 1,
+        "name": "tickets",
+        "kind": "query",
+        "args": {
+         "estado": "abierto"
+        },
+        "node": "tabla",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "tabla": {
+        "status": "loading"
+       }
+      },
+      "mutations": {},
+      "pending": null
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "tabla": {
+        "status": "ready",
+        "value": [
+         {
+          "id": "T-1",
+          "title": "Ticket"
+         }
+        ]
+       }
+      },
+      "mutations": {},
+      "pending": null
+     },
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 2,
+        "name": "cerrar",
+        "kind": "mutation",
+        "args": {
+         "id": "T-1"
+        },
+        "node": "tabla",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "tabla": {
+        "status": "ready",
+        "value": [
+         {
+          "id": "T-1",
+          "title": "Ticket"
+         }
+        ]
+       }
+      },
+      "mutations": {
+       "tabla": {
+        "status": "loading"
+       }
+      },
+      "pending": "tabla"
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "tabla": {
+        "status": "ready",
+        "value": [
+         {
+          "id": "T-1",
+          "title": "Ticket"
+         }
+        ]
+       }
+      },
+      "mutations": {},
+      "pending": "",
+      "pendingPreviousRevision": true
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "tabla": {
+        "status": "ready",
+        "value": [
+         {
+          "id": "T-1",
+          "title": "Ticket"
+         }
+        ]
+       }
+      },
+      "mutations": {},
+      "pending": null
+     }
+    ]
+   }
   }
  ]
 }

@@ -6,7 +6,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { CatalogDeclaration, LanguageVersion, ToolSpec, UINode } from '../types.ts';
 import esquemaUi from './pacai-ui-1.schema.json' with { type: 'json' };
-import { floatRepr, isObj, pyIter, sinMarcas, sorted, strip, truthy } from './py.ts';
+import { asciiDe, floatRepr, isObj, pyIter, sorted, strip, truthy } from './py.ts';
 import { toolDeclarations, toolNode } from './tools.ts';
 import { Validador } from './schema.ts';
 
@@ -50,17 +50,18 @@ export const EJEMPLOS_BASE: Record<string, UINode[]> = {
 };
 export const EJEMPLO_REJILLA: UINode = { id: 'tarjetas', component: 'Stack', props: { direction: 'grid', gap: 'small' }, children: ['palta'] };
 
-/** `ui.ascii_de`: NFKD sin marcas y lo que no es letra, cifra, `_` o `-` pasa a `_` (un punto de código, un `_`). */
-export function asciiDe(texto: string, minusculas = false): string {
-  const plano = sinMarcas(texto, 'NFKD').replace(/[^A-Za-z0-9_-]/gu, '_');
-  return minusculas ? plano.toLowerCase() : plano;
-}
+export { asciiDe } from './py.ts';
 
 function normalizarAccion(accion: any, version: LanguageVersion): any {
-  if (!isObj(accion) || (version === '1.1' && Object.prototype.hasOwnProperty.call(accion, 'call'))) return accion;
+  if (!isObj(accion)) return accion;
   const salida: Record<string, any> = { ...accion };
   if (typeof salida.send === 'string') salida.send = asciiDe(salida.send, true);
   if (Array.isArray(salida.with)) salida.with = salida.with.map((k: any) => (typeof k === 'string' ? asciiDe(k) : k));
+  if (version === '1.1' && Object.prototype.hasOwnProperty.call(salida, 'call') && isObj(salida.fromItem)) {
+    const entries = Object.entries(salida.fromItem).map(([arg, field]) => [asciiDe(arg), field] as const);
+    // Conserva el mapa inválido si dos argumentos colisionan. La validación lo rechazará.
+    if (new Set(entries.map(([key]) => key)).size === entries.length) salida.fromItem = Object.fromEntries(entries);
+  }
   if (isObj(salida.set)) {
     const set: Record<string, any> = {};
     for (const k of Object.keys(salida.set)) set[asciiDe(k)] = salida.set[k];

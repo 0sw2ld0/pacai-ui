@@ -470,5 +470,187 @@
     "texto": "¿Sigue igual?"
    }
   ]
+ },
+ {
+  "nombre": "referencias-ascii-desde-ambas-sintaxis",
+  "tipo": "alta",
+  "catalogo": "herramientas",
+  "version": "1.1",
+  "texto": "root Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$descripción\"}}\n  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"descripción\"}}}"
+ },
+ {
+  "nombre": "diagnostica-referencia-invalida-en-ambas-sintaxis",
+  "tipo": "alta",
+  "catalogo": "herramientas",
+  "version": "1.1",
+  "texto": "root Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$1abc\"}}\n  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"1abc\"}}}"
+ },
+ {
+  "nombre": "descriptor-partido-entre-trozos",
+  "tipo": "alta",
+  "catalogo": "herramientas",
+  "version": "1.1",
+  "texto": "root Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\"}}"
+ },
+ {
+  "nombre": "clave-de-call-reparada-en-with-y-from-item",
+  "tipo": "alta",
+  "catalogo": "herramientas",
+  "version": "1.1",
+  "texto": "root Stack\n  cerrar Button \"Cerrar\" @press={\"call\":\"cerrar\",\"with\":[\"íd\"]}\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"íd\":\"identificación\"}}"
+ },
+ {
+  "nombre": "colision-de-claves-reparadas-en-from-item",
+  "tipo": "alta",
+  "catalogo": "herramientas",
+  "version": "1.1",
+  "texto": "root Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\",\"íd\":\"otra\"}}"
+ },
+ {
+  "nombre": "filtro-renombrado-actualiza-la-consulta",
+  "tipo": "alta",
+  "catalogo": "herramientas",
+  "version": "1.1",
+  "texto": "root Stack\n  select Select name=prio options=[{\"value\":\"open\",\"label\":\"Abierto\"}]\n  form Form\n    prio Input name=prio\n  tabla Table columns=[{\"key\":\"id\"},{\"key\":\"estado\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$prio\"}} filter={\"$\":\"prio\",\"key\":\"estado\"}"
+ },
+ {
+  "nombre": "ejemplos-del-prompt-con-su-version",
+  "tipo": "prompt",
+  "catalogo": "herramientas",
+  "ejemplos": [
+   "root Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\"}}",
+   "```pacai-ui-lang-1.1 view=consulta\nroot Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```",
+   "```pacai-ui-lang view=texto\nroot Text \"Sólo 1.0\"\n```",
+   "```pacai-ui-lang view=no_subir_version\nroot Stack\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```"
+  ]
+ },
+ {
+  "nombre": "sin-herramientas-la-valla-11-es-texto",
+  "tipo": "sesion",
+  "catalogo": "base",
+  "turnos": [
+   "```pacai-ui-lang-1.1 view=nueva\nroot Text \"Vista 1.1\"\n```\n```pacai-ui-lang view=vieja\nroot Text \"Vista 1.0\"\n```"
+  ]
+ },
+ {
+  "nombre": "habilitacion-explicita-sin-herramientas",
+  "tipo": "sesion",
+  "catalogo": "base",
+  "version": "1.1",
+  "turnos": [
+   "```pacai-ui-lang-1.1 view=nueva\nroot Text \"Vista 1.1\"\n```\n```pacai-ui-lang view=vieja\nroot Text \"Vista 1.0\"\n```"
+  ]
+ },
+ {
+  "nombre": "rechaza-referencia-directa-al-mismo-esquema",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "op": {
+    "kind": "query",
+    "description": "Operación",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "$ref": "#"
+    }
+   }
+  }
+ },
+ {
+  "nombre": "rechaza-referencia-mutua",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "op": {
+    "kind": "query",
+    "description": "Operación",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "$ref": "#/$defs/a",
+     "$defs": {
+      "a": {
+       "$ref": "#/$defs/b"
+      },
+      "b": {
+       "$ref": "#/$defs/a"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "nombre": "permite-referencia-al-documento-sin-ciclo",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "op": {
+    "kind": "query",
+    "description": "Operación",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "string",
+     "format": "date",
+     "$defs": {
+      "raiz": {
+       "$ref": "#"
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "nombre": "rechaza-pattern-properties-de-entrada",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "op": {
+    "kind": "query",
+    "description": "Operación",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false,
+     "patternProperties": {
+      "^x": {
+       "type": "string"
+      }
+     }
+    },
+    "outputSchema": true
+   }
+  }
+ },
+ {
+  "nombre": "rechaza-claves-de-mutacion-invalidas",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "op": {
+    "kind": "mutation",
+    "description": "Operación",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "1-id": {
+       "type": "string"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "1-id"
+     ]
+    },
+    "outputSchema": true
+   }
+  }
  }
 ]

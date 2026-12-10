@@ -137,6 +137,7 @@ export interface TurnResult {
 export interface ConversationOptions {
   catalog: Catalogo;
   model: ModelFunction;
+  version?: LanguageVersion;
   /** Las instrucciones propias del arnés: van delante del prompt del formato, separadas por una línea en blanco. */
   system?: string;
   /** Preámbulo, reglas y pantallas de ejemplo para el manual de PACAI UI Lang. */
@@ -199,7 +200,7 @@ class Lector {
     const fin = this.texto.lastIndexOf('\n') + 1;
     if (fin !== this.completo.length) {
       this.completo = this.texto.slice(0, fin);
-      this.leido = partirConEstado(this.completo, true);
+      this.leido = partirConEstado(this.completo, true, this.screens.language === '1.1');
     }
     const aMedias = this.texto.slice(fin);
     this.prosa(prosa(this.leido.trozos) + (this.leido.abierto ? '' : principioSeguro(aMedias)));
@@ -208,7 +209,7 @@ class Lector {
 
   /** El final: la prosa que faltaba, con el texto entero. */
   close(): void {
-    this.prosa(prosa(partir(this.texto, true)));
+    this.prosa(prosa(partir(this.texto, true, this.screens.language === '1.1')));
   }
 
   private prosa(candidata: string): void {
@@ -285,7 +286,7 @@ export class PacaiConversation {
     this.system = options.system;
     this.promptOptions = options.promptOptions;
     this.retry = options.retry ?? false;
-    this.screens = new Screens(options.catalog);
+    this.screens = new Screens(options.catalog, options.version);
   }
 
   /** El mensaje de sistema: `system` (si se dio), una línea en blanco y `systemPrompt(catalog, promptOptions)`. */
@@ -344,7 +345,7 @@ export class PacaiConversation {
     this.messages.push({ role: 'assistant', content: text });
     this.reintento = null;
     const aplicados: AppliedBlock[] = [];
-    for (const trozo of splitMessageLang(text)) {
+    for (const trozo of splitMessageLang(text, this.screens.language)) {
       const vista = typeof trozo.attrs.view === 'string' ? trozo.attrs.view : null;
       const alta = vista !== null && !Object.keys(this.screens.get(vista)?.nodes ?? {}).length;
       const r = this.screens.apply(trozo.attrs, trozo.lines);
@@ -394,7 +395,7 @@ export class PacaiConversation {
     }
     this.messages.push({ role: 'assistant', content: text });
     this.reintento = null;
-    const bloques = splitMessageLang(text);
+    const bloques = splitMessageLang(text, this.screens.language);
     const bloque = bloques.find((b) => b.attrs.view === reintento.view || !hasKey(b.attrs, 'view'));
     const lineas = bloque ? bloque.lines : text.split('\n').filter((l) => strip(l));
     const { nodes, diagnostics } = reintento.parser.retry(lineas.join('\n'));
@@ -487,7 +488,7 @@ export class PacaiConversation {
     if (!isObj(json) || json.version !== 1) throw new Error('Conversación guardada desconocida.');
     const conversacion = new PacaiConversation(options);
     conversacion.messages = copia(json.messages);
-    conversacion.screens = Screens.fromJSON(options.catalog, json.screens);
+    conversacion.screens = Screens.fromJSON(options.catalog, json.screens, options.version);
     return conversacion;
   }
 }
@@ -500,8 +501,8 @@ function avisar(aplicados: AppliedBlock[], emitir: (e: ConversationEvent) => voi
 }
 
 /** Los bloques ```pacai-ui-lang de una respuesta (los ```pacai-ui con JSON no se aplican aquí). */
-function splitMessageLang(text: string): Array<{ attrs: Attrs; lines: string[] }> {
+function splitMessageLang(text: string, version: LanguageVersion): Array<{ attrs: Attrs; lines: string[] }> {
   const salida: Array<{ attrs: Attrs; lines: string[] }> = [];
-  for (const t of partir(text, true)) if (t.type === 'ui' && t.attrs.lang) salida.push({ attrs: t.attrs, lines: t.lines });
+  for (const t of partir(text, true, version === '1.1')) if (t.type === 'ui' && t.attrs.lang) salida.push({ attrs: t.attrs, lines: t.lines });
   return salida;
 }

@@ -21,6 +21,7 @@ export interface PacaiScreenApi {
   emit(node: UINode, event: string, item?: Json, fromItem?: Json): void;
   tools?: {
     partial?: boolean;
+    pendingPreviousRevision?: true;
     queries: Readonly<Record<string, QueryStatus>>;
     mutations: Readonly<Record<string, MutationStatus>>;
     retry(node: string): void;

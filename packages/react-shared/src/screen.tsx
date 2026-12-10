@@ -18,6 +18,8 @@ export interface SharedScreenProps {
   partial?: boolean;
   catalog?: Pick<Catalog, 'tools'>;
   toolProvider?: ToolProvider;
+  /** Cambia esta identidad al cambiar la sesión del proveedor. */
+  toolSession?: string | number;
   toolCache?: ToolCacheOptions;
   /** Estado controlado. Sin él, la pantalla guarda el suyo (empezando por `defaultState`). */
   state?: ScreenState;
@@ -201,8 +203,12 @@ export function useScreenTree(api: PacaiScreenApi, baseComponents: PacaiComponen
     const partialCall = api.tools?.partial && Object.values(node.events ?? {}).some(
       (action) => action && !Array.isArray(action) && 'call' in action);
     const content = <Component node={node} props={props} screen={partialCall ? { ...api, pending: '' } : api}>{children}</Component>;
-    return statusView ? <>{content}{statusView}</> : content;
+    return <>{content}{statusView}</>;
   };
 
-  return { hasRoot: true, content: renderNode(root, 0) };
+  const content = renderNode(root, 0);
+  return { hasRoot: true, content: <>
+    {api.tools?.pendingPreviousRevision && renderToolStatus?.({ mutation: { status: 'loading' }, retry: () => undefined })}
+    {content}
+  </> };
 }

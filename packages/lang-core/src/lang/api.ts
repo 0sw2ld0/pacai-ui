@@ -3,7 +3,7 @@
  */
 import type { CatalogDeclaration, Diagnostic, LanguageVersion, ScreenState, UINode } from '../types.ts';
 import { Catalogo, erroresDe } from './catalog.ts';
-import { queryProp, toolPrompt } from './tools.ts';
+import { CANONICAL_QUERY_NOTE, FENCE_11, queryProp, toolPrompt } from './tools.ts';
 import { manual } from './prompt.ts';
 import { Vistas, partir } from './session.ts';
 import type { Attrs, ScreenUpdate, Trozo } from './session.ts';
@@ -124,8 +124,21 @@ export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): 
   const rules = options.rules?.map((rule) => rule.trim()).filter(Boolean) ?? [];
   const examples: string[] = [];
   for (const example of options.examples ?? []) {
-    const { nodes, diagnostics, repairs } = parse(example, catalog);
-    if (nodes.length && !diagnostics.length && !repairs.length) examples.push(toLang(nodes, catalog));
+    const parts = splitMessage(example, catalog);
+    const block = parts.find((part) => part.type === 'ui');
+    const fenced = block?.type === 'ui';
+    if (fenced && (!block.attrs.lang || parts.some((part) => part !== block &&
+      (part.type === 'ui' || part.text.trim())))) continue;
+    const version = fenced ? block.attrs.lang11 === true ? '1.1' : '1.0' : languageVersion(catalog);
+    const { nodes, diagnostics, repairs } = parse(fenced ? block.lines.join('\n') : example, catalog, version);
+    const invalidRepair = repairs.some((repair) => !repair.endsWith(`: ${CANONICAL_QUERY_NOTE}`));
+    if (!nodes.length || diagnostics.length || invalidRepair) continue;
+    const written = toLang(nodes, catalog);
+    if (version === '1.0') examples.push(written);
+    else {
+      const view = fenced && typeof block.attrs.view === 'string' ? block.attrs.view : 'example';
+      examples.push(['```' + FENCE_11 + ' view=' + view, written, '```'].join('\n'));
+    }
   }
 
   let prompt = preamble ? preamble + '\n\n' + base.trimStart() : base;
@@ -134,9 +147,13 @@ export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): 
   return prompt;
 }
 
-/** `ui.partir(texto, lang=True)`. */
-export function splitMessage(text: string, version: LanguageVersion = '1.1'): MessagePart[] {
-  return partir(text, true, version === '1.1');
+export function languageVersion(catalogOrVersion?: Pick<Catalogo, 'tools'> | LanguageVersion): LanguageVersion {
+  if (typeof catalogOrVersion === 'string') return catalogOrVersion;
+  return catalogOrVersion && Object.keys(catalogOrVersion.tools).length ? '1.1' : '1.0';
+}
+
+export function splitMessage(text: string, catalogOrVersion?: Pick<Catalogo, 'tools'> | LanguageVersion): MessagePart[] {
+  return partir(text, true, languageVersion(catalogOrVersion) === '1.1');
 }
 
 export interface ScreenSnapshot { version?: LanguageVersion; nodes: Record<string, UINode>; rev: number; state: ScreenState }
@@ -163,7 +180,7 @@ function copia<T>(x: T): T {
 export class Screens {
   private readonly vistas: Vistas;
 
-  constructor(catalog: Catalogo) {
+  constructor(catalog: Catalogo, readonly language: LanguageVersion = languageVersion(catalog)) {
     this.vistas = new Vistas(catalog);
     VISTAS.set(this, this.vistas);
   }
@@ -207,8 +224,8 @@ export class Screens {
   }
 
   /** Las pantallas que guardó `toJSON`, con este catálogo. */
-  static fromJSON(catalog: Catalogo, json: ScreensJSON): Screens {
-    const screens = new Screens(catalog);
+  static fromJSON(catalog: Catalogo, json: ScreensJSON, language?: LanguageVersion): Screens {
+    const screens = new Screens(catalog, language);
     const vistas = screens.vistas;
     for (const v of copia(json.views)) {
       vistas.vistas.set(v.view, { rev: v.rev, nodos: new Map(v.nodes.map((n) => [n.id, n])), estado: v.state ?? {}, ...(v.version && { version: v.version }) });
@@ -219,6 +236,7 @@ export class Screens {
 
   /** `aplicar_lang`: el `data` del bloque (null si no quedó nada válido), los errores y las reparaciones. */
   apply(attrs: Attrs, lines: string[]): { data: ScreenUpdate | null; errors: string[]; repairs: string[] } {
+    if (attrs.lang11 === true && this.language !== '1.1') return { data: null, errors: [], repairs: [] };
     const [data, errors] = this.vistas.aplicarLang(attrs, lines);
     return { data, errors, repairs: [...this.vistas.reparaciones] };
   }

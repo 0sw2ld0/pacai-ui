@@ -1,8 +1,9 @@
 import type { Json, ScreenState, ToolCall, ToolQuery, ToolSchema, ToolSpec, UINode } from '../types.ts';
-import { hasKey, isObj } from './py.ts';
+import { asciiDe, hasKey, isObj } from './py.ts';
 import { Validador } from './schema.ts';
 
 export const FENCE_11 = 'pacai-ui-lang-1.1';
+export const CANONICAL_QUERY_NOTE = 'referencias de consulta en forma canónica.';
 const NAME = /^[a-z][a-z0-9_]{0,63}$/;
 const KEY = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 const TARGETS = { Table: 'rows', List: 'items', Chart: 'series' } as const;
@@ -26,7 +27,48 @@ const SCHEMA_SINGLE = new Set(['additionalProperties', 'items', 'not', 'if', 'th
 const TYPES = new Set(['object', 'array', 'integer', 'number', 'boolean', 'string', 'null']);
 const COUNTS = new Set(['minItems', 'maxItems', 'minContains', 'maxContains', 'minLength', 'maxLength', 'minProperties', 'maxProperties']);
 const NUMBERS = new Set(['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf']);
-const ANNOTATIONS = new Set(['$schema', '$id', '$comment', 'title', 'description', 'default', 'examples', 'deprecated', 'readOnly', 'writeOnly']);
+const ANNOTATIONS = new Set(['$schema', '$id', '$comment', 'title', 'description', 'default', 'examples', 'deprecated', 'readOnly', 'writeOnly', 'format']);
+
+function schemaTarget(root: unknown, ref: string): unknown {
+  if (ref === '#') return root;
+  if (!ref.startsWith('#/')) return undefined;
+  try {
+    return decodeURIComponent(ref.slice(1)).slice(1).split('/').reduce((target, part) => {
+      const name = part.replace(/~1/g, '/').replace(/~0/g, '~');
+      return target && typeof target === 'object' && hasKey(target, name)
+        ? (target as Record<string, unknown>)[name] : undefined;
+    }, root);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Recorre las dependencias que ejecuta el validador. Declarar un $defs no lo ejecuta. */
+function acyclic(root: unknown, schemas: Set<object>): boolean {
+  const active = new Set<object>();
+  const done = new Set<object>();
+  function visit(schema: unknown): boolean {
+    if (!isObj(schema)) return true;
+    if (active.has(schema)) return false;
+    if (done.has(schema)) return true;
+    active.add(schema);
+    for (const [key, value] of Object.entries(schema)) {
+      if (key === '$ref' && !visit(schemaTarget(root, value as string))) return false;
+      if (key !== '$defs' && SCHEMA_MAPS.has(key) && !Object.values(value as object).every(visit)) return false;
+      if (SCHEMA_ARRAYS.has(key) && !(value as unknown[]).every(visit)) return false;
+      if (SCHEMA_SINGLE.has(key) && !visit(value)) return false;
+    }
+    active.delete(schema);
+    done.add(schema);
+    return true;
+  }
+  return [...schemas].every(visit);
+}
+
+function validSchema(schema: unknown): boolean {
+  const schemas = new Set<object>();
+  return schemaValid(schema, schema, schemas) && acyclic(schema, schemas);
+}
 
 function schemaValid(schema: unknown, root: unknown, seen = new Set<object>()): boolean {
   if (typeof schema === 'boolean') return true;
@@ -41,19 +83,7 @@ function schemaValid(schema: unknown, root: unknown, seen = new Set<object>()): 
     } else if (SCHEMA_SINGLE.has(key)) {
       if (!schemaValid(value, root, seen)) return false;
     } else if (key === '$ref') {
-      // Las referencias locales sin destino también se rechazan al construir el catálogo.
-      if (typeof value !== 'string' || !value.startsWith('#/')) return false;
-      let target = root;
-      try {
-        for (const part of decodeURIComponent(value.slice(2)).split('/')) {
-          const name = part.replace(/~1/g, '/').replace(/~0/g, '~');
-          target = target && typeof target === 'object' && hasKey(target, name)
-            ? (target as Record<string, unknown>)[name] : undefined;
-        }
-      } catch {
-        return false;
-      }
-      if (!schemaValid(target, root, seen)) return false;
+      if (typeof value !== 'string' || !schemaValid(schemaTarget(root, value), root, seen)) return false;
     } else if (key === 'type') {
       const types = Array.isArray(value) ? value : [value];
       if (!types.length || !types.every((type) => typeof type === 'string' && TYPES.has(type))) return false;
@@ -112,7 +142,11 @@ export function toolDeclarations(value: unknown): Readonly<Record<string, ToolSp
     }
     const input = spec.inputSchema;
     if (!isObj(input) || input.type !== 'object' || input.additionalProperties !== false ||
-      !schemaValid(input, input) || !schemaValid(spec.outputSchema, spec.outputSchema)) fail('esquemas inválidos.');
+      hasKey(input, 'patternProperties') || !validSchema(input) || !validSchema(spec.outputSchema) ||
+      (spec.kind === 'mutation' && (
+        (isObj(input.properties) && Object.keys(input.properties).some((key) => !KEY.test(key))) ||
+        (Array.isArray(input.required) && input.required.some((key) => !KEY.test(key)))
+      ))) fail('esquemas inválidos.');
     if (hasKey(spec, 'invalidates')) {
       if (spec.kind !== 'mutation' || !Array.isArray(spec.invalidates) ||
         new Set(spec.invalidates).size !== spec.invalidates.length ||
@@ -131,7 +165,8 @@ function mapArgs(value: Json, visit: (value: Json) => Json): Json {
 }
 
 function normalizeArg(value: Json): Json {
-  if (typeof value === 'string' && value.startsWith('$') && KEY.test(value.slice(1))) return { $: value.slice(1) };
+  if (typeof value === 'string' && value.startsWith('$') && !value.startsWith('$$')) return { $: asciiDe(value.slice(1)) };
+  if (!Array.isArray(value) && isObj(value) && Object.keys(value).length === 1 && typeof value.$ === 'string') return { $: asciiDe(value.$) };
   return mapArgs(value, normalizeArg);
 }
 
@@ -143,6 +178,18 @@ export function normalizeToolQueries(node: UINode): boolean {
   if (JSON.stringify(args) === JSON.stringify(value.args)) return false;
   node.props![prop] = { tool: value.tool, args };
   return true;
+}
+
+export function renameQueryReference(node: UINode, from: string, to: string): void {
+  const prop = queryProp(node.component);
+  const value = prop ? node.props?.[prop] : undefined;
+  if (!prop || !isToolQuery(value)) return;
+  function rename(value: Json): Json {
+    return isRef(value) && value.$ === from ? { $: to } : mapArgs(value, rename);
+  }
+  node.props![prop] = { tool: value.tool, args: Object.fromEntries(
+    Object.entries(value.args).map(([key, argument]) => [key, rename(argument)]),
+  ) };
 }
 
 export function queryArgs(query: ToolQuery, state: ScreenState): { args: Record<string, Json>; keys: string[]; missing: boolean } {
@@ -266,8 +313,8 @@ export function toolPrompt(tools: Readonly<Record<string, ToolSpec>>): string {
     + 'Use a ```pacai-ui-lang-1.1 view=name fence. Keep each view on its original version.\n'
     + 'Table.rows, List.items and Chart.series accept {"tool":"query_name","args":{"field":"$state_key"}}. '
     + 'Use {"$":"state_key"} for a reference or "$$state_key" for literal "$state_key". Queries update on argument changes.\n'
-    + 'Use a single {"call":"mutation_name","with":["state_key"]} on press or submit. On Table row_press and List '
-    + 'item_press use {"call":"mutation_name","fromItem":{"argument":"field"}} with optional additional state keys in with. '
+    + 'Use a single {"call":"mutation_name","with":["state_key"]} on press or submit; with is required (use [] if there are no arguments). Each key in with must match the state key and the mutation argument name. On Table row_press and List '
+    + 'item_press use {"call":"mutation_name","fromItem":{"argument":"field"}} with optional additional state keys in with. Use fromItem to map an argument to a field with a different name. '
     + 'Mutations only run on user interaction. Data may still be loading.\n'
     + JSON.stringify(tools, null, 2) + '\n';
 }

@@ -95,6 +95,12 @@ export function sorted(xs: Iterable<string>): string[] {
   return Array.from(xs).sort(cmpStr);
 }
 
+/** `ui.ascii_de`: NFKD sin marcas y lo que no es letra, cifra, `_` o `-` pasa a `_` (un punto de código, un `_`). */
+export function asciiDe(texto: string, minusculas = false): string {
+  const plano = sinMarcas(texto, 'NFKD').replace(/[^A-Za-z0-9_-]/gu, '_');
+  return minusculas ? plano.toLowerCase() : plano;
+}
+
 /** Quita las marcas combinantes tras normalizar. Python usa `unicodedata.combining(c) != 0`; aquí, `\p{Mn}`
  * (casi siempre coincide: sólo difiere en las pocas marcas Mn con clase combinante 0). */
 export function sinMarcas(texto: string, forma: 'NFD' | 'NFKD'): string {

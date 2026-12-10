@@ -37,12 +37,14 @@ export interface ToolSnapshot {
   queries: Readonly<Record<string, QueryStatus>>;
   mutations: Readonly<Record<string, MutationStatus>>;
   pending: string | null;
+  pendingPreviousRevision?: true;
 }
 interface Query {
   node: UINode;
   name: string;
   key: string;
   spec?: ToolSpec;
+  hasProvider: boolean;
   args: Record<string, Json>;
   status: QueryStatus;
   timer?: () => void;
@@ -65,9 +67,10 @@ let sequence = 0;
 const instance = Math.random().toString(36).slice(2);
 function callId() { return `pacai-${Date.now().toString(36)}-${instance}-${++sequence}`; }
 function transportFailed(error: unknown): boolean {
-  return error instanceof ToolTransportError || (error instanceof Error &&
-    (['TimeoutError', 'NetworkError'].includes(error.name) || (error.name === 'TypeError' &&
-      /^(failed to fetch|fetch failed|load failed|network request failed|networkerror when attempting to fetch)/i.test(error.message))));
+  if (!error || typeof error !== 'object' || !('name' in error) || typeof error.name !== 'string') return false;
+  return ['ToolTransportError', 'TimeoutError', 'NetworkError', 'AbortError'].includes(error.name) ||
+    (error.name === 'TypeError' &&
+      /^(failed to fetch|fetch failed|load failed|network request failed|networkerror when attempting to fetch)/i.test(message(error)));
 }
 function message(error: unknown) { return error instanceof Error ? error.message : String(error); }
 function canonical(value: Json): Json {
@@ -88,20 +91,35 @@ export class ToolRuntime {
   private readonly flights = new Map<string, Flight>();
   private readonly mutations = new Map<string, MutationStatus>();
   private readonly listeners = new Set<() => void>();
-  private readonly ttlMs: number;
-  private readonly maxEntries: number;
-  private readonly debounceMs: number;
+  private ttlMs: number;
+  private maxEntries: number;
+  private debounceMs: number;
   private snapshot = EMPTY;
   private context: Context = {};
   private state: ScreenState = {};
-  private mutation?: AbortController;
+  private revision = {};
+  private mutation?: { controller: AbortController; revision: object };
   private pending: string | null = null;
 
-  constructor(private readonly tools: Readonly<Record<string, ToolSpec>>, private readonly provider?: ToolProvider,
+  constructor(private tools: Readonly<Record<string, ToolSpec>>, private provider?: ToolProvider,
     options: ToolCacheOptions = {}, private readonly clock = CLOCK) {
     this.ttlMs = setting(options.ttlMs, 30_000);
     this.maxEntries = setting(options.maxEntries, 64);
     this.debounceMs = setting(options.debounceMs, 300);
+  }
+
+  /** Actualiza la configuración sin cambiar la sesión ni las operaciones en curso. */
+  configure(tools: Readonly<Record<string, ToolSpec>>, provider: ToolProvider | undefined, options: ToolCacheOptions): void {
+    this.tools = tools;
+    this.provider = provider;
+    this.ttlMs = setting(options.ttlMs, 30_000);
+    this.maxEntries = setting(options.maxEntries, 64);
+    this.debounceMs = setting(options.debounceMs, 300);
+    this.trimCache();
+  }
+
+  private trimCache(): void {
+    while (this.cache.size > this.maxEntries) this.cache.delete(this.cache.keys().next().value!);
   }
 
   getSnapshot = (): ToolSnapshot => this.snapshot;
@@ -112,10 +130,12 @@ export class ToolRuntime {
   };
 
   private publish() {
+    const pendingPreviousRevision = this.mutation !== undefined && this.mutation.revision !== this.revision;
     this.snapshot = {
       queries: Object.fromEntries([...this.queries].map(([id, q]) => [id, q.status])),
       mutations: Object.fromEntries(this.mutations),
-      pending: this.pending,
+      pending: pendingPreviousRevision ? '' : this.pending,
+      ...(pendingPreviousRevision && { pendingPreviousRevision: true }),
     };
     for (const listener of this.listeners) listener();
   }
@@ -129,6 +149,7 @@ export class ToolRuntime {
     const edited = editedTextKey !== undefined && this.state[editedTextKey] !== state[editedTextKey];
     this.state = state;
     if (revisionChanged) {
+      this.revision = {};
       for (const q of this.queries.values()) this.detach(q);
       this.queries.clear();
       this.mutations.clear();
@@ -143,15 +164,17 @@ export class ToolRuntime {
       const { args, missing, keys } = queryArgs(value, state);
       const key = JSON.stringify([value.tool, missing, canonical(args)]);
       const before = this.queries.get(node.id);
-      if (before?.key === key && before.node.component === node.component) {
+      const spec = this.tool(value.tool);
+      const hasProvider = this.provider !== undefined;
+      if (before?.key === key && before.node.component === node.component && before.hasProvider === hasProvider
+        && before.spec === spec) {
         plan.set(node.id, before);
         continue;
       }
-      const spec = this.tool(value.tool);
       const error = !this.provider ? 'Falta el proveedor de herramientas.'
         : spec?.kind !== 'query' ? `Consulta desconocida: ${value.tool}.`
           : !missing ? toolValueErrors(spec.inputSchema, args)[0] : undefined;
-      const query: Query = { node, name: value.tool, key, args, spec,
+      const query: Query = { node, name: value.tool, key, args, spec, hasProvider,
         status: error ? { status: 'error', message: error } : { status: missing ? 'waiting' : 'loading' } };
       plan.set(node.id, query);
       if (query.status.status === 'loading') newQueries.push({ query, delay: edited && keys.includes(editedTextKey!) });
@@ -228,11 +251,11 @@ export class ToolRuntime {
     let validated = false;
     for (const consumer of flight.consumers) {
       consumer.status = error !== undefined ? { status: 'error', message: error } : this.result(consumer, value!);
-      validated ||= consumer.status.status === 'ready';
+      validated = validated || consumer.status.status === 'ready';
     }
     if (validated && this.ttlMs && this.maxEntries) {
       this.cache.set(q.key, { value: value!, expires: this.clock.now() + this.ttlMs, name: q.name });
-      while (this.cache.size > this.maxEntries) this.cache.delete(this.cache.keys().next().value!);
+      this.trimCache();
     }
     this.publish();
   }
@@ -251,8 +274,13 @@ export class ToolRuntime {
     if (!q || q.status.status !== 'error' || !this.provider || q.spec?.kind !== 'query'
       || toolValueErrors(q.spec.inputSchema, q.args).length) return;
     this.cache.delete(q.key);
-    q.status = { status: 'loading' };
-    this.start(q);
+    const consumers = [...this.queries.values()].filter((consumer) => consumer.key === q.key);
+    for (const consumer of consumers) {
+      consumer.timer?.();
+      consumer.timer = undefined;
+      consumer.status = { status: 'loading' };
+      this.start(consumer);
+    }
     this.publish();
   }
 
@@ -285,7 +313,8 @@ export class ToolRuntime {
       return;
     }
     const controller = new AbortController();
-    this.mutation = controller;
+    const operation = { controller, revision: this.revision };
+    this.mutation = operation;
     this.pending = node.id;
     this.mutations.set(node.id, { status: 'loading' });
     this.publish();
@@ -297,18 +326,20 @@ export class ToolRuntime {
         signal: controller.signal, callId: callId(),
       });
       const error = toolValueErrors(spec.outputSchema, result)[0];
+      refresh = true;
       if (error) status = { status: 'error', message: error };
-      else refresh = true;
     } catch (cause) {
-      refresh = transportFailed(cause);
+      refresh = !controller.signal.aborted && transportFailed(cause);
       status = refresh ? { status: 'unknown', message: 'Resultado desconocido' }
         : { status: 'error', message: message(cause) };
     }
-    if (this.mutation !== controller) return;
+    if (this.mutation !== operation) return;
     this.mutation = undefined;
     this.pending = null;
-    if (status) this.mutations.set(node.id, status);
-    else this.mutations.delete(node.id);
+    if (operation.revision === this.revision) {
+      if (status) this.mutations.set(node.id, status);
+      else this.mutations.delete(node.id);
+    }
     if (refresh) this.invalidate(spec.invalidates ?? []);
     this.publish();
   }
@@ -318,7 +349,7 @@ export class ToolRuntime {
     this.queries.clear();
     this.cache.clear();
     this.mutations.clear();
-    this.mutation?.abort();
+    this.mutation?.controller.abort();
     this.mutation = undefined;
     this.pending = null;
     this.state = {};
