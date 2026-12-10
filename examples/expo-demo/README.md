@@ -11,8 +11,8 @@ Una app de Expo (SDK 58) que usa los paquetes del workspace, `@pacai-ui/lang-cor
   - una lista de tareas con `item_press`, `set` y `open_url`.
 - **Acciones.** Un panel con cada acción que manda la pantalla (`pacai.ui.action/1` y su resumen legible), el estado
   de ahora y la respuesta del «modelo» tal como va llegando.
-- **Un modelo de verdad** (`src/llm.ts`), apagado por defecto: pide la pantalla con `systemPrompt(catalog)` y pasa
-  cada trozo de la respuesta al stream.
+- **Ask a model.** Una conversación conserva el historial y las pantallas entre turnos. Puedes probarla con el
+  modelo de demostración o configurar un servidor compatible con Chat Completions en `src/llm.ts`.
 
 ## Arrancar
 
@@ -58,12 +58,15 @@ EXPO_PUBLIC_PACAI_LLM_KEY=…   # opcional
 Lo que empieza por `EXPO_PUBLIC_` va dentro de la app, a la vista de quien la abra. Fuera de una prueba en tu
 máquina, apunta la URL a un servidor tuyo que guarde la clave.
 
-```ts
-const stream = usePacaiStream(catalog, { fenced: true });
-stream.reset();
-await streamScreen({ config, catalog, request: 'A table of my open orders', onText: stream.push });
-stream.close();
-```
+El panel envía el texto con `PacaiConversation.say()`, dibuja los eventos parciales y finales con `PacaiScreen`
+y devuelve las acciones `send` con `PacaiConversation.act()`, incluida la revisión de la vista. El adaptador de
+`src/llm.ts` envía al servidor los mensajes que reúne la conversación.
+
+Sin URL o modelo configurado, pulsa **Generate** para ver una pantalla de ejemplo que llega en fragmentos. Pulsa
+**Send test action** y comprueba que el texto cambia a **Action received.** en la misma pantalla.
+
+Se verificó este ciclo con el modelo de demostración en Release, con Hermes, en un iPhone 17e simulado
+con iOS 26.5. `npm test` desde la raíz también cubre el ciclo y el adaptador SSE con una respuesta simulada.
 
 ## Archivos
 

@@ -6,7 +6,7 @@
   "workspaces": ["packages/*", "examples/*"],
   "scripts": {
     "build": "npm run build -w @pacai-ui/lang-core && npm run build -w @pacai-ui/react-native",
-    "test": "npm test -w @pacai-ui/lang-core && npm test -w @pacai-ui/react-native",
+    "test": "npm test -w @pacai-ui/lang-core && npm test -w @pacai-ui/react-native && npm test -w @pacai-ui/expo-demo",
     "typecheck": "npm run typecheck --workspaces --if-present"
   }
 }

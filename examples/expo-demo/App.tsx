@@ -5,9 +5,10 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { PacaiScreen, darkTheme, englishStrings, lightTheme, usePacaiStream } from '@pacai-ui/react-native';
 import type { PacaiAction } from '@pacai-ui/react-native';
-import type { ScreenState } from '@pacai-ui/lang-core';
+import { PacaiConversation } from '@pacai-ui/lang-core';
+import type { ConversationEvent, ScreenState, ScreenUpdate, TurnOptions, TurnResult } from '@pacai-ui/lang-core';
 import { catalog } from './src/catalog';
-import { llmConfig, streamScreen } from './src/llm';
+import { chatModel, demoModel, llmConfig } from './src/llm';
 import { EXAMPLES } from './src/screens';
 
 interface LogEntry { id: number; time: string; summary: string; action: PacaiAction }
@@ -120,7 +121,7 @@ export default function App() {
       <Panel title={stream.done ? 'Model answer' : 'Model answer (streaming…)'} theme={theme}>
         <Text style={[styles.mono, { color: colors.muted }]}>{typed}</Text>
       </Panel>
-      <LlmPanel theme={theme} onStart={restart} push={push} close={close} />
+      <LlmPanel theme={theme} />
     </View>
   );
 
@@ -152,43 +153,88 @@ export default function App() {
   );
 }
 
-/** Pedirle una pantalla a un modelo de verdad (sólo si `src/llm.ts` tiene configuración). */
-function LlmPanel({ theme, onStart, push, close }: {
-  theme: typeof lightTheme; onStart: () => void; push: (chunk: string) => unknown; close: () => unknown;
-}) {
-  const config = llmConfig();
+const config = llmConfig();
+
+function LlmPanel({ theme }: { theme: typeof lightTheme }) {
+  const [conversation] = useState(() => new PacaiConversation({
+    catalog, model: config ? chatModel(config) : demoModel,
+  }));
   const [request, setRequest] = useState('A table of my open orders with a status filter and a search box');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [reply, setReply] = useState('');
+  const [notices, setNotices] = useState<string[]>([]);
+  const [partial, setPartial] = useState<ScreenUpdate | null>(null);
+  const [screens, setScreens] = useState(() => conversation.screens.toJSON().views);
+  const active = useRef<AbortController | null>(null);
   const { colors } = theme;
-  if (!config) {
-    return (
-      <Panel title="Ask a model" theme={theme}>
-        <Text style={[styles.small, { color: colors.muted }]}>
-          Off. Set EXPO_PUBLIC_PACAI_LLM_URL and EXPO_PUBLIC_PACAI_LLM_MODEL (see src/llm.ts) to stream a screen from a
-          real model.
-        </Text>
-      </Panel>
-    );
-  }
-  const ask = async () => {
-    setBusy(true);
-    setError('');
-    onStart();
-    try {
-      await streamScreen({ config, catalog, request, onText: (chunk) => { push(chunk); } });
-    } catch (e) {
-      setError(String(e instanceof Error ? e.message : e));
-    } finally {
-      close();
-      setBusy(false);
+  useEffect(() => () => active.current?.abort(), []);
+
+  const onEvent = (event: ConversationEvent) => {
+    if (event.type === 'text') setReply((text) => text + event.delta);
+    if (event.type === 'screen') {
+      const { update } = event;
+      if (event.partial) {
+        setPartial((previous) => ({
+          ...update,
+          nodes: [...(previous?.view === update.view ? previous.nodes : []), ...update.nodes],
+        }));
+      } else {
+        setPartial((previous) => previous?.view === update.view ? null : previous);
+        setScreens(conversation.screens.toJSON().views);
+        setNotices((entries) => [...entries, ...event.errors, ...event.repairs]);
+      }
+    }
+    if (event.type === 'rejected') {
+      setPartial((previous) => previous?.view === event.view ? null : previous);
+      setNotices((entries) => [...entries, ...event.errors]);
     }
   };
+
+  const runTurn = async (turn: (options: TurnOptions) => Promise<TurnResult>) => {
+    if (active.current) return;
+    const controller = new AbortController();
+    active.current = controller;
+    setBusy(true);
+    setError('');
+    setNotices([]);
+    setReply('');
+    try {
+      await turn({ signal: controller.signal, onEvent });
+    } catch (e) {
+      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      active.current = null;
+      if (!controller.signal.aborted) {
+        setPartial(null);
+        setBusy(false);
+      }
+    }
+  };
+
+  const ask = () => {
+    const text = request.trim();
+    if (text) return runTurn((options) => conversation.say(text, options));
+  };
+
   return (
-    <Panel title={`Ask a model (${config.model})`} theme={theme}>
+    <Panel title={`Ask a model (${config?.model ?? 'demo model'})`} theme={theme}>
       <TextInput value={request} onChangeText={setRequest} multiline accessibilityLabel="What screen do you want?"
         style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]} />
-      <Chip label={busy ? 'Streaming…' : 'Generate'} on theme={theme} onPress={busy ? () => undefined : ask} />
+      <Chip label={busy ? 'Streaming…' : 'Generate'} on theme={theme} onPress={ask} />
+      {reply ? <Text style={[styles.small, { color: colors.text }]}>{reply.trim()}</Text> : null}
+      {screens.map(({ view, rev, nodes, state }) => (
+        <PacaiScreen key={view} view={view} rev={rev} nodes={nodes} defaultState={state}
+          theme={theme} strings={englishStrings}
+          onAction={(action, summary) => runTurn((options) => conversation.act({ ...action, view, rev, summary }, options))}
+        />
+      ))}
+      {partial ? (
+        <View pointerEvents="none">
+          <PacaiScreen view={partial.view} nodes={partial.nodes} theme={theme} strings={englishStrings} placeholders />
+        </View>
+      ) : null}
+      {notices.length ? <Text style={[styles.small, { color: colors.muted }]}>{notices.join('\n')}</Text> : null}
       {error ? <Text style={[styles.small, { color: colors.danger }]}>{error}</Text> : null}
     </Panel>
   );
