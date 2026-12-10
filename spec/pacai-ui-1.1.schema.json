@@ -1,0 +1,1150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pacai-ui-1.1.schema.json",
+  "title": "Perfil UI de PACAI 1.1",
+  "description": "Perfiles declaration, update y action en $defs. Los envíos send conservan pacai.ui.action/1.",
+  "$defs": {
+    "name": {
+      "$ref": "pacai-ui-1.schema.json#/$defs/name"
+    },
+    "key": {
+      "$ref": "pacai-ui-1.schema.json#/$defs/key"
+    },
+    "node_id": {
+      "$ref": "pacai-ui-1.schema.json#/$defs/node_id"
+    },
+    "component": {
+      "$ref": "pacai-ui-1.schema.json#/$defs/component"
+    },
+    "ref": {
+      "$ref": "pacai-ui-1.schema.json#/$defs/ref"
+    },
+    "declaration": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "1.1"
+        },
+        "catalog": {
+          "enum": [
+            "base",
+            "none"
+          ]
+        },
+        "components": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/component",
+            "not": {
+              "enum": [
+                "Stack",
+                "Card",
+                "Text",
+                "Table",
+                "List",
+                "Button",
+                "Form",
+                "Input",
+                "Select",
+                "Chart",
+                "Image",
+                "Code"
+              ]
+            }
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "props": {
+                "type": "object"
+              },
+              "children": {
+                "type": "boolean"
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/name"
+                }
+              },
+              "example": {
+                "description": "Uno o varios nodos pacai.ui/1 que enseñan al modelo a usar el componente.",
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/node"
+                },
+                "minItems": 1,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "props"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "send",
+              "set",
+              "open_url"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "max_nodes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_depth": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        },
+        "tools": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/tool_name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/tool"
+          }
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "additionalProperties": true
+    },
+    "action_spec": {
+      "$ref": "pacai-ui-1.schema.json#/$defs/action_spec"
+    },
+    "node": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/node_id"
+            },
+            "component": {
+              "$ref": "#/$defs/component"
+            },
+            "props": {
+              "type": "object"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/node_id"
+              }
+            },
+            "events": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/name"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/action_spec"
+              },
+              "properties": {
+                "press": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/action_spec"
+                    },
+                    {
+                      "$ref": "#/$defs/call"
+                    }
+                  ]
+                },
+                "submit": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/action_spec"
+                    },
+                    {
+                      "$ref": "#/$defs/call"
+                    }
+                  ]
+                },
+                "row_press": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/action_spec"
+                    },
+                    {
+                      "$ref": "#/$defs/item_call"
+                    }
+                  ]
+                },
+                "item_press": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/action_spec"
+                    },
+                    {
+                      "$ref": "#/$defs/item_call"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "id",
+            "component"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "Stack"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/base_props/Stack"
+              },
+              "events": {
+                "maxProperties": 0,
+                "properties": {
+                  "row_press": {
+                    "$ref": "#/$defs/action_spec"
+                  },
+                  "item_press": {
+                    "$ref": "#/$defs/action_spec"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "Card"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/base_props/Card"
+              },
+              "events": {
+                "propertyNames": {
+                  "enum": [
+                    "press"
+                  ]
+                },
+                "properties": {
+                  "row_press": {
+                    "$ref": "#/$defs/action_spec"
+                  },
+                  "item_press": {
+                    "$ref": "#/$defs/action_spec"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "Text"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/base_props/Text"
+              },
+              "events": {
+                "maxProperties": 0,
+                "properties": {
+                  "row_press": {
+                    "$ref": "#/$defs/action_spec"
+                  },
+                  "item_press": {
+                    "$ref": "#/$defs/action_spec"
+                  }
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "children"
+              ]
+            },
+            "required": [
+              "props"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "Table"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/base_props/Table"
+              },
+              "events": {
+                "propertyNames": {
+                  "enum": [
+                    "row_press"
+                  ]
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "children"
+              ]
+            },
+            "required": [
+              "props"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "List"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/base_props/List"
+              },
+              "events": {
+                "propertyNames": {
+                  "enum": [
+                    "item_press"
+                  ]
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "children"
+              ]
+            },
+            "required": [
+              "props"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "Button"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/base_props/Button"
+              },
+              "events": {
+                "propertyNames": {
+                  "enum": [
+                    "press"
+                  ]
+                },
+                "properties": {
+                  "row_press": {
+                    "$ref": "#/$defs/action_spec"
+                  },
+                  "item_press": {
+                    "$ref": "#/$defs/action_spec"
+                  }
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "children"
+              ]
+            },
+            "required": [
+              "props"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "Form"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/base_props/Form"
+              },
+              "events": {
+                "propertyNames": {
+                  "enum": [
+                    "submit"
+                  ]
+                },
+                "properties": {
+                  "row_press": {
+                    "$ref": "#/$defs/action_spec"
+                  },
+                  "item_press": {
+                    "$ref": "#/$defs/action_spec"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "Input"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/base_props/Input"
+              },
+              "events": {
+                "propertyNames": {
+                  "enum": [
+                    "change"
+                  ]
+                },
+                "properties": {
+                  "change": {
+                    "$ref": "#/$defs/local_action_spec"
+                  },
+                  "row_press": {
+                    "$ref": "#/$defs/action_spec"
+                  },
+                  "item_press": {
+                    "$ref": "#/$defs/action_spec"
+                  }
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "children"
+              ]
+            },
+            "required": [
+              "props"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "Select"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/base_props/Select"
+              },
+              "events": {
+                "propertyNames": {
+                  "enum": [
+                    "change"
+                  ]
+                },
+                "properties": {
+                  "change": {
+                    "$ref": "#/$defs/local_action_spec"
+                  },
+                  "row_press": {
+                    "$ref": "#/$defs/action_spec"
+                  },
+                  "item_press": {
+                    "$ref": "#/$defs/action_spec"
+                  }
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "children"
+              ]
+            },
+            "required": [
+              "props"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "Chart"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/base_props/Chart"
+              },
+              "events": {
+                "maxProperties": 0,
+                "properties": {
+                  "row_press": {
+                    "$ref": "#/$defs/action_spec"
+                  },
+                  "item_press": {
+                    "$ref": "#/$defs/action_spec"
+                  }
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "children"
+              ]
+            },
+            "required": [
+              "props"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "Image"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/base_props/Image"
+              },
+              "events": {
+                "maxProperties": 0,
+                "properties": {
+                  "row_press": {
+                    "$ref": "#/$defs/action_spec"
+                  },
+                  "item_press": {
+                    "$ref": "#/$defs/action_spec"
+                  }
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "children"
+              ]
+            },
+            "required": [
+              "props"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "Code"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/base_props/Code"
+              },
+              "events": {
+                "maxProperties": 0,
+                "properties": {
+                  "row_press": {
+                    "$ref": "#/$defs/action_spec"
+                  },
+                  "item_press": {
+                    "$ref": "#/$defs/action_spec"
+                  }
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "children"
+              ]
+            },
+            "required": [
+              "props"
+            ]
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "component": {
+                  "const": "Table"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "events": {
+                "properties": {
+                  "row_press": {
+                    "$ref": "#/$defs/action_spec"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "component": {
+                  "const": "List"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "events": {
+                "properties": {
+                  "item_press": {
+                    "$ref": "#/$defs/action_spec"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "update": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "view": {
+              "$ref": "#/$defs/name"
+            },
+            "op": {
+              "enum": [
+                "patch",
+                "replace"
+              ]
+            },
+            "rev": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "nodes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/node"
+              }
+            },
+            "remove": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/node_id"
+              }
+            },
+            "state": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/key"
+              }
+            },
+            "alt": {
+              "type": "string"
+            },
+            "placement": {
+              "enum": [
+                "inline",
+                "latest"
+              ]
+            },
+            "version": {
+              "const": "1.1"
+            }
+          },
+          "required": [
+            "view",
+            "op",
+            "rev",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "replace"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "nodes",
+              "alt"
+            ],
+            "not": {
+              "required": [
+                "remove"
+              ]
+            },
+            "properties": {
+              "nodes": {
+                "contains": {
+                  "properties": {
+                    "id": {
+                      "const": "root"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "action": {
+      "$ref": "pacai-ui-1.schema.json#/$defs/action"
+    },
+    "base_props": {
+      "Stack": {
+        "$ref": "pacai-ui-1.schema.json#/$defs/base_props/Stack"
+      },
+      "Card": {
+        "$ref": "pacai-ui-1.schema.json#/$defs/base_props/Card"
+      },
+      "Text": {
+        "$ref": "pacai-ui-1.schema.json#/$defs/base_props/Text"
+      },
+      "Table": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  {
+                    "$ref": "#/$defs/ref"
+                  }
+                ]
+              },
+              {
+                "$ref": "#/$defs/query"
+              }
+            ]
+          },
+          "filter": {
+            "$ref": "#/$defs/filter"
+          },
+          "search": {
+            "$ref": "#/$defs/ref"
+          },
+          "si": {
+            "$ref": "#/$defs/si"
+          }
+        },
+        "required": [
+          "columns",
+          "rows"
+        ],
+        "additionalProperties": false
+      },
+      "List": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "subtitle": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  {
+                    "$ref": "#/$defs/ref"
+                  }
+                ]
+              },
+              {
+                "$ref": "#/$defs/query"
+              }
+            ]
+          },
+          "search": {
+            "$ref": "#/$defs/ref"
+          },
+          "si": {
+            "$ref": "#/$defs/si"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "Button": {
+        "$ref": "pacai-ui-1.schema.json#/$defs/base_props/Button"
+      },
+      "Form": {
+        "$ref": "pacai-ui-1.schema.json#/$defs/base_props/Form"
+      },
+      "Input": {
+        "$ref": "pacai-ui-1.schema.json#/$defs/base_props/Input"
+      },
+      "Select": {
+        "$ref": "pacai-ui-1.schema.json#/$defs/base_props/Select"
+      },
+      "Chart": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "bar",
+              "line",
+              "pie"
+            ]
+          },
+          "labels": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "$ref": "#/$defs/ref"
+              }
+            ]
+          },
+          "series": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "values": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "values"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  },
+                  {
+                    "$ref": "#/$defs/ref"
+                  }
+                ]
+              },
+              {
+                "$ref": "#/$defs/query"
+              }
+            ]
+          },
+          "si": {
+            "$ref": "#/$defs/si"
+          }
+        },
+        "required": [
+          "kind",
+          "series"
+        ],
+        "additionalProperties": false
+      },
+      "Image": {
+        "$ref": "pacai-ui-1.schema.json#/$defs/base_props/Image"
+      },
+      "Code": {
+        "$ref": "pacai-ui-1.schema.json#/$defs/base_props/Code"
+      }
+    },
+    "local_action_spec": {
+      "$ref": "pacai-ui-1.schema.json#/$defs/local_action_spec"
+    },
+    "filter": {
+      "$ref": "pacai-ui-1.schema.json#/$defs/filter"
+    },
+    "si": {
+      "$ref": "pacai-ui-1.schema.json#/$defs/si"
+    },
+    "tool_name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 64
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "$ref": "#/$defs/tool_name"
+        },
+        "args": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "tool",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    "call": {
+      "type": "object",
+      "properties": {
+        "call": {
+          "$ref": "#/$defs/tool_name"
+        },
+        "with": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/key"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "call",
+        "with"
+      ],
+      "additionalProperties": false
+    },
+    "item_call": {
+      "type": "object",
+      "properties": {
+        "call": {
+          "$ref": "#/$defs/tool_name"
+        },
+        "with": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/key"
+          },
+          "uniqueItems": true
+        },
+        "fromItem": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/key"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "call",
+        "fromItem"
+      ],
+      "additionalProperties": false
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "query",
+            "mutation"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputSchema": {
+          "type": "object"
+        },
+        "outputSchema": {
+          "type": [
+            "object",
+            "boolean"
+          ]
+        },
+        "invalidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tool_name"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "description",
+        "inputSchema",
+        "outputSchema"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "query"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "invalidates"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

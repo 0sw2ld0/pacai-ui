@@ -1,7 +1,7 @@
-# Propuesta de PACAI UI Lang 1.1 · Consultas y herramientas
+# PACAI UI Lang 1.1 · Consultas y herramientas
 
-**Estado pendiente de aprobación.** Las formas de este documento se proponen para una versión futura.
-La especificación y los vectores de la 1.0 siguen vigentes.
+Este documento amplía [PACAI UI Lang 1.0](ui-lang-1.0.md). El [perfil JSON](pacai-ui-1.1.schema.json)
+y los vectores de conformidad completan la especificación.
 
 ## Alcance
 
@@ -39,7 +39,7 @@ La app elige qué herramientas expone en cada sesión.
 ## Sintaxis y versión
 
 Un bloque con herramientas usa la valla `pacai-ui-lang-1.1`, con el mismo `view=` y las mismas reglas
-de árbol, sangría y cambios de la 1.0. En esta propuesta los únicos destinos de consulta son `Table.rows`,
+de árbol, sangría y cambios de la 1.0. Los únicos destinos de consulta son `Table.rows`,
 `List.items` y `Chart.series`. Cada destino admite su valor literal habitual o un descriptor con exactamente
 `tool` y `args`.
 
@@ -61,12 +61,21 @@ Una mutación usa una acción única del evento:
 @submit={"call":"cerrar_ticket","with":["id"]}
 ```
 
-`with` es obligatorio, admite `[]` y recoge claves únicas del estado, con sus nombres originales, al
-activarse el evento. Una clave ausente produce un error de argumentos y la llamada se omite. En esta
-propuesta, `call` se admite en `press` y `submit` donde el catálogo acepte el evento, como acción
-única. El formato de `change` sigue siendo el de la 1.0. Una mutación requiere una interacción del usuario.
-Su resultado se valida con el esquema de salida y queda a disposición de la app. Una actualización de datos
-tras una mutación ocurre al invalidar consultas declaradas en el catálogo.
+`with` recoge claves únicas del estado con su nombre original. Es obligatorio en `press` y `submit`
+y admite `[]`. En `Table.row_press` y `List.item_press` se usa además `fromItem`, un mapa de
+argumento a campo propio de la fila o elemento pulsado:
+
+```text
+@row_press={"call":"cerrar_ticket","fromItem":{"id":"ticket_id"}}
+```
+
+En eventos de fila y elemento, `fromItem` es obligatorio y no vacío. `with` es opcional y permite
+combinar estado con las columnas o campos. Los nombres de argumentos siguen el patrón de clave de estado.
+Los nombres de campos son cadenas no vacías, se leen literalmente y no representan rutas. Una colisión
+entre fuentes o una clave obligatoria que no aporta ninguna fuente se rechaza en el lector. Una fuente
+ausente al pulsar produce un error de argumentos y se omite la llamada. `call` es la única acción del
+evento que lo usa. `change` conserva las reglas de 1.0. Una mutación requiere una interacción del usuario.
+
 
 ## Lector, contexto y prompt
 
@@ -103,7 +112,7 @@ To change this screen, use the same ```pacai-ui-lang-1.1 view=etiquetas block an
 
 ## Renderizador
 
-La API propuesta para ambos renderizadores incorpora `toolProvider` en `PacaiScreen`. La app suministra
+La API para ambos renderizadores incorpora `toolProvider` en `PacaiScreen`. La app suministra
 el mismo catálogo que usa el lector. La prop `toolProvider` se puede omitir en pantallas 1.0:
 
 ```ts
@@ -121,7 +130,7 @@ type ToolProvider = (request: {
 
 ```tsx
 <PacaiScreen nodes={nodes} view={view} rev={rev} catalog={catalog}
-  toolProvider={provider} toolCache={{ ttlMs: 30_000, maxEntries: 64 }} />
+  toolProvider={provider} toolCache={{ ttlMs: 30_000, maxEntries: 64, debounceMs: 300 }} />
 ```
 
 - **Proveedor.** `name` y `args` determinan el resultado de una consulta dentro de una sesión.
@@ -135,17 +144,19 @@ type ToolProvider = (request: {
   control. Al fallar muestra un error local; queda a la app ofrecer una nueva acción tras aclarar el estado.
 - **Caché.** Las consultas idénticas comparten ejecución en una misma instancia de pantalla. La clave es
   el nombre de herramienta y los argumentos serializados como JSON canónico, con claves de objeto
-  ordenadas y orden de listas conservado. Se guardan sólo resultados validados, con caducidad y número
-  máximo de entradas configurables por la app. Cambiar de proveedor o de sesión vacía la caché. Tras el
-  éxito de una mutación, se eliminan las entradas de sus consultas declaradas en `invalidates`. Se cancelan
+  ordenadas y orden de listas conservado. Se guardan sólo resultados validados, con caducidad de 30 000 ms y un máximo de 64 entradas por defecto. Ambos valores son configurables. Cambiar de proveedor o de sesión vacía la caché. Tras un éxito o un resultado desconocido de mutación, se eliminan las entradas de sus consultas declaradas en `invalidates`. Se cancelan
   las solicitudes previas de esas consultas y se vuelven a pedir las que estén activas. Las mutaciones
   siempre son llamadas individuales.
+- **Espera al escribir.** Un cambio desde un `Input` de texto o multilínea que afecte a los argumentos espera
+  300 ms desde la última edición relevante. El intervalo es configurable con `debounceMs`. Los cambios
+  desde un `Select` o una acción de botón se piden al momento.
 - **Cancelación.** Cada consulta recibe un `AbortSignal`. Se cancela al desaparecer su último consumidor
   por cambios de argumentos, visibilidad, revisión o desmontaje. Una respuesta tardía perteneciente a una
   solicitud cancelada o sustituida se ignora incluso si el proveedor no respetó la señal. Una mutación
-  despachada puede haber surtido efecto aunque el cliente haya perdido la respuesta. El contrato permite
-  usar `callId` como clave de idempotencia en el proveedor y deja la reconciliación al cliente anfitrión.
-  La mutación carece de reintento automático.
+  despachada puede haber surtido efecto aunque el cliente haya perdido la respuesta. El `callId` obligatorio es la clave de idempotencia del proveedor.
+  Un fallo de transporte o timeout (señalado con `ToolTransportError`) muestra «Resultado desconocido» y
+  refresca las consultas invalidadas. Un rechazo explícito del proveedor muestra su error. La mutación
+  carece de reintento automático.
 - **Resultados.** Los datos del proveedor se dibujan según el catálogo y el componente. Su contenido se
   trata como datos JSON, incluso si incluye cadenas que parecen bloques PACAI. Las credenciales y
   comprobaciones de autorización pertenecen a la app o su servidor.
@@ -153,14 +164,15 @@ type ToolProvider = (request: {
 ## Compatibilidad
 
 Un lector 1.1 sigue aplicando los bloques `pacai-ui-lang` según la 1.0, con el mismo esquema, reparaciones
-y contexto. Una vista conserva su versión durante sus cambios. En esta propuesta, para cambiar de versión
+y contexto. Una vista conserva su versión durante sus cambios. Para cambiar de versión
 se crea una vista con otro `view=`. Las vistas de ambas versiones pueden coexistir.
 
 El lector 1.0 trata la valla de tres acentos con nombre `pacai-ui-lang-1.1` como bloque de código ordinario
 en el texto. No arma nodos ni ejecuta acciones de ese bloque. Así se evita que pinte sólo una parte de una
 vista que requiere herramientas. La app puede acompañar una respuesta con un resumen de texto. El esquema
-1.0 de nodos y acciones permanece intacto. Para transportar una vista extendida como JSON se propone un
-perfil separado `pacai.ui/1.1`; `send` conserva su salida `pacai.ui.action/1` en ambas versiones.
+1.0 de nodos y acciones permanece intacto. La vista extendida tiene un perfil JSON aparte `pacai.ui/1.1` y lleva `version: "1.1"` en sus
+actualizaciones y snapshots. `send` conserva su salida `pacai.ui.action/1` en ambas versiones.
+El anfitrión no negocia la versión: el prompt publicita la 1.1 cuando el catálogo declara herramientas.
 
 ## Ejemplos completos
 
@@ -227,17 +239,15 @@ root Stack
 ```
 ````
 
-### 3. Formulario de mutación y refresco
+### 3. Cerrar un ticket desde su fila
 
-Al enviar el id `T-1` se ejecuta `cerrar_ticket`. Si el resultado es `{"closed":true}`, se invalida
-la consulta de tickets y la tabla muestra la lista actualizada.
+Pulsar la fila con `id: "T-1"` ejecuta `cerrar_ticket` con `{"id":"T-1"}`. Un cierre confirmado
+invalida la consulta activa y la tabla muestra la lista actualizada.
 
 ````text
 ```pacai-ui-lang-1.1 view=cierre
 root Stack
-  tabla Table columns=[{"key":"id","label":"Id"},{"key":"title","label":"Título"}] rows={"tool":"list_tickets","args":{"status":"open"}}
-  form Form "Cerrar ticket" @submit={"call":"cerrar_ticket","with":["id"]}
-    id Input "Id del ticket" name=id required=true
+  tabla Table columns=[{"key":"id","label":"Id"},{"key":"title","label":"Título"}] rows={"tool":"list_tickets","args":{"status":"open"}} @row_press={"call":"cerrar_ticket","fromItem":{"id":"id"}}
 ```
 ````
 
@@ -285,14 +295,3 @@ root List items={"tool":"list_tags","args":{"inbox":"soporte"}}
 
 Los casos que dependen de tiempo, respuestas tardías o llamadas se ejecutan con un reloj y proveedor
 controlados. Los vectores registran el orden de llamadas, cancelaciones y estados publicados.
-
-## Decisiones para aprobación
-
-1. Confirmar la valla versionada y el perfil JSON separado. Acordar si se requiere una forma explícita de
-   negociar la versión con clientes que intercambian vistas.
-2. Confirmar el alcance inicial de destinos y acciones. Queda por decidir si una mutación futura podrá
-   tomar valores de la fila pulsada y si las opciones de un selector podrán venir de una consulta.
-3. Acordar los valores predeterminados para caducidad y límites de caché, y qué latencia justifica
-   agrupar cambios consecutivos al escribir en un campo.
-4. Acordar el contrato de idempotencia y cómo confirma la app el resultado de una mutación cuando el
-   proveedor pierde la respuesta.
