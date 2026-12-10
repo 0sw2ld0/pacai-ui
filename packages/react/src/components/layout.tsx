@@ -29,6 +29,7 @@ export function Card({ node, props, children, screen }: PacaiComponentProps) {
     <article onClick={activate && ((event) => {
       const target = event.target;
       if (target instanceof Element && !target.closest('button, input, select, textarea, a, label, summary, [role="button"]')) {
+        event.stopPropagation();
         activate();
       }
     })} style={{ display: 'grid', gap: 6, padding: 14, border: `1px solid ${colors.border}`,

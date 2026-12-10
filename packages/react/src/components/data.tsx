@@ -27,7 +27,10 @@ export function Table({ node, props, screen }: PacaiComponentProps) {
           const values = columns.map((column) => cellText(row[textOf(column.key)], screen.strings));
           const name = columns.map((column, i) => `${label(column)}: ${values[i]}`).join(', ');
           const activate = pressable && screen.pending === null ? () => screen.emit(node, 'row_press', row) : undefined;
-          return <tr key={r} onClick={activate} style={activate ? { cursor: 'pointer' } : undefined}>
+          return <tr key={r} onClick={activate && ((event) => {
+            event.stopPropagation();
+            activate();
+          })} style={activate ? { cursor: 'pointer' } : undefined}>
             {values.map((value, i) => <td key={i} style={cell}>
             {i === 0 && pressable ? <button type="button" aria-label={name} disabled={screen.pending !== null}
               style={{ font: 'inherit', color: colors.accent, background: 'transparent', border: 0, padding: 0,

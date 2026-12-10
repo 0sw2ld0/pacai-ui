@@ -143,7 +143,7 @@ export function useScreenTree(api: PacaiScreenApi, baseComponents: PacaiComponen
   const renderNode = (node: UINode, depth: number): React.ReactNode => {
     if (depth >= MAX_DEPTH || seen.has(node.id) || !api.isVisible(node)) return null;
     const Component = registry[node.component];
-    if (!Object.hasOwn(registry, node.component) || !Component) return null;                 // fuera del catálogo: no se dibuja
+    if (!Object.prototype.hasOwnProperty.call(registry, node.component) || !Component) return null;
     seen.add(node.id);
     const withChildren = CONTAINERS.has(node.component) || (components?.[node.component] !== undefined);
     let children: React.ReactNode[] | undefined;

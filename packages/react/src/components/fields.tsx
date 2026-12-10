@@ -100,13 +100,14 @@ export function Select({ node, props, screen }: PacaiComponentProps) {
   const options = optionsOf(props.options);
   const current = screen.state[name];
   const selected = options.findIndex((option) => same(current, option.value));
-  const singleValue = selected >= 0 ? String(selected) : current === undefined && !required && options.length ? '0' : '';
+  const singleValue = selected >= 0 ? String(selected) : '';
   const multipleValues = options.flatMap((option, index) => Array.isArray(current) && current.some((v) => same(v, option.value))
     ? [String(index)] : []);
   return <Field id={id} label={label} required={required} theme={screen.theme}>
     <select id={id} name={name} required={required} multiple={multiple} value={multiple ? multipleValues : singleValue}
       disabled={screen.pending !== null} style={controlStyle(screen.theme)} onChange={(event) => {
-        const values = Array.from(event.currentTarget.selectedOptions, ({ value }) => options[Number(value)]?.value ?? null);
+        const values = Array.from(event.currentTarget.selectedOptions,
+          ({ value }) => value === '' ? null : options[Number(value)]?.value ?? null);
         screen.setValue(node, name, multiple ? values : values[0] ?? null);
       }}>
       {!multiple && <option value="" disabled hidden />}

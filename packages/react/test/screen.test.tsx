@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createCatalog, Screens } from '@pacai-ui/lang-core';
 import type { ScreenState, UINode } from '@pacai-ui/lang-core';
 import { createTheme, PacaiMessage, PacaiScreen, usePacaiStream } from '../src/index.ts';
+import type { PacaiAction } from '../src/index.ts';
 
 afterEach(cleanup);
 const catalog = createCatalog();
@@ -41,6 +42,23 @@ it('ofrece una acción en Card y la expansión del detalle como controles indepe
   expect(send).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Informe' }));
   expect(send).toHaveBeenCalledWith(expect.objectContaining({ name: 'show' }), 'Pulsé «Informe»');
+});
+
+it('sólo envía la acción de la fila o tarjeta pulsable más interna', () => {
+  const send = vi.fn<(action: PacaiAction) => void>();
+  render(<PacaiScreen onAction={send} nodes={[
+    node('root', 'Card', { props: { subtitle: 'Exterior' }, children: ['table', 'inner'],
+      events: { press: { send: 'outer' } } }),
+    node('table', 'Table', { props: { columns: [{ key: 'id' }, { key: 'title' }],
+      rows: [{ id: 'T1', title: 'Fila' }] }, events: { row_press: { send: 'row' } } }),
+    node('inner', 'Card', { props: { subtitle: 'Interior' }, events: { press: { send: 'inner' } } }),
+  ]} />);
+
+  fireEvent.click(screen.getByRole('cell', { name: 'Fila' }));
+  fireEvent.click(screen.getByRole('button', { name: 'id: T1, title: Fila' }));
+  fireEvent.click(screen.getByText('Interior', { selector: 'span' }));
+  fireEvent.click(screen.getByText('Exterior', { selector: 'span' }));
+  expect(send.mock.calls.map(([action]) => action.name)).toEqual(['row', 'row', 'inner', 'outer']);
 });
 
 it('combina Select, Input, si, filter y search y envía la fila original de una Table escrita a mano', () => {
@@ -85,6 +103,27 @@ it('mantiene List y listitem y envía el id desde un botón real', () => {
   const item = within(screen.getByRole('list')).getByRole('listitem');
   fireEvent.click(within(item).getByRole('button', { name: 'Comprar, Hoy' }));
   expect(send).toHaveBeenCalledWith(expect.objectContaining({ event: 'item_press', item: 'one' }), 'Elegí «one»');
+});
+
+it('muestra vacío un Select opcional sin valor y envía la primera opción al elegirla', () => {
+  const send = vi.fn<(action: PacaiAction) => void>();
+  const change = vi.fn();
+  render(<PacaiScreen onAction={send} onStateChange={change} nodes={[
+    node('root', 'Form', { children: ['select'], events: { submit: { send: 'save', with: ['x'] } } }),
+    node('select', 'Select', { props: { label: 'Opción', name: 'x', options: [
+      { value: 'a', label: 'a' }, { value: 'b', label: 'b' },
+    ] } }),
+  ]} />);
+  const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Opción' });
+  const submit = screen.getByRole('button', { name: 'Enviar' });
+  expect(select.value).toBe('');
+  expect(change).not.toHaveBeenCalled();
+  fireEvent.click(submit);
+  fireEvent.change(select, { target: { value: '0' } });
+  expect(change).toHaveBeenCalledWith({ x: 'a' });
+  expect(select.selectedOptions[0].textContent).toBe('a');
+  fireEvent.click(submit);
+  expect(send.mock.calls.map(([action]) => action.values)).toEqual([{ x: null }, { x: 'a' }]);
 });
 
 it('envía un Form válido, aplica set antes de send y evita el doble envío pendiente', async () => {

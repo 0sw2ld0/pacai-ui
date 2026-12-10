@@ -54,6 +54,23 @@ const TICKETS: UINode[] = [
 ];
 
 describe('PacaiScreen', () => {
+  it('dibuja su catálogo en un entorno sin Object.hasOwn', () => {
+    const hasOwn = Object.hasOwn;
+    let renderer: ReactTestRenderer;
+    try {
+      Object.defineProperty(Object, 'hasOwn', { value: undefined });
+      renderer = render({ nodes: [
+        { id: 'root', component: 'Stack', children: ['inherited', 'title'] },
+        { id: 'inherited', component: 'constructor' },
+        { id: 'title', component: 'Text', props: { text: 'Hola' } },
+      ] });
+    } finally {
+      Object.defineProperty(Object, 'hasOwn', { value: hasOwn });
+    }
+    expect(texts(renderer)).toEqual(['Hola']);
+    act(() => renderer.unmount());
+  });
+
   it('dibuja desde root y filtra la tabla con filter y search', () => {
     const r = render({ nodes: TICKETS });
     expect(texts(r)).toContain('Open tickets');

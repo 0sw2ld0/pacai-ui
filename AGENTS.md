@@ -56,5 +56,5 @@ también mientras llega, y lo convierte en nodos JSON `pacai.ui/1`, que es lo ú
   real (`examples/harness/openai.ts` sí).
 - Android no se ha probado en un emulador ni en un dispositivo.
 - `PacaiConversation` compila en Hermes, pero no se ha ejecutado dentro de una app.
-- Falta añadir opciones del prompt (preámbulo, reglas, ejemplos) a `systemPrompt` y la publicación en npm. No hay consultas ni herramientas dentro de la pantalla: los datos van escritos y se pide más con
-  `send`.
+- Falta la publicación en npm. No hay consultas ni herramientas dentro de la pantalla: los datos van escritos y se
+  pide más con `send`.
