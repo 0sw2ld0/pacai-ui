@@ -90,6 +90,22 @@ it('enseña el descriptor entero, el filtro remoto y el formulario mapeado en el
   expect(prompt).toContain('Input "Ticket ID" name=ticket_id');
 });
 
+it('contrasta las consultas enlazadas con las consultas que toman valores fijos del encargo', () => {
+  const prompt = systemPrompt(filters);
+  expect(prompt).toContain('Use only component names declared in this catalog.');
+  expect(prompt).toContain('Put values the user fixes in the request directly in query args as literals.');
+  expect(prompt).toContain('Add a bound Select or Input only if the user asks to choose, filter or search.');
+  const blocks = splitMessage(prompt, filters).flatMap((part) => part.type === 'ui' ? [part] : []);
+  const linked = blocks.findIndex((part) => part.attrs.view === 'tickets');
+  expect(linked).toBeGreaterThanOrEqual(0);
+  expect(blocks[linked].lines.join('\n')).toContain('"status":{"$":"estado"}');
+  expect(blocks[linked + 1]).toMatchObject({ attrs: { view: 'support_week' }, lines: [
+    'root Stack',
+    '  tags List items={"tool":"list_tags","args":{"inbox":"support"}}',
+    expect.stringContaining('series={"tool":"weekly_volume","args":{"week":"2026-W49"}}'),
+  ] });
+});
+
 it('repara ambos tipos de referencia, respeta $$ y diagnostica las claves inválidas con su línea e id', () => {
   for (const ref of ['$descripción', { $: 'descripción' }]) {
     const result = parse(table(ref), catalog, '1.1');
