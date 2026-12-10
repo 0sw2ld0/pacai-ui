@@ -1,6 +1,6 @@
 {
   "name": "@pacai-ui/react-native",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Dibuja en React Native las pantallas pacai.ui/1 que escribe un modelo en PACAI UI Lang, también mientras llegan.",
   "license": "Apache-2.0",
   "repository": {
@@ -34,8 +34,8 @@
     "prepack": "npm run build -w @pacai-ui/lang-core && npm run build -w @pacai-ui/react-shared && npm run build"
   },
   "dependencies": {
-    "@pacai-ui/lang-core": "1.0.0",
-    "@pacai-ui/react-shared": "1.0.0"
+    "@pacai-ui/lang-core": "1.1.0",
+    "@pacai-ui/react-shared": "1.1.0"
   },
   "peerDependencies": {
     "react": ">=18",

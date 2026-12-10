@@ -1,6 +1,6 @@
 {
   "name": "@pacai-ui/lang-core",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lector, validador y prompt de PACAI UI Lang 1.0, sin dependencias de interfaz.",
   "license": "Apache-2.0",
   "repository": {
