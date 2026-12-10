@@ -104,7 +104,7 @@ export function List({ node, props, screen }: PacaiComponentProps) {
         return (
           <Pressable
             key={key}
-            onPress={() => screen.emit(node, 'item_press', item.id ?? null)}
+            onPress={() => screen.emit(node, 'item_press', item.id ?? null, item)}
             disabled={screen.pending !== null}
             accessibilityRole="button"
             accessibilityLabel={label}

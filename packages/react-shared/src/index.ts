@@ -5,3 +5,5 @@ export * from './usePacaiStream.ts';
 export * from './useMessageParts.ts';
 export * from './fields.ts';
 export * from './chart.ts';
+export { ToolTransportError } from './tools.ts';
+export type { ToolCacheOptions, ToolProvider, ToolRequest, ToolStatusProps } from './tools.ts';

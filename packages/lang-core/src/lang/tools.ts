@@ -222,7 +222,7 @@ export function callErrors(node: UINode, event: string, action: ToolCall, tools:
 function validateArguments(schema: ToolSchema, args: Record<string, Json>): string[] {
   if (Object.values(args).some(badReference)) return ['Referencia de estado inválida en args.'];
   try {
-    return new Validador(schema, isRef).errores(args);
+    return new Validador(schema, (value) => value !== args && isRef(value)).errores(args);
   } catch {
     return ['El esquema de la herramienta no pudo evaluar los argumentos.'];
   }

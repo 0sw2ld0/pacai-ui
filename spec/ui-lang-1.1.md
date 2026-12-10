@@ -113,7 +113,8 @@ To change this screen, use the same ```pacai-ui-lang-1.1 view=etiquetas block an
 ## Renderizador
 
 La API para ambos renderizadores incorpora `toolProvider` en `PacaiScreen`. La app suministra
-el mismo catálogo que usa el lector. La prop `toolProvider` se puede omitir en pantallas 1.0:
+el mismo catálogo que usa el lector y la versión de la revisión publicada. Con `partial` indica
+que la revisión aún se está escribiendo. La prop `toolProvider` se puede omitir en pantallas 1.0:
 
 ```ts
 type ToolProvider = (request: {
@@ -129,7 +130,7 @@ type ToolProvider = (request: {
 ```
 
 ```tsx
-<PacaiScreen nodes={nodes} view={view} rev={rev} catalog={catalog}
+<PacaiScreen nodes={nodes} version="1.1" view={view} rev={rev} catalog={catalog}
   toolProvider={provider} toolCache={{ ttlMs: 30_000, maxEntries: 64, debounceMs: 300 }} />
 ```
 

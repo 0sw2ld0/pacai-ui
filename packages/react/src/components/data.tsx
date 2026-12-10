@@ -56,7 +56,7 @@ export function List({ node, props, screen }: PacaiComponentProps) {
       return <li key={i} style={{ padding: '8px 4px', borderBottom: `1px solid ${colors.border}` }}>
         {pressable ? <button type="button" disabled={screen.pending !== null}
           aria-label={[title, subtitle].filter(Boolean).join(', ') || textOf(item.id)}
-          onClick={() => screen.emit(node, 'item_press', item.id ?? null)}
+          onClick={() => screen.emit(node, 'item_press', item.id ?? null, item)}
           style={{ font: 'inherit', color: colors.accent, background: 'transparent', border: 0, padding: 0,
             textDecoration: 'underline' }}>{title || textOf(item.id)}</button> : title}
         {subtitle && <div style={{ fontSize: fontSize.caption, color: colors.muted }}>{subtitle}</div>}

@@ -14,3 +14,6 @@ export { actionSummary, cellText, isSafeImage, isSafeUrl, labelOf } from './acti
 export { createTheme, darkTheme, defaultStrings, englishStrings, lightTheme, withAlpha } from './theme.ts';
 export type { PacaiStrings, PacaiTheme, PacaiThemeOverride } from './theme.ts';
 export type { PacaiAction, PacaiComponent, PacaiComponentProps, PacaiComponents, PacaiScreenApi } from './types.ts';
+
+export { ToolTransportError } from '@pacai-ui/react-shared';
+export type { ToolCacheOptions, ToolProvider, ToolRequest } from '@pacai-ui/react-shared';

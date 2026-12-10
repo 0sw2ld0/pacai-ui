@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
-import { Linking, StyleSheet, useColorScheme, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { pickTheme, useScreenApi, useScreenTree } from '@pacai-ui/react-shared';
-import type { SharedScreenProps } from '@pacai-ui/react-shared';
+import type { SharedScreenProps, ToolStatusProps } from '@pacai-ui/react-shared';
 import { BASE_COMPONENTS } from './components/index.ts';
 import { darkTheme, lightTheme } from './theme.ts';
 
@@ -21,7 +21,26 @@ export function PacaiScreen(props: PacaiScreenProps): React.ReactElement | null 
   const theme = useMemo(() => pickTheme(props.theme, scheme, lightTheme, darkTheme), [props.theme, scheme]);
   const api = useScreenApi(props, theme, openUrl);
   const hole = props.placeholders ? <View style={[styles.hole, { backgroundColor: theme.colors.border }]} /> : null;
-  const { hasRoot, content } = useScreenTree(api, BASE_COMPONENTS, props.components, hole);
+  const toolStatus = ({ query, mutation, retry }: ToolStatusProps) => {
+    const statusStyle = { color: theme.colors.text, fontSize: theme.fontSize.body };
+    const errorStyle = { color: theme.colors.danger };
+    return <>
+      {query?.status === 'loading' || query?.status === 'waiting' ?
+        <Text accessibilityLiveRegion="polite" style={statusStyle}>
+          {query.status === 'loading' ? 'Cargando…' : 'Esperando datos de consulta…'}
+        </Text> : null}
+      {query?.status === 'error' && <View>
+        <Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={errorStyle}>{query.message}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Reintentar consulta" onPress={retry}>
+          <Text style={{ color: theme.colors.accent }}>Reintentar consulta</Text>
+        </Pressable>
+      </View>}
+      {mutation?.status === 'loading' ? <Text accessibilityLiveRegion="polite" style={statusStyle}>Guardando…</Text>
+        : mutation ? <Text accessibilityRole="alert" accessibilityLiveRegion="assertive"
+          style={errorStyle}>{mutation.message}</Text> : null}
+    </>;
+  };
+  const { hasRoot, content } = useScreenTree(api, BASE_COMPONENTS, props.components, hole, toolStatus);
   if (!hasRoot) return hole;
   return <View style={props.style} accessibilityLabel={props.accessibilityLabel} accessible={false}>{content}</View>;
 }

@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import type { Json, ScreenState, UINode } from '@pacai-ui/lang-core';
+import type { Json, MutationStatus, QueryStatus, ScreenState, UINode } from '@pacai-ui/lang-core';
 import type { PacaiStrings, PacaiTheme } from './theme.ts';
 
 import type { PacaiAction } from '@pacai-ui/lang-core';
@@ -18,7 +18,13 @@ export interface PacaiScreenApi {
   /** Guarda un valor en el estado (lo que hacen `Input` y `Select` con su `name`) y lanza el `change` del nodo. */
   setValue(node: UINode, name: string, value: Json): void;
   /** Ejecuta las acciones de un evento del nodo (`press`, `submit`, `row_press` con la fila…). */
-  emit(node: UINode, event: string, item?: Json): void;
+  emit(node: UINode, event: string, item?: Json, fromItem?: Json): void;
+  tools?: {
+    partial?: boolean;
+    queries: Readonly<Record<string, QueryStatus>>;
+    mutations: Readonly<Record<string, MutationStatus>>;
+    retry(node: string): void;
+  };
   /** Si el nodo se ve con el estado de ahora (`si`). */
   isVisible(node: UINode): boolean;
   /** Las filas de una `Table` o los elementos de una `List` que dejan ver `filter` y `search`. */

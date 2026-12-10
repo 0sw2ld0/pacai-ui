@@ -7,7 +7,7 @@ import { useTheme } from './PacaiScreen.tsx';
 export { parseMessage } from '@pacai-ui/lang-core';
 export type { RenderedMessagePart as MessagePart } from '@pacai-ui/lang-core';
 
-export interface PacaiMessageProps extends Omit<PacaiScreenProps, 'nodes' | 'view' | 'rev' | 'state' | 'defaultState'> {
+export interface PacaiMessageProps extends Omit<PacaiScreenProps, 'nodes' | 'view' | 'rev' | 'state' | 'version' | 'catalog' | 'partial' | 'defaultState'> {
   /** El mensaje entero del modelo. */
   text: string;
   /** Las pantallas de la conversación (`new Screens(catalog)`, una por conversación). */
@@ -29,7 +29,8 @@ export function PacaiMessage({ text, screens, ...screenProps }: PacaiMessageProp
           return <p key={i} role="alert" style={{ color: colors.danger, fontSize: 13, whiteSpace: 'pre-wrap' }}>{part.errors.join('\n')}</p>;
         }
         return (
-          <PacaiScreen key={`${part.view}-${i}`} {...screenProps} nodes={part.nodes} defaultState={part.state}
+          <PacaiScreen key={`${part.view}-${i}`} {...screenProps} nodes={part.nodes} defaultState={part.state} version={part.version}
+            catalog={screens.catalog}
             view={part.view} rev={part.rev} accessibilityLabel={part.alt} />
         );
       })}

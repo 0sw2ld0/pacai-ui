@@ -16,3 +16,6 @@ export { createTheme, darkTheme, defaultStrings, englishStrings, lightTheme, wit
 export type { PacaiStrings, PacaiTheme, PacaiThemeOverride } from '@pacai-ui/react-shared';
 export type { PacaiAction, PacaiComponent, PacaiComponentProps, PacaiComponents, PacaiScreenApi } from '@pacai-ui/react-shared';
 export { Stack, Card, Text, Table, List, Button, Form, Input, Select, Chart, Image, Code, Metric } from './components/index.ts';
+
+export { ToolTransportError } from '@pacai-ui/react-shared';
+export type { ToolCacheOptions, ToolProvider, ToolRequest } from '@pacai-ui/react-shared';

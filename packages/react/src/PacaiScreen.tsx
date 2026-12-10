@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import type { CSSProperties, ReactElement } from 'react';
 import { pickTheme, useScreenApi, useScreenTree } from '@pacai-ui/react-shared';
-import type { SharedScreenProps } from '@pacai-ui/react-shared';
+import type { SharedScreenProps, ToolStatusProps } from '@pacai-ui/react-shared';
 import { BASE_COMPONENTS } from './components/index.ts';
 
 export interface PacaiScreenProps extends SharedScreenProps {
@@ -34,7 +34,16 @@ export function PacaiScreen(props: PacaiScreenProps): ReactElement | null {
   const hole = props.placeholders ? (
     <div aria-hidden="true" style={{ height: 18, borderRadius: 6, opacity: 0.45, background: theme.colors.border }} />
   ) : null;
-  const { hasRoot, content } = useScreenTree(api, BASE_COMPONENTS, props.components, hole);
+  const toolStatus = ({ query, mutation, retry }: ToolStatusProps) => <>
+    {query?.status === 'loading' || query?.status === 'waiting' ?
+      <p role="status">{query.status === 'loading' ? 'Cargando…' : 'Esperando datos de consulta…'}</p> : null}
+    {query?.status === 'error' && <div>
+      <p role="alert">{query.message}</p><button type="button" onClick={retry}>Reintentar consulta</button>
+    </div>}
+    {mutation?.status === 'loading' ? <p role="status">Guardando…</p>
+      : mutation ? <p role="alert">{mutation.message}</p> : null}
+  </>;
+  const { hasRoot, content } = useScreenTree(api, BASE_COMPONENTS, props.components, hole, toolStatus);
   if (!hasRoot) return hole;
   return (
     <div role={props.accessibilityLabel ? 'region' : undefined} aria-label={props.accessibilityLabel}

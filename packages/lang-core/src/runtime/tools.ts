@@ -33,7 +33,7 @@ export type QueryStatus = { status: 'waiting' | 'loading' }
   | { status: 'error'; message: string };
 export type MutationStatus = { status: 'loading' }
   | { status: 'error' | 'unknown'; message: string };
-interface ToolSnapshot {
+export interface ToolSnapshot {
   queries: Readonly<Record<string, QueryStatus>>;
   mutations: Readonly<Record<string, MutationStatus>>;
   pending: string | null;
@@ -64,6 +64,11 @@ const EMPTY: ToolSnapshot = { queries: {}, mutations: {}, pending: null };
 let sequence = 0;
 const instance = Math.random().toString(36).slice(2);
 function callId() { return `pacai-${Date.now().toString(36)}-${instance}-${++sequence}`; }
+function transportFailed(error: unknown): boolean {
+  return error instanceof ToolTransportError || (error instanceof Error &&
+    (['TimeoutError', 'NetworkError'].includes(error.name) || (error.name === 'TypeError' &&
+      /^(failed to fetch|fetch failed|load failed|network request failed|networkerror when attempting to fetch)/i.test(error.message))));
+}
 function message(error: unknown) { return error instanceof Error ? error.message : String(error); }
 function canonical(value: Json): Json {
   if (Array.isArray(value)) return value.map(canonical);
@@ -295,8 +300,7 @@ export class ToolRuntime {
       if (error) status = { status: 'error', message: error };
       else refresh = true;
     } catch (cause) {
-      refresh = cause instanceof ToolTransportError ||
-        (cause instanceof Error && ['TimeoutError', 'NetworkError'].includes(cause.name));
+      refresh = transportFailed(cause);
       status = refresh ? { status: 'unknown', message: 'Resultado desconocido' }
         : { status: 'error', message: message(cause) };
     }

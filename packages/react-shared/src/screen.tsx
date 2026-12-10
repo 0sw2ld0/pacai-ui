@@ -1,15 +1,24 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { actionsOf, initialState, isVisible, resolveProps, visibleRows, MAX_DEPTH, prepareScreenAction, isSafeUrl } from '@pacai-ui/lang-core';
-import type { Json, ScreenState, UINode } from '@pacai-ui/lang-core';
+import type { Catalog, Json, LanguageVersion, ScreenState, ToolCacheOptions, ToolProvider, UINode } from '@pacai-ui/lang-core';
 import { createTheme, darkTheme, defaultStrings, lightTheme } from './theme.ts';
 import type { PacaiStrings, PacaiTheme, PacaiThemeOverride } from './theme.ts';
 import type { PacaiAction, PacaiComponents, PacaiScreenApi } from './types.ts';
+
+import { toolQueryOf, useScreenTools } from './tools.ts';
+import type { ToolStatusProps } from './tools.ts';
 
 export const CONTAINERS: ReadonlySet<string> = new Set(['Stack', 'Card', 'Form']);
 
 export interface SharedScreenProps {
   /** Los nodos `pacai.ui/1` de la pantalla, como lista o como mapa id → nodo. Se dibuja desde `root`. */
   nodes: UINode[] | Readonly<Record<string, UINode>>;
+  version?: LanguageVersion;
+  /** Una revisión parcial puede dibujarse, pero todavía no tiene efectos. */
+  partial?: boolean;
+  catalog?: Pick<Catalog, 'tools'>;
+  toolProvider?: ToolProvider;
+  toolCache?: ToolCacheOptions;
   /** Estado controlado. Sin él, la pantalla guarda el suyo (empezando por `defaultState`). */
   state?: ScreenState;
   defaultState?: ScreenState;
@@ -67,6 +76,8 @@ export function useScreenApi(props: SharedScreenProps, theme: PacaiTheme, openUr
   const base = controlled ?? internal;
   // Un Select del que depende un `si` empieza en su primera opción (ui_lang.estado_de_si); sin pisar lo que hay.
   const state = useMemo(() => ({ ...initialState(list, base), ...base }), [list, base]);
+  const textKey = useRef<string | undefined>(undefined);
+  const { runtime, status, active } = useScreenTools(props, map, state, textKey);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -83,10 +94,23 @@ export function useScreenApi(props: SharedScreenProps, theme: PacaiTheme, openUr
     onStateChange?.(next);
   }, [controlled, onStateChange]);
 
-  const run = useCallback((node: UINode, event: string, item: Json | undefined, patch?: ScreenState) => {
+  const run = useCallback((node: UINode, event: string, item: Json | undefined, patch?: ScreenState, fromItem?: Json) => {
     const working: ScreenState = { ...stateRef.current, ...patch };
     let changed = patch !== undefined;
     const spec = node.events?.[event];
+    if (patch) {
+      const kind = node.props?.kind ?? 'text';
+      textKey.current = node.component === 'Input' && (kind === 'text' || kind === 'multiline')
+        ? Object.keys(patch)[0] : undefined;
+    } else {
+      textKey.current = undefined;
+    }
+    if (spec && typeof spec === 'object' && !Array.isArray(spec) && 'call' in spec) {
+      if (event !== 'change' && active.includes(node) && pendingRef.current === null) {
+        void runtime.call(node, event, spec, working, fromItem ?? item);
+      }
+      return;
+    }
     for (const action of actionsOf(spec)) {
       if (!action || typeof action !== 'object') continue;
       if ('set' in action && action.set && typeof action.set === 'object') {
@@ -96,7 +120,7 @@ export function useScreenApi(props: SharedScreenProps, theme: PacaiTheme, openUr
         if (isSafeUrl(action.open_url)) onOpenUrl(action.open_url);
       } else if ('send' in action && typeof action.send === 'string') {
         // `change` sólo admite `set` (perfil-ui §5): un send ahí gastaría un turno por tecla.
-        if (event === 'change' || pendingRef.current !== null) continue;
+        if (event === 'change' || pendingRef.current !== null || runtime.getSnapshot().pending !== null) continue;
         const { data, summary } = prepareScreenAction(node, event, action, working, strings, { view, rev, item });
         const result = onAction?.(data, summary);
         if (result && typeof result.then === 'function') {
@@ -113,26 +137,33 @@ export function useScreenApi(props: SharedScreenProps, theme: PacaiTheme, openUr
       }
     }
     if (changed) commit(working);
-  }, [commit, onAction, onOpenUrl, rev, strings, view]);
+  }, [active, commit, onAction, onOpenUrl, rev, runtime, strings, view]);
 
   const api: PacaiScreenApi = useMemo(() => ({
     state,
     nodes: map,
     theme,
     strings,
-    pending,
+    pending: pending ?? status.pending,
     remoteImages,
     setValue: (node, name, value) => run(node, 'change', undefined, { [name]: value }),
-    emit: (node, event, item) => run(node, event, item),
+    emit: (node, event, item, fromItem) => run(node, event, item, undefined, fromItem),
     isVisible: (node) => isVisible(node, state),
-    visibleRows: (node) => visibleRows(node, state, map),
-  }), [state, map, theme, strings, pending, remoteImages, run]);
+    visibleRows: (node) => {
+      const tool = props.version === '1.1' && toolQueryOf(node);
+      if (!tool) return visibleRows(node, state, map);
+      const result = status.queries[node.id];
+      return result?.status === 'ready'
+        ? visibleRows({ ...node, props: { ...node.props, [tool.prop]: result.value } }, state, map) : [];
+    },
+    ...(props.version === '1.1' && { tools: { ...status, partial: props.partial, retry: (node: string) => runtime.retry(node) } }),
+  }), [state, map, theme, strings, pending, remoteImages, run, props.version, props.partial, runtime, status]);
 
   return api;
 }
 
 export function useScreenTree(api: PacaiScreenApi, baseComponents: PacaiComponents, components: PacaiComponents | undefined,
-  hole: React.ReactNode): { hasRoot: boolean; content: React.ReactNode } {
+  hole: React.ReactNode, renderToolStatus?: (status: ToolStatusProps) => React.ReactNode): { hasRoot: boolean; content: React.ReactNode } {
   const registry = useMemo(() => ({ ...baseComponents, ...components }), [baseComponents, components]);
 
   const { nodes: map, state } = api;
@@ -159,11 +190,18 @@ export function useScreenTree(api: PacaiScreenApi, baseComponents: PacaiComponen
         }
       }
     }
-    return (
-      <Component node={node} props={resolveProps(node, state)} screen={api}>
-        {children}
-      </Component>
-    );
+    const tool = api.tools && toolQueryOf(node);
+    const query = tool ? api.tools?.queries[node.id] ?? { status: 'waiting' as const } : undefined;
+    const mutation = api.tools?.mutations[node.id];
+    const statusView = query && query.status !== 'ready' || mutation
+      ? renderToolStatus?.({ query, mutation, retry: () => api.tools?.retry(node.id) }) : null;
+    if (tool && query?.status !== 'ready') return statusView ?? null;
+    const props = resolveProps(node, state);
+    if (tool && query?.status === 'ready') props[tool.prop] = query.value;
+    const partialCall = api.tools?.partial && Object.values(node.events ?? {}).some(
+      (action) => action && !Array.isArray(action) && 'call' in action);
+    const content = <Component node={node} props={props} screen={partialCall ? { ...api, pending: '' } : api}>{children}</Component>;
+    return statusView ? <>{content}{statusView}</> : content;
   };
 
   return { hasRoot: true, content: renderNode(root, 0) };
