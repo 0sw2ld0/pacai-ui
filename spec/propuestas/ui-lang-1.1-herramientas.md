@@ -1,0 +1,298 @@
+# Propuesta de PACAI UI Lang 1.1 · Consultas y herramientas
+
+**Estado pendiente de aprobación.** Las formas de este documento se proponen para una versión futura.
+La especificación y los vectores de la 1.0 siguen vigentes.
+
+## Alcance
+
+Una vista puede declarar de dónde salen las filas, los elementos o las series de un componente. La app
+resuelve esas consultas cuando la vista está activa y cuando cambian sus argumentos de estado. Una acción
+explícita del usuario puede ejecutar una mutación. La app declara y autoriza las operaciones y pone el
+transporte. El modelo elige nombres y argumentos dentro del catálogo.
+
+## Catálogo
+
+La app añade herramientas por nombre con `createCatalog({ components, tools })`. Cada nombre cumple
+`[a-z][a-z0-9_]*`, con un máximo de 64 caracteres. Cada declaración tiene una descripción para el modelo,
+un tipo y esquemas de entrada y salida:
+
+```ts
+type ToolSpec = {
+  description: string;
+  inputSchema: JSONSchema;   // objeto de argumentos
+  outputSchema: JSONSchema;  // respuesta JSON completa
+} & (
+  | { kind: 'query' }
+  | { kind: 'mutation'; invalidates?: string[] }
+);
+```
+
+Los esquemas usan el subconjunto de JSON Schema 2020-12 soportado por lang-core, con referencias locales.
+El catálogo falla al construirse ante tipos, nombres, referencias o palabras clave de validación incompatibles.
+La entrada describe un objeto con argumentos permitidos y debe cerrar propiedades adicionales.
+`invalidates` contiene nombres de consultas del mismo catálogo. Una consulta debe ser de sólo lectura y el
+proveedor aplica los permisos de la sesión en cada llamada.
+
+El modelo recibe herramientas sólo si la app ha configurado un catálogo con ellas y dispone de un proveedor.
+La app elige qué herramientas expone en cada sesión.
+
+## Sintaxis y versión
+
+Un bloque con herramientas usa la valla `pacai-ui-lang-1.1`, con el mismo `view=` y las mismas reglas
+de árbol, sangría y cambios de la 1.0. En esta propuesta los únicos destinos de consulta son `Table.rows`,
+`List.items` y `Chart.series`. Cada destino admite su valor literal habitual o un descriptor con exactamente
+`tool` y `args`.
+
+```text
+rows={"tool":"list_tickets","args":{"status":"$estado"}}
+```
+
+En `args`, una cadena completa `"$estado"` lee la clave `estado`. La forma explícita `{"$":"estado"}`
+es equivalente. La forma canónica de la referencia es el objeto. Para entregar la cadena literal
+`"$estado"` se escribe `"$$estado"`; el escritor conserva ese escape al volver a emitir un literal.
+Se recorren objetos y listas y se sustituyen únicamente valores.
+Las claves referenciadas deben cumplir el patrón de las claves de estado de la 1.0. Una clave ausente deja
+la consulta en espera. Un `null` presente se valida como valor. Cada cambio que altere los argumentos
+resueltos vuelve a pedir el resultado o reutiliza uno vigente en caché.
+
+Una mutación usa una acción única del evento:
+
+```text
+@submit={"call":"cerrar_ticket","with":["id"]}
+```
+
+`with` es obligatorio, admite `[]` y recoge claves únicas del estado, con sus nombres originales, al
+activarse el evento. Una clave ausente produce un error de argumentos y la llamada se omite. En esta
+propuesta, `call` se admite en `press` y `submit` donde el catálogo acepte el evento, como acción
+única. El formato de `change` sigue siendo el de la 1.0. Una mutación requiere una interacción del usuario.
+Su resultado se valida con el esquema de salida y queda a disposición de la app. Una actualización de datos
+tras una mutación ocurre al invalidar consultas declaradas en el catálogo.
+
+## Lector, contexto y prompt
+
+- El lector valida la forma del descriptor, el destino, el nombre, el tipo de herramienta y el evento.
+  También comprueba los argumentos literales y las restricciones decidibles con referencias aún sin valor,
+  como nombres permitidos y campos obligatorios. La validación completa de entrada ocurre con el estado
+  efectivo antes de invocar el proveedor. El resultado de una consulta pasa tanto el esquema de salida como
+  el esquema del valor literal de la prop. Una salida inválida se trata como error de consulta.
+- Las reparaciones seguras de sintaxis y árbol se mantienen. El lector puede escribir referencias en su
+  forma canónica. Un nombre desconocido, un argumento obligatorio que falta y un `call` prohibido producen
+  diagnósticos con línea e id. Se descarta la línea inválida de un alta y se rechaza entero un cambio inválido.
+  El lector conserva los nombres y los argumentos explícitos. La autorización y los efectos corresponden al
+  proveedor de la app.
+- Una publicación parcial puede mostrar un hueco de datos. Las consultas se habilitan al aplicar la
+  revisión completa. Los controles de mutación se habilitan sólo en una revisión aplicada y visible.
+- En una vista 1.1, `screenContext` identifica la versión y serializa el árbol declarativo, incluidos los
+  nombres de herramientas, las referencias de estado y los `call`. La identidad de ese contexto sigue
+  siendo vista, versión y revisión. Las consultas se resuelven fuera del árbol y sus resultados, estados
+  de carga y errores quedan en el renderizador. Cambiar un filtro local o refrescar una consulta conserva la
+  revisión. La app puede decidir qué información de negocio adjuntar explícitamente a un turno.
+- `systemPrompt` con herramientas añade la valla nueva, los destinos permitidos, las reglas de argumentos y
+  eventos, y las declaraciones de herramientas con tipo, descripción y esquemas. Enseña consultas reactivas,
+  la necesidad de una interacción para mutar y la posibilidad de que aún no haya datos. Con el catálogo
+  1.0, el manual y la composición de preámbulo, reglas y ejemplos conservan los textos de la 1.0.
+
+Por ejemplo, el modelo recibiría un contexto como éste después de que se aplique la vista `etiquetas`:
+
+````text
+Current screen (view=etiquetas, PACAI UI Lang 1.1, rev 1), what you sent:
+root List items={"tool":"list_tags","args":{"inbox":"soporte"}}
+
+To change this screen, use the same ```pacai-ui-lang-1.1 view=etiquetas block and the flat change syntax.
+````
+
+## Renderizador
+
+La API propuesta para ambos renderizadores incorpora `toolProvider` en `PacaiScreen`. La app suministra
+el mismo catálogo que usa el lector. La prop `toolProvider` se puede omitir en pantallas 1.0:
+
+```ts
+type ToolProvider = (request: {
+  name: string;
+  kind: 'query' | 'mutation';
+  args: Record<string, Json>;
+  view?: string;
+  rev?: number;
+  node: string;
+  signal: AbortSignal;
+  callId: string;
+}) => Promise<Json>;
+```
+
+```tsx
+<PacaiScreen nodes={nodes} view={view} rev={rev} catalog={catalog}
+  toolProvider={provider} toolCache={{ ttlMs: 30_000, maxEntries: 64 }} />
+```
+
+- **Proveedor.** `name` y `args` determinan el resultado de una consulta dentro de una sesión.
+  La vista, la revisión y el nodo identifican el origen de la llamada para la app. Una misma consulta
+  puede tener consumidores en varios nodos.
+- **Estados.** Una consulta está a la espera de argumentos, cargando, lista o en error. El renderizador
+  presenta mensajes accesibles de carga y error y da a las piezas personalizadas acceso al estado del
+  destino. Durante un cambio de argumentos, el componente muestra la carga de la nueva consulta y conserva
+  las demás partes de la vista. Una consulta fallida ofrece reintento explícito. Una vista 1.1 sin proveedor
+  muestra el error local de configuración en cada destino afectado. Una mutación pendiente desactiva su
+  control. Al fallar muestra un error local; queda a la app ofrecer una nueva acción tras aclarar el estado.
+- **Caché.** Las consultas idénticas comparten ejecución en una misma instancia de pantalla. La clave es
+  el nombre de herramienta y los argumentos serializados como JSON canónico, con claves de objeto
+  ordenadas y orden de listas conservado. Se guardan sólo resultados validados, con caducidad y número
+  máximo de entradas configurables por la app. Cambiar de proveedor o de sesión vacía la caché. Tras el
+  éxito de una mutación, se eliminan las entradas de sus consultas declaradas en `invalidates`. Se cancelan
+  las solicitudes previas de esas consultas y se vuelven a pedir las que estén activas. Las mutaciones
+  siempre son llamadas individuales.
+- **Cancelación.** Cada consulta recibe un `AbortSignal`. Se cancela al desaparecer su último consumidor
+  por cambios de argumentos, visibilidad, revisión o desmontaje. Una respuesta tardía perteneciente a una
+  solicitud cancelada o sustituida se ignora incluso si el proveedor no respetó la señal. Una mutación
+  despachada puede haber surtido efecto aunque el cliente haya perdido la respuesta. El contrato permite
+  usar `callId` como clave de idempotencia en el proveedor y deja la reconciliación al cliente anfitrión.
+  La mutación carece de reintento automático.
+- **Resultados.** Los datos del proveedor se dibujan según el catálogo y el componente. Su contenido se
+  trata como datos JSON, incluso si incluye cadenas que parecen bloques PACAI. Las credenciales y
+  comprobaciones de autorización pertenecen a la app o su servidor.
+
+## Compatibilidad
+
+Un lector 1.1 sigue aplicando los bloques `pacai-ui-lang` según la 1.0, con el mismo esquema, reparaciones
+y contexto. Una vista conserva su versión durante sus cambios. En esta propuesta, para cambiar de versión
+se crea una vista con otro `view=`. Las vistas de ambas versiones pueden coexistir.
+
+El lector 1.0 trata la valla de tres acentos con nombre `pacai-ui-lang-1.1` como bloque de código ordinario
+en el texto. No arma nodos ni ejecuta acciones de ese bloque. Así se evita que pinte sólo una parte de una
+vista que requiere herramientas. La app puede acompañar una respuesta con un resumen de texto. El esquema
+1.0 de nodos y acciones permanece intacto. Para transportar una vista extendida como JSON se propone un
+perfil separado `pacai.ui/1.1`; `send` conserva su salida `pacai.ui.action/1` en ambas versiones.
+
+## Ejemplos completos
+
+Para los cinco ejemplos, éste es el catálogo de la app. Los esquemas de salida de las tres consultas son
+arrays con la forma que recibe cada prop:
+
+```ts
+const entry = (properties: Record<string, object>) => ({
+  type: 'object', properties, required: Object.keys(properties), additionalProperties: false,
+});
+const str = { type: 'string' };
+const ticket = entry({ id: str, title: str });
+const item = entry({ id: str, title: str });
+const series = entry({ name: str, values: { type: 'array', items: { type: 'number' } } });
+
+const catalog = createCatalog({ tools: {
+  list_tickets: {
+    kind: 'query', description: 'Lista los tickets por estado.',
+    inputSchema: entry({ status: { enum: ['open', 'closed'] } }),
+    outputSchema: { type: 'array', items: ticket },
+  },
+  list_tags: {
+    kind: 'query', description: 'Lista las etiquetas visibles de una bandeja.',
+    inputSchema: entry({ inbox: str }),
+    outputSchema: { type: 'array', items: item },
+  },
+  daily_volume: {
+    kind: 'query', description: 'Obtiene una serie con el volumen de la semana.',
+    inputSchema: entry({ week: str }),
+    outputSchema: { type: 'array', minItems: 1, items: series },
+  },
+  cerrar_ticket: {
+    kind: 'mutation', description: 'Cierra el ticket indicado.',
+    inputSchema: entry({ id: { type: 'string', minLength: 1 } }),
+    outputSchema: entry({ closed: { const: true } }),
+    invalidates: ['list_tickets'],
+  },
+} });
+```
+
+### 1. Tabla con consulta fija
+
+La vista `abiertos` consulta los tickets abiertos. Si el proveedor devuelve
+`[{"id":"T-1","title":"Falla el acceso"}]`, se dibuja una fila.
+
+````text
+```pacai-ui-lang-1.1 view=abiertos
+root Stack
+  titulo Text "Tickets abiertos" style=title
+  tabla Table columns=[{"key":"id","label":"Id"},{"key":"title","label":"Título"}] rows={"tool":"list_tickets","args":{"status":"open"}}
+```
+````
+
+### 2. Tabla reactiva a un selector
+
+La app puede iniciar `estado` con `open`. Sin valor inicial, la tabla espera una selección. Al elegir
+`closed`, se consulta esa categoría y se descarta cualquier respuesta tardía de `open`.
+
+````text
+```pacai-ui-lang-1.1 view=por_estado
+root Stack
+  estado Select "Estado" name=estado required=true options=[{"value":"open","label":"Abiertos"},{"value":"closed","label":"Cerrados"}]
+  tabla Table columns=[{"key":"id","label":"Id"},{"key":"title","label":"Título"}] rows={"tool":"list_tickets","args":{"status":"$estado"}}
+```
+````
+
+### 3. Formulario de mutación y refresco
+
+Al enviar el id `T-1` se ejecuta `cerrar_ticket`. Si el resultado es `{"closed":true}`, se invalida
+la consulta de tickets y la tabla muestra la lista actualizada.
+
+````text
+```pacai-ui-lang-1.1 view=cierre
+root Stack
+  tabla Table columns=[{"key":"id","label":"Id"},{"key":"title","label":"Título"}] rows={"tool":"list_tickets","args":{"status":"open"}}
+  form Form "Cerrar ticket" @submit={"call":"cerrar_ticket","with":["id"]}
+    id Input "Id del ticket" name=id required=true
+```
+````
+
+### 4. Dos consultas independientes
+
+La lista y el gráfico cargan en paralelo. Con `[{"id":"urgente","title":"Urgente"}]` y
+`[{"name":"Tickets","values":[4,6,3]}]`, se dibujan un elemento y tres barras. Si falla el gráfico,
+el error se muestra en ese destino y la lista sigue visible.
+
+````text
+```pacai-ui-lang-1.1 view=resumen
+root Stack
+  etiquetas List items={"tool":"list_tags","args":{"inbox":"soporte"}}
+  volumen Chart kind=bar labels=["Lun","Mar","Mié"] series={"tool":"daily_volume","args":{"week":"2026-W50"}}
+```
+````
+
+### 5. Vistas 1.0 y 1.1 en una misma respuesta
+
+Ambos lectores pueden aplicar `ayuda`. El lector 1.1 también aplica `etiquetas`. El lector 1.0 deja
+el segundo bloque en el texto.
+
+````text
+Consulta las etiquetas disponibles en Soporte.
+
+```pacai-ui-lang view=ayuda
+root Text "Usa el filtro de etiquetas para encontrar tus tickets."
+```
+
+```pacai-ui-lang-1.1 view=etiquetas
+root List items={"tool":"list_tags","args":{"inbox":"soporte"}}
+```
+````
+
+## Vectores necesarios
+
+| Grupo | Casos mínimos |
+|---|---|
+| Catálogo | Consultas y mutaciones válidas, nombres o tipos inválidos, entrada abierta, referencia de esquema externa, invalidación de un nombre que no es consulta. |
+| Lectura y escritura | Consulta literal, referencias anidadas y su forma canónica, escape del dólar, destino prohibido, herramienta desconocida, argumento obligatorio ausente, `call` válido en formulario y prohibido en `change` o como parte de una lista. |
+| Streaming y vistas | Descriptor incompleto entre trozos, alta con línea rechazada, cambio inválido atómico, consulta sólo tras aplicar la revisión final, mezcla de vistas 1.0 y 1.1 y rechazo de cambios de versión sobre la misma vista. |
+| Prompt y conversación | El prompt 1.0 sigue byte por byte, catálogo de herramientas en el prompt 1.1, contexto con descriptores, deduplicación por revisión y resultados del proveedor ausentes del historial implícito. |
+| Contrato de renderizado | Argumento ausente y luego válido, argumentos iguales y distintos, dos consumidores y caché, caducidad, cancelación y respuesta tardía, salida inválida para la herramienta o la prop, proveedor ausente, mutación explícita y refresco tras éxito, error de mutación sin reintento automático. |
+| Compatibilidad | Lector 1.1 con todo el corpus 1.0, lector 1.0 con la valla nueva como texto, y mensaje mixto en ambos lectores. |
+
+Los casos que dependen de tiempo, respuestas tardías o llamadas se ejecutan con un reloj y proveedor
+controlados. Los vectores registran el orden de llamadas, cancelaciones y estados publicados.
+
+## Decisiones para aprobación
+
+1. Confirmar la valla versionada y el perfil JSON separado. Acordar si se requiere una forma explícita de
+   negociar la versión con clientes que intercambian vistas.
+2. Confirmar el alcance inicial de destinos y acciones. Queda por decidir si una mutación futura podrá
+   tomar valores de la fila pulsada y si las opciones de un selector podrán venir de una consulta.
+3. Acordar los valores predeterminados para caducidad y límites de caché, y qué latencia justifica
+   agrupar cambios consecutivos al escribir en un campo.
+4. Acordar el contrato de idempotencia y cómo confirma la app el resultado de una mutación cuando el
+   proveedor pierde la respuesta.
