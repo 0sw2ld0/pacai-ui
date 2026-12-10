@@ -1,22 +1,17 @@
-"""Genera los vectores de conformidad de PACAI UI Lang 1.0 con el motor de referencia (Python, AlfalfaCode).
+"""Comprueba el cliente Python de AlfalfaCode contra los vectores históricos de PACAI UI Lang 1.0.
 
-    python conformance/generar.py --alfalfa /ruta/a/AlfalfaCode
+    python conformance/legado/comprobar.py --alfalfa /ruta/a/AlfalfaCode
 
-Lee `conformance/casos/*.json` y, además, los bloques de UI Lang que hay en las pruebas del motor
-(`tests/test_pacai_ui_lang.py`). Escribe `conformance/vectores/*.json`. Cada implementación (TypeScript, Swift…) tiene que
-reproducir exactamente los nodos, las publicaciones del streaming y el prompt; de los diagnósticos, la línea, el id y,
-salvo los mensajes del validador de JSON Schema, el texto.
+Usa los casos de este repositorio. La comprobación es de sólo lectura.
 """
 from __future__ import annotations
 
 import argparse
-import ast
 import json
-import subprocess
 import sys
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent
+RAIZ = Path(__file__).resolve().parents[1]
 
 
 def catalogo_de(nombre: str):
@@ -167,53 +162,40 @@ def prompt(caso: dict) -> dict:
     return {'prompt': cat.manual()}
 
 
-def de_las_pruebas(alfalfa: Path) -> list[dict]:
-    """Los bloques de UI Lang que usan las pruebas del motor: cada cadena con una línea que empieza por `root `."""
-    arbol = ast.parse((alfalfa / 'tests' / 'test_pacai_ui_lang.py').read_text(encoding='utf-8'))
-    vistos, casos = set(), []
-    for nodo in ast.walk(arbol):
-        if isinstance(nodo, ast.Constant) and isinstance(nodo.value, str) and '\n' in nodo.value.strip():
-            texto = nodo.value.strip('\n')
-            if any(x.lstrip().startswith('root ') for x in texto.split('\n')) and texto not in vistos:
-                vistos.add(texto)
-                casos.append({'nombre': f'pruebas-{len(casos) + 1:03d}', 'tipo': 'alta', 'texto': texto})
-    return casos
-
-
-def main() -> None:
-    a = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    a.add_argument('--alfalfa', required=True, type=Path, help='checkout de AlfalfaCode (la referencia)')
-    a.add_argument('--casos', type=Path, default=RAIZ / 'casos', help='carpeta con los casos (*.json)')
-    a.add_argument('--salida', type=Path, default=RAIZ / 'vectores', help='carpeta de los vectores')
-    a.add_argument('--sin-pruebas', action='store_true', help='sin los bloques de las pruebas del motor')
-    op = a.parse_args()
-    sys.path.insert(0, str(op.alfalfa))
-    import alfalfa
-
-    version = subprocess.run(['git', '-C', str(op.alfalfa), 'rev-parse', 'HEAD'], capture_output=True,
-                             text=True).stdout.strip()
-    grupos: dict[str, list[dict]] = {}
-    for fichero in sorted(op.casos.glob('*.json')):
-        for caso in json.loads(fichero.read_text(encoding='utf-8')):
-            grupos.setdefault(fichero.stem, []).append(caso)
-    if not op.sin_pruebas:
-        grupos['pruebas-del-motor'] = de_las_pruebas(op.alfalfa)
+def main() -> int:
+    args = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    args.add_argument('--alfalfa', required=True, type=Path, help='checkout del cliente AlfalfaCode')
+    opciones = args.parse_args()
+    sys.path.insert(0, str(opciones.alfalfa.resolve()))
     hacer = {'alta': alta, 'cambio': cambio, 'sesion': sesion, 'prompt': prompt, 'conversacion': conversacion,
              'piezas_conversacion': piezas_de_conversacion}
-    destino = op.salida
-    destino.mkdir(exist_ok=True)
+    casos = {p.name: p for p in (RAIZ / 'casos').glob('*.json')}
+    vectores = {p.name: p for p in (RAIZ / 'vectores').glob('*.json')}
+    if casos.keys() != vectores.keys():
+        print(f'Grupos sin pareja: {", ".join(sorted(casos.keys() ^ vectores.keys()))}', file=sys.stderr)
+        return 1
+
+    def comparar(dato):
+        return json.dumps(dato, ensure_ascii=False, sort_keys=True)
+
+    diferencias = 0
     total = 0
-    for grupo, casos in grupos.items():
-        vectores = []
-        for caso in casos:
-            vectores.append({**caso, 'esperado': hacer[caso['tipo']](caso)})
-        (destino / f'{grupo}.json').write_text(
-            json.dumps({'referencia': f'AlfalfaCode {alfalfa.__version__} ({version[:12]})', 'vectores': vectores},
-                       ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-        total += len(vectores)
-        print(f'{grupo}: {len(vectores)}')
-    print(f'{total} vectores · AlfalfaCode {alfalfa.__version__} ({version[:12]})')
+    for nombre in sorted(casos):
+        entradas = json.loads(casos[nombre].read_text(encoding='utf-8'))
+        esperados = json.loads(vectores[nombre].read_text(encoding='utf-8'))['vectores']
+        if len(entradas) != len(esperados):
+            print(f'{nombre}: {len(entradas)} casos frente a {len(esperados)} vectores', file=sys.stderr)
+            diferencias += 1
+            continue
+        for caso, esperado in zip(entradas, esperados):
+            real = {**caso, 'esperado': hacer[caso['tipo']](caso)}
+            total += 1
+            if comparar(real) != comparar(esperado):
+                print(f'{nombre}: {caso["nombre"]} difiere del vector histórico', file=sys.stderr)
+                diferencias += 1
+    print(f'{total} vectores comprobados, {diferencias} diferencias')
+    return 1 if diferencias else 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

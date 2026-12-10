@@ -10,9 +10,10 @@ Native, una web, una app nativa). El formato sólo existe entre el modelo y el n
                            repara lo seguro
 ```
 
-**Esta versión.** La 1.0 congela el formato tal como lo lee el motor de AlfalfaCode 0.102.2 (commit `71bded922d3f`),
-que es la implementación de referencia. Los vectores de [`conformance/vectores`](../conformance/vectores) son
-normativos: una implementación es conforme si los reproduce. Si este texto y un vector no coinciden, gana el vector.
+**Esta versión.** Este documento, el esquema y los vectores de
+[`conformance/vectores`](../conformance/vectores) son la referencia normativa. Si este texto y un vector no
+coinciden, gana el vector. La 1.0 se fijó históricamente con AlfalfaCode 0.102.2 (commit `71bded922d3f`).
+Los vectores conservan ese origen en su campo `referencia`.
 
 ## 1. Un bloque, una pantalla
 

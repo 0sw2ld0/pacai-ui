@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { actionsOf, initialState, isVisible, plain, resolve, visibleRows } from '../src/runtime';
 import type { UINode } from '../src/types';
 
-// Los vectores de `tests/conformidad/pacai-ui-filtro.json` del motor de AlfalfaCode (los corren `ui.filas_visibles`,
-// la demo web y la app de Mac), reescritos aquí con sus piezas compartidas.
+// Datos compartidos por los casos de filtro y búsqueda de PACAI UI Lang 1.0.
 const COLUMNS = [{ key: 'ticket', label: 'Ticket' }, { key: 'priority', label: 'Priority' }, { key: 'n', label: 'N' }];
 const ROWS = [
   { ticket: '#1042 Cannot access account', priority: 'High', n: 3 },

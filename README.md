@@ -21,7 +21,7 @@ convierte en nodos `pacai.ui/1`; la app los dibuja y devuelve las acciones del u
 | Carpeta | Qué es |
 |---|---|
 | [`spec/`](spec) | La especificación de [PACAI UI Lang 1.0](spec/ui-lang-1.0.md), el esquema JSON de `pacai.ui/1` y el catálogo de ejemplo con `Metric`. |
-| [`conformance/`](conformance) | Los vectores de conformidad, generados con el motor de referencia, y el script que los genera. |
+| [`conformance/`](conformance) | Los casos, los vectores normativos y su generador TypeScript. |
 | [`packages/lang-core`](packages/lang-core) | `@pacai-ui/lang-core`: lector en streaming, validador, cambios, sesión de pantallas, prompt de sistema, el ciclo de la conversación para cualquier arnés y estado en tiempo de ejecución. Sin dependencias. |
 | [`packages/react-native`](packages/react-native) | `@pacai-ui/react-native`: `<PacaiScreen>` y `usePacaiStream` para dibujar las pantallas en React Native. |
 | [`packages/react`](packages/react) | `@pacai-ui/react`: `<PacaiScreen>`, `<PacaiMessage>` y `usePacaiStream` para el DOM. |
@@ -76,8 +76,8 @@ La referencia completa está en [`packages/lang-core/API.md`](packages/lang-core
 
 ## Estado
 
-- `@pacai-ui/lang-core` reproduce los 100 vectores de conformidad, incluidas las conversaciones (los mensajes exactos que recibe el modelo en cada paso), y coincide con el motor de referencia en más de
-  12.000 casos adicionales generados al azar y sacados de respuestas reales de modelos.
+- `@pacai-ui/lang-core` reproduce los 100 vectores históricos de la 1.0, incluidos los mensajes exactos que recibe
+  el modelo en cada paso de una conversación.
 - `@pacai-ui/react-native` dibuja los 12 componentes base y `Metric`, con `si`, `filter`, `search`, `set`, `send` y
   `open_url`. Sus pruebas usan un `react-native` simulado.
 - Las dos demos, la de Expo y la del CLI de React Native, funcionan en el simulador de iOS (iPhone 17e, iOS 26.5)
@@ -91,12 +91,23 @@ La referencia completa está en [`packages/lang-core/API.md`](packages/lang-core
 
 ## Conformidad
 
-El núcleo no depende de AlfalfaCode: los vectores se generan una vez con su motor en Python, que es la implementación
-de referencia ([AlfalfaCode](https://github.com/yuntakit/AlfalfaCode)), y quedan en el repositorio. Se regeneran con:
+La referencia normativa es [`spec/`](spec) junto con [los vectores](conformance/vectores). Ante una discrepancia
+gana el vector. El generador TypeScript toma las entradas de [`conformance/casos/`](conformance/casos) y calcula
+los resultados con `@pacai-ui/lang-core`.
 
 ```bash
-python conformance/generar.py --alfalfa /ruta/a/AlfalfaCode
+salida=$(mktemp -d)
+npm run conformance:generar -- --historico --salida "$salida"
+diff -ru conformance/vectores "$salida"
 ```
+
+`--historico` conserva la referencia original de la 1.0. Sin esa opción, la salida identifica a
+`@pacai-ui/lang-core`. `--casos` permite generar desde otra carpeta de entradas. El generador escribe archivos
+nuevos y CI exige que los seis archivos de la 1.0 se reproduzcan byte por byte.
+
+AlfalfaCode fue el origen histórico de la 1.0 y es un cliente del formato. Su
+[comprobador opcional](conformance/legado/comprobar.py) contrasta la salida del cliente Python con el registro
+congelado. El desarrollo y las pruebas de pacai-ui funcionan con Node y las dependencias del repositorio.
 
 ## Licencia
 

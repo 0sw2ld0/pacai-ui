@@ -1,6 +1,6 @@
 /**
- * El prompt de sistema de las pantallas: `Catalogo.manual()` de AlfalfaCode con PACAI UI Lang (con sangría, en
- * inglés), sin búsqueda web y con ejemplos (`_manual_lang`, rama no `plano`).
+ * Genera el manual de PACAI UI Lang que recibe el modelo, con ejemplos escritos con el catálogo.
+ * Los vectores de prompts fijan el texto exacto de la 1.0.
  */
 import type { UINode } from '../types.ts';
 import { Catalogo, EJEMPLO_REJILLA } from './catalog.ts';

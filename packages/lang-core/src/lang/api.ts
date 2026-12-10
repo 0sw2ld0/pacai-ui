@@ -1,6 +1,5 @@
 /**
- * La API pública de PACAI UI Lang (ver API.md): nombres en inglés sobre el port del motor (`catalog.ts`,
- * `ui-lang.ts`, `prompt.ts`, `session.ts`).
+ * API pública de PACAI UI Lang sobre el catálogo, el lector, el generador de prompt y la sesión. Véase API.md.
  */
 import type { CatalogDeclaration, Diagnostic, ScreenState, UINode } from '../types.ts';
 import { Catalogo } from './catalog.ts';

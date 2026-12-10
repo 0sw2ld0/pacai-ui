@@ -1,12 +1,6 @@
 /**
- * El pegamento de la conversación: lo que un arnés de agente cualquiera tiene que mandarle al modelo alrededor de
- * cada mensaje para que el ciclo de pantallas funcione, y `PacaiConversation`, que lo hace entero con una sola función
- * del arnés (la que llama al modelo).
- *
- * Las piezas sueltas salen del motor de referencia: `ui_lang.LINEA_IDIOMA`, `cabecera_de_pantalla`,
- * `pantalla_para_el_modelo` y `resumen`, y `ui.accion_para_el_modelo`. El orden de los mensajes y la regla de no
- * repetir una pantalla que el modelo ya tiene en el historial son los de `TransportePacai.pantalla_para_el_modelo` y el
- * runtime nativo (`conformance/generar.py`, `conversacion`). Los textos son idénticos byte a byte.
+ * PacaiConversation reúne los mensajes para el modelo y aplica sus respuestas a las pantallas.
+ * El orden, la deduplicación del contexto y los textos del ciclo 1.0 están fijados en los vectores de conversaciones.
  */
 
 import type { Json, UINode } from '../types.ts';
@@ -146,7 +140,7 @@ export interface ConversationOptions {
   system?: string;
   /** Preámbulo, reglas y pantallas de ejemplo para el manual de PACAI UI Lang. */
   promptOptions?: SystemPromptOptions;
-  /** Pedir al modelo, una vez, que corrija un bloque con errores. Apagado por defecto, como en AlfalfaCode. */
+  /** Pedir al modelo, una vez, que corrija un bloque con errores. Apagado por defecto. */
   retry?: boolean;
 }
 

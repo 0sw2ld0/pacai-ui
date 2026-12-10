@@ -1,6 +1,6 @@
 /**
- * Los mensajes del modelo y las pantallas de una sesión: `ui.partir(texto, lang=True)` y `ui.Vistas.aplicar_lang`
- * de AlfalfaCode (sólo PACAI UI Lang; un bloque ```pacai-ui con JSON se separa pero no se aplica aquí).
+ * Separa los bloques del modelo y aplica PACAI UI Lang a las vistas de una sesión.
+ * Los bloques pacai-ui con JSON se separan como tales. La sesión de PACAI UI Lang aplica los bloques de lenguaje.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */

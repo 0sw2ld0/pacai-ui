@@ -1,12 +1,6 @@
 /**
- * Tiempo de ejecución de `pacai.ui/1`: lo que necesita quien dibuja una pantalla, sin dependencias.
- *
- * Misma semántica que el motor de AlfalfaCode en Python:
- * - `resolve` es `ui._leer`, aplicado también dentro de listas y objetos;
- * - `isVisible` es `esVisible` de la demo web (`si={"$":"k","es":"v"}`, perfil-ui §10.20);
- * - `visibleRows` es `ui.filas_visibles` (perfil-ui §10.18);
- * - `initialState` es `ui_lang.estado_de_si`;
- * - `actionsOf` es `ui._acciones`.
+ * Tiempo de ejecución de pacai.ui/1 para renderizadores. La especificación 1.0 describe el estado, las
+ * referencias, la visibilidad y los filtros en sus secciones 4 y 5.
  */
 import type { Action, Json, ScreenState, UINode } from './types.ts';
 
@@ -29,7 +23,7 @@ function nodeList(nodes: NodeCollection | undefined | null): UINode[] {
   return Object.values(nodes);
 }
 
-/** Lee un valor del estado como `ui._leer`: sólo un enlace directo, sin recorrer listas ni objetos. */
+/** Lee un valor del estado mediante un enlace directo, sin recorrer listas ni objetos. */
 function read(value: unknown, state: ScreenState): unknown {
   return isRef(value) ? state[value.$] : value;
 }
@@ -66,7 +60,7 @@ export function isVisible(node: UINode, state: ScreenState): boolean {
 }
 
 /**
- * Un valor de fila o de estado como texto que se compara (`ui._plano`): NFC, sin espacios en los bordes y en
+ * Un valor de fila o de estado como texto que se compara: NFC, sin espacios en los bordes y en
  * minúsculas; los booleanos `true`/`false`; los enteros sin decimales. Lo que no es escalar, vacío.
  */
 export function plain(value: unknown): string {
@@ -83,7 +77,7 @@ export function plain(value: unknown): string {
 
 /**
  * Los índices de las filas de una `Table` (`rows`) o de los elementos de una `List` (`items`) que se ven con el
- * estado (`ui.filas_visibles`):
+ * estado:
  *
  * - `filter={"$":"k","key":"col"}` (sólo `Table`): la fila se ve si su columna `col` vale lo que guarda `k`, o la
  *   etiqueta de esa opción en el `Select` de `name` k (para eso hacen falta los `nodes` de la pantalla). Sin nada
@@ -142,8 +136,8 @@ export function visibleRows(node: UINode, state: ScreenState, nodes?: NodeCollec
 }
 
 /**
- * El valor de partida de cada `Select` del que depende un `si` y que aún no está en `state`
- * (`ui_lang.estado_de_si`): su primera opción, o vacío si es `required` o no tiene opciones. Sólo cuenta el primer
+ * Un `Select` del que depende un `si` parte de su primera opción si aún no tiene valor en `state`.
+ * Parte de un valor vacío si es `required` o no tiene opciones. Sólo cuenta el primer
  * `Select` de una sola opción que escribe cada clave. Devuelve sólo las claves nuevas: lo que ya está en `state` no
  * se toca.
  */

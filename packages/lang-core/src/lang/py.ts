@@ -1,7 +1,6 @@
 /**
- * Utilidades que replican la semántica de Python que usa el motor de referencia (AlfalfaCode): `str.isspace`,
- * `strip`, `splitlines`, `json.JSONDecoder.raw_decode`, `json.dumps`, `repr`, `==` entre valores JSON, el orden de
- * `sorted` por código y la normalización Unicode de los ids. Sin dependencias y sin `eval` (corre en Hermes).
+ * Operaciones de texto, JSON y Unicode que conservan la semántica de Python fijada al definir la 1.0.
+ * El comportamiento de PACAI UI Lang se verifica con los vectores del repositorio.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */

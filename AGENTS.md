@@ -15,21 +15,19 @@ también mientras llega, y lo convierte en nodos JSON `pacai.ui/1`, que es lo ú
 | `packages/react-native` | `@pacai-ui/react-native`: `<PacaiScreen>`, `usePacaiStream` y `<PacaiMessage>`, con los 12 componentes base y `Metric`. |
 | `packages/react` | `@pacai-ui/react`: los mismos componentes y API en el DOM, con hooks compartidos en `packages/react-shared`. |
 | `examples/` | `web-demo` (Vite), `expo-demo` (Expo), `rn-cli-demo` (CLI de React Native, sin Expo) y `harness` (`PacaiConversation` con el SDK de OpenAI y con Vercel AI SDK). |
-| `conformance/` | Los vectores normativos y `generar.py`, que los genera con el motor de referencia en Python (AlfalfaCode). |
+| `conformance/` | Los casos, los vectores normativos y el generador TypeScript de `@pacai-ui/lang-core`. |
 
 ## Los vectores mandan
 
-- Si el código y un vector no coinciden, gana el vector. **Nunca edites `conformance/vectores/` a mano.**
-- Para añadir casos, edita `conformance/casos/*.json` y regenera los vectores. Hace falta un checkout de AlfalfaCode
-  0.102.2 y Python 3.12 con `httpx`, `PyJWT[crypto]` y `jsonschema`:
-
-  ```sh
-  python conformance/generar.py --alfalfa /ruta/a/AlfalfaCode
-  ```
-
-  Los vectores que ya existían no deben cambiar.
-- El formato está congelado en la 1.0. Si un cambio toca el formato, el prompt o los mensajes de diagnóstico, para y
-  pregunta.
+- La referencia normativa es `spec/` junto con `conformance/vectores/`. Ante una discrepancia, gana el vector.
+  Los archivos históricos de la 1.0 y su campo `referencia` están congelados.
+- Para casos nuevos, escribe las entradas en un grupo nuevo de `conformance/casos/` y genera los resultados con
+  `npm run conformance:generar -- --casos /ruta/a/los/casos-nuevos --salida /ruta/a/una/carpeta-nueva`.
+  Revisa los resultados contra la especificación antes de incorporar los archivos generados. Conserva los grupos
+  históricos byte por byte y usa el generador para los resultados.
+- Los cambios de formato se diseñan en este repositorio. Primero se acuerdan en `spec/`; después se implementan
+  en TypeScript y se fijan con casos y vectores de la nueva versión. Cualquier cambio de formato, prompt o mensaje
+  de diagnóstico requiere permiso del dueño antes de implementarlo.
 
 ## Antes de hacer commit
 

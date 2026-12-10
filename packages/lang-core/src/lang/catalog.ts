@@ -1,7 +1,6 @@
 /**
- * El catálogo de componentes (`ui.Catalogo` de AlfalfaCode) con PACAI UI Lang encendido y sin piezas declarativas, y
- * lo de `ui.py` que usa el formato: los ids en ASCII, los nombres de acción, `_plano` y la validación contra el
- * esquema `pacai.ui/1`.
+ * Catálogo de componentes de PACAI UI Lang, validación contra pacai.ui/1 y normalización de ids y acciones.
+ * La especificación y los vectores de este repositorio fijan el comportamiento del catálogo.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */

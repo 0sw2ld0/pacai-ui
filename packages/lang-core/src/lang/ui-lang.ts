@@ -1,5 +1,5 @@
 /**
- * PACAI UI Lang: port fiel de `alfalfa/pacai/ui_lang.py` (AlfalfaCode) sin piezas declarativas.
+ * Lector y escritor de PACAI UI Lang 1.0 según spec/ y los vectores de conformidad.
  *
  * Una línea por nodo (`id Comp ["posicional"] clave=valor … > hijo,hijo`), con el árbol en la sangría en un alta.
  * `Flujo` lee un alta por trozos y publica sólo árboles válidos que crecen; `aplicarCambio` aplica un bloque de

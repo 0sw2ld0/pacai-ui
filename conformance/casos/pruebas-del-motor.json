@@ -1,0 +1,202 @@
+[
+ {
+  "nombre": "pruebas-001",
+  "tipo": "alta",
+  "texto": "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo,fuente\nfiltros Filters\ncifras Grid columns=4 > c_subieron,c_bajaron\nc_subieron Stat \"Subieron\" icon=subio query={\"tipo\":\"totales\",\"campo\":\"subieron\"}\nc_bajaron Stat \"Bajaron\" icon=bajo query={\"tipo\":\"totales\",\"campo\":\"bajaron\"}\np_bajo Panel \"Lo que más bajó\" > bajo_top\nbajo_top PriceBars query={\"tipo\":\"productos\",\"orden\":\"baja\",\"limite\":6}\nfuente Text \"Fuente: MIDAGRI · Gran Mercado Mayorista de Lima.\" style=caption"
+ },
+ {
+  "nombre": "pruebas-002",
+  "tipo": "alta",
+  "texto": "```pacai-ui-lang view=t\nroot Stack\n```"
+ },
+ {
+  "nombre": "pruebas-003",
+  "tipo": "alta",
+  "texto": "root Stack > s\ns Stat \"Hoy\" period=$periodo_b query={\"tipo\":\"totales\",\"campo\":\"iguales\"}"
+ },
+ {
+  "nombre": "pruebas-004",
+  "tipo": "alta",
+  "texto": "root Stack direction=vertical gap=medium > fuente,cifras,filtros,p_bajo\n-p_bajo"
+ },
+ {
+  "nombre": "pruebas-005",
+  "tipo": "alta",
+  "texto": "```pacai-ui-lang view=tablero\nroot Stack > cifras\n-cifra?```pacai-ui-lang view=tablero\nroot Stack > p_bajo\n```"
+ },
+ {
+  "nombre": "pruebas-006",
+  "tipo": "alta",
+  "texto": "root Stack > t\nt Text $moneda style=caption"
+ },
+ {
+  "nombre": "pruebas-007",
+  "tipo": "alta",
+  "texto": "root Stack > t\nt Text $moneda \"otro\""
+ },
+ {
+  "nombre": "pruebas-008",
+  "tipo": "alta",
+  "texto": "root Stack > s\ns Stat icon=subio"
+ },
+ {
+  "nombre": "pruebas-009",
+  "tipo": "alta",
+  "texto": "root Stack > a,b\na Text \"A\"\na Text \"A\"\na Text \"otra\""
+ },
+ {
+  "nombre": "pruebas-010",
+  "tipo": "alta",
+  "texto": "root Stack > a,b\na Text \"A\"\nsuelto Text \"S\""
+ },
+ {
+  "nombre": "pruebas-011",
+  "tipo": "alta",
+  "texto": "root Grid columns=2 inventada=1 > a,b\na Text \"A\"\nb Text \"B\""
+ },
+ {
+  "nombre": "pruebas-012",
+  "tipo": "alta",
+  "texto": "root Grid columns=2 query={\"tipo\": > a,b\na Text \"A\"\nb Text \"B\""
+ },
+ {
+  "nombre": "pruebas-013",
+  "tipo": "alta",
+  "texto": "raiz Stack > a\na Text \"A\"\nroot Grid columns=2 inventada=1 > raiz"
+ },
+ {
+  "nombre": "pruebas-014",
+  "tipo": "alta",
+  "texto": "root Stack > a,b\na Card \"A\" > x,y\nx Text \"x\"\ny Card \"Y\"\nb Card \"B\""
+ },
+ {
+  "nombre": "pruebas-015",
+  "tipo": "alta",
+  "texto": "root Stack > a\na Text \"Uno\""
+ },
+ {
+  "nombre": "pruebas-016",
+  "tipo": "alta",
+  "texto": "~~~pacai-ui-lang\nroot Stack > adios\nadios Text \"Chau\"\n~~~"
+ },
+ {
+  "nombre": "pruebas-017",
+  "tipo": "alta",
+  "texto": "```text\nroot Stack > a\n```"
+ },
+ {
+  "nombre": "pruebas-018",
+  "tipo": "alta",
+  "texto": "root Stack > a\nY esto es una frase."
+ },
+ {
+  "nombre": "pruebas-019",
+  "tipo": "alta",
+  "texto": "root Stack > filtros,cifras,p_bajo\n- fuente"
+ },
+ {
+  "nombre": "pruebas-020",
+  "tipo": "alta",
+  "texto": "root Stack > cifras,p_bajo,fuente\n-c_filtros"
+ },
+ {
+  "nombre": "pruebas-021",
+  "tipo": "alta",
+  "texto": "pacai-ui-lang view=resumen\nroot Stack > t\nt Text \"Hola\""
+ },
+ {
+  "nombre": "pruebas-022",
+  "tipo": "alta",
+  "texto": "Aquí está:\n***pacai-ui-lang view=resumen\nroot Stack > t\nt Text \"Hola\""
+ },
+ {
+  "nombre": "pruebas-023",
+  "tipo": "alta",
+  "texto": "```pacai-ui-lang view=a\nroot Stack > t\n```pacai-ui-lang view=b\nroot Stack > u\n```"
+ },
+ {
+  "nombre": "pruebas-024",
+  "tipo": "alta",
+  "texto": "root Stack > c\nc Card \"Ahora\" >"
+ },
+ {
+  "nombre": "pruebas-025",
+  "tipo": "alta",
+  "texto": "root Stack > previsión,serviceTable\nprevisión Text \"Mañana\"\nserviceTable Text \"Pendientes\""
+ },
+ {
+  "nombre": "pruebas-026",
+  "tipo": "alta",
+  "texto": "root Form \"Añadir\" @submit={\"send\":\"añadir_gasto\",\"with\":[\"descripción\"]} > campo\ncampo Input \"Descripción\" name=descripción"
+ },
+ {
+  "nombre": "pruebas-027",
+  "tipo": "alta",
+  "texto": "root Stack > prevision,previsión\nprevision Text \"A\"\nprevisión Text \"B\""
+ },
+ {
+  "nombre": "pruebas-028",
+  "tipo": "alta",
+  "texto": "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo,fuente,nota_más\nnota_más Text \"Más\""
+ },
+ {
+  "nombre": "pruebas-029",
+  "tipo": "alta",
+  "texto": "Aquí está:\n\n```pacai-ui-lang view=resumen\nroot Stack direction=vertical > titulo,crear\ntitulo Text \"2 tickets\" style=title\ncrear Button \"Crear\" variant=primary @press={\"send\":\"crear_ticket\"}\n```"
+ },
+ {
+  "nombre": "pruebas-030",
+  "tipo": "alta",
+  "texto": "```pacai-ui-lang view=resumen\nroot Stack direction=vertical > titulo\ntitulo Text \"2 tickets\" style=title\n```"
+ },
+ {
+  "nombre": "pruebas-031",
+  "tipo": "alta",
+  "texto": "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo\n-fuente"
+ },
+ {
+  "nombre": "pruebas-032",
+  "tipo": "alta",
+  "texto": "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo,fuente\n-fuente"
+ },
+ {
+  "nombre": "pruebas-033",
+  "tipo": "alta",
+  "texto": "root Stack > filtros,cifras,p_bajo\ncifras Grid columns=4 > c_subieron,c_bajaron,fuente\n-p_bajo"
+ },
+ {
+  "nombre": "pruebas-034",
+  "tipo": "alta",
+  "texto": "root Stack > y,b\ny Card \"Y\" > a"
+ },
+ {
+  "nombre": "pruebas-035",
+  "tipo": "alta",
+  "texto": "root Stack > a\nb Card \"B\" > x"
+ },
+ {
+  "nombre": "pruebas-036",
+  "tipo": "alta",
+  "texto": "root Stack direction=vertical > titulo\ntitulo Text \"2 tickets\" style=title"
+ },
+ {
+  "nombre": "pruebas-037",
+  "tipo": "alta",
+  "texto": "root Stack > t\nt Text \"***Hola***\""
+ },
+ {
+  "nombre": "pruebas-038",
+  "tipo": "alta",
+  "texto": "root Stack > hola\nhola Text \"Otra\""
+ },
+ {
+  "nombre": "pruebas-039",
+  "tipo": "alta",
+  "texto": "pacai-ui-lang view=a\nroot Stack > t"
+ },
+ {
+  "nombre": "pruebas-040",
+  "tipo": "alta",
+  "texto": "```pacai-ui-lang view=a\nroot Stack > t\n~~~\nt Text \"x\"\n```"
+ }
+]
