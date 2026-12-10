@@ -15,9 +15,9 @@ it('cada grupo de vectores tiene un archivo de casos', () => {
 
 for (const nombre of archivos) {
   const historico = readFileSync(join(VECTORES, nombre));
-  const esperado: ReturnType<typeof generarGrupo> = JSON.parse(historico.toString('utf8'));
+  const esperado: Awaited<ReturnType<typeof generarGrupo>> = JSON.parse(historico.toString('utf8'));
   const esHistorico = ARCHIVOS_1_0.some((archivo) => archivo === nombre);
-  const generado = generarGrupo(join(CASOS, nombre), esHistorico ? REFERENCIA_1_0 : undefined);
+  const generado = await generarGrupo(join(CASOS, nombre), esHistorico ? REFERENCIA_1_0 : undefined);
   describe(nombre, () => {
     esperado.vectores.forEach((vector, indice) => {
       it(vector.nombre, () => expect(generado.vectores[indice]).toStrictEqual(vector));

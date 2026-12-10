@@ -1,0 +1,73 @@
+{
+ "tickets": {
+  "kind": "query",
+  "description": "Consulta tickets",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "estado": {
+     "type": "string"
+    },
+    "meta": {
+     "type": "object",
+     "properties": {
+      "literal": {
+       "type": "string"
+      },
+      "texto": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "literal",
+      "texto"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "estado"
+   ],
+   "additionalProperties": false
+  },
+  "outputSchema": {
+   "type": "array"
+  }
+ },
+ "cerrar": {
+  "kind": "mutation",
+  "description": "Cierra el ticket",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "motivo": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "outputSchema": {
+   "type": "boolean"
+  },
+  "invalidates": [
+   "tickets"
+  ]
+ },
+ "libre": {
+  "kind": "query",
+  "description": "Resultado libre",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "outputSchema": true
+ }
+}

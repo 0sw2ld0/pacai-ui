@@ -1,0 +1,81 @@
+import { ToolRuntime, ToolTransportError, parse } from '../packages/lang-core/src/index.ts';
+import type { Catalog, Json, ScreenState, ToolCacheOptions, ToolCall, ToolClock, ToolRequest } from '../packages/lang-core/src/index.ts';
+
+export type RuntimeStep =
+  | { tipo: 'update'; ids?: string[]; state: ScreenState; text?: string; rev?: number }
+  | { tipo: 'advance'; ms: number }
+  | { tipo: 'resolve'; request: number; value: Json }
+  | { tipo: 'reject'; request: number; message: string; transport?: boolean }
+  | { tipo: 'call'; node: string; event: string; item?: Json }
+  | { tipo: 'retry'; node: string }
+  | { tipo: 'dispose' };
+
+export interface ToolRuntimeCase {
+  texto: string;
+  proveedor?: boolean;
+  cache?: ToolCacheOptions;
+  pasos: RuntimeStep[];
+}
+
+export async function runtimeVector(caso: ToolRuntimeCase, catalog: Catalog) {
+  const { nodes, diagnostics } = parse(caso.texto, catalog, '1.1');
+  if (diagnostics.length) throw new Error(JSON.stringify(diagnostics));
+  let time = 0;
+  let state: ScreenState = {};
+  const scheduled = new Map<() => void, number>();
+  const clock: ToolClock = {
+    now: () => time,
+    schedule(callback, ms) {
+      scheduled.set(callback, time + ms);
+      return () => { scheduled.delete(callback); };
+    },
+  };
+  const requests: { resolve(value: Json): void; reject(error: Error): void }[] = [];
+  const ids = new Set<string>();
+  let events: unknown[] = [];
+  const provider = ({ signal, callId, ...request }: ToolRequest) => new Promise<Json>((resolve, reject) => {
+    const id = requests.length + 1;
+    if (!callId || ids.has(callId)) throw new Error('callId ausente o repetido');
+    ids.add(callId);
+    events.push({ tipo: 'request', id, ...request });
+    signal.addEventListener('abort', () => events.push({ tipo: 'abort', id }));
+    requests.push({ resolve, reject });
+  });
+  const runtime = new ToolRuntime(catalog.tools, caso.proveedor === false ? undefined : provider, caso.cache, clock);
+  const snapshots = [];
+  for (const step of caso.pasos) {
+    switch (step.tipo) {
+      case 'update':
+        state = step.state;
+        runtime.update(nodes.filter((node) => step.ids === undefined || step.ids.includes(node.id)),
+          state, { view: 'demo', rev: step.rev ?? 1 }, step.text);
+        break;
+      case 'advance': {
+        const end = time + step.ms;
+        for (;;) {
+          const first = [...scheduled].filter(([, at]) => at <= end).sort((a, b) => a[1] - b[1])[0];
+          if (!first) break;
+          time = first[1];
+          scheduled.delete(first[0]);
+          first[0]();
+        }
+        time = end;
+        break;
+      }
+      case 'resolve': requests[step.request - 1].resolve(step.value); break;
+      case 'reject': requests[step.request - 1].reject(step.transport
+        ? new ToolTransportError(step.message) : new Error(step.message)); break;
+      case 'call': {
+        const node = nodes.find((n) => n.id === step.node)!;
+        void runtime.call(node, step.event, node.events![step.event] as ToolCall, state, step.item);
+        break;
+      }
+      case 'retry': runtime.retry(step.node); break;
+      case 'dispose': runtime.dispose(); break;
+    }
+    await Promise.resolve();
+    snapshots.push({ at: time, events, ...runtime.getSnapshot() });
+    events = [];
+  }
+  return { snapshots };
+}

@@ -1,0 +1,474 @@
+[
+ {
+  "nombre": "declaraciones-validas",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "tickets": {
+    "kind": "query",
+    "description": "Consulta tickets",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "type": "string"
+      },
+      "meta": {
+       "type": "object",
+       "properties": {
+        "literal": {
+         "type": "string"
+        },
+        "texto": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "literal",
+        "texto"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "estado"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   },
+   "cerrar": {
+    "kind": "mutation",
+    "description": "Cierra el ticket",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "motivo": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "boolean"
+    },
+    "invalidates": [
+     "tickets"
+    ]
+   },
+   "libre": {
+    "kind": "query",
+    "description": "Resultado libre",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": true
+   }
+  }
+ },
+ {
+  "nombre": "nombre-invalido",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "Ticket": {
+    "kind": "query",
+    "description": "Consulta tickets",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "type": "string"
+      },
+      "meta": {
+       "type": "object",
+       "properties": {
+        "literal": {
+         "type": "string"
+        },
+        "texto": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "literal",
+        "texto"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "estado"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   }
+  }
+ },
+ {
+  "nombre": "tipo-invalido",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "ticket": {
+    "kind": "effect",
+    "description": "Consulta tickets",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "type": "string"
+      },
+      "meta": {
+       "type": "object",
+       "properties": {
+        "literal": {
+         "type": "string"
+        },
+        "texto": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "literal",
+        "texto"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "estado"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   }
+  }
+ },
+ {
+  "nombre": "entrada-abierta",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "ticket": {
+    "kind": "query",
+    "description": "Consulta tickets",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "type": "string"
+      },
+      "meta": {
+       "type": "object",
+       "properties": {
+        "literal": {
+         "type": "string"
+        },
+        "texto": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "literal",
+        "texto"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "estado"
+     ],
+     "additionalProperties": true
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   }
+  }
+ },
+ {
+  "nombre": "referencia-externa",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "ticket": {
+    "kind": "query",
+    "description": "Consulta tickets",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "type": "string"
+      },
+      "meta": {
+       "type": "object",
+       "properties": {
+        "literal": {
+         "type": "string"
+        },
+        "texto": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "literal",
+        "texto"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "estado"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "$ref": "https://example.test/schema"
+    }
+   }
+  }
+ },
+ {
+  "nombre": "invalidacion-de-mutacion",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "cerrar": {
+    "kind": "mutation",
+    "description": "Cierra el ticket",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "motivo": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "boolean"
+    },
+    "invalidates": [
+     "cerrar"
+    ]
+   }
+  }
+ },
+ {
+  "nombre": "referencia-sin-destino",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "ticket": {
+    "kind": "query",
+    "description": "Consulta tickets",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "type": "string"
+      },
+      "meta": {
+       "type": "object",
+       "properties": {
+        "literal": {
+         "type": "string"
+        },
+        "texto": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "literal",
+        "texto"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [
+      "estado"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "$ref": "#/$defs/missing"
+    }
+   }
+  }
+ },
+ {
+  "nombre": "consulta-literal",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"open\"}}"
+ },
+ {
+  "nombre": "atributos-reactivos-y-cierre-desde-fila",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Stack\n  txt Input \"Texto\" name=estado\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}\n  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"estado\"}}}\n  lista List items={\"tool\":\"libre\",\"args\":{}} @item_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}"
+ },
+ {
+  "nombre": "enlaces-anidados-y-dolar",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\",\"meta\":{\"texto\":{\"$\":\"q\"},\"literal\":\"$$literal\"}}}"
+ },
+ {
+  "nombre": "destino-prohibido",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Select name=estado options={\"tool\":\"tickets\",\"args\":{\"estado\":\"a\"}}"
+ },
+ {
+  "nombre": "herramienta-desconocida",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"no_existe\",\"args\":{}}"
+ },
+ {
+  "nombre": "argumento-obligatorio-ausente",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{}}"
+ },
+ {
+  "nombre": "argumento-literal-incompatible",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":12}}"
+ },
+ {
+  "nombre": "cierre-desde-formulario",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Form \"Cerrar\" @submit={\"call\":\"cerrar\",\"with\":[\"id\"]}\n  id Input \"Id\" name=id"
+ },
+ {
+  "nombre": "cierre-desde-boton",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Button \"Cerrar\" @press={\"call\":\"cerrar\",\"with\":[\"id\"]}"
+ },
+ {
+  "nombre": "call-en-change",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Input \"Id\" name=id @change={\"call\":\"cerrar\",\"with\":[\"id\"]}"
+ },
+ {
+  "nombre": "call-en-lista",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Button \"Cerrar\" @press=[{\"call\":\"cerrar\",\"with\":[\"id\"]}]"
+ },
+ {
+  "nombre": "colision-de-argumentos",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"open\"}} @row_press={\"call\":\"cerrar\",\"with\":[\"id\"],\"fromItem\":{\"id\":\"id\"}}"
+ },
+ {
+  "nombre": "call-sin-campo-en-fila",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"open\"}} @row_press={\"call\":\"cerrar\",\"with\":[\"id\"]}"
+ },
+ {
+  "nombre": "call-en-lista-con-argumentos-mixtos",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root List items=[{\"id\":\"T1\",\"title\":\"Ticket\"}] @item_press={\"call\":\"cerrar\",\"with\":[\"motivo\"],\"fromItem\":{\"id\":\"id\"}}"
+ },
+ {
+  "nombre": "alta-descarta-linea-invalida",
+  "tipo": "alta",
+  "version": "1.1",
+  "catalogo": "herramientas",
+  "texto": "root Stack\n  buena Text \"Hola\"\n  mala Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"no_existe\",\"args\":{}}"
+ },
+ {
+  "nombre": "cambio-invalido-atomico",
+  "tipo": "sesion",
+  "catalogo": "herramientas",
+  "turnos": [
+   "```pacai-ui-lang-1.1 view=a\nroot Stack\n  txt Input \"Texto\" name=estado\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}\n```",
+   "```pacai-ui-lang-1.1 view=a\ntabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"no_existe\",\"args\":{}}\n```",
+   "```pacai-ui-lang-1.1 view=a\ntabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"open\"}}\n```"
+  ]
+ },
+ {
+  "nombre": "vistas-mixtas-y-version-inmutable",
+  "tipo": "sesion",
+  "catalogo": "herramientas",
+  "turnos": [
+   "```pacai-ui-lang view=antigua\nroot Text \"Hola\"\n```\n```pacai-ui-lang-1.1 view=nueva\nroot Stack\n  txt Input \"Texto\" name=estado\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}\n  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"estado\"}}}\n  lista List items={\"tool\":\"libre\",\"args\":{}} @item_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}\n```",
+   "```pacai-ui-lang view=nueva\nroot Text \"Cambio\"\n```",
+   "```pacai-ui-lang-1.1 view=antigua\nroot Text \"Cambio\"\n```"
+  ]
+ },
+ {
+  "nombre": "valla-mixta-en-ambos-lectores",
+  "tipo": "compatibilidad",
+  "catalogo": "herramientas",
+  "texto": "Hay tickets.\n```pacai-ui-lang view=antigua\nroot Text \"Hola\"\n```\n```pacai-ui-lang-1.1 view=nueva\nroot Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"open\"}}\n```"
+ },
+ {
+  "nombre": "prompt-con-herramientas",
+  "tipo": "prompt",
+  "catalogo": "herramientas"
+ },
+ {
+  "nombre": "turno-con-contexto-declarativo",
+  "tipo": "conversacion",
+  "catalogo": "herramientas",
+  "eventos": [
+   {
+    "tipo": "usuario",
+    "texto": "Ver tickets"
+   },
+   {
+    "tipo": "modelo",
+    "texto": "```pacai-ui-lang-1.1 view=tickets\nroot Stack\n  txt Input \"Texto\" name=estado\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$estado\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}\n  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"estado\"}}}\n  lista List items={\"tool\":\"libre\",\"args\":{}} @item_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\"}}\n```"
+   },
+   {
+    "tipo": "usuario",
+    "texto": "¿Y ahora?"
+   },
+   {
+    "tipo": "usuario",
+    "texto": "¿Sigue igual?"
+   }
+  ]
+ }
+]
