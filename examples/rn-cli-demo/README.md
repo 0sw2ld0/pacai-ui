@@ -20,6 +20,24 @@ npx react-native run-ios --mode Release --no-packager     # el JavaScript dentro
 npx react-native run-android
 ```
 
+## Verificación en Android
+
+Metro generó el bundle de producción para Android con este comando desde `examples/rn-cli-demo`:
+
+```sh
+npx react-native bundle --platform android --dev false --entry-file index.js \
+  --bundle-output /tmp/pacai-rn-cli-android.bundle
+```
+
+Las pruebas de `@pacai-ui/react-native` cubren filtro y búsqueda, el cambio de panel con `si` y el contenido de
+`row_press` con un renderizador simulado. En esta máquina, ADB no detectó ningún dispositivo, no había un AVD
+configurado y al SDK instalado le faltaban la plataforma 37, Build Tools 37.0.0 y el NDK 27.1.12297006 que pide el
+proyecto. Quedaron pendientes el APK y la comprobación interactiva:
+
+1. En **Tickets**, pulsa **High** y comprueba que sólo quedan filas con esa prioridad.
+2. Pulsa una de esas filas y comprueba que **Actions sent** registra `row_press` con la fila en `item`.
+3. En **Quarters**, cambia de trimestre y comprueba que aparecen los datos del trimestre seleccionado.
+
 ## Qué hace falta en tu app
 
 1. Los paquetes y su única dependencia nativa:
