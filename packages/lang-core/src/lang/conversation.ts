@@ -9,14 +9,14 @@
  * runtime nativo (`conformance/generar.py`, `conversacion`). Los textos son idénticos byte a byte.
  */
 
-import type { Json, UINode } from '../types';
-import { Screens, StreamParser, systemPrompt, vistasDe } from './api';
-import type { ScreenUpdate, ScreensJSON, SystemPromptOptions } from './api';
-import type { Catalogo } from './catalog';
-import { dumps, hasKey, isObj, rstrip, strip } from './py';
-import { NOMBRE, partir, partirConEstado } from './session';
-import type { Attrs, Trozo } from './session';
-import { VALLA_LANG, aLang, fichas, textoDe } from './ui-lang';
+import type { Json, UINode } from '../types.ts';
+import { Screens, StreamParser, systemPrompt, vistasDe } from './api.ts';
+import type { ScreenUpdate, ScreensJSON, SystemPromptOptions } from './api.ts';
+import type { Catalogo } from './catalog.ts';
+import { dumps, hasKey, isObj, rstrip, strip } from './py.ts';
+import { NOMBRE, partir, partirConEstado } from './session.ts';
+import type { Attrs, Trozo } from './session.ts';
+import { VALLA_LANG, aLang, fichas, textoDe } from './ui-lang.ts';
 
 // -- las piezas -----------------------------------------------------------------------------------------------------
 

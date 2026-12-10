@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { G, Line, Path, Polyline, Rect, Text as SvgText } from 'react-native-svg';
-import { cellText, textOf } from '../actions';
-import type { PacaiComponentProps } from '../types';
+import { cellText, textOf } from '../actions.ts';
+import type { PacaiComponentProps } from '../types.ts';
 
 export interface ChartSeries { name: string; values: number[] }
 

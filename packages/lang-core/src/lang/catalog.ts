@@ -5,10 +5,10 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { CatalogDeclaration, UINode } from '../types';
-import esquemaUi from './pacai-ui-1.schema.json';
-import { floatRepr, isObj, pyIter, sinMarcas, sorted, strip, truthy } from './py';
-import { Validador } from './schema';
+import type { CatalogDeclaration, UINode } from '../types.ts';
+import esquemaUi from './pacai-ui-1.schema.json' with { type: 'json' };
+import { floatRepr, isObj, pyIter, sinMarcas, sorted, strip, truthy } from './py.ts';
+import { Validador } from './schema.ts';
 
 export const MAX_NODOS = 300;
 export const MAX_PROFUNDIDAD = 12;

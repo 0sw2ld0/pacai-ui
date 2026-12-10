@@ -2,12 +2,12 @@
  * La API pública de PACAI UI Lang (ver API.md): nombres en inglés sobre el port del motor (`catalog.ts`,
  * `ui-lang.ts`, `prompt.ts`, `session.ts`).
  */
-import type { CatalogDeclaration, Diagnostic, ScreenState, UINode } from '../types';
-import { Catalogo } from './catalog';
-import { manual } from './prompt';
-import { Vistas, partir } from './session';
-import type { Attrs, ScreenUpdate, Trozo } from './session';
-import { Flujo, aLangSangria, aplicarCambio, fichas } from './ui-lang';
+import type { CatalogDeclaration, Diagnostic, ScreenState, UINode } from '../types.ts';
+import { Catalogo } from './catalog.ts';
+import { manual } from './prompt.ts';
+import { Vistas, partir } from './session.ts';
+import type { Attrs, ScreenUpdate, Trozo } from './session.ts';
+import { Flujo, aLangSangria, aplicarCambio, fichas } from './ui-lang.ts';
 
 export type { ScreenUpdate };
 export type MessagePart = Trozo;

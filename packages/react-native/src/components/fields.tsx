@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { KeyboardTypeOptions } from 'react-native';
 import type { Json, UINode } from '@pacai-ui/lang-core';
-import { cellText, textOf } from '../actions';
-import type { PacaiTheme } from '../theme';
-import type { PacaiComponentProps, PacaiScreenApi } from '../types';
+import { cellText, textOf } from '../actions.ts';
+import type { PacaiTheme } from '../theme.ts';
+import type { PacaiComponentProps, PacaiScreenApi } from '../types.ts';
 
 function isEmpty(value: unknown): boolean {
   return value === null || value === undefined || (typeof value === 'string' && !value.trim())

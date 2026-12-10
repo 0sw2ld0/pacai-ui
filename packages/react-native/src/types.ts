@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { Json, ScreenState, UINode } from '@pacai-ui/lang-core';
-import type { PacaiStrings, PacaiTheme } from './theme';
+import type { PacaiStrings, PacaiTheme } from './theme.ts';
 
 /**
  * Lo que vuelve al agente cuando el usuario dispara un `send`: el `data` de un bloque `pacai.ui.action/1`

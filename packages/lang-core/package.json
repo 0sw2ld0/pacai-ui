@@ -3,23 +3,34 @@
   "version": "1.0.0",
   "description": "Lector, validador y prompt de PACAI UI Lang 1.0, sin dependencias de interfaz.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0sw2ld0/pacai-ui.git",
+    "directory": "packages/lang-core"
+  },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "react-native": "src/index.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "react-native": "./src/index.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
-    }
+    },
+    "./pacai-ui-1.schema.json": "./dist/lang/pacai-ui-1.schema.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "src",
+    "API.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

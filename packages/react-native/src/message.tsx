@@ -2,9 +2,9 @@ import React, { useMemo } from 'react';
 import { StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { Screens, splitMessage } from '@pacai-ui/lang-core';
 import type { ScreenState, UINode } from '@pacai-ui/lang-core';
-import { PacaiScreen } from './PacaiScreen';
-import type { PacaiScreenProps } from './PacaiScreen';
-import { darkTheme, lightTheme } from './theme';
+import { PacaiScreen } from './PacaiScreen.tsx';
+import type { PacaiScreenProps } from './PacaiScreen.tsx';
+import { darkTheme, lightTheme } from './theme.ts';
 
 export type MessagePart =
   | { type: 'text'; text: string }

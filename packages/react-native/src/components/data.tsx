@@ -1,8 +1,8 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Json } from '@pacai-ui/lang-core';
-import { cellText, textOf } from '../actions';
-import type { PacaiComponentProps } from '../types';
+import { cellText, textOf } from '../actions.ts';
+import type { PacaiComponentProps } from '../types.ts';
 
 type Row = Record<string, Json>;
 

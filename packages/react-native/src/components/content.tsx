@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Image as RNImage, ScrollView, StyleSheet, Text as RNText, View } from 'react-native';
 import type { TextStyle } from 'react-native';
-import { cellText, isSafeImage, textOf } from '../actions';
-import type { PacaiComponentProps } from '../types';
+import { cellText, isSafeImage, textOf } from '../actions.ts';
+import type { PacaiComponentProps } from '../types.ts';
 
 /** `Text`: texto plano (nunca markdown ni HTML) con su estilo: body, title, subtitle, caption o muted. */
 export function Text({ props, screen }: PacaiComponentProps) {

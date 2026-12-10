@@ -8,7 +8,7 @@
  * - `initialState` es `ui_lang.estado_de_si`;
  * - `actionsOf` es `ui._acciones`.
  */
-import type { Action, Json, ScreenState, UINode } from './types';
+import type { Action, Json, ScreenState, UINode } from './types.ts';
 
 /** Los nodos de una pantalla, como lista o como mapa id → nodo. */
 export type NodeCollection = UINode[] | Record<string, UINode> | Map<string, UINode>;

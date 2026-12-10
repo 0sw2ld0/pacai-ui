@@ -11,12 +11,12 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { Diagnostic, UINode } from '../types';
-import { BASE, CON_HIJOS, Catalogo, EVENTOS, asciiDe, eventosEnAscii, plano } from './catalog';
+import type { Diagnostic, UINode } from '../types.ts';
+import { BASE, CON_HIJOS, Catalogo, EVENTOS, asciiDe, eventosEnAscii, plano } from './catalog.ts';
 import {
   ESP, ErrorJson, cmpStr, cpSlice, deepCopy, dumps, dumpsCompacto, floatRepr, hasKey, isObj, isSpace, lstrip, pyEq, pyIn,
   pyIter, pyStr, rawDecode, reEscape, setKey, sinMarcas, sorted, splitlines, strip, truthy,
-} from './py';
+} from './py.ts';
 
 export const VALLA_LANG = 'pacai-ui-lang';
 export const MAX_LINEAS_PROMPT = 15;

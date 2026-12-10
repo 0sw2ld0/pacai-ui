@@ -4,12 +4,12 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { ScreenState, UINode } from '../types';
-import { Catalogo } from './catalog';
-import { ESP, cpSlice, hasKey, rstrip, splitWs, splitlines, strip } from './py';
+import type { ScreenState, UINode } from '../types.ts';
+import { Catalogo } from './catalog.ts';
+import { ESP, cpSlice, hasKey, rstrip, splitWs, splitlines, strip } from './py.ts';
 import {
   ErrorDeLinea, Flujo, aLang, aplicarCambio, estadoDeSi, fichas, lecturaDeCambio, leerLinea, textoDe,
-} from './ui-lang';
+} from './ui-lang.ts';
 
 const VALLA = 'pacai-ui';
 export const NOMBRE = /^[a-z][a-z0-9_]*(?=\n?$)/;

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import { StreamParser } from '@pacai-ui/lang-core';
 import type { Catalog, Diagnostic, UINode } from '@pacai-ui/lang-core';
-import { FenceSplitter } from './fence';
+import { FenceSplitter } from './fence.ts';
 
 export interface PacaiStreamSnapshot {
   /** Los nodos de la pantalla hasta ahora, en orden de llegada. Cada publicación es un árbol válido que sólo crece. */

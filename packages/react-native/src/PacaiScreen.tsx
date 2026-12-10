@@ -3,11 +3,11 @@ import { Linking, StyleSheet, useColorScheme, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { actionsOf, initialState, isVisible, resolve, visibleRows } from '@pacai-ui/lang-core';
 import type { Json, ScreenState, UINode } from '@pacai-ui/lang-core';
-import { actionSummary, isSafeUrl, labelOf } from './actions';
-import { BASE_COMPONENTS, CONTAINERS } from './components';
-import { createTheme, darkTheme, defaultStrings, lightTheme } from './theme';
-import type { PacaiStrings, PacaiTheme, PacaiThemeOverride } from './theme';
-import type { PacaiAction, PacaiComponents, PacaiScreenApi } from './types';
+import { actionSummary, isSafeUrl, labelOf } from './actions.ts';
+import { BASE_COMPONENTS, CONTAINERS } from './components/index.ts';
+import { createTheme, darkTheme, defaultStrings, lightTheme } from './theme.ts';
+import type { PacaiStrings, PacaiTheme, PacaiThemeOverride } from './theme.ts';
+import type { PacaiAction, PacaiComponents, PacaiScreenApi } from './types.ts';
 
 /** Como en el motor y en los demás clientes: más hondo que esto no se dibuja. */
 export const MAX_DEPTH = 12;

@@ -1,7 +1,7 @@
 import type { Json } from '@pacai-ui/lang-core';
-import type { PacaiStrings } from './theme';
-import { defaultStrings } from './theme';
-import type { PacaiAction } from './types';
+import type { PacaiStrings } from './theme.ts';
+import { defaultStrings } from './theme.ts';
+import type { PacaiAction } from './types.ts';
 
 /** Un valor como se ve en una celda o en un texto: booleanos Sí/No, listas con comas, null y objetos vacíos. */
 export function cellText(value: unknown, strings: Pick<PacaiStrings, 'yes' | 'no'> = defaultStrings): string {

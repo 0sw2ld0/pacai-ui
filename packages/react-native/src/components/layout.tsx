@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { isSafeImage, textOf } from '../actions';
-import { withAlpha } from '../theme';
-import type { PacaiComponentProps } from '../types';
+import { isSafeImage, textOf } from '../actions.ts';
+import { withAlpha } from '../theme.ts';
+import type { PacaiComponentProps } from '../types.ts';
 
 type Gap = 'none' | 'small' | 'medium' | 'large';
 

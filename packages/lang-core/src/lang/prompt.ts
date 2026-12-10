@@ -2,10 +2,10 @@
  * El prompt de sistema de las pantallas: `Catalogo.manual()` de AlfalfaCode con PACAI UI Lang (con sangría, en
  * inglés), sin búsqueda web y con ejemplos (`_manual_lang`, rama no `plano`).
  */
-import type { UINode } from '../types';
-import { Catalogo, EJEMPLO_REJILLA } from './catalog';
-import { sorted } from './py';
-import { aLangSangria, fichas, promptSangria } from './ui-lang';
+import type { UINode } from '../types.ts';
+import { Catalogo, EJEMPLO_REJILLA } from './catalog.ts';
+import { sorted } from './py.ts';
+import { aLangSangria, fichas, promptSangria } from './ui-lang.ts';
 
 // Los textos de los ejemplos, en inglés para el prompt (un ejemplo en español invitaba a escribir en español).
 const EJEMPLOS_EN: Array<[string, string]> = [['Sube un 3 % esta semana.', 'Up 3% this week.'], ['hoy · fruta', 'today · fruit'],

@@ -3,14 +3,20 @@
   "version": "1.0.0",
   "description": "Dibuja en React Native las pantallas pacai.ui/1 que escribe un modelo en PACAI UI Lang, también mientras llegan.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0sw2ld0/pacai-ui.git",
+    "directory": "packages/react-native"
+  },
+  "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "react-native": "src/index.ts",
   "source": "src/index.ts",
   "exports": {
     ".": {
-      "react-native": "./src/index.ts",
       "types": "./dist/index.d.ts",
+      "react-native": "./src/index.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
@@ -24,7 +30,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepack": "npm run build -w @pacai-ui/lang-core && npm run build"
   },
   "dependencies": {
     "@pacai-ui/lang-core": "1.0.0"

@@ -107,7 +107,9 @@ El paquete trae su código TypeScript (`src`) y lo compilado (`dist`):
 
 - Metro lee `src` por la condición `react-native` de `exports` y por el campo `react-native`. Así, en un monorepo no
   hace falta compilar antes y un cambio se ve al momento.
-- Node, la web sin Metro y los tipos usan `dist` (`npm run build`).
+- `dist` contiene la salida ESM y las declaraciones de TypeScript. El renderizador necesita un entorno que provea
+  `react-native` y `react-native-svg`. Para leer o validar pantallas directamente en Node, importa
+  `@pacai-ui/lang-core`.
 - En la web de Expo, Metro no usa la condición `react-native`. La demo
   (`examples/expo-demo/metro.config.js`) resuelve los dos paquetes del workspace a su `src`.
 
@@ -121,3 +123,7 @@ npm run typecheck -w @pacai-ui/react-native
 Las pruebas dibujan las piezas con un `react-native` mínimo (`test/mocks`). Comprueban el filtro y la búsqueda, `si`,
 los formularios, las acciones y su resumen, `open_url`, los componentes propios, el gráfico, la espera tras un `send`,
 la valla a trozos y el `StreamParser` real. No sustituyen probar en un dispositivo.
+
+## Licencia
+
+[Apache 2.0](LICENSE).

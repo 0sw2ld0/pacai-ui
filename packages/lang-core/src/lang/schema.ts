@@ -12,7 +12,7 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ESP, cmpStr, cpLen, isObj, pyRepr } from './py';
+import { ESP, cmpStr, cpLen, isObj, pyRepr } from './py.ts';
 
 type Esquema = any;
 
