@@ -30,6 +30,12 @@ AI_MODEL=openai/gpt-4.1-mini AI_GATEWAY_API_KEY=… npx tsx ai-sdk.ts  # o cambi
 `npm run typecheck` comprueba los dos contra los tipos de `openai` y `ai`. Las pruebas del repositorio no llaman a
 ninguna API: usan un modelo falso.
 
+## Herramientas en memoria
+
+`npm run tools -w @pacai-ui/harness-examples` ejecuta el [ejemplo 1.1](tools.ts) desde la raíz, después de
+compilar el núcleo. Usa un modelo y un proveedor en memoria. Imprime la consulta antes y después de cerrar
+el ticket desde su fila y muestra el contexto declarativo que se envía al modelo.
+
 ## En una app
 
 - `onEvent` recibe `text` (prosa), `screen` (con `partial: true` mientras se escribe una pantalla nueva, y al final el

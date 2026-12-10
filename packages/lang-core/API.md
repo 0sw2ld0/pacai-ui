@@ -171,3 +171,36 @@ Los renderizadores también comparten estas piezas sin React:
 - `PacaiStream` mantiene una instantánea incremental de una pantalla. En modo `fenced`, `FenceSplitter` separa
   la prosa y el cuerpo del primer bloque mientras llegan.
 - `parseMessage(text, screens)` aplica cada bloque completo a `Screens` y devuelve prosa, vistas y errores en orden.
+
+## Herramientas y vistas 1.1
+
+`createCatalog({ components, tools })` acepta un mapa de `ToolSpec` con `kind`, `description`,
+`inputSchema` y `outputSchema`. Las mutaciones pueden declarar las consultas que refrescan con
+`invalidates`. La [especificación 1.1](../../spec/ui-lang-1.1.md) define las operaciones y sus argumentos.
+
+- `splitMessage(text)` reconoce las dos vallas. En una valla 1.1, `attrs.lang11` es `true`.
+  Pasa `'1.0'` como segundo argumento para leer con las vallas de la 1.0.
+- Para leer cuerpos sueltos, pasa `'1.1'` a `new StreamParser(catalog, version)`,
+  `parse(text, catalog, version)`, `applyChange(nodes, text, catalog, version)` o
+  `catalog.nodeErrors(node, version)`. Las APIs usan 1.0 por defecto. `toLang` escribe las referencias
+  aceptadas por el lector en su forma canónica.
+- `Screens.version(view)` devuelve `'1.0'`, `'1.1'` o `null`. Las revisiones 1.1 conservan
+  `version` en las actualizaciones, snapshots y datos serializados.
+- `screenContext(view, rev, lines, version)` y `screenHeader(view, rev, version)` identifican las
+  vistas 1.1. `PacaiConversation` elige la versión de cada vista y adjunta el árbol declarativo.
+  `systemPrompt` describe las herramientas si el catálogo las declara.
+- En React, monta `<PacaiScreen {...update} catalog={catalog} toolProvider={provider} />`.
+  Pasa `partial={event.partial}` para que las consultas y mutaciones sólo se habiliten al aplicar la
+  revisión. `PacaiMessage` toma del objeto `Screens` la versión y el catálogo. `toolCache` admite
+  `ttlMs` (30 000), `maxEntries` (64) y `debounceMs` (300).
+- Un `ToolProvider` recibe `name`, `kind`, `args`, `node`, `view`, `rev`, `signal` y `callId`.
+  Usa `callId` para la idempotencia de una mutación. Indica un fallo de transporte incierto con
+  `ToolTransportError`; el control muestra «Resultado desconocido» y refresca las consultas
+  invalidadas. Si el proveedor responde con un rechazo, lanza un error normal. La mutación no se
+  reintenta automáticamente.
+
+`ToolRuntime` permite usar el mismo controlador sin React. `update(nodesActivos, state, context, editedTextKey)`
+recibe los nodos visibles y aplicados. `call(node, event, spec, state, item)` toma la fila o el elemento completo
+para `fromItem`. Usa `subscribe` y `getSnapshot` para observar consultas y mutaciones, `retry(id)` para repetir una
+consulta fallida y `dispose()` cuando se cierre la instancia. El [ejemplo sin React](../../examples/harness/tools.ts)
+lee una vista 1.1 con `PacaiConversation`, cierra una fila y observa la consulta refrescada.

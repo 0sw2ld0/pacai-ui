@@ -9,6 +9,7 @@ import { PacaiConversation } from '@pacai-ui/lang-core';
 import type { ConversationEvent, ScreenState, ScreenUpdate, TurnOptions, TurnResult } from '@pacai-ui/lang-core';
 import { catalog } from './src/catalog';
 import { chatModel, demoModel, llmConfig } from './src/llm';
+import { createTicketDemo, ticketCatalog } from '../demo-content/tools.ts';
 import { EXAMPLES } from './src/screens';
 
 interface LogEntry { id: number; time: string; summary: string; action: PacaiAction }
@@ -121,6 +122,7 @@ export default function App() {
       <Panel title={stream.done ? 'Model answer' : 'Model answer (streaming…)'} theme={theme}>
         <Text style={[styles.mono, { color: colors.muted }]}>{typed}</Text>
       </Panel>
+      <TicketTools theme={theme} />
       <LlmPanel theme={theme} />
     </View>
   );
@@ -151,6 +153,19 @@ export default function App() {
       </ScrollView>
     </View>
   );
+}
+
+function TicketTools({ theme }: { theme: typeof lightTheme }) {
+  const [demo] = useState(createTicketDemo);
+  const [run, setRun] = useState(0);
+  return <Panel title="Tickets con herramientas 1.1" theme={theme}>
+    <PacaiScreen key={run} {...demo.update} theme={theme} catalog={ticketCatalog}
+      toolProvider={demo.provider} defaultState={{ estado: 'abierto' }} />
+    <Chip label="Simular error de consulta" on={false} theme={theme} onPress={() => {
+      demo.failNext();
+      setRun((value) => value + 1);
+    }} />
+  </Panel>;
 }
 
 const config = llmConfig();
@@ -223,15 +238,15 @@ function LlmPanel({ theme }: { theme: typeof lightTheme }) {
         style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]} />
       <Chip label={busy ? 'Streaming…' : 'Generate'} on theme={theme} onPress={ask} />
       {reply ? <Text style={[styles.small, { color: colors.text }]}>{reply.trim()}</Text> : null}
-      {screens.map(({ view, rev, nodes, state }) => (
-        <PacaiScreen key={view} view={view} rev={rev} nodes={nodes} defaultState={state}
+      {screens.map(({ view, rev, nodes, state, version }) => (
+        <PacaiScreen key={view} view={view} rev={rev} version={version} catalog={catalog} nodes={nodes} defaultState={state}
           theme={theme} strings={englishStrings}
           onAction={(action, summary) => runTurn((options) => conversation.act({ ...action, view, rev, summary }, options))}
         />
       ))}
       {partial ? (
         <View pointerEvents="none">
-          <PacaiScreen view={partial.view} nodes={partial.nodes} theme={theme} strings={englishStrings} placeholders />
+          <PacaiScreen view={partial.view} nodes={partial.nodes} version={partial.version} partial theme={theme} strings={englishStrings} placeholders />
         </View>
       ) : null}
       {notices.length ? <Text style={[styles.small, { color: colors.muted }]}>{notices.join('\n')}</Text> : null}

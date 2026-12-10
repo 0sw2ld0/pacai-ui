@@ -5,12 +5,12 @@ que te pidieron, pregunta antes de hacerlo.
 
 ## Qué es
 
-PACAI UI Lang 1.0 es un formato de texto, una línea por nodo, con el que un modelo escribe pantallas. Un núcleo lo lee,
-también mientras llega, y lo convierte en nodos JSON `pacai.ui/1`, que es lo único que dibuja la app.
+PACAI UI Lang es un formato de texto, una línea por nodo, con el que un modelo escribe pantallas. Un núcleo lo lee,
+también mientras llega, y lo convierte en nodos JSON. La app dibuja `pacai.ui/1` o `pacai.ui/1.1` según la versión de la vista.
 
 | Carpeta | Qué es |
 |---|---|
-| `spec/` | La especificación (`ui-lang-1.0.md`), el esquema (`pacai-ui-1.schema.json`) y un componente propio de ejemplo (`catalogos/metric.json`). |
+| `spec/` | Las especificaciones (`ui-lang-1.0.md` y `ui-lang-1.1.md`), sus esquemas JSON y un componente propio de ejemplo (`catalogos/metric.json`). |
 | `packages/lang-core` | `@pacai-ui/lang-core`: TypeScript sin dependencias y sin `eval` (corre en Hermes). Lector en streaming, reparaciones, cambios, varias pantallas, `systemPrompt`, validador de JSON Schema propio, estado en tiempo de ejecución y `PacaiConversation`. Lee `packages/lang-core/API.md` antes de tocarlo. |
 | `packages/react-native` | `@pacai-ui/react-native`: `<PacaiScreen>`, `usePacaiStream` y `<PacaiMessage>`, con los 12 componentes base y `Metric`. |
 | `packages/react` | `@pacai-ui/react`: los mismos componentes y API en el DOM, con hooks compartidos en `packages/react-shared`. |
@@ -54,5 +54,4 @@ también mientras llega, y lo convierte en nodos JSON `pacai.ui/1`, que es lo ú
   real (`examples/harness/openai.ts` sí).
 - Android no se ha probado en un emulador ni en un dispositivo.
 - `PacaiConversation` compila en Hermes, pero no se ha ejecutado dentro de una app.
-- Falta la publicación en npm. No hay consultas ni herramientas dentro de la pantalla: los datos van escritos y se
-  pide más con `send`.
+- Falta la publicación en npm.

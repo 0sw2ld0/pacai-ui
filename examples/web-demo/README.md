@@ -22,3 +22,10 @@ como Chat Completions con `stream: true`. Guarda la clave del proveedor en el se
 
 `npm run build` desde la raíz compila el demo con los paquetes ya construidos y deja la web estática en
 `examples/web-demo/dist/`.
+
+## Tickets con herramientas 1.1
+
+El panel usa un proveedor en memoria. Cambia el selector a **Cerrados** para consultar esos tickets,
+vuelve a **Abiertos** y pulsa el id de una fila para cerrarla. La consulta se refresca y esa fila pasa
+a **Cerrados**. **Simular error de consulta** muestra un fallo del proveedor y **Reintentar consulta**
+vuelve a pedir los datos.

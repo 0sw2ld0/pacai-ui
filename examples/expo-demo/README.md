@@ -77,3 +77,10 @@ con iOS 26.5. `npm test` desde la raíz también cubre el ciclo y el adaptador S
 | `src/catalog.ts` | El catálogo: los 12 componentes base y `Metric`, desde `spec/catalogos/metric.json`. |
 | `src/llm.ts` | Cómo pedirle una pantalla a un modelo y dibujarla mientras responde. |
 | `metro.config.js` | Metro para el monorepo. |
+
+## Tickets con herramientas 1.1
+
+El panel usa un proveedor en memoria. Cambia el selector a **Cerrados** para consultar esos tickets,
+vuelve a **Abiertos** y pulsa el id de una fila para cerrarla. La consulta se refresca y esa fila pasa
+a **Cerrados**. **Simular error de consulta** muestra un fallo del proveedor y **Reintentar consulta**
+vuelve a pedir los datos.

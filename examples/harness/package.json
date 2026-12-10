@@ -6,6 +6,7 @@
   "description": "Dos ejemplos mínimos de PacaiConversation con un arnés cualquiera: el SDK de OpenAI y el AI SDK de Vercel.",
   "scripts": {
     "openai": "tsx openai.ts",
+    "tools": "node --import tsx tools.ts",
     "ai-sdk": "tsx ai-sdk.ts",
     "typecheck": "tsc --noEmit"
   },

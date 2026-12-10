@@ -7,6 +7,7 @@ import { englishStrings, PacaiScreen, usePacaiStream } from '@pacai-ui/react';
 import type { PacaiAction } from '@pacai-ui/react';
 import { catalog } from '../../demo-content/catalog.ts';
 import { chatModel, demoModel } from '../../demo-content/model.ts';
+import { createTicketDemo, ticketCatalog } from '../../demo-content/tools.ts';
 import { EXAMPLES } from '../../demo-content/screens.ts';
 import './style.css';
 
@@ -86,13 +87,27 @@ function AskModel() {
     </form>
     {reply && <p aria-live="polite">{reply.trim()}</p>}
     <div inert={busy}>
-      {screens.map(({ view, rev, nodes, state }) => <PacaiScreen key={view} view={view} rev={rev}
+      {screens.map(({ view, rev, nodes, state, version }) => <PacaiScreen key={view} view={view} rev={rev} version={version} catalog={catalog}
         nodes={nodes} defaultState={state} strings={englishStrings}
         onAction={(action, summary) => run((options) => conversation.act({ ...action, view, rev, summary }, options))} />)}
-      {partial && <PacaiScreen view={partial.view} nodes={partial.nodes} strings={englishStrings} placeholders />}
+      {partial && <PacaiScreen view={partial.view} nodes={partial.nodes} version={partial.version} partial strings={englishStrings} placeholders />}
     </div>
     {notices.length > 0 && <pre>{notices.join('\n')}</pre>}
     {error && <p role="alert">{error}</p>}
+  </Panel>;
+}
+
+function TicketTools() {
+  const [demo] = useState(createTicketDemo);
+  const [run, setRun] = useState(0);
+  return <Panel title="Tickets con herramientas 1.1">
+    <div className="controls playback">
+      <button type="button" onClick={() => { demo.failNext(); setRun((value) => value + 1); }}>
+        Simular error de consulta
+      </button>
+    </div>
+    <PacaiScreen key={run} {...demo.update} catalog={ticketCatalog} toolProvider={demo.provider}
+      defaultState={{ estado: 'abierto' }} />
   </Panel>;
 }
 
@@ -150,6 +165,7 @@ function App() {
           {stream.done && (stream.diagnostics.length > 0 || stream.repairs.length > 0) &&
             <pre>{[...stream.diagnostics.map((entry) => entry.message), ...stream.repairs].join('\n')}</pre>}
         </Panel>
+        <TicketTools />
         <AskModel />
       </div>
       <aside className="column" aria-label="Screen activity">

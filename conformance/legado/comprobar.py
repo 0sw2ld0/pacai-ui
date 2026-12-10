@@ -169,12 +169,10 @@ def main() -> int:
     sys.path.insert(0, str(opciones.alfalfa.resolve()))
     hacer = {'alta': alta, 'cambio': cambio, 'sesion': sesion, 'prompt': prompt, 'conversacion': conversacion,
              'piezas_conversacion': piezas_de_conversacion}
-    casos = {p.name: p for p in (RAIZ / 'casos').glob('*.json')}
-    vectores = {p.name: p for p in (RAIZ / 'vectores').glob('*.json')}
-    if casos.keys() != vectores.keys():
-        print(f'Grupos sin pareja: {", ".join(sorted(casos.keys() ^ vectores.keys()))}', file=sys.stderr)
-        return 1
-
+    nombres_1_0 = ('altas.json', 'cambios.json', 'conversaciones.json', 'prompts.json',
+                   'pruebas-del-motor.json', 'sesiones.json')
+    casos = {nombre: RAIZ / 'casos' / nombre for nombre in nombres_1_0}
+    vectores = {nombre: RAIZ / 'vectores' / nombre for nombre in nombres_1_0}
     def comparar(dato):
         return json.dumps(dato, ensure_ascii=False, sort_keys=True)
 

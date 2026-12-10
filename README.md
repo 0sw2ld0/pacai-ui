@@ -1,7 +1,7 @@
 # pacai-ui
 
 PACAI UI Lang es un formato de texto compacto con el que un modelo de lenguaje escribe pantallas, una línea por nodo.
-Este repositorio contiene su especificación 1.0, el núcleo en TypeScript que lo lee mientras llega, renderizadores para
+Este repositorio contiene sus especificaciones 1.0 y 1.1, el núcleo en TypeScript que lo lee mientras llega, renderizadores para
 React y React Native, y apps de ejemplo.
 
 ````text
@@ -14,13 +14,13 @@ root Stack direction=vertical gap=medium
 ````
 
 El modelo escribe eso; el núcleo lo valida contra el catálogo de la app, arregla lo que es seguro arreglar y lo
-convierte en nodos `pacai.ui/1`; la app los dibuja y devuelve las acciones del usuario.
+convierte en nodos `pacai.ui/1` o `pacai.ui/1.1`; la app los dibuja y devuelve las acciones del usuario.
 
 ## Qué hay aquí
 
 | Carpeta | Qué es |
 |---|---|
-| [`spec/`](spec) | La especificación de [PACAI UI Lang 1.0](spec/ui-lang-1.0.md), el esquema JSON de `pacai.ui/1` y el catálogo de ejemplo con `Metric`. |
+| [`spec/`](spec) | La especificación de [PACAI UI Lang 1.0](spec/ui-lang-1.0.md), la extensión de [herramientas 1.1](spec/ui-lang-1.1.md) y sus esquemas JSON y el catálogo de ejemplo con `Metric`. |
 | [`conformance/`](conformance) | Los casos, los vectores normativos y su generador TypeScript. |
 | [`packages/lang-core`](packages/lang-core) | `@pacai-ui/lang-core`: lector en streaming, validador, cambios, sesión de pantallas, prompt de sistema, el ciclo de la conversación para cualquier arnés y estado en tiempo de ejecución. Sin dependencias. |
 | [`packages/react-native`](packages/react-native) | `@pacai-ui/react-native`: `<PacaiScreen>` y `usePacaiStream` para dibujar las pantallas en React Native. |
@@ -74,6 +74,18 @@ En React Native, [`@pacai-ui/react-native`](packages/react-native) dibuja las pa
 `usePacaiStream`. Puedes añadir un preámbulo, reglas y ejemplos de pantallas validados contra el catálogo.
 La referencia completa está en [`packages/lang-core/API.md`](packages/lang-core/API.md).
 
+## Consultas y mutaciones (1.1)
+
+Declara `tools` en `createCatalog` y pasa el mismo catálogo y un `toolProvider` al renderizador.
+Una vista `pacai-ui-lang-1.1` puede cargar `Table.rows`, `List.items` o `Chart.series` con una consulta.
+Una mutación `call` desde una fila puede usar `fromItem: { id: "ticket_id" }` para entregar al proveedor
+el argumento `id` con el valor de esa columna. `with` añade argumentos del estado con su propio nombre.
+
+Prueba **Tickets con herramientas 1.1** en los demos web y Expo. Cambia de estado, pulsa el id de un
+ticket abierto y vuelve a buscarlo en **Cerrados**. **Simular error de consulta** permite comprobar
+el mensaje de error y el reintento. También puedes ejecutar `npm run tools -w @pacai-ui/harness-examples`
+después de compilar `@pacai-ui/lang-core`.
+
 ## Estado
 
 - `@pacai-ui/lang-core` reproduce los 100 vectores históricos de la 1.0, incluidos los mensajes exactos que recibe
@@ -98,7 +110,9 @@ los resultados con `@pacai-ui/lang-core`.
 ```bash
 salida=$(mktemp -d)
 npm run conformance:generar -- --historico --salida "$salida"
-diff -ru conformance/vectores "$salida"
+for archivo in "$salida"/*.json; do
+  cmp "conformance/vectores/${archivo##*/}" "$archivo" || break
+done
 ```
 
 `--historico` conserva la referencia original de la 1.0. Sin esa opción, la salida identifica a
