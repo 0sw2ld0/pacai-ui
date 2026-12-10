@@ -1,0 +1,430 @@
+[
+ {
+  "nombre": "acepta-opción-vacía-destino-opcional",
+  "tipo": "alta",
+  "version": "1.1",
+  "texto": "root Stack > selector,tabla\nselector Select name=estado options=[{\"value\":\"\"},{\"value\":\"open\"},{\"value\":\"closed\"}]\ntabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"opcional\",\"args\":{\"estado\":{\"$\":\"estado\"}}}",
+  "tools": {
+   "opcional": {
+    "kind": "query",
+    "description": "Tickets con filtro opcional",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "$ref": "#/$defs/estado"
+      }
+     },
+     "required": [],
+     "additionalProperties": false,
+     "$defs": {
+      "estado": {
+       "type": "string",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      }
+     }
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   },
+   "obligatorio": {
+    "kind": "query",
+    "description": "Tickets con filtro obligatorio",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "$ref": "#/$defs/estado"
+      }
+     },
+     "required": [
+      "estado"
+     ],
+     "additionalProperties": false,
+     "$defs": {
+      "estado": {
+       "type": "string",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      }
+     }
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   }
+  }
+ },
+ {
+  "nombre": "diagnostica-opciones-de-select-fuera-del-enum",
+  "tipo": "alta",
+  "version": "1.1",
+  "texto": "root Stack > selector,tabla\nselector Select name=estado options=[{\"value\":\"\"},{\"value\":\"open\"},{\"value\":\"otro\"}]\ntabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"obligatorio\",\"args\":{\"estado\":{\"$\":\"estado\"}}}",
+  "tools": {
+   "opcional": {
+    "kind": "query",
+    "description": "Tickets con filtro opcional",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "$ref": "#/$defs/estado"
+      }
+     },
+     "required": [],
+     "additionalProperties": false,
+     "$defs": {
+      "estado": {
+       "type": "string",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      }
+     }
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   },
+   "obligatorio": {
+    "kind": "query",
+    "description": "Tickets con filtro obligatorio",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "$ref": "#/$defs/estado"
+      }
+     },
+     "required": [
+      "estado"
+     ],
+     "additionalProperties": false,
+     "$defs": {
+      "estado": {
+       "type": "string",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      }
+     }
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   }
+  }
+ },
+ {
+  "nombre": "rechaza-cambio-con-una-opción-fuera-del-enum",
+  "tipo": "cambio",
+  "version": "1.1",
+  "tools": {
+   "opcional": {
+    "kind": "query",
+    "description": "Tickets con filtro opcional",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "$ref": "#/$defs/estado"
+      }
+     },
+     "required": [],
+     "additionalProperties": false,
+     "$defs": {
+      "estado": {
+       "type": "string",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      }
+     }
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   },
+   "obligatorio": {
+    "kind": "query",
+    "description": "Tickets con filtro obligatorio",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "$ref": "#/$defs/estado"
+      }
+     },
+     "required": [
+      "estado"
+     ],
+     "additionalProperties": false,
+     "$defs": {
+      "estado": {
+       "type": "string",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      }
+     }
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   }
+  },
+  "base": "root Stack > selector,tabla\nselector Select name=estado options=[{\"value\":\"\"},{\"value\":\"open\"}]\ntabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"opcional\",\"args\":{\"estado\":{\"$\":\"estado\"}}}",
+  "texto": "selector Select name=estado options=[{\"value\":\"otro\"}]"
+ },
+ {
+  "nombre": "repara-with-de-formulario-inequívoco",
+  "tipo": "alta",
+  "version": "1.1",
+  "texto": "root Form @submit={\"call\":\"cerrar\",\"with\":[\"ticket_id\"]}\n  ticket Input name=ticket_id",
+  "catalogo": "herramientas"
+ },
+ {
+  "nombre": "rechaza-with-de-formulario-ambiguo",
+  "tipo": "alta",
+  "version": "1.1",
+  "texto": "root Form @submit={\"call\":\"cerrar\",\"with\":[\"ticket_id\",\"otra\"]}\n  ticket Input name=ticket_id",
+  "catalogo": "herramientas"
+ },
+ {
+  "nombre": "ejecuta-formulario-reparado-con-nombre-del-esquema",
+  "tipo": "runtime_herramientas",
+  "catalogo": "herramientas",
+  "texto": "root Form @submit={\"call\":\"cerrar\",\"with\":[\"ticket_id\"]}\n  ticket Input name=ticket_id",
+  "pasos": [
+   {
+    "tipo": "update",
+    "state": {
+     "ticket_id": "T-2"
+    }
+   },
+   {
+    "tipo": "call",
+    "node": "root",
+    "event": "submit"
+   },
+   {
+    "tipo": "resolve",
+    "request": 1,
+    "value": true
+   }
+  ]
+ },
+ {
+  "nombre": "omitido-opcional-usa-caché-de-consulta-sin-filtro",
+  "tipo": "runtime_herramientas",
+  "tools": {
+   "opcional": {
+    "kind": "query",
+    "description": "Tickets con filtro opcional",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "$ref": "#/$defs/estado"
+      }
+     },
+     "required": [],
+     "additionalProperties": false,
+     "$defs": {
+      "estado": {
+       "type": "string",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      }
+     }
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   },
+   "obligatorio": {
+    "kind": "query",
+    "description": "Tickets con filtro obligatorio",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "$ref": "#/$defs/estado"
+      }
+     },
+     "required": [
+      "estado"
+     ],
+     "additionalProperties": false,
+     "$defs": {
+      "estado": {
+       "type": "string",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      }
+     }
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   }
+  },
+  "texto": "root Stack > selector,tabla\nselector Select name=estado options=[{\"value\":\"\"},{\"value\":\"open\"}]\ntabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"opcional\",\"args\":{\"estado\":{\"$\":\"estado\"}}}",
+  "pasos": [
+   {
+    "tipo": "update",
+    "state": {}
+   },
+   {
+    "tipo": "resolve",
+    "request": 1,
+    "value": []
+   },
+   {
+    "tipo": "update",
+    "state": {
+     "estado": "open"
+    }
+   },
+   {
+    "tipo": "resolve",
+    "request": 2,
+    "value": [
+     {
+      "id": "T-1"
+     }
+    ]
+   },
+   {
+    "tipo": "update",
+    "state": {
+     "estado": ""
+    }
+   },
+   {
+    "tipo": "update",
+    "state": {
+     "estado": null
+    }
+   }
+  ]
+ },
+ {
+  "nombre": "argumento-obligatorio-vacío-espera-y-cancela-solicitud",
+  "tipo": "runtime_herramientas",
+  "tools": {
+   "opcional": {
+    "kind": "query",
+    "description": "Tickets con filtro opcional",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "$ref": "#/$defs/estado"
+      }
+     },
+     "required": [],
+     "additionalProperties": false,
+     "$defs": {
+      "estado": {
+       "type": "string",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      }
+     }
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   },
+   "obligatorio": {
+    "kind": "query",
+    "description": "Tickets con filtro obligatorio",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "estado": {
+       "$ref": "#/$defs/estado"
+      }
+     },
+     "required": [
+      "estado"
+     ],
+     "additionalProperties": false,
+     "$defs": {
+      "estado": {
+       "type": "string",
+       "enum": [
+        "open",
+        "closed"
+       ]
+      }
+     }
+    },
+    "outputSchema": {
+     "type": "array"
+    }
+   }
+  },
+  "texto": "root Stack > selector,tabla\nselector Select name=estado options=[{\"value\":\"open\"},{\"value\":\"closed\"}]\ntabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"obligatorio\",\"args\":{\"estado\":{\"$\":\"estado\"}}}",
+  "pasos": [
+   {
+    "tipo": "update",
+    "state": {}
+   },
+   {
+    "tipo": "update",
+    "state": {
+     "estado": "open"
+    }
+   },
+   {
+    "tipo": "update",
+    "state": {
+     "estado": ""
+    }
+   },
+   {
+    "tipo": "resolve",
+    "request": 1,
+    "value": [
+     {
+      "id": "T-1"
+     }
+    ]
+   },
+   {
+    "tipo": "update",
+    "state": {
+     "estado": "closed"
+    }
+   },
+   {
+    "tipo": "resolve",
+    "request": 2,
+    "value": []
+   }
+  ]
+ },
+ {
+  "nombre": "prompt-con-filtro-remoto-gráfico-y-formulario",
+  "tipo": "prompt",
+  "catalogo": "herramientas"
+ }
+]

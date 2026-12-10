@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import {
-  createCatalog, FenceSplitter, PacaiConversation, PacaiStream, parse, parseMessage, Screens, splitMessage, StreamParser,
-  systemPrompt, toLang, toolValueErrors,
+  applyChange, createCatalog, FenceSplitter, PacaiConversation, PacaiStream, parse, parseMessage, queryArgs, Screens,
+  splitMessage, StreamParser, systemPrompt, toLang, toolValueErrors,
 } from '../src/index.ts';
 import type { ConversationEvent, Json, ToolSpec } from '../src/index.ts';
 
@@ -18,6 +18,77 @@ const table = (arg: Json) => 'root Table columns=[{"key":"id"},{"key":"estado"}]
   + `rows={"tool":"tickets","args":{"estado":${JSON.stringify(arg)}}}`;
 const block = (text: string, version = '1.1') =>
   [version === '1.1' ? '```pacai-ui-lang-1.1 view=demo' : '```pacai-ui-lang view=demo', text, '```'].join('\n');
+
+const enums = { ...input('estado'), properties: { estado: { $ref: '#/$defs/status' } },
+  $defs: { status: { type: 'string', enum: ['open', 'closed'] } } };
+const filters = createCatalog({ tools: {
+  optional: { ...tools.tickets, inputSchema: { ...enums, required: [] } },
+  required: { ...tools.tickets, inputSchema: enums },
+  numeric: { ...tools.tickets, inputSchema: { ...enums, properties: { estado: { type: 'integer' } } } },
+} });
+const select = (values: string[]) => `selector Select name=estado options=${JSON.stringify(values.map((value) => ({ value })))}`;
+const query = (name: string) => `tabla Table columns=[{"key":"id"}] rows={"tool":"${name}","args":{"estado":{"$":"estado"}}}`;
+
+it('omite sólo referencias directas vacías opcionales y deja las obligatorias en espera', () => {
+  const descriptor = { tool: 'optional', args: { estado: { $: 'estado' } } };
+  const optional = filters.tools.optional.inputSchema;
+  const selects = new Map([['estado', true]]);
+  for (const state of [{}, { estado: null }, { estado: '' }, { estado: [] }]) {
+    expect(queryArgs(descriptor, state, optional, selects)).toEqual({ args: {}, keys: ['estado'], missing: false });
+    expect(queryArgs(descriptor, state, enums, selects)).toEqual({ args: {}, keys: ['estado'], missing: true });
+  }
+  expect(queryArgs(descriptor, { estado: null }, optional).args).toEqual({ estado: null });
+  expect(queryArgs({ ...descriptor, args: { estado: '' } }, {}, optional).args).toEqual({ estado: '' });
+  expect(queryArgs({ ...descriptor, args: { estado: [{ $: 'estado' }] } }, { estado: '' }, optional, selects).args)
+    .toEqual({ estado: [''] });
+});
+
+it('diagnostica opciones incompatibles con línea e id en un alta y al cambiar cualquiera de los nodos', () => {
+  const screen = (values: string[], tool: string) => ['root Stack > selector,tabla', select(values), query(tool)].join('\n');
+  expect(parse(screen(['', 'open', 'closed'], 'optional'), filters, '1.1').diagnostics).toEqual([]);
+  expect(parse(screen(['open', 'other'], 'optional'), filters, '1.1').diagnostics).toEqual([
+    { line: 2, id: 'selector', message: expect.stringContaining('La opción "other"') },
+  ]);
+  expect(parse(screen(['', 'open'], 'required'), filters, '1.1').diagnostics[0]).toMatchObject({ line: 2, id: 'selector' });
+  expect(parse(screen(['42'], 'numeric'), filters, '1.1').diagnostics[0]).toMatchObject({ line: 2, id: 'selector' });
+  const initial = parse(screen(['', 'open'], 'optional'), filters, '1.1');
+  const nodes = new Map(initial.nodes.map((node) => [node.id, node]));
+  expect(applyChange(nodes, select(['other']), filters, '1.1')).toMatchObject({ ok: false,
+    diagnostics: [{ line: 1, id: 'selector' }] });
+  expect(applyChange(nodes, query('required'), filters, '1.1')).toMatchObject({ ok: false,
+    diagnostics: [{ line: 1, id: 'tabla', message: expect.stringContaining('del Select «selector»') }] });
+  expect(nodes.get('selector')?.props?.options).toEqual([{ value: '' }, { value: 'open' }]);
+});
+
+it('sólo repara una lista de submit con una clave sobrante y un argumento obligatorio sin fuente', () => {
+  const form = (keys: string[]) => `root Form @submit={"call":"cerrar","with":${JSON.stringify(keys)}}\n  ticket Input name=ticket_id`;
+  const repaired = parse(form(['ticket_id']), catalog, '1.1');
+  expect(repaired.diagnostics).toEqual([]);
+  expect(repaired.repairs).toEqual(['root: with mapea «id» a la clave de estado «ticket_id».']);
+  expect(repaired.nodes[0].events).toEqual({ submit: { call: 'cerrar', with: { id: 'ticket_id' } } });
+  for (const keys of [['ticket_id', 'otra'], ['id', 'otra'], ['ticket_id', 'ticket_id']]) {
+    const result = parse(form(keys), catalog, '1.1');
+    expect(result.diagnostics[0]).toMatchObject({ line: 1, id: 'root' });
+    expect(result.repairs).toEqual([]);
+  }
+  const twoRequired = createCatalog({ tools: { cerrar: { ...tools.cerrar, inputSchema: {
+    ...input('id'), properties: { id: { type: 'string' }, motivo: { type: 'string' } }, required: ['id', 'motivo'],
+  } } } });
+  expect(parse(form(['ticket_id']), twoRequired, '1.1').diagnostics[0]).toMatchObject({ line: 1, id: 'root' });
+  const result = parse(form(['motivo', 'ticket_id']), twoRequired, '1.1');
+  expect(result.diagnostics).toEqual([]);
+  expect(result.nodes[0].events?.submit).toEqual({ call: 'cerrar', with: { motivo: 'motivo', id: 'ticket_id' } });
+});
+
+it('enseña el descriptor entero, el filtro remoto y el formulario mapeado en el prompt 1.1', () => {
+  const prompt = systemPrompt(filters);
+  expect(prompt).toContain('series={"tool":"weekly_volume"');
+  expect(prompt).toContain('"status":{"$":"estado"}');
+  expect(prompt).toContain('Never combine remote args and local filter= or search=');
+  expect(prompt).toContain('leaves a required argument waiting');
+  expect(prompt).toContain('@submit={"call":"cerrar_ticket","with":{"id":"ticket_id"}}');
+  expect(prompt).toContain('Input "Ticket ID" name=ticket_id');
+});
 
 it('repara ambos tipos de referencia, respeta $$ y diagnostica las claves inválidas con su línea e id', () => {
   for (const ref of ['$descripción', { $: 'descripción' }]) {

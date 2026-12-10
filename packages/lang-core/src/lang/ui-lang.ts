@@ -12,7 +12,8 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Diagnostic, LanguageVersion, UINode } from '../types.ts';
-import { CANONICAL_QUERY_NOTE, isToolQuery, normalizeToolQueries, queryProp, renameQueryReference } from './tools.ts';
+import { CANONICAL_QUERY_NOTE, isToolQuery, normalizeToolQueries, queryProp, querySelectErrors, renameQueryReference,
+  repairFormCall } from './tools.ts';
 import { BASE, CON_HIJOS, Catalogo, EVENTOS, asciiDe, eventosEnAscii, plano } from './catalog.ts';
 import {
   ESP, ErrorJson, cmpStr, cpSlice, deepCopy, dumps, dumpsCompacto, floatRepr, hasKey, isObj, isSpace, lstrip, pyEq, pyIn,
@@ -605,8 +606,10 @@ export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Fich
       anotar(`${linea.ident}: @change no llama al modelo (sólo admite set); se quita el send.`);
     }
   }
-  if (catalogo.version === '1.1' && normalizeToolQueries(nodo)) {
-    anotar(`${linea.ident}: ${CANONICAL_QUERY_NOTE}`);
+  if (catalogo.version === '1.1') {
+    if (normalizeToolQueries(nodo)) anotar(`${linea.ident}: ${CANONICAL_QUERY_NOTE}`);
+    const repair = repairFormCall(nodo, catalogo.tools);
+    if (repair) anotar(repair);
   }
   validar(nodo, catalogo, linea.ident);
   return nodo;
@@ -685,6 +688,7 @@ export class Flujo {
   nodos = new Map<string, UINode>();            // válidos, en orden de llegada
   publicado = new Map<string, UINode>();        // id → el nodo tal como se publicó
   diagnosticos: Diagnostic[] = [];
+  private lineasDeNodos = new Map<string, number>();
   n = 0;
   cerrado = false;
   reintentado = false;
@@ -924,6 +928,7 @@ export class Flujo {
       }
       titulo = this.tituloEncima(leida, padre, alMargen);
       nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: this.reparaciones });
+      if (this.catalogo.version === '1.1') this.lineasDeNodos.set(nodo.id, this.n);
       if (this.nodos.has(leida.ident)) {
         if (pyEq(this.nodos.get(leida.ident), nodo)) {
           this.apilar(relativa, leida.ident);  // la misma línea otra vez: sólo cuenta su sitio
@@ -1087,6 +1092,11 @@ export class Flujo {
     }
     const notas = [...filtrosQueCasan(salida, this.catalogo.version), ...siQueVale(salida)];
     for (const nota of notas) if (!this.reparaciones.includes(nota)) this.reparaciones.push(nota);
+    if (this.catalogo.version === '1.1') {
+      for (const { select, message } of querySelectErrors(salida.values(), this.catalogo.tools)) {
+        diagnosticos.push(diag(this.lineasDeNodos.get(select) ?? null, select, message));
+      }
+    }
     return [orden.map((i) => salida.get(i)!), diagnosticos];
   }
 
@@ -1128,6 +1138,7 @@ export class Flujo {
     this.reintentado = true;
     if (this.con_sangria) {
       this.nodos = new Map();
+      this.lineasDeNodos.clear();
       this.reparaciones = [];
       this.hijos_rechazados = new Set();
       this.root_rechazado = false;
@@ -1433,6 +1444,13 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
     }
   }
   if (nuevos.size > catalogo.max_nodos) diagnosticos.push(diag(null, null, `La pantalla pasaría de ${catalogo.max_nodos} nodos.`));
+  if (catalogo.version === '1.1' && !diagnosticos.length) {
+    for (const { select, query, message } of querySelectErrors(nuevos.values(), catalogo.tools)) {
+      if (!tocados.has(select) && !tocados.has(query)) continue;
+      const id = escritos.has(select) ? select : query;
+      diagnosticos.push(diag(ultimo.get(id)?.[0] ?? null, id, message));
+    }
+  }
   if (diagnosticos.length) return [null, diagnosticos];
   const actualizados = [...nuevos.keys()].filter((i) => tocados.has(i) && !borrados.includes(i)).map((i) => nuevos.get(i)!);
   return [{ nodos: nuevos, actualizados, borrados: borrados.filter((i) => nodos.has(i)), avisos }, []];

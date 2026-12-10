@@ -212,3 +212,8 @@ para `fromItem`. En `with`, una lista usa el mismo nombre para argumento y clave
 como `{assignee: 'asignado_a'}` mapea argumento a clave de estado. Usa `subscribe` y `getSnapshot` para observar consultas y mutaciones, `retry(id)` para repetir una
 consulta fallida y `dispose()` cuando se cierre la instancia. El [ejemplo sin React](../../examples/harness/tools.ts)
 lee una vista 1.1 con `PacaiConversation`, cierra una fila y observa la consulta refrescada.
+
+Para una referencia directa de consulta, una cadena vacía o un Select sin selección omite un argumento
+opcional y deja uno obligatorio en espera. El lector comprueba el tipo y enum de los valores de cada
+Select asociado. En formularios puede reparar una lista `with` si hay una sola clave sin argumento
+declarado y un solo argumento obligatorio sin fuente.

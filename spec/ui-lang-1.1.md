@@ -46,10 +46,11 @@ bloque como texto. La valla JSON `pacai-ui` mantiene su lectura propia.
 
 Los únicos destinos de consulta son `Table.rows`,
 `List.items` y `Chart.series`. Cada destino admite su valor literal habitual o un descriptor con exactamente
-`tool` y `args`.
+`tool` y `args`. El descriptor sustituye la prop entera. En un Chart se escribe en `series`;
+la herramienta devuelve la lista completa, con los valores numéricos dentro de cada serie.
 
 ```text
-rows={"tool":"list_tickets","args":{"status":"$estado"}}
+rows={"tool":"list_tickets","args":{"status":{"$":"estado"}}}
 ```
 
 En `args`, una cadena completa `"$estado"` lee la clave `estado`. La forma explícita `{"$":"estado"}`
@@ -58,13 +59,25 @@ es equivalente. La forma canónica de la referencia es el objeto. Para entregar 
 Se recorren objetos y listas y se sustituyen únicamente valores.
 El lector aplica la reparación ASCII de la 1.0 a las claves referenciadas de ambas formas.
 Si la clave reparada incumple el patrón de la 1.0, el lector emite un diagnóstico con línea e id. Una clave ausente deja
-la consulta en espera. Un `null` presente se valida como valor. Cada cambio que altere los argumentos
-resueltos vuelve a pedir el resultado o reutiliza uno vigente en caché.
+la consulta en espera, salvo cuando corresponde a un Select sin selección. Si el argumento de primer nivel
+es una referencia directa que resuelve a `""` o a un Select sin selección (sin valor, `null` o una lista
+vacía en un Select múltiple), se omite el argumento opcional. Un argumento obligatorio en esa situación
+deja la consulta en espera. La obligatoriedad es la que el esquema exige de forma incondicional.
+Los literales y las referencias anidadas conservan su valor. Un `null` de otra fuente se valida como dato.
+Cada cambio que altere los argumentos resueltos vuelve a pedir el resultado o reutiliza uno vigente en caché.
+
+El lector comprueba el tipo y el enum de las opciones declaradas en cada Select referenciado por
+una consulta. Una opción vacía de un Select simple se admite como «Todos» al alimentar directamente
+un argumento opcional. En los demás casos se valida contra el esquema como cualquier otra opción.
+Las opciones incompatibles producen un diagnóstico con línea e id. En un alta el Select se conserva
+para poder usar sus opciones válidas. Un cambio se rechaza entero. Usa el Select o Input para alimentar
+`args` en un filtro remoto. Reserva `filter` y `search` para el filtro local sobre datos ya cargados
+y evita aplicar ambos filtros sobre la misma clave.
 
 Una mutación usa una acción única del evento:
 
 ```text
-@submit={"call":"cerrar_ticket","with":["id"]}
+@submit={"call":"cerrar_ticket","with":{"id":"ticket_id"}}
 ```
 
 `with` toma valores del estado. La lista usa el mismo nombre para la clave de estado y el argumento
@@ -86,6 +99,10 @@ Los nombres de campos son cadenas no vacías, se leen literalmente y no represen
 entre fuentes o una clave obligatoria que no aporta ninguna fuente se rechaza en el lector. Una fuente
 ausente al pulsar produce un error de argumentos y se omite la llamada. `call` es la única acción del
 evento que lo usa. `change` conserva las reglas de 1.0. Una mutación requiere una interacción del usuario.
+En `Form.submit` el lector puede reparar una lista `with` con exactamente una clave que no es argumento
+declarado y un solo argumento obligatorio sin fuente. Convierte la lista en el mapa correspondiente,
+conserva las demás fuentes y registra la reparación. La acción reparada debe pasar la validación;
+los casos ambiguos conservan el diagnóstico original.
 
 
 ## Lector, contexto y prompt

@@ -194,7 +194,31 @@ export function renameQueryReference(node: UINode, from: string, to: string): vo
   ) };
 }
 
-export function queryArgs(query: ToolQuery, state: ScreenState): { args: Record<string, Json>; keys: string[]; missing: boolean } {
+function requiredArg(root: ToolSchema, key: string): boolean {
+  function required(schema: unknown): boolean {
+    return isObj(schema) && ((Array.isArray(schema.required) && schema.required.includes(key)) ||
+      (typeof schema.$ref === 'string' && required(schemaTarget(root, schema.$ref))) ||
+      (Array.isArray(schema.allOf) && schema.allOf.some(required)) ||
+      (Array.isArray(schema.anyOf) && schema.anyOf.every(required)) ||
+      (Array.isArray(schema.oneOf) && schema.oneOf.every(required)));
+  }
+  return required(root);
+}
+
+function declaredArgs(root: ToolSchema): Set<string> {
+  const keys = new Set<string>();
+  function visit(schema: unknown): void {
+    if (!isObj(schema)) return;
+    if (isObj(schema.properties)) for (const key of Object.keys(schema.properties)) keys.add(key);
+    if (typeof schema.$ref === 'string') visit(schemaTarget(root, schema.$ref));
+    for (const word of ['allOf', 'anyOf', 'oneOf']) if (Array.isArray(schema[word])) schema[word].forEach(visit);
+  }
+  visit(root);
+  return keys;
+}
+
+export function queryArgs(query: ToolQuery, state: ScreenState, inputSchema?: ToolSchema,
+  selects?: ReadonlyMap<string, boolean>): { args: Record<string, Json>; keys: string[]; missing: boolean } {
   const keys = new Set<string>();
   let missing = false;
   function read(value: Json): Json {
@@ -209,8 +233,59 @@ export function queryArgs(query: ToolQuery, state: ScreenState): { args: Record<
     if (typeof value === 'string' && value.startsWith('$$')) return value.slice(1);
     return mapArgs(value, read);
   }
-  const args = Object.fromEntries(Object.entries(query.args).map(([k, v]) => [k, read(v)]));
+  const entries: [string, Json][] = [];
+  for (const [key, value] of Object.entries(query.args)) {
+    if (inputSchema !== undefined && isRef(value)) {
+      const current = hasKey(state, value.$) ? state[value.$] : undefined;
+      if (current === '' || (selects?.has(value.$) &&
+        (current == null || (selects.get(value.$) && Array.isArray(current) && !current.length)))) {
+        const required = requiredArg(inputSchema, key);
+        if (required || declaredArgs(inputSchema).has(key)) {
+          keys.add(value.$);
+          missing = missing || required;
+          continue;
+        }
+      }
+    }
+    entries.push([key, read(value)]);
+  }
+  const args = Object.fromEntries(entries);
   return { args, keys: [...keys], missing };
+}
+
+/** Los Select se comprueban contra el árbol completo, una vez normalizados sus nombres y los descriptores. */
+export function querySelectErrors(nodes: Iterable<UINode>, tools: Readonly<Record<string, ToolSpec>>) {
+  const all = [...nodes];
+  const selects = all.filter((n) => n.component === 'Select' && Array.isArray(n.props?.options));
+  const errors: { select: string; query: string; message: string }[] = [];
+  for (const node of all) {
+    const prop = queryProp(node.component);
+    const query = prop ? node.props?.[prop] : undefined;
+    if (!isToolQuery(query) || !hasKey(tools, query.tool)) continue;
+    const schema = tools[query.tool].inputSchema;
+    const refs = new Set(queryArgs(query, {}).keys);
+    for (const select of selects) {
+      const name = select.props!.name;
+      if (typeof name !== 'string' || !refs.has(name)) continue;
+      for (const option of select.props!.options as Json[]) {
+        if (Array.isArray(option) || !isObj(option) || typeof option.value !== 'string') continue;
+        const multiple = select.props!.multiple === true;
+        const selection = multiple ? [option.value] : option.value;
+        const substitute = (value: Json): Json => isRef(value)
+          ? value.$ === name ? selection : value
+          : mapArgs(value, substitute);
+        const args = Object.fromEntries(Object.entries(query.args).flatMap(([key, value]) => (
+          !multiple && option.value === '' && isRef(value) && value.$ === name && !requiredArg(schema, key)
+            ? [] : [[key, substitute(value)]]
+        )));
+        if (!new Validador(schema, (value) => value !== args && isRef(value), true).valido(args)) {
+          errors.push({ select: select.id, query: node.id,
+            message: `La opción ${JSON.stringify(option.value)} del Select «${select.id}» no cumple el tipo o enum de los argumentos de «${query.tool}» en «${node.id}».` });
+        }
+      }
+    }
+  }
+  return errors;
 }
 
 function badReference(value: Json): boolean {
@@ -277,6 +352,26 @@ export function callErrors(node: UINode, event: string, action: ToolCall, tools:
   return validateArguments(tools[action.call].inputSchema, Object.fromEntries(keys.map((key) => [key, { $: key }])));
 }
 
+export function repairFormCall(node: UINode, tools: Readonly<Record<string, ToolSpec>>): string | undefined {
+  const action = node.events?.submit;
+  if (node.component !== 'Form' || Array.isArray(action) || !isObj(action) || !('call' in action) || !hasKey(action, 'call') ||
+    typeof action.call !== 'string' || !Array.isArray(action.with) || !hasKey(tools, action.call) ||
+    tools[action.call].kind !== 'mutation') return undefined;
+  const schema = tools[action.call].inputSchema;
+  const sources = action.with;
+  if (new Set(sources).size !== sources.length) return undefined;
+  const declared = declaredArgs(schema);
+  const surplus = sources.filter((key) => !declared.has(key));
+  const missing = [...declared].filter((key) => requiredArg(schema, key) && !sources.includes(key));
+  if (surplus.length !== 1 || missing.length !== 1) return undefined;
+  const [source] = surplus;
+  const [arg] = missing;
+  const repaired = { ...action, with: Object.fromEntries(sources.map((key) => [key === source ? arg : key, key])) };
+  if (callErrors(node, 'submit', repaired, tools).length) return undefined;
+  node.events!.submit = repaired;
+  return `${node.id}: with mapea «${arg}» a la clave de estado «${source}».`;
+}
+
 function validateArguments(schema: ToolSchema, args: Record<string, Json>): string[] {
   if (Object.values(args).some(badReference)) return ['Referencia de estado inválida en args.'];
   try {
@@ -321,8 +416,12 @@ export function toolNode(node: UINode, tools: Readonly<Record<string, ToolSpec>>
 export function toolPrompt(tools: Readonly<Record<string, ToolSpec>>): string {
   if (!Object.keys(tools).length) return '';
   return '\n\nPACAI UI Lang 1.1 tools:\n'
-    + 'Table.rows, List.items and Chart.series accept {"tool":"query_name","args":{"field":"$state_key"}}. '
+    + 'Table.rows, List.items and Chart.series accept {"tool":"query_name","args":{"field":{"$":"state_key"}}}. '
+    + 'A query replaces the whole prop. Put the descriptor directly in rows, items or series. Never put a descriptor inside a row or inside a series values field. '
     + 'Use {"$":"state_key"} for a reference or "$$state_key" for literal "$state_key". Queries update on argument changes.\n'
+    + 'For remote filtering, give an Input or Select a name and reference it in the query args. Never combine remote args and local filter= or search= using the same state key. '
+    + 'Select options must match the argument type and enum. For a direct reference, an empty string or an unselected Select omits an optional argument (no filter) and leaves a required argument waiting. '
+    + 'Offer an empty "All" option for an optional argument only.\n'
     + 'Use a single call on press or submit; with is required (use [] if there are no arguments). '
     + 'Use "with":["key"] when the state key and the mutation argument name match, or "with":{"argument":"state_key"} to map different names. '
     + 'On Table row_press and List item_press use "fromItem":{"argument":"field"}, with optional additional arguments from state in with. '
@@ -331,8 +430,14 @@ export function toolPrompt(tools: Readonly<Record<string, ToolSpec>>): string {
     + 'Example of the syntax (tool names are illustrative; use the tools declared below):\n'
     + '```' + FENCE_11 + ' view=tickets\n'
     + 'root Stack\n'
+    + '  status Select name=estado label="Status" options=[{"value":"","label":"All"},{"value":"open","label":"Open"},{"value":"closed","label":"Closed"}]\n'
     + '  assigned Select name=asignado_a label="Assignee" options=[{"value":"ana","label":"Ana"}] required=true\n'
-    + '  tickets Table columns=[{"key":"title","label":"Ticket"}] rows={"tool":"list_tickets","args":{}} @row_press={"call":"assign_ticket","fromItem":{"id":"ticket_id"},"with":{"assignee":"asignado_a"}}\n'
+    + '  tickets Table columns=[{"key":"title","label":"Ticket"}] rows={"tool":"list_tickets","args":{"status":{"$":"estado"}}} @row_press={"call":"assign_ticket","fromItem":{"id":"ticket_id"},"with":{"assignee":"asignado_a"}}\n'
+    + '  volume Chart kind=bar labels=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] series={"tool":"weekly_volume","args":{"week":"2026-W49"}}\n'
+    + '  close Form "Close ticket" @submit={"call":"cerrar_ticket","with":{"id":"ticket_id"}}\n'
+    + '    ticket Input "Ticket ID" name=ticket_id required=true\n'
     + '```\n'
+    + 'In this example list_tickets accepts optional status and weekly_volume returns the entire series array. '
+    + 'Use with as an object for the form because the mutation expects id and the Input stores ticket_id. A list works only when the names match.\n'
     + JSON.stringify(tools, null, 2) + '\n';
 }

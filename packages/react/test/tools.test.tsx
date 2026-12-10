@@ -47,6 +47,25 @@ it('muestra el error de consulta y permite reintentar', async () => {
   expect(await screen.findByRole('button', { name: 'Ticket: T-3' })).toBeTruthy();
 });
 
+it('consulta sin el argumento cuando el Select vuelve a Todos', async () => {
+  const optional = createCatalog({ tools: { tickets: { ...catalog.tools.tickets, inputSchema: {
+    ...input('status'), properties: { status: { enum: ['open', 'closed'] } }, required: [],
+  } } } });
+  const parsed = parse([
+    'root Stack',
+    '  estado Select "Estado" name=status options=[{"value":"","label":"Todos"},{"value":"open","label":"Abiertos"}]',
+    '  tabla Table columns=[{"key":"id","label":"Ticket"}] rows={"tool":"tickets","args":{"status":{"$":"status"}}}',
+  ].join('\n'), optional, '1.1');
+  expect(parsed.diagnostics).toEqual([]);
+  const provider = vi.fn<ToolProvider>(async ({ args }) => [{ id: args.status === 'open' ? 'Abierto' : 'Todos los tickets' }]);
+  render(<PacaiScreen nodes={parsed.nodes} catalog={optional} version="1.1" defaultState={{ status: 'open' }} toolProvider={provider} />);
+  await screen.findByText('Abierto');
+  fireEvent.change(screen.getByRole('combobox', { name: 'Estado' }), { target: { value: '0' } });
+  await screen.findByText('Todos los tickets');
+  expect(provider.mock.calls.map(([r]) => r.args)).toEqual([{ status: 'open' }, {}]);
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
 it('envía el nombre de argumento del proveedor al pulsar con un Select de nombre distinto', async () => {
   const mapped = parse([
     'root Stack',

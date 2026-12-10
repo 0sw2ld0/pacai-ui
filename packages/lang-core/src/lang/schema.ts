@@ -15,6 +15,8 @@
 import { ESP, cmpStr, cpLen, isObj, pyRepr } from './py.ts';
 
 type Esquema = any;
+const OPTION_TYPE_KEYWORDS = new Set(['$ref', 'type', 'enum', 'properties', 'patternProperties',
+  'additionalProperties', 'items', 'prefixItems', 'allOf', 'anyOf', 'oneOf']);
 
 /** `equal` de jsonschema: True no es 1, y las listas y los objetos se comparan por dentro. */
 export function igual(a: any, b: any): boolean {
@@ -101,7 +103,8 @@ function multiploDe(dato: number, divisor: number): boolean {
 }
 
 export class Validador {
-  constructor(readonly raiz: Esquema, private readonly unknownValue?: (value: unknown) => boolean) {}
+  constructor(readonly raiz: Esquema, private readonly unknownValue?: (value: unknown) => boolean,
+    private readonly optionTypesOnly = false) {}
 
   private hasUnknown(value: unknown): boolean {
     return Boolean(this.unknownValue?.(value)) || (!!value && typeof value === 'object' &&
@@ -141,8 +144,9 @@ export class Validador {
     }
     if (!isObj(esquema)) return;
     for (const clave of Object.keys(esquema)) {
+      if (this.optionTypesOnly && !OPTION_TYPE_KEYWORDS.has(clave)) continue;
       const v = esquema[clave];
-      if (parcial && ['enum', 'const', 'not', 'if', 'oneOf', 'contains', 'uniqueItems'].includes(clave)) continue;
+      if (parcial && ['enum', 'const', 'not', 'if', 'contains', 'uniqueItems'].includes(clave)) continue;
       switch (clave) {
         case '$ref':
           yield* this.iterar(this.resolver(v), dato);
@@ -208,6 +212,12 @@ export class Validador {
           break;
         }
         case 'oneOf': {
+          // Al proyectar sólo tipos y enum, varias ramas pueden admitir la misma opción.
+          if (this.optionTypesOnly) {
+            if (!v.some((sub: Esquema) => this.valido(dato, sub))) yield `${pyRepr(dato)} is not valid under any of the given schemas`;
+            break;
+          }
+          if (parcial) break;
           let primero = -1;
           for (let i = 0; i < v.length; i++) {
             if (this.valido(dato, v[i])) {

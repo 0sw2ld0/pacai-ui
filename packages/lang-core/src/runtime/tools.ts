@@ -157,14 +157,16 @@ export class ToolRuntime {
     this.context = context;
     const plan = new Map<string, Query>();
     const newQueries: { query: Query; delay: boolean }[] = [];
+    const selects = new Map(nodes.flatMap((node) => node.component === 'Select' && typeof node.props?.name === 'string'
+      ? [[node.props.name, node.props.multiple === true] as const] : []));
     for (const node of nodes) {
       const prop = queryProp(node.component);
       const value = prop ? node.props?.[prop] : undefined;
       if (!isToolQuery(value)) continue;
-      const { args, missing, keys } = queryArgs(value, state);
+      const spec = this.tool(value.tool);
+      const { args, missing, keys } = queryArgs(value, state, spec?.inputSchema, selects);
       const key = JSON.stringify([value.tool, missing, canonical(args)]);
       const before = this.queries.get(node.id);
-      const spec = this.tool(value.tool);
       const hasProvider = this.provider !== undefined;
       if (before?.key === key && before.node.component === node.component && before.hasProvider === hasProvider
         && before.spec === spec) {

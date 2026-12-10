@@ -50,14 +50,16 @@ export function manual(catalogo: Catalogo): string {
     ? 'Figures: Metric shows any figure (money, percentages, counts, dates), written in value as text '
       + '(value="1,284"); $key only reads what an Input or Select stores, so never use it for a figure.\n'
     : '';
+  const tieneHerramientas = Object.keys(catalogo.tools).length > 0;
   const filtros = catalogo.base
     ? 'Filters: a Table shows only the rows whose column equals what a Select stores with '
       + 'filter={"$":"prio","key":"priority"}; give that Select a first option '
       + '{"value":"","label":"All"}, which shows every row. A Table or List shows only the rows that '
-      + 'contain the text of an Input with search=$q. Wire every filter or search of the screen this '
-      + 'way.\n'
+      + 'contain the text of an Input with search=$q. '
+      + (tieneHerramientas ? 'These local filters apply to data already loaded. For remote results, wire the field to the query args.\n'
+        : 'Wire every filter or search of the screen this way.\n')
     : '';
-  const acciones = Object.keys(catalogo.tools).length ? [...catalogo.acciones, 'call'] : catalogo.acciones;
+  const acciones = tieneHerramientas ? [...catalogo.acciones, 'call'] : catalogo.acciones;
   return '\nScreens in the chat (ui profile): the client draws screens inside the conversation. Answer with a screen when the\n'
     + 'answer is a list, a table, something to choose or fill in, a chart, or something you are asked to show here; for a short\n'
     + 'answer write plain text. Do not create files to show something in the chat.\n'
