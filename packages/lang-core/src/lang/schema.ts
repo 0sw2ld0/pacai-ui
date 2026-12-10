@@ -101,7 +101,12 @@ function multiploDe(dato: number, divisor: number): boolean {
 }
 
 export class Validador {
-  constructor(readonly raiz: Esquema) {}
+  constructor(readonly raiz: Esquema, private readonly unknownValue?: (value: unknown) => boolean) {}
+
+  private hasUnknown(value: unknown): boolean {
+    return Boolean(this.unknownValue?.(value)) || (!!value && typeof value === 'object' &&
+      Object.values(value).some((part) => this.hasUnknown(part)));
+  }
 
   /** Los mensajes de error de `dato`, en el orden de `iter_errors`. */
   errores(dato: any): string[] {
@@ -127,6 +132,8 @@ export class Validador {
   }
 
   private *iterar(esquema: Esquema, dato: any): Generator<string> {
+    if (this.unknownValue?.(dato)) return;
+    const parcial = this.unknownValue !== undefined && this.hasUnknown(dato);
     if (esquema === true) return;
     if (esquema === false) {
       yield `False schema does not allow ${pyRepr(dato)}`;
@@ -135,6 +142,7 @@ export class Validador {
     if (!isObj(esquema)) return;
     for (const clave of Object.keys(esquema)) {
       const v = esquema[clave];
+      if (parcial && ['enum', 'const', 'not', 'if', 'oneOf', 'contains', 'uniqueItems'].includes(clave)) continue;
       switch (clave) {
         case '$ref':
           yield* this.iterar(this.resolver(v), dato);

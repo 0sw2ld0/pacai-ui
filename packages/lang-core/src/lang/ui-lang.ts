@@ -12,6 +12,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Diagnostic, UINode } from '../types.ts';
+import { normalizeToolQueries } from './tools.ts';
 import { BASE, CON_HIJOS, Catalogo, EVENTOS, asciiDe, eventosEnAscii, plano } from './catalog.ts';
 import {
   ESP, ErrorJson, cmpStr, cpSlice, deepCopy, dumps, dumpsCompacto, floatRepr, hasKey, isObj, isSpace, lstrip, pyEq, pyIn,
@@ -587,7 +588,7 @@ export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Fich
       throw new ErrorDeLinea(`${ficha.componente} no tiene el evento ` + fuera.join(', ')
         + (ficha.eventos.length ? ' (tiene ' + ficha.eventos.join(', ') + ')' : '') + '.', linea.ident);
     }
-    const eventos = eventosEnAscii(linea.eventos);
+    const eventos = eventosEnAscii(linea.eventos, catalogo.version);
     nodo.events = eventos;
     if (reparaciones !== null) {
       for (const nota of accionesEnAscii(linea.eventos, eventos)) if (!reparaciones.includes(nota)) reparaciones.push(nota);
@@ -602,6 +603,9 @@ export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Fich
       if (!Object.keys(eventos).length) delete nodo.events;
       anotar(`${linea.ident}: @change no llama al modelo (sólo admite set); se quita el send.`);
     }
+  }
+  if (catalogo.version === '1.1' && normalizeToolQueries(nodo)) {
+    anotar(`${linea.ident}: referencias de consulta en forma canónica.`);
   }
   validar(nodo, catalogo, linea.ident);
   return nodo;

@@ -1,11 +1,12 @@
 import { splitMessage } from '../lang/api.ts';
 import type { Screens } from '../lang/api.ts';
-import type { ScreenState, UINode } from '../types.ts';
+import type { LanguageVersion, ScreenState, UINode } from '../types.ts';
 
 export type RenderedMessagePart =
   | { type: 'text'; text: string }
   | {
     type: 'ui';
+    version?: LanguageVersion;
     view: string;
     rev: number;
     /** La pantalla entera tras aplicar el bloque (un cambio se mezcla con lo que ya había en `screens`). */
@@ -37,7 +38,7 @@ export function parseMessage(text: string, screens: Screens): RenderedMessagePar
     }
     parts.push({
       type: 'ui', view: data.view, rev: current.rev, nodes: { ...current.nodes }, state: { ...current.state },
-      ...(data.alt !== undefined && { alt: data.alt }), errors, repairs,
+      ...(data.version && { version: data.version }), ...(data.alt !== undefined && { alt: data.alt }), errors, repairs,
     });
   }
   return parts;

@@ -1,8 +1,9 @@
 /**
  * API pública de PACAI UI Lang sobre el catálogo, el lector, el generador de prompt y la sesión. Véase API.md.
  */
-import type { CatalogDeclaration, Diagnostic, ScreenState, UINode } from '../types.ts';
-import { Catalogo } from './catalog.ts';
+import type { CatalogDeclaration, Diagnostic, LanguageVersion, ScreenState, UINode } from '../types.ts';
+import { Catalogo, erroresDe } from './catalog.ts';
+import { queryProp, toolPrompt } from './tools.ts';
 import { manual } from './prompt.ts';
 import { Vistas, partir } from './session.ts';
 import type { Attrs, ScreenUpdate, Trozo } from './session.ts';
@@ -18,8 +19,8 @@ export class Catalog extends Catalogo {
   }
 
   /** `errores_del_nodo`: los errores de un nodo `pacai.ui/1` en este catálogo. */
-  nodeErrors(node: unknown): string[] {
-    return this.erroresDelNodo(node);
+  nodeErrors(node: unknown, version: LanguageVersion = '1.0'): string[] {
+    return this.forVersion(version).erroresDelNodo(node);
   }
 
   examples(): UINode[] {
@@ -32,14 +33,21 @@ export function createCatalog(declaration?: CatalogDeclaration): Catalog {
   return new Catalog(declaration);
 }
 
+/** Comprueba que el resultado JSON se pueda dibujar en el destino de una consulta. */
+export function toolDestinationErrors(component: string, value: unknown): string[] {
+  const prop = queryProp(component);
+  if (!prop || !Array.isArray(value)) return ['La consulta debe devolver una lista para este componente.'];
+  return erroresDe(`base_props/${component}/properties/${prop}`, value);
+}
+
 export interface ParseResult { nodes: UINode[]; diagnostics: Diagnostic[] }
 
 /** `ui_lang.Flujo`: un alta que llega por trozos. */
 export class StreamParser {
   private readonly flujo: Flujo;
 
-  constructor(catalog: Catalogo) {
-    this.flujo = new Flujo(catalog);
+  constructor(catalog: Catalogo, version: LanguageVersion = '1.0') {
+    this.flujo = new Flujo(catalog.forVersion(version));
   }
 
   /** Las publicaciones nuevas que deja este trozo: cada una, la lista de nodos de un `patch`. */
@@ -70,8 +78,8 @@ export class StreamParser {
 }
 
 /** `traducir`: un alta completa de una vez. */
-export function parse(text: string, catalog: Catalogo): ParseResult & { repairs: string[] } {
-  const parser = new StreamParser(catalog);
+export function parse(text: string, catalog: Catalogo, version: LanguageVersion = '1.0'): ParseResult & { repairs: string[] } {
+  const parser = new StreamParser(catalog, version);
   parser.push(text.endsWith('\n') ? text : text + '\n');
   const { nodes, diagnostics } = parser.close();
   return { nodes, diagnostics, repairs: [...parser.repairs] };
@@ -86,8 +94,8 @@ function comoMapa(screen: Record<string, UINode> | Map<string, UINode>): Map<str
 }
 
 /** `aplicar_cambio`: un bloque de cambios contra una pantalla, entero o nada. La pantalla no se toca. */
-export function applyChange(screen: Record<string, UINode> | Map<string, UINode>, text: string, catalog: Catalogo): ChangeResult {
-  const [cambio, diagnostics] = aplicarCambio(comoMapa(screen), text, catalog);
+export function applyChange(screen: Record<string, UINode> | Map<string, UINode>, text: string, catalog: Catalogo, version: LanguageVersion = '1.0'): ChangeResult {
+  const [cambio, diagnostics] = aplicarCambio(comoMapa(screen), text, catalog.forVersion(version));
   if (cambio === null) return { ok: false, diagnostics };
   return { ok: true, nodes: [...cambio.nodos.values()], updated: cambio.actualizados, removed: cambio.borrados,
     notices: cambio.avisos, diagnostics };
@@ -109,7 +117,7 @@ export interface SystemPromptOptions {
 
 /** `Catalogo.manual()` con PACAI UI Lang y las instrucciones opcionales de la app. */
 export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): string {
-  const base = manual(catalog);
+  const base = manual(catalog) + toolPrompt(catalog.tools);
   if (!options) return base;
 
   const preamble = options.preamble?.trim();
@@ -127,15 +135,15 @@ export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): 
 }
 
 /** `ui.partir(texto, lang=True)`. */
-export function splitMessage(text: string): MessagePart[] {
-  return partir(text, true);
+export function splitMessage(text: string, version: LanguageVersion = '1.1'): MessagePart[] {
+  return partir(text, true, version === '1.1');
 }
 
-export interface ScreenSnapshot { nodes: Record<string, UINode>; rev: number; state: ScreenState }
+export interface ScreenSnapshot { version?: LanguageVersion; nodes: Record<string, UINode>; rev: number; state: ScreenState }
 
 /** Las pantallas de una sesión, para guardarlas (`Screens.toJSON`) y recuperarlas (`Screens.fromJSON`). */
 export interface ScreensJSON {
-  views: Array<{ view: string; rev: number; nodes: UINode[]; state: ScreenState }>;
+  views: Array<{ version?: LanguageVersion; view: string; rev: number; nodes: UINode[]; state: ScreenState }>;
   last: string | null;
 }
 
@@ -158,6 +166,15 @@ export class Screens {
   constructor(catalog: Catalogo) {
     this.vistas = new Vistas(catalog);
     VISTAS.set(this, this.vistas);
+  }
+
+  get catalog(): Catalogo {
+    return this.vistas.catalogo;
+  }
+
+  version(view: string): LanguageVersion | null {
+    const vista = this.vistas.get(view);
+    return vista ? vista.version ?? '1.0' : null;
   }
 
   /** `ultima`: la última vista que cambió, o null. */
@@ -184,7 +201,7 @@ export class Screens {
   /** Las vistas (nodos, revisión y estado) y la última que cambió, como JSON. */
   toJSON(): ScreensJSON {
     return copia({
-      views: [...this.vistas.vistas].map(([view, v]) => ({ view, rev: v.rev, nodes: [...v.nodos.values()], state: v.estado })),
+      views: [...this.vistas.vistas].map(([view, v]) => ({ view, rev: v.rev, nodes: [...v.nodos.values()], state: v.estado, ...(v.version && { version: v.version }) })),
       last: this.vistas.ultima,
     });
   }
@@ -194,7 +211,7 @@ export class Screens {
     const screens = new Screens(catalog);
     const vistas = screens.vistas;
     for (const v of copia(json.views)) {
-      vistas.vistas.set(v.view, { rev: v.rev, nodos: new Map(v.nodes.map((n) => [n.id, n])), estado: v.state ?? {} });
+      vistas.vistas.set(v.view, { rev: v.rev, nodos: new Map(v.nodes.map((n) => [n.id, n])), estado: v.state ?? {}, ...(v.version && { version: v.version }) });
     }
     vistas.ultima = json.last ?? null;
     return screens;
@@ -209,6 +226,6 @@ export class Screens {
   get(view: string): ScreenSnapshot | undefined {
     const vista = this.vistas.get(view);
     if (vista === undefined) return undefined;
-    return { nodes: Object.fromEntries(vista.nodos), rev: vista.rev, state: vista.estado };
+    return { nodes: Object.fromEntries(vista.nodos), rev: vista.rev, state: vista.estado, ...(vista.version && { version: vista.version }) };
   }
 }

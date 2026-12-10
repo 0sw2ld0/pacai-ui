@@ -4,9 +4,10 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { CatalogDeclaration, UINode } from '../types.ts';
+import type { CatalogDeclaration, LanguageVersion, ToolSpec, UINode } from '../types.ts';
 import esquemaUi from './pacai-ui-1.schema.json' with { type: 'json' };
 import { floatRepr, isObj, pyIter, sinMarcas, sorted, strip, truthy } from './py.ts';
+import { toolDeclarations, toolNode } from './tools.ts';
 import { Validador } from './schema.ts';
 
 export const MAX_NODOS = 300;
@@ -55,8 +56,8 @@ export function asciiDe(texto: string, minusculas = false): string {
   return minusculas ? plano.toLowerCase() : plano;
 }
 
-function normalizarAccion(accion: any): any {
-  if (!isObj(accion)) return accion;
+function normalizarAccion(accion: any, version: LanguageVersion): any {
+  if (!isObj(accion) || (version === '1.1' && Object.prototype.hasOwnProperty.call(accion, 'call'))) return accion;
   const salida: Record<string, any> = { ...accion };
   if (typeof salida.send === 'string') salida.send = asciiDe(salida.send, true);
   if (Array.isArray(salida.with)) salida.with = salida.with.map((k: any) => (typeof k === 'string' ? asciiDe(k) : k));
@@ -69,11 +70,11 @@ function normalizarAccion(accion: any): any {
 }
 
 /** `ui.eventos_en_ascii`: los nombres de `send`, `with` y `set` en ASCII. */
-export function eventosEnAscii(eventos: Record<string, any>): Record<string, any> {
+export function eventosEnAscii(eventos: Record<string, any>, version: LanguageVersion = '1.0'): Record<string, any> {
   const salida: Record<string, any> = {};
   for (const evento of Object.keys(eventos)) {
     const spec = eventos[evento];
-    salida[evento] = Array.isArray(spec) ? spec.map(normalizarAccion) : normalizarAccion(spec);
+    salida[evento] = Array.isArray(spec) ? spec.map((action) => normalizarAccion(action, version)) : normalizarAccion(spec, version);
   }
   return salida;
 }
@@ -115,17 +116,24 @@ export class Catalogo {
   readonly max_profundidad: number;
   /** Las piezas declarativas van siempre apagadas en este núcleo. */
   readonly piezas = false;
+  readonly tools: Readonly<Record<string, ToolSpec>>;
   private readonly validadores = new Map<string, Validador>();
 
   /** `Catalogo.de(declaracion, entorno={})`: lang encendido, sin piezas. */
-  constructor(declaracion?: CatalogDeclaration | null) {
+  constructor(private readonly declaracion?: CatalogDeclaration | null, readonly version: LanguageVersion = '1.0',
+    tools?: Readonly<Record<string, ToolSpec>>) {
     const d: any = declaracion ?? {};
+    this.tools = tools ?? toolDeclarations(d.tools);
     const limites = truthy(d.limits) ? d.limits : {};
     this.base = ('catalog' in d ? d.catalog : 'base') === 'base';
     this.propios = { ...(d.components ?? {}) };
     this.acciones = new Set('actions' in d ? d.actions : ['send', 'set', 'open_url']);
     this.max_nodos = 'max_nodes' in limites ? limites.max_nodes : MAX_NODOS;
     this.max_profundidad = 'max_depth' in limites ? limites.max_depth : MAX_PROFUNDIDAD;
+  }
+
+  forVersion(version: LanguageVersion): Catalogo {
+    return version === this.version ? this : new Catalogo(this.declaracion, version, this.tools);
   }
 
   componentes(): string[] {
@@ -143,6 +151,12 @@ export class Catalogo {
 
   /** `errores_del_nodo`: el esquema del nodo, el catálogo, las props de un componente propio y las acciones. */
   erroresDelNodo(nodo: any): string[] {
+    const originales = nodo?.events;
+    if (this.version === '1.1' && isObj(nodo)) {
+      const checked = toolNode(nodo as unknown as UINode, this.tools);
+      if (checked.errors.length) return checked.errors;
+      nodo = checked.node;
+    }
     const errores = erroresDe('node', nodo);
     if (errores.length || !isObj(nodo)) return errores;
     const nombre: string = nodo.component;
@@ -161,7 +175,10 @@ export class Catalogo {
       }
     }
     const usadas = new Set<string>();
-    for (const spec of Object.values(eventos)) for (const a of acciones(spec)) for (const k of pyIter(a)) usadas.add(k);
+    for (const [event, spec] of Object.entries(eventos)) {
+      if (this.version === '1.1' && isObj(originales?.[event]) && Object.prototype.hasOwnProperty.call(originales[event], 'call')) continue;
+      for (const a of acciones(spec)) for (const k of pyIter(a)) usadas.add(k);
+    }
     usadas.delete('with');
     const fuera = [...usadas].filter((k) => !this.acciones.has(k));
     if (fuera.length) errores.push('El cliente no ejecuta las acciones ' + sorted(fuera).join(', ') + '.');

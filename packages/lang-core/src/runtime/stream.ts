@@ -1,6 +1,6 @@
 import { StreamParser } from '../lang/api.ts';
 import type { Catalog } from '../lang/api.ts';
-import type { Diagnostic, UINode } from '../types.ts';
+import type { Diagnostic, LanguageVersion, UINode } from '../types.ts';
 import { FenceSplitter } from './fence.ts';
 
 export interface PacaiStreamSnapshot {
@@ -26,6 +26,7 @@ export interface PacaiStreamOptions {
    * bloque. Se lee a trozos el primer bloque; para un mensaje con varias pantallas, `parseMessage` al terminar.
    */
   fenced?: boolean;
+  version?: LanguageVersion;
 }
 
 const EMPTY: PacaiStreamSnapshot = {
@@ -49,7 +50,7 @@ export class PacaiStream {
   private opened = false;
 
   constructor(private readonly catalog: Catalog, private readonly options: PacaiStreamOptions = {}) {
-    this.parser = new StreamParser(catalog);
+    this.parser = new StreamParser(catalog, options.version);
     this.splitter = options.fenced ? new FenceSplitter() : null;
   }
 
@@ -78,6 +79,7 @@ export class PacaiStream {
         attrs = event.attrs;
         json = !this.splitter.lang;
         this.opened = true;
+        if (attrs.lang11 === true) this.parser = new StreamParser(this.catalog, '1.1');
       } else if (event.type === 'body' && !json) published.push(...this.feed(event.text, false));
     }
     if (text !== this.snap.text || attrs !== this.snap.attrs || json !== this.snap.json || published.length) {
@@ -119,7 +121,7 @@ export class PacaiStream {
 
   /** Empieza otra pantalla desde cero. */
   reset(): void {
-    this.parser = new StreamParser(this.catalog);
+    this.parser = new StreamParser(this.catalog, this.options.version);
     this.splitter = this.options.fenced ? new FenceSplitter() : null;
     this.map = new Map();
     this.opened = false;

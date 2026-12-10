@@ -5,10 +5,20 @@ export type Json = null | boolean | number | string | Json[] | { [clave: string]
 /** Una referencia al estado de la pantalla: `$clave` en UI Lang. */
 export interface Ref { $: string }
 
+export type LanguageVersion = '1.0' | '1.1';
+export type ToolSchema = boolean | Record<string, unknown>;
+export type ToolSpec = { description: string; inputSchema: Record<string, unknown>; outputSchema: ToolSchema } & (
+  | { kind: 'query' }
+  | { kind: 'mutation'; invalidates?: readonly string[] }
+);
+export type ToolCall = { call: string; with?: string[]; fromItem?: Record<string, string> };
+export type ToolQuery = { tool: string; args: Record<string, Json> };
+
 export type Action =
   | { send: string; with?: string[] }
   | { set: Record<string, Json> }
-  | { open_url: string };
+  | { open_url: string }
+  | ToolCall;
 
 /** Un nodo de `pacai.ui/1`. */
 export interface UINode {
@@ -33,6 +43,7 @@ export interface CatalogDeclaration {
   components?: Record<string, ComponentSpec>;
   /** Acciones que ejecuta la app. Por defecto, send, set y open_url. */
   actions?: Array<'send' | 'set' | 'open_url'>;
+  tools?: Record<string, ToolSpec>;
   limits?: { max_nodes?: number; max_depth?: number };
 }
 

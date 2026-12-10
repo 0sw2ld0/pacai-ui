@@ -3,13 +3,14 @@
  * El orden, la deduplicación del contexto y los textos del ciclo 1.0 están fijados en los vectores de conversaciones.
  */
 
-import type { Json, UINode } from '../types.ts';
+import type { Json, LanguageVersion, UINode } from '../types.ts';
 import { Screens, StreamParser, systemPrompt, vistasDe } from './api.ts';
 import type { ScreenUpdate, ScreensJSON, SystemPromptOptions } from './api.ts';
 import type { Catalogo } from './catalog.ts';
 import { dumps, hasKey, isObj, rstrip, strip } from './py.ts';
 import { NOMBRE, partir, partirConEstado } from './session.ts';
 import type { Attrs, Trozo } from './session.ts';
+import { FENCE_11 } from './tools.ts';
 import { VALLA_LANG, aLang, fichas, textoDe } from './ui-lang.ts';
 
 // -- las piezas -----------------------------------------------------------------------------------------------------
@@ -18,15 +19,15 @@ import { VALLA_LANG, aLang, fichas, textoDe } from './ui-lang.ts';
 export const LANGUAGE_REMINDER = '(Write the texts of the screen in the language of the message above.)';
 
 /** `cabecera_de_pantalla`: la primera línea del contexto de pantalla. Se busca en el historial para no repetirlo. */
-export function screenHeader(view: string, rev: number | null): string {
-  return `Current screen (view=${view}, rev ${rev === null ? 'None' : rev}), what you sent:`;
+export function screenHeader(view: string, rev: number | null, version: LanguageVersion = '1.0'): string {
+  return `Current screen (view=${view}, ${version === '1.1' ? 'PACAI UI Lang 1.1, ' : ''}rev ${rev === null ? 'None' : rev}), what you sent:`;
 }
 
 /** `pantalla_para_el_modelo`: lo que lee el modelo antes del mensaje del usuario cuando la pantalla cambió desde la
  * última vez que la vio: la pantalla entera, plana (con `> hijos`, ver `screenLines`), y cómo se cambia. */
-export function screenContext(view: string, rev: number | null, lines: string): string {
-  return screenHeader(view, rev) + '\n' + lines + '\n\n'
-    + `How to write a change to it: the same \`\`\`${VALLA_LANG} view=${view} block. In a change the lines are `
+export function screenContext(view: string, rev: number | null, lines: string, version: LanguageVersion = '1.0'): string {
+  return screenHeader(view, rev, version) + '\n' + lines + '\n\n'
+    + `How to write a change to it: the same \`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} view=${view} block. In a change the lines are `
     + 'flat, with no indentation, and the children go after > as in the screen above: id Comp … > child,child\n'
     + '- Write only the lines of the nodes that change and of the new ones, each one whole. Everything you do '
     + 'not write stays as it is.\n'
@@ -153,6 +154,7 @@ export interface ConversationJSON {
 /** Lo que hace falta para pedir el reintento de un bloque y aplicar la respuesta. */
 interface Reintento {
   request: string;
+  version: LanguageVersion;
   view: string;
   parser: StreamParser | null;          // un alta: el reintento rehace sus líneas; null: se reenvía el bloque
 }
@@ -186,6 +188,7 @@ class Lector {
   private flujo: StreamParser | null = null;
   private vista = '';
   private rev = 0;
+  private version: LanguageVersion = '1.0';
   private dado = '';                      // lo que ya se le dio al flujo
   private finUi = false;
 
@@ -228,7 +231,8 @@ class Lector {
         this.finUi = true;
         return;
       }
-      this.flujo = new StreamParser(vistasDe(this.screens).catalogo);
+      this.version = bloque.attrs.lang11 === true ? '1.1' : '1.0';
+      this.flujo = new StreamParser(this.screens.catalog, this.version);
       this.vista = vista;
       this.rev = (this.screens.rev(vista) ?? 0) + 1;
     }
@@ -246,7 +250,7 @@ class Lector {
     for (const nodos of this.flujo.push(nuevo)) {
       if (!nodos.length) continue;
       this.emitir({ type: 'screen', partial: true, errors: [], repairs: [],
-        update: { view: this.vista, op: 'patch', rev: this.rev, nodes: copia(nodos) } });
+        update: { view: this.vista, op: 'patch', rev: this.rev, nodes: copia(nodos), ...(this.version === '1.1' && { version: this.version }) } });
     }
   }
 }
@@ -303,9 +307,10 @@ export class PacaiConversation {
     const nombre = vista ?? this.screens.last;
     if (!nombre || this.screens.rev(nombre) === null) return '';
     const rev = this.screens.rev(nombre);
-    const cabecera = screenHeader(nombre, rev);
+    const version = this.screens.version(nombre) ?? '1.0';
+    const cabecera = screenHeader(nombre, rev, version);
     if (this.messages.some((m) => m.role === 'user' && m.content.includes(cabecera))) return '';
-    return screenContext(nombre, rev, this.screens.lines(nombre));
+    return screenContext(nombre, rev, this.screens.lines(nombre), version);
   }
 
   private turno(texto: string, vista: string | null): ChatMessage[] {
@@ -349,17 +354,18 @@ export class PacaiConversation {
     return aplicados;
   }
 
-  private preparado(vista: string | null, alta: boolean, trozo: { lines: string[] }, errores: string[]): Reintento {
+  private preparado(vista: string | null, alta: boolean, trozo: { attrs: Attrs; lines: string[] }, errores: string[]): Reintento {
+    const version = trozo.attrs.lang11 === true ? '1.1' : '1.0';
     if (vista !== null && alta) {
-      const parser = new StreamParser(this.catalog);
+      const parser = new StreamParser(this.catalog, version);
       parser.push(trozo.lines.join('\n') + '\n');
       const { diagnostics } = parser.close();
       if (diagnostics.length) {
-        return { view: vista, parser, request: parser.retryRequest(diagnostics)
-          + `\nDevuélvelas en un bloque \`\`\`${VALLA_LANG} con el mismo view.` };
+        return { view: vista, parser, version, request: parser.retryRequest(diagnostics)
+          + `\nDevuélvelas en un bloque \`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} con el mismo view.` };
       }
     }
-    return { view: vista ?? '', parser: null, request: 'El motor rechazó el bloque: ' + errores.slice(0, 8).join('; ')
+    return { view: vista ?? '', parser: null, version, request: 'El motor rechazó el bloque: ' + errores.slice(0, 8).join('; ')
       + '\nVuelve a mandar el bloque entero, corregido.' };
   }
 
@@ -396,7 +402,7 @@ export class PacaiConversation {
     if (!nodes.length) return [{ view: reintento.view, data: null, errors: errores, repairs: [] }];
     const vistas = vistasDe(this.screens);
     vistas.reparaciones = [...reintento.parser.repairs];
-    const data = vistas.reemplazar(reintento.view, nodes);
+    const data = vistas.reemplazar(reintento.view, nodes, reintento.version);
     return [{ view: reintento.view, data, errors: errores, repairs: [...reintento.parser.repairs] }];
   }
 

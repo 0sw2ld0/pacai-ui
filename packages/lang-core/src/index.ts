@@ -1,7 +1,7 @@
 // La API de @pacai-ui/lang-core (ver API.md).
 export * from './types.ts';
 export {
-  Catalog, StreamParser, Screens, applyChange, createCatalog, parse, splitMessage, systemPrompt, toLang,
+  Catalog, StreamParser, Screens, applyChange, createCatalog, parse, splitMessage, systemPrompt, toLang, toolDestinationErrors,
 } from './lang/api.ts';
 export type { ChangeResult, MessagePart, ParseResult, ScreenSnapshot, ScreenUpdate, ScreensJSON, SystemPromptOptions } from './lang/api.ts';
 export {
@@ -17,3 +17,7 @@ export * from './runtime/strings.ts';
 export * from './runtime/fence.ts';
 export * from './runtime/stream.ts';
 export * from './runtime/message.ts';
+
+export { callArgs, callErrors, isToolQuery, queryArgs, queryProp, toolValueErrors } from './lang/tools.ts';
+export { ToolRuntime, ToolTransportError } from './runtime/tools.ts';
+export type { MutationStatus, QueryStatus, ToolCacheOptions, ToolClock, ToolProvider, ToolRequest } from './runtime/tools.ts';

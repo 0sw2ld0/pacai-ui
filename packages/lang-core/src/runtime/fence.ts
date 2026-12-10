@@ -10,7 +10,7 @@ export type FenceEvent =
   | { type: 'body'; text: string }
   | { type: 'close' };
 
-const OPEN = /^\s*(```|~~~|:::|\*\*\*)pacai-ui(-lang)?((?:\s+[a-z_]+=\S+)*)\s*$/;
+const OPEN = /^\s*(```|~~~|:::|\*\*\*)pacai-ui(-lang(-1[.]1)?)?((?:\s+[a-z_]+=\S+)*)\s*$/;
 
 function closes(line: string, marker: string): boolean {
   const text = line.trim();
@@ -82,11 +82,12 @@ export class FenceSplitter {
       this.marker = open[1];
       this.lang = Boolean(open[2]);
       const attrs: Record<string, string | boolean> = {};
-      for (const pair of open[3].trim().split(/\s+/).filter(Boolean)) {
+      for (const pair of open[4].trim().split(/\s+/).filter(Boolean)) {
         const i = pair.indexOf('=');
         attrs[pair.slice(0, i)] = pair.slice(i + 1);
       }
       if (this.lang) attrs.lang = true;
+      if (open[3]) attrs.lang11 = true;
       events.push({ type: 'open', attrs });
       return;
     }
