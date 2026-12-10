@@ -1,33 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { KeyboardTypeOptions } from 'react-native';
-import type { Json, UINode } from '@pacai-ui/lang-core';
+import type { Json } from '@pacai-ui/lang-core';
 import { cellText, textOf } from '../actions.ts';
 import type { PacaiTheme } from '../theme.ts';
-import type { PacaiComponentProps, PacaiScreenApi } from '../types.ts';
+import type { PacaiComponentProps } from '../types.ts';
 
-function isEmpty(value: unknown): boolean {
-  return value === null || value === undefined || (typeof value === 'string' && !value.trim())
-    || (Array.isArray(value) && value.length === 0);
-}
-
-/** Si a un `Form` le falta algún campo obligatorio que se ve (uno escondido con `si` no bloquea el envío). */
-export function missingRequired(form: UINode, screen: PacaiScreenApi): string[] {
-  const missing: string[] = [];
-  const seen = new Set<string>();
-  const walk = (node: UINode | undefined, depth: number) => {
-    if (!node || depth > 12 || seen.has(node.id) || !screen.isVisible(node)) return;
-    seen.add(node.id);
-    const p = node.props ?? {};
-    if ((node.component === 'Input' || node.component === 'Select') && p.required === true
-      && typeof p.name === 'string' && isEmpty(screen.state[p.name])) {
-      missing.push(p.name);
-    }
-    for (const id of node.children ?? []) walk(screen.nodes[id], depth + 1);
-  };
-  walk(form, 0);
-  return missing;
-}
+import { missingRequired, optionsOf, same } from '@pacai-ui/react-shared';
+export { missingRequired } from '@pacai-ui/react-shared';
 
 type Variant = 'primary' | 'secondary' | 'danger';
 
@@ -167,22 +147,6 @@ export function Input({ node, props, screen }: PacaiComponentProps) {
   );
 }
 
-type Option = { value: Json; label: string };
-
-function optionsOf(value: unknown): Option[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((o) => typeof o === 'object' && o !== null && !Array.isArray(o))
-    .map((o) => {
-      const opt = o as Record<string, Json>;
-      return { value: opt.value ?? null, label: textOf(opt.label) || cellText(opt.value) };
-    });
-}
-
-function same(a: unknown, b: unknown): boolean {
-  if (typeof a === 'string' && typeof b === 'string') return a.normalize('NFC') === b.normalize('NFC');
-  return a === b;
-}
-
 /**
  * `Select`: las opciones como píldoras (sin dependencias nativas). Una sola elegida, o varias con `multiple`. Con
  * `required` empieza sin ninguna y el `Form` no se envía hasta elegir; sin `required`, si no hay nada guardado se
@@ -195,12 +159,12 @@ export function Select({ node, props, screen }: PacaiComponentProps) {
   const multiple = props.multiple === true;
   const options = optionsOf(props.options);
   const current = screen.state[name];
-  const chosen = (option: Option, index: number) => {
+  const chosen = (option: ReturnType<typeof optionsOf>[number], index: number) => {
     if (multiple) return Array.isArray(current) && current.some((c) => same(c, option.value));
     if (current === undefined && props.required !== true) return index === 0;
     return same(current, option.value);
   };
-  const choose = (option: Option) => {
+  const choose = (option: ReturnType<typeof optionsOf>[number]) => {
     if (multiple) {
       const list = Array.isArray(current) ? current : [];
       const next = list.some((c) => same(c, option.value))

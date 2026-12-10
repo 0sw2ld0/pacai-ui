@@ -13,7 +13,8 @@ también mientras llega, y lo convierte en nodos JSON `pacai.ui/1`, que es lo ú
 | `spec/` | La especificación (`ui-lang-1.0.md`), el esquema (`pacai-ui-1.schema.json`) y un componente propio de ejemplo (`catalogos/metric.json`). |
 | `packages/lang-core` | `@pacai-ui/lang-core`: TypeScript sin dependencias y sin `eval` (corre en Hermes). Lector en streaming, reparaciones, cambios, varias pantallas, `systemPrompt`, validador de JSON Schema propio, estado en tiempo de ejecución y `PacaiConversation`. Lee `packages/lang-core/API.md` antes de tocarlo. |
 | `packages/react-native` | `@pacai-ui/react-native`: `<PacaiScreen>`, `usePacaiStream` y `<PacaiMessage>`, con los 12 componentes base y `Metric`. |
-| `examples/` | `expo-demo` (Expo), `rn-cli-demo` (CLI de React Native, sin Expo) y `harness` (`PacaiConversation` con el SDK de OpenAI y con Vercel AI SDK). |
+| `packages/react` | `@pacai-ui/react`: los mismos componentes y API en el DOM, con hooks compartidos en `packages/react-shared`. |
+| `examples/` | `web-demo` (Vite), `expo-demo` (Expo), `rn-cli-demo` (CLI de React Native, sin Expo) y `harness` (`PacaiConversation` con el SDK de OpenAI y con Vercel AI SDK). |
 | `conformance/` | Los vectores normativos y `generar.py`, que los genera con el motor de referencia en Python (AlfalfaCode). |
 
 ## Los vectores mandan
@@ -55,6 +56,5 @@ también mientras llega, y lo convierte en nodos JSON `pacai.ui/1`, que es lo ú
   real (`examples/harness/openai.ts` sí).
 - Android no se ha probado en un emulador ni en un dispositivo.
 - `PacaiConversation` compila en Hermes, pero no se ha ejecutado dentro de una app.
-- Falta añadir opciones del prompt (preámbulo, reglas, ejemplos) a `systemPrompt`, un paquete para React en web y la
-  publicación en npm. No hay consultas ni herramientas dentro de la pantalla: los datos van escritos y se pide más con
+- Falta añadir opciones del prompt (preámbulo, reglas, ejemplos) a `systemPrompt` y la publicación en npm. No hay consultas ni herramientas dentro de la pantalla: los datos van escritos y se pide más con
   `send`.

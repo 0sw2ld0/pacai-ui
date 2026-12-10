@@ -1,0 +1,50 @@
+:root {
+  color-scheme: light dark;
+  font: 15px/1.5 system-ui, sans-serif;
+  --ground: #f6f5f1;
+  --surface: #fff;
+  --text: #1d1f1c;
+  --muted: #5b6257;
+  --border: #dedcd4;
+  --accent: #3f7d3a;
+  --accent-text: #fff;
+  background: var(--ground);
+  color: var(--text);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #171916;
+    --surface: #21241f;
+    --text: #e8e9e4;
+    --muted: #afb5aa;
+    --border: #353931;
+    --accent: #79b56f;
+    --accent-text: #11140f;
+  }
+}
+body { margin: 0; }
+main { max-width: 1180px; margin: auto; padding: clamp(16px, 4vw, 40px); }
+header { margin-bottom: 24px; }
+h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); letter-spacing: -.035em; }
+header p, .panel > p { margin: 4px 0 0; color: var(--muted); }
+.controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.controls > button, .controls > select, .ask textarea {
+  padding: 7px 12px; font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.controls > button { cursor: pointer; }
+.controls > button[aria-pressed="true"], .ask .controls > button {
+  background: var(--accent); border-color: var(--accent); color: var(--accent-text);
+}
+.controls > button:disabled { opacity: .55; cursor: default; }
+.playback { margin: 12px 0 20px; }
+.columns { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 16px; }
+.column { display: grid; gap: 16px; align-content: start; min-width: 0; }
+@media (max-width: 760px) { .columns { grid-template-columns: 1fr; } }
+.panel { padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.panel > h2 { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.panel > pre, .panel li > pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; color: var(--muted); }
+.panel > ol { max-height: 300px; overflow: auto; margin: 0; padding-inline-start: 20px; }
+.panel > ol li + li { margin-top: 8px; }
+.ask > form { display: grid; gap: 8px; margin-bottom: 12px; }
+.ask textarea { background: var(--ground); resize: vertical; }

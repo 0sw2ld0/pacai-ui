@@ -11,7 +11,7 @@ export const BASE_COMPONENTS: PacaiComponents = {
 };
 
 /** Los que admiten hijos (`ui.CON_HIJOS`). Un componente propio siempre los recibe. */
-export const CONTAINERS: ReadonlySet<string> = new Set(['Stack', 'Card', 'Form']);
+export { CONTAINERS } from '@pacai-ui/react-shared';
 
 export { Stack, Card, Text, Table, List, Button, Form, Input, Select, Chart, Image, Code, Metric };
 export { missingRequired } from './fields.tsx';

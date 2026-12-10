@@ -3,6 +3,7 @@
   "compilerOptions": {
     "resolveJsonModule": true,
     "paths": {
+      "@pacai-ui/react-shared": ["../../packages/react-shared/src/index.ts"],
       "@pacai-ui/lang-core": [
         "../../packages/lang-core/src/index.ts"
       ],

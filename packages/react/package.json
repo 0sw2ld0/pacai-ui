@@ -1,0 +1,52 @@
+{
+  "name": "@pacai-ui/react",
+  "version": "1.0.0",
+  "description": "Renderizador DOM de PACAI UI para React.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0sw2ld0/pacai-ui.git",
+    "directory": "packages/react"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "source": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build -w @pacai-ui/lang-core && npm run build -w @pacai-ui/react-shared && npm run build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pacai-ui/lang-core": "1.0.0",
+    "@pacai-ui/react-shared": "1.0.0"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "react": "19.3.0",
+    "typescript": "^5.9.3",
+    "react-dom": "19.3.0",
+    "@types/react-dom": "^19.2.0",
+    "@testing-library/react": "^16.3.0",
+    "jsdom": "^26.1.0",
+    "vitest": "^2.1.9"
+  }
+}

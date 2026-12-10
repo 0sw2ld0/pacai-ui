@@ -15,7 +15,7 @@ function ficheros(carpeta: string): string[] {
 }
 
 describe('sintaxis que entiende cualquier Babel de React Native', () => {
-  for (const paquete of ['lang-core', 'react-native']) {
+  for (const paquete of ['lang-core', 'react-native', 'react-shared']) {
     it(`${paquete} no usa export * as`, () => {
       const malos = ficheros(join(RAIZ, paquete, 'src')).filter((f) => /export\s*\*\s*as\s/.test(readFileSync(f, 'utf-8')));
       expect(malos).toEqual([]);

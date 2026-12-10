@@ -19,6 +19,7 @@ config.resolver.nodeModulesPaths = [
 // packages/*/src se ve al momento, también en la web (que no usa la condición `react-native` de `exports`).
 const SOURCES = {
   '@pacai-ui/lang-core': path.resolve(workspaceRoot, 'packages/lang-core/src/index.ts'),
+  '@pacai-ui/react-shared': path.resolve(workspaceRoot, 'packages/react-shared/src/index.ts'),
   '@pacai-ui/react-native': path.resolve(workspaceRoot, 'packages/react-native/src/index.ts'),
 };
 config.resolver.resolveRequest = (context, moduleName, platform) => {

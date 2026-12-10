@@ -2,7 +2,7 @@
 
 Una app de Expo (SDK 58) que usa los paquetes del workspace, `@pacai-ui/lang-core` y `@pacai-ui/react-native`:
 
-- **Galería.** Cinco pantallas escritas en PACAI UI Lang (`src/screens.ts`) llegan carácter a carácter, como las
+- **Galería.** Cinco pantallas escritas en PACAI UI Lang (`../demo-content/screens.ts`) llegan carácter a carácter, como las
   escribiría un modelo, y se dibujan mientras llegan:
   - tickets, con filtro de prioridad y buscador;
   - un formulario con campos obligatorios;
@@ -26,7 +26,7 @@ npx expo start --web      # sólo la web
 ```
 
 No hace falta compilar los paquetes antes: `metro.config.js` vigila todo el monorepo (`watchFolders`), busca
-`node_modules` en la app y en la raíz (`nodeModulesPaths`) y lee los dos paquetes desde su `src`.
+`node_modules` en la app y en la raíz (`nodeModulesPaths`) y lee los paquetes desde su `src`.
 
 `react-native-svg` viene en Expo Go, así que la demo no necesita una build nativa propia.
 

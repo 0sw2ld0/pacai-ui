@@ -111,7 +111,7 @@ El paquete trae su código TypeScript (`src`) y lo compilado (`dist`):
   `react-native` y `react-native-svg`. Para leer o validar pantallas directamente en Node, importa
   `@pacai-ui/lang-core`.
 - En la web de Expo, Metro no usa la condición `react-native`. La demo
-  (`examples/expo-demo/metro.config.js`) resuelve los dos paquetes del workspace a su `src`.
+  (`examples/expo-demo/metro.config.js`) resuelve los tres paquetes del workspace a su `src`.
 
 ## Pruebas
 

@@ -8,6 +8,7 @@ const workspaceRoot = path.resolve(projectRoot, '../..');
 // Los paquetes del workspace se leen desde su código TypeScript, sin compilarlos antes.
 const SOURCES = {
   '@pacai-ui/lang-core': path.resolve(workspaceRoot, 'packages/lang-core/src/index.ts'),
+  '@pacai-ui/react-shared': path.resolve(workspaceRoot, 'packages/react-shared/src/index.ts'),
   '@pacai-ui/react-native': path.resolve(workspaceRoot, 'packages/react-native/src/index.ts'),
 };
 

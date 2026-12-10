@@ -166,3 +166,11 @@ visibleRows(node: UINode, state: ScreenState): number[] // ui.filas_visibles: fi
 initialState(nodes: UINode[]): ScreenState              // estado de partida: el primer valor de cada Select con si
 actionsOf(spec: Action | Action[]): Action[]
 ```
+
+Los renderizadores también comparten estas piezas sin React:
+
+- `resolveProps(node, state)` resuelve enlaces y conserva las reglas `si`, `filter` y `search`.
+- `prepareScreenAction(node, event, action, state, strings, context)` arma el `PacaiAction` y su resumen.
+- `PacaiStream` mantiene una instantánea incremental de una pantalla. En modo `fenced`, `FenceSplitter` separa
+  la prosa y el cuerpo del primer bloque mientras llegan.
+- `parseMessage(text, screens)` aplica cada bloque completo a `Screens` y devuelve prosa, vistas y errores en orden.

@@ -1,8 +1,8 @@
 # pacai-ui
 
 PACAI UI Lang es un formato de texto compacto con el que un modelo de lenguaje escribe pantallas, una línea por nodo.
-Este repositorio contiene su especificación 1.0, el núcleo en TypeScript que lo lee mientras llega, un renderizador para
-React Native y una app de ejemplo.
+Este repositorio contiene su especificación 1.0, el núcleo en TypeScript que lo lee mientras llega, renderizadores para
+React y React Native, y apps de ejemplo.
 
 ````text
 ```pacai-ui-lang view=tickets
@@ -24,6 +24,9 @@ convierte en nodos `pacai.ui/1`; la app los dibuja y devuelve las acciones del u
 | [`conformance/`](conformance) | Los vectores de conformidad, generados con el motor de referencia, y el script que los genera. |
 | [`packages/lang-core`](packages/lang-core) | `@pacai-ui/lang-core`: lector en streaming, validador, cambios, sesión de pantallas, prompt de sistema, el ciclo de la conversación para cualquier arnés y estado en tiempo de ejecución. Sin dependencias. |
 | [`packages/react-native`](packages/react-native) | `@pacai-ui/react-native`: `<PacaiScreen>` y `usePacaiStream` para dibujar las pantallas en React Native. |
+| [`packages/react`](packages/react) | `@pacai-ui/react`: `<PacaiScreen>`, `<PacaiMessage>` y `usePacaiStream` para el DOM. |
+| [`packages/react-shared`](packages/react-shared) | Hooks y tipos comunes a los renderizadores React. |
+| [`examples/web-demo`](examples/web-demo) | La galería de Expo y «Ask a model» en React con Vite. |
 | [`examples/expo-demo`](examples/expo-demo) | Una app de Expo con pantallas de ejemplo que llegan en streaming y el registro de las acciones. |
 | [`examples/rn-cli-demo`](examples/rn-cli-demo) | La misma demo en una app creada con el CLI de React Native, sin Expo. |
 | [`examples/harness`](examples/harness) | `PacaiConversation` con el SDK de OpenAI y con el AI SDK de Vercel. |
@@ -35,6 +38,7 @@ Quien cambie el repo, persona o agente, sigue [`AGENTS.md`](AGENTS.md).
 ```bash
 npm install
 npm test
+npm run dev -w @pacai-ui/web-demo
 ```
 
 ## Uso con cualquier arnés

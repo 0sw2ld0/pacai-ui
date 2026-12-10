@@ -12,3 +12,8 @@ export type {
   ScreenActionData, TurnOptions, TurnResult,
 } from './lang/conversation.ts';
 export * from './runtime.ts';
+export * from './runtime/actions.ts';
+export * from './runtime/strings.ts';
+export * from './runtime/fence.ts';
+export * from './runtime/stream.ts';
+export * from './runtime/message.ts';

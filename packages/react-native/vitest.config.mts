@@ -8,6 +8,7 @@ const core = here('../lang-core/src/index.ts');
 export default defineConfig({
   resolve: {
     alias: {
+      '@pacai-ui/react-shared': here('../react-shared/src/index.ts'),
       'react-native-svg': here('./test/mocks/react-native-svg.tsx'),
       'react-native': here('./test/mocks/react-native.tsx'),
       // Mientras el núcleo no exporte todo desde index.ts, el tiempo de ejecución basta para dibujar.
