@@ -140,7 +140,7 @@ describe('PacaiConversation', () => {
 
   it('sin retry, un bloque rechazado se avisa y no se pide nada más', async () => {
     const { model, llamadas } = falso(['```pacai-ui-lang view=mala\nroot Banana\n```']);
-    const conv = new PacaiConversation({ catalog: cat, model });
+    const conv = new PacaiConversation({ catalog: cat, model, retry: false });
     const eventos: ConversationEvent[] = [];
     const r = await conv.say('x', { onEvent: (e) => eventos.push(e) });
     expect(llamadas).toHaveLength(1);
@@ -153,7 +153,7 @@ describe('PacaiConversation', () => {
   it('con retry, un alta con una línea mala pide sólo esa línea, una vez, y aplica la corrección', async () => {
     const alta = '```pacai-ui-lang view=panel\nroot Stack\n  a Text "A"\n  b Banana "B"\n```';
     const { model, llamadas } = falso([alta, '```pacai-ui-lang view=panel\nroot Stack\n  a Text "A"\n  b Text "B"\n```']);
-    const conv = new PacaiConversation({ catalog: cat, model, retry: true });
+    const conv = new PacaiConversation({ catalog: cat, model, compat: '1.0', retry: true });
     const eventos: ConversationEvent[] = [];
     const r = await conv.say('x', { onEvent: (e) => eventos.push(e) });
     expect(llamadas).toHaveLength(2);
@@ -172,7 +172,7 @@ describe('PacaiConversation', () => {
   it('con retry, un cambio rechazado se pide entero y la respuesta se aplica como otra cualquiera', async () => {
     const { model, llamadas } = falso([PANTALLA, '```pacai-ui-lang view=tickets\ntitulo Banana "x"\n```',
       '```pacai-ui-lang view=tickets\ntitulo Text "Arreglado"\n```']);
-    const conv = new PacaiConversation({ catalog: cat, model, retry: true });
+    const conv = new PacaiConversation({ catalog: cat, model, compat: '1.0', retry: true });
     await conv.say('Show');
     const r = await conv.say('Change the title');
     expect(r.applied[0].data).toBeNull();

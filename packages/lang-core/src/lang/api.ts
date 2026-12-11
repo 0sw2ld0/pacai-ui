@@ -1,7 +1,7 @@
 /**
  * API pública de PACAI UI Lang sobre el catálogo, el lector, el generador de prompt y la sesión. Véase API.md.
  */
-import type { CatalogDeclaration, Diagnostic, LanguageVersion, ScreenState, UINode } from '../types.ts';
+import type { CatalogDeclaration, Diagnostic, LanguageVersion, ReaderCompatibility, ReaderOptions, ScreenState, UINode } from '../types.ts';
 import { Catalogo, erroresDe } from './catalog.ts';
 import { CANONICAL_QUERY_NOTE, FENCE_11, FENCE_ALIAS_11, queryProp, toolPrompt } from './tools.ts';
 import { manual } from './prompt.ts';
@@ -42,12 +42,18 @@ export function toolDestinationErrors(component: string, value: unknown): string
 
 export interface ParseResult { nodes: UINode[]; diagnostics: Diagnostic[] }
 
+function readerOptions(input?: LanguageVersion | ReaderOptions, fallback: LanguageVersion = '1.0'): Required<ReaderOptions> {
+  if (typeof input === 'string') return { version: input, compat: '1.2' };
+  return { version: input?.version ?? fallback, compat: input?.compat ?? '1.2' };
+}
+
 /** `ui_lang.Flujo`: un alta que llega por trozos. */
 export class StreamParser {
   private readonly flujo: Flujo;
 
-  constructor(catalog: Catalogo, version: LanguageVersion = '1.0') {
-    this.flujo = new Flujo(catalog.forVersion(version));
+  constructor(catalog: Catalogo, options?: LanguageVersion | ReaderOptions) {
+    const { version, compat } = readerOptions(options);
+    this.flujo = new Flujo(catalog.forVersion(version), compat);
   }
 
   /** Las publicaciones nuevas que deja este trozo: cada una, la lista de nodos de un `patch`. */
@@ -78,8 +84,8 @@ export class StreamParser {
 }
 
 /** `traducir`: un alta completa de una vez. */
-export function parse(text: string, catalog: Catalogo, version: LanguageVersion = '1.0'): ParseResult & { repairs: string[] } {
-  const parser = new StreamParser(catalog, version);
+export function parse(text: string, catalog: Catalogo, options?: LanguageVersion | ReaderOptions): ParseResult & { repairs: string[] } {
+  const parser = new StreamParser(catalog, options);
   parser.push(text.endsWith('\n') ? text : text + '\n');
   const { nodes, diagnostics } = parser.close();
   return { nodes, diagnostics, repairs: [...parser.repairs] };
@@ -94,8 +100,10 @@ function comoMapa(screen: Record<string, UINode> | Map<string, UINode>): Map<str
 }
 
 /** `aplicar_cambio`: un bloque de cambios contra una pantalla, entero o nada. La pantalla no se toca. */
-export function applyChange(screen: Record<string, UINode> | Map<string, UINode>, text: string, catalog: Catalogo, version: LanguageVersion = '1.0'): ChangeResult {
-  const [cambio, diagnostics] = aplicarCambio(comoMapa(screen), text, catalog.forVersion(version));
+export function applyChange(screen: Record<string, UINode> | Map<string, UINode>, text: string, catalog: Catalogo,
+  options?: LanguageVersion | ReaderOptions): ChangeResult {
+  const { version, compat } = readerOptions(options);
+  const [cambio, diagnostics] = aplicarCambio(comoMapa(screen), text, catalog.forVersion(version), compat);
   if (cambio === null) return { ok: false, diagnostics };
   return { ok: true, nodes: [...cambio.nodos.values()], updated: cambio.actualizados, removed: cambio.borrados,
     notices: cambio.avisos, diagnostics };
@@ -128,14 +136,13 @@ export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): 
   const rules = options.rules?.map((rule) => rule.trim()).filter(Boolean) ?? [];
   const examples: string[] = [];
   for (const example of options.examples ?? []) {
-    const parts = splitMessage(example, catalog);
+    const parts = splitMessage(example, catalog, { compat: '1.0' });
     const block = parts.find((part) => part.type === 'ui');
     const fenced = block?.type === 'ui';
-    if (fenced && (!block.attrs.lang || block.attrs.alias11 === true || block.attrs.fenceRepair || block.attrs.inlineNode ||
-      parts.some((part) => part !== block &&
+    if (fenced && (!block.attrs.lang || block.attrs.alias11 === true || parts.some((part) => part !== block &&
       (part.type === 'ui' || part.text.trim())))) continue;
     const version = fenced ? block.attrs.lang11 === true ? '1.1' : '1.0' : languageVersion(catalog);
-    const { nodes, diagnostics, repairs } = parse(fenced ? block.lines.join('\n') : example, catalog, version);
+    const { nodes, diagnostics, repairs } = parse(fenced ? block.lines.join('\n') : example, catalog, { version, compat: '1.0' });
     const invalidRepair = repairs.some((repair) => !repair.endsWith(`: ${CANONICAL_QUERY_NOTE}`));
     if (!nodes.length || diagnostics.length || invalidRepair) continue;
     const written = toLang(nodes, catalog);
@@ -157,9 +164,15 @@ export function languageVersion(catalogOrVersion?: Pick<Catalogo, 'tools'> | Lan
   return catalogOrVersion && Object.keys(catalogOrVersion.tools).length ? '1.1' : '1.0';
 }
 
-export function splitMessage(text: string, catalogOrVersion?: Pick<Catalogo, 'tools'> | LanguageVersion,
-  version = languageVersion(catalogOrVersion)): MessagePart[] {
-  return partir(text, true, version === '1.1', catalogOrVersion instanceof Catalogo ? catalogOrVersion : undefined);
+export interface SplitMessageOptions extends ReaderOptions { catalog?: Catalogo }
+
+export function splitMessage(text: string, input?: Pick<Catalogo, 'tools'> | LanguageVersion | SplitMessageOptions,
+  options?: LanguageVersion | ReaderOptions): MessagePart[] {
+  const inline = typeof input === 'object' && !('tools' in input) ? input : undefined;
+  const catalog = typeof input === 'object' && 'tools' in input ? input : inline?.catalog;
+  const fallback = languageVersion(typeof input === 'string' ? input : catalog);
+  const { version, compat } = readerOptions(options ?? inline, fallback);
+  return partir(text, true, version === '1.1', catalog instanceof Catalogo ? catalog : undefined, compat);
 }
 
 export interface ScreenSnapshot { version?: LanguageVersion; nodes: Record<string, UINode>; rev: number; state: ScreenState }
@@ -193,9 +206,14 @@ function copia<T>(x: T): T {
 /** `ui.Vistas`: las pantallas de una sesión. */
 export class Screens {
   private readonly vistas: Vistas;
+  readonly language: LanguageVersion;
+  readonly compat: ReaderCompatibility;
 
-  constructor(catalog: Catalogo, readonly language: LanguageVersion = languageVersion(catalog)) {
-    this.vistas = new Vistas(catalog);
+  constructor(catalog: Catalogo, options?: LanguageVersion | ReaderOptions) {
+    const { version, compat } = readerOptions(options, languageVersion(catalog));
+    this.language = version;
+    this.compat = compat;
+    this.vistas = new Vistas(catalog, compat);
     VISTAS.set(this, this.vistas);
   }
 
@@ -238,8 +256,8 @@ export class Screens {
   }
 
   /** Las pantallas que guardó `toJSON`, con este catálogo. */
-  static fromJSON(catalog: Catalogo, json: ScreensJSON, language?: LanguageVersion): Screens {
-    const screens = new Screens(catalog, language);
+  static fromJSON(catalog: Catalogo, json: ScreensJSON, options?: LanguageVersion | ReaderOptions): Screens {
+    const screens = new Screens(catalog, options);
     const vistas = screens.vistas;
     for (const v of copia(json.views)) {
       vistas.vistas.set(v.view, { rev: v.rev, nodos: new Map(v.nodes.map((n) => [n.id, n])), estado: v.state ?? {}, ...(v.version && { version: v.version }) });

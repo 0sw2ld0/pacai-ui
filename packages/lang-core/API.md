@@ -2,11 +2,21 @@
 
 Es la referencia de lo que exporta `src/index.ts`. El paquete no depende de nada: funciona con cualquier arnés de agente
 y cualquier modelo. La referencia normativa es [`spec/`](../../spec) junto con los
-[vectores de conformidad](../../conformance/vectores). Si esta guía y un vector no coinciden, gana el vector.
-El generador TypeScript verifica la reproducción exacta de la 1.0 a partir de los casos del repositorio.
+[vectores 1.2](../../conformance/vectores/1.2). La prueba de compatibilidad reproduce byte por byte los
+[vectores históricos 1.0 y 1.1](../../conformance/vectores).
 
-Los nombres públicos van en inglés para quien lo use desde una app. Los mensajes de diagnóstico y de reparación se
-conservan según quedaron fijados en los vectores históricos.
+## Sintaxis y compatibilidad
+
+```ts
+type LanguageVersion = '1.0' | '1.1'
+type ReaderCompatibility = '1.0' | '1.2'
+interface ReaderOptions { version?: LanguageVersion; compat?: ReaderCompatibility }
+```
+
+`version` elige la sintaxis. `compat` elige las reglas de lectura. La [revisión 1.2](../../spec/ui-lang-1.2.md)
+es predeterminada para ambas sintaxis. Pasa `{ compat: '1.0' }` para usar el comportamiento de 1.1.0.
+Donde antes se aceptaba una cadena de versión, sigue eligiendo la sintaxis. También puedes pasar
+`{ version: '1.1', compat: '1.0' }` para indicar las dos opciones.
 
 ## Formato → nodos (`src/lang/*`)
 
@@ -18,15 +28,15 @@ El catálogo expone `catalog.components()`, `catalog.nodeErrors(node): string[]`
 
 ```ts
 class StreamParser {
-  constructor(catalog: Catalog)
+  constructor(catalog: Catalog, options?: LanguageVersion | ReaderOptions)
   push(chunk: string): UINode[][]          // publicaciones nuevas (cada una, los nodos de un patch)
   close(): { nodes: UINode[]; diagnostics: Diagnostic[] }
   readonly repairs: string[]               // reparaciones
   retryRequest(diagnostics: Diagnostic[]): string
   retry(text: string): { nodes: UINode[]; diagnostics: Diagnostic[] }   // reintentar (una sola vez)
 }
-parse(text: string, catalog: Catalog): { nodes: UINode[]; diagnostics: Diagnostic[]; repairs: string[] }
-applyChange(screen: Record<string, UINode>, text: string, catalog: Catalog):
+parse(text: string, catalog: Catalog, options?: LanguageVersion | ReaderOptions): { nodes: UINode[]; diagnostics: Diagnostic[]; repairs: string[] }
+applyChange(screen: Record<string, UINode>, text: string, catalog: Catalog, options?: LanguageVersion | ReaderOptions):
   { ok: true; nodes: UINode[]; updated: UINode[]; removed: string[]; notices: string[]; diagnostics: Diagnostic[] }
   | { ok: false; diagnostics: Diagnostic[] }
 toLang(nodes: UINode[], catalog: Catalog): string
@@ -60,10 +70,12 @@ la sangría de `toLang`. Sin opciones, se devuelve el manual original byte por b
 ## Mensajes del modelo y sesión (`src/lang/session.ts`)
 
 ```ts
-splitMessage(text: string): Array<{ type: 'text'; text: string } | { type: 'ui'; attrs: Record<string, string | boolean>; lines: string[] }>
-                                                                 // attrs.lang = true en ```pacai-ui-lang
+splitMessage(text: string, input?: Catalog | LanguageVersion | SplitMessageOptions,
+             options?: LanguageVersion | ReaderOptions): MessagePart[]
+interface SplitMessageOptions extends ReaderOptions { catalog?: Catalog }
 class Screens {
-  constructor(catalog: Catalog)
+  constructor(catalog: Catalog, options?: LanguageVersion | ReaderOptions)
+  readonly compat: ReaderCompatibility
   apply(attrs, lines): { data: ScreenUpdate | null; errors: string[]; repairs: string[] }
   get(view: string): { nodes: Record<string, UINode>; rev: number; state: ScreenState } | undefined
   readonly last: string | null                                   // la última vista que cambió
@@ -71,7 +83,7 @@ class Screens {
   rev(view: string): number | null
   lines(view: string): string                                    // lanza si la vista no existe
   toJSON(): ScreensJSON                                          // {views: [{view, rev, nodes, state}], last}
-  static fromJSON(catalog: Catalog, json: ScreensJSON): Screens
+  static fromJSON(catalog: Catalog, json: ScreensJSON, options?: LanguageVersion | ReaderOptions): Screens
 }
 type ScreenUpdate = { view: string; op: 'replace' | 'patch'; rev: number; nodes: UINode[]; remove?: string[];
                       state?: ScreenState; alt?: string }
@@ -107,8 +119,8 @@ type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string }
 type ModelFunction = (messages: ChatMessage[], options: { signal?: AbortSignal }) => AsyncIterable<string> | Promise<string>
 
 class PacaiConversation {
-  constructor(options: { catalog: Catalog; model: ModelFunction; system?: string;
-                         promptOptions?: SystemPromptOptions; retry?: boolean })
+  constructor(options: ReaderOptions & { catalog: Catalog; model: ModelFunction; system?: string;
+                                         promptOptions?: SystemPromptOptions; retry?: boolean })
   messages: ChatMessage[]                  // el historial, SIN el mensaje de sistema
   screens: Screens
   readonly systemMessage: ChatMessage      // system (si se dio) + manual con promptOptions
@@ -121,7 +133,7 @@ class PacaiConversation {
   prepareUser(text: string): ChatMessage[]                 // añade contexto + mensaje + línea de idioma
   prepareAction(action: ScreenAction): ChatMessage[]
   receiveAssistant(text: string): AppliedBlock[]           // añade la respuesta y aplica sus bloques
-  readonly retryRequest: string | null                     // sólo con retry: true
+  readonly retryRequest: string | null                     // si hay un reintento pendiente
   prepareRetry(): ChatMessage | null
   receiveRetry(text: string): AppliedBlock[]
 
@@ -143,19 +155,21 @@ Eventos de `onEvent`, en orden:
 - `{type: 'screen', update, partial: true, …}`: la primera pantalla **nueva** de la respuesta, nodo a nodo mientras se
   escribe (`op: 'patch'`, con la revisión que tendrá). Un cambio de una vista que ya existe no se pinta a trozos.
 - `{type: 'screen', update, partial: false, errors, repairs}` por cada bloque aplicado, al final (`errors`: las líneas
-  descartadas), o `{type: 'rejected', view, errors}` si se rechazó entero (la app retira lo que pintó a trozos).
-- `{type: 'retry', request}`, sólo con `retry: true`.
+  descartadas), o `{type: 'rejected', view, errors, repairs?}` si se rechazó entero (la app retira lo que pintó a trozos).
+- `{type: 'retry', request}` si se va a pedir la corrección al modelo.
 - `{type: 'aborted'}` si `signal` corta la respuesta: `say`/`act` rechazan, la respuesta no entra en el historial (los
   mensajes del usuario sí) y la app retira lo que pintó a trozos.
 - `{type: 'done', text, applied}`.
 
-`retry` está apagado por defecto. En 1.1, `StreamParser.retryRequest` pide las líneas rechazadas identificables
+En la revisión 1.2, `StreamParser.retryRequest` pide las líneas rechazadas identificables
 con su error, id, padre y posición desde 1. `StreamParser.retry` conserva las líneas ya válidas e inserta cada
 corrección en su lugar original, incluso si llega sin sangría. Devuelve el árbol completo y los errores pendientes.
 `PacaiConversation` pide las mismas líneas en un bloque del mismo `view=` y emite `op: 'patch'` con los nodos
 recuperados y los padres que cambian. Sólo una recuperación aplicada incrementa la revisión. Un cambio plano
 rechazado conserva sus líneas válidas en espera y se aplica de forma atómica después de reparar las rechazadas.
-En 1.0, los reintentos conservan su comportamiento histórico. La petición pendiente se omite en `toJSON`.
+`PacaiConversation` intenta esta corrección una vez por turno. `retry: false` la desactiva.
+Con `compat: '1.0'`, se conserva el reintento histórico y queda apagado por defecto. `toJSON` omite la petición
+pendiente y la opción `compat`. Pasa las mismas opciones al restaurar la sesión.
 
 ## Tiempo de ejecución (`src/runtime.ts`), para quien dibuja
 
@@ -172,8 +186,16 @@ Los renderizadores también comparten estas piezas sin React:
 - `resolveProps(node, state)` resuelve enlaces y conserva las reglas `si`, `filter` y `search`.
 - `prepareScreenAction(node, event, action, state, strings, context)` arma el `PacaiAction` y su resumen.
 - `PacaiStream` mantiene una instantánea incremental de una pantalla. En modo `fenced`, `FenceSplitter` separa
-  la prosa y el cuerpo del primer bloque mientras llegan.
-- `parseMessage(text, screens)` aplica cada bloque completo a `Screens` y devuelve prosa, vistas y errores en orden.
+  la prosa y el cuerpo del primer bloque mientras llegan. `PacaiStream` y `usePacaiStream` aceptan
+  `{ fenced, version, compat }`.
+- `parseMessage(text, screens)` usa `screens.compat` y devuelve prosa, vistas y errores en orden.
+
+## Reparaciones de lectura 1.2
+
+Las aperturas toleradas con prefijo `pacai-ui` requieren un primer nodo válido del catálogo. Ese nodo puede
+llegar pegado a la apertura. Las reparaciones de valla, prosa y sangría quedan en `repairs`. En un cambio
+plano, `applyChange` entrega sus reparaciones en `notices`. Las líneas de nodo inválidas conservan sus
+diagnósticos. Para una apertura reparada, la sintaxis 1.1 requiere el sufijo `-1.1` y herramientas en el catálogo.
 
 ## Herramientas y vistas 1.1
 
@@ -182,17 +204,8 @@ Los renderizadores también comparten estas piezas sin React:
 `invalidates`. La [especificación 1.1](../../spec/ui-lang-1.1.md) define las operaciones y sus argumentos.
 
 - `splitMessage(text, catalog)` reconoce la valla canónica 1.1 si el catálogo tiene herramientas. También puedes
-  pasar `'1.1'` como segundo argumento para habilitar la valla canónica explícitamente, o como tercer argumento
-  para habilitarla junto con un catálogo. En una valla 1.1 reconocida, `attrs.lang11` es `true`.
-  Con herramientas, `pacai-ui-1.1` se repara a la valla canónica (`attrs.alias11`). En las vallas toleradas,
-  los cuerpos vacíos o que empiezan por `{` o `[` se conservan como texto.
-  `new Screens(catalog, version?)` usa la misma regla y `parseMessage` sigue lo que permite `Screens`.
-  Las aperturas toleradas con prefijo `pacai-ui` requieren un primer nodo válido del catálogo. Ese nodo también
-  puede llegar pegado a la valla. Las reparaciones quedan en `repairs`, incluida la apertura usada. En esas
-  aperturas, 1.1 requiere el sufijo `-1.1` y herramientas en el catálogo. Con una valla canónica se conserva
-  la selección habitual. `PacaiStream` aplica la misma regla mientras llegan los trozos.
-- En 1.1, `repairs` identifica las líneas de prosa descartadas y las decisiones de árbol cuando la sangría
-  es ambigua. Una línea de nodo inválida sigue apareciendo en los diagnósticos.
+  pasar `'1.1'` como segundo argumento o usar `splitMessage(text, { catalog, version: '1.1' })`. En un bloque
+  reconocido de sintaxis 1.1, `attrs.lang11` es `true`. `new Screens(catalog, options)` usa la misma selección.
 - Para leer cuerpos sueltos, pasa `'1.1'` a `new StreamParser(catalog, version)`,
   `parse(text, catalog, version)`, `applyChange(nodes, text, catalog, version)` o
   `catalog.nodeErrors(node, version)`. Las APIs usan 1.0 por defecto. `toLang` escribe las referencias

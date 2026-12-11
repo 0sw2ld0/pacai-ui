@@ -10,7 +10,7 @@ también mientras llega, y lo convierte en nodos JSON. La app dibuja `pacai.ui/1
 
 | Carpeta | Qué es |
 |---|---|
-| `spec/` | Las especificaciones (`ui-lang-1.0.md` y `ui-lang-1.1.md`), sus esquemas JSON y un componente propio de ejemplo (`catalogos/metric.json`). |
+| `spec/` | La sintaxis 1.0 y 1.1, la revisión de lectura 1.2, los esquemas JSON y un componente propio de ejemplo (`catalogos/metric.json`). |
 | `packages/lang-core` | `@pacai-ui/lang-core`: TypeScript sin dependencias y sin `eval` (corre en Hermes). Lector en streaming, reparaciones, cambios, varias pantallas, `systemPrompt`, validador de JSON Schema propio, estado en tiempo de ejecución y `PacaiConversation`. Lee `packages/lang-core/API.md` antes de tocarlo. |
 | `packages/react-native` | `@pacai-ui/react-native`: `<PacaiScreen>`, `usePacaiStream` y `<PacaiMessage>`, con los 12 componentes base y `Metric`. |
 | `packages/react` | `@pacai-ui/react`: los mismos componentes y API en el DOM, con hooks compartidos en `packages/react-shared`. |
@@ -19,10 +19,10 @@ también mientras llega, y lo convierte en nodos JSON. La app dibuja `pacai.ui/1
 
 ## Los vectores mandan
 
-- La referencia normativa es `spec/` junto con `conformance/vectores/`. Ante una discrepancia, gana el vector.
-  Los archivos históricos de la 1.0 y su campo `referencia` están congelados.
+- La referencia normativa es `spec/` junto con `conformance/vectores/1.2/`. Ante una discrepancia, gana el vector 1.2.
+  Los vectores históricos de la 1.0 y la 1.1 y sus campos `referencia` están congelados. Se reproducen con `compat: '1.0'`.
 - Para casos nuevos, escribe las entradas en un grupo nuevo de `conformance/casos/` y genera los resultados con
-  `npm run conformance:generar -- --casos /ruta/a/los/casos-nuevos --salida /ruta/a/una/carpeta-nueva`.
+  `npm run conformance:generar -- --compat 1.2 --casos /ruta/a/los/casos-nuevos --salida /ruta/a/una/carpeta-nueva`.
   Revisa los resultados contra la especificación antes de incorporar los archivos generados. Conserva los grupos
   históricos byte por byte y usa el generador para los resultados.
 - Los cambios de formato se diseñan en este repositorio. Primero se acuerdan en `spec/`; después se implementan

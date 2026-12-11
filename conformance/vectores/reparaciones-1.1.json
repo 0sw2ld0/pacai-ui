@@ -137,8 +137,16 @@
       ]
      },
      {
-      "type": "text",
-      "text": "```pacai-ui-1.1 view=demo\nroot Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```"
+      "type": "ui",
+      "attrs": {
+       "view": "demo",
+       "lang": true,
+       "lang11": true,
+       "alias11": true
+      },
+      "lines": [
+       "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}"
+      ]
      }
     ],
     "catalogo": [
@@ -213,14 +221,28 @@
      },
      {
       "publicados": [],
-      "attrs": null,
-      "reparaciones": [],
+      "attrs": {
+       "view": "demo",
+       "lang": true,
+       "lang11": true,
+       "alias11": true
+      },
+      "reparaciones": [
+       "pacai-ui-1.1 → pacai-ui-lang-1.1"
+      ],
       "texto": ""
      },
      {
       "publicados": [],
-      "attrs": null,
-      "reparaciones": [],
+      "attrs": {
+       "view": "demo",
+       "lang": true,
+       "lang11": true,
+       "alias11": true
+      },
+      "reparaciones": [
+       "pacai-ui-1.1 → pacai-ui-lang-1.1"
+      ],
       "texto": ""
      },
      {
@@ -354,7 +376,7 @@
       "publicados": [],
       "attrs": null,
       "reparaciones": [],
-      "texto": ""
+      "texto": "```pacai-ui-1.1 view=demo\n\n"
      },
      {
       "publicados": [],
@@ -653,7 +675,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): Additional properties are not allowed ('otro' was unexpected)\n  root Button \"Cerrar\" @press={\"call\":\"cerrar\",\"with\":{\"id\":\"identificacion\",\"otro\":\"razon\"}}",
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1 (root): Additional properties are not allowed ('otro' was unexpected)\n- (root): Falta root.",
     "por_lineas": {
      "trozos": [
       "root Button \"Cerrar\" @press={\"call\":\"cerrar\",\"with\":{\"id\":\"identificacion\",\"otro\":\"razon\"}}\n"
@@ -800,7 +822,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): Un argumento de call tiene más de una fuente.\n  root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"with\":{\"id\":\"clave\"},\"fromItem\":{\"id\":\"ticket_id\"}}",
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1 (root): Un argumento de call tiene más de una fuente.\n- (root): Falta root.",
     "por_lineas": {
      "trozos": [
       "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"with\":{\"id\":\"clave\"},\"fromItem\":{\"id\":\"ticket_id\"}}\n"

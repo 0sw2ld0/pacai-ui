@@ -11,7 +11,7 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { Diagnostic, LanguageVersion, UINode } from '../types.ts';
+import type { Diagnostic, LanguageVersion, ReaderCompatibility, UINode } from '../types.ts';
 import { CANONICAL_QUERY_NOTE, isToolQuery, normalizeToolQueries, queryProp, querySelectErrors, renameQueryReference,
   repairFormCall } from './tools.ts';
 import { BASE, CON_HIJOS, Catalogo, EVENTOS, asciiDe, eventosEnAscii, plano } from './catalog.ts';
@@ -715,7 +715,7 @@ function locations(nodes: Iterable<UINode>): Map<string, { parent: string; posit
   return positions;
 }
 
-function looksLikeProse(line: string, table: Map<string, Ficha>): boolean {
+export function looksLikeProse(line: string, table: Map<string, Ficha>): boolean {
   const text = strip(line);
   if (/^(?:root\b|[~\[{"@]|-[\p{L}\p{N}_]+$)/u.test(text) || /[\w@]=|\s[>]/.test(text)) return false;
   const words = text.split(/\s+/);
@@ -733,6 +733,7 @@ export class Flujo {
   diagnosticos: Diagnostic[] = [];
   private lineasDeNodos = new Map<string, number>();
   private rechazos = new Map<number, { id: string; source: string; children: string[] }>();
+  private huecosDeSintaxis = new Set<string>();
   private padresPorSangria = new Map<string, string | null>();
   private resultado: [UINode[], Diagnostic[]] | null = null;
   n = 0;
@@ -754,8 +755,8 @@ export class Flujo {
   hay_root = false;
   provisional_padre: string | null = null;
 
-  constructor(readonly catalogo: Catalogo, tabla?: Map<string, Ficha>) {
-    this.tabla = tabla ?? fichas(catalogo);
+  constructor(readonly catalogo: Catalogo, readonly compat: ReaderCompatibility = '1.2') {
+    this.tabla = fichas(catalogo);
     this.empezarSangria();
   }
 
@@ -874,7 +875,7 @@ export class Flujo {
   }
 
   /** Los nodos con los hijos que dice la sangría añadidos tras los de su lista `>`. */
-  private materializar(nodos: Map<string, UINode>, extra: [string, string] | null = null): Map<string, UINode> {
+  private materializar(nodos: Map<string, UINode>, extra: [string, string] | null = null, paraPublicar = false): Map<string, UINode> {
     const implicitos = new Map<string, string[]>();
     for (const [p, h] of this.implicitos) implicitos.set(p, [...h]);
     if (extra !== null) {
@@ -888,6 +889,7 @@ export class Flujo {
     for (const [ident, nodo] of nodos) {
       const propios = [...hijosDe(nodo)];
       const mas = (implicitos.get(ident) ?? []).filter((h) => !nombrados.has(h) && !propios.includes(h)
+        && (!paraPublicar || !this.huecosDeSintaxis.has(h) || nodos.has(h))
         && (!this.al_margen.has(h) || this.con_sangria));
       salida.set(ident, mas.length ? conHijos(nodo, [...propios, ...mas]) : nodo);
     }
@@ -947,6 +949,7 @@ export class Flujo {
     if (this.base === null) this.base = sangriaLinea;
     let [relativa, padre, alMargen] = this.situar(sangriaLinea, null);
     let titulo: UINode | null = null;
+    let sangriaReparada = false;
     let nodo: UINode;
     try {
       leida = leerLinea(this.conComponente(this.conId(linea, relativa)));
@@ -972,16 +975,15 @@ export class Flujo {
         let nota: string | null;
         [padre, nota] = this.padreQueAdmite(padre, leida.ident);
         if (nota) {
-          const reparacion = this.catalogo.version === '1.1' ? `Línea ${this.n} (${leida.ident}): ${nota}` : nota;
+          sangriaReparada = true;
+          const reparacion = this.compat === '1.2' ? `Línea ${this.n} (${leida.ident}): ${nota}` : nota;
           if (!this.reparaciones.includes(reparacion)) this.reparaciones.push(reparacion);
         }
       }
       titulo = this.tituloEncima(leida, padre, alMargen);
       nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: this.reparaciones });
-      if (this.catalogo.version === '1.1') {
-        this.anotarSangria(relativa, nodo.id, padre);
-        this.lineasDeNodos.set(nodo.id, this.n);
-      }
+      if (this.compat === '1.2') this.anotarSangria(relativa, nodo.id, padre, sangriaReparada);
+      if (this.compat === '1.2' || this.catalogo.version === '1.1') this.lineasDeNodos.set(nodo.id, this.n);
       if (this.nodos.has(leida.ident)) {
         if (pyEq(this.nodos.get(leida.ident), nodo)) {
           this.apilar(relativa, leida.ident);  // la misma línea otra vez: sólo cuenta su sitio
@@ -998,7 +1000,7 @@ export class Flujo {
       }
     } catch (exc) {
       if (!(exc instanceof ErrorDeLinea)) throw exc;
-      if (this.catalogo.version === '1.1' && leida === null && looksLikeProse(linea, this.tabla)) {
+      if (this.compat === '1.2' && leida === null && looksLikeProse(linea, this.tabla)) {
         this.base = baseAnterior;
         this.reparaciones.push(`Línea ${this.n}: se descarta texto dentro del bloque.`);
         return [];
@@ -1010,9 +1012,10 @@ export class Flujo {
         for (const h of leida.hijos) this.hijos_rechazados.add(h);
       }
       // Lo que va más adentro que una línea rechazada cuelga de ella (y tampoco se ve), no de su abuelo.
-      const fallido = leida?.ident ?? (this.catalogo.version === '1.1' ? exc.ident : null);
+      const fallido = leida?.ident ?? (this.compat === '1.2' ? exc.ident : null);
       const ident = fallido !== null && !this.nodos.has(fallido) ? fallido : null;
-      if (this.catalogo.version === '1.1') {
+      if (this.compat === '1.2') {
+        if (leida === null && ident !== null) this.huecosDeSintaxis.add(ident);
         const anterior = this.rechazos.get(this.n - 1);
         const id = ident ?? (exc.ident === null && /^[\s]*[\[\]{}",]/.test(linea) ? anterior?.id : undefined);
         if (id) this.rechazos.set(this.n, { id, source: strip(linea),
@@ -1036,10 +1039,10 @@ export class Flujo {
     return this.publicar();
   }
 
-  private anotarSangria(relativa: number, id: string, padre: string | null): void {
+  private anotarSangria(relativa: number, id: string, padre: string | null, reparada: boolean): void {
     const anterior = this.padresPorSangria.get(id);
     const nivelPadre = [...this.pila].reverse().find(([, i]) => i === padre)?.[0];
-    if (relativa > 0 && nivelPadre !== undefined && relativa !== nivelPadre + 2) {
+    if (!reparada && relativa > 0 && nivelPadre !== undefined && relativa !== nivelPadre + 2) {
       this.reparaciones.push(`Línea ${this.n} (${id}): sangría ambigua, se lee bajo ${padre}.`);
     }
     if (anterior !== undefined && anterior !== padre) {
@@ -1091,7 +1094,8 @@ export class Flujo {
     if (this.provisional.size && this.provisional_padre !== null) {
       extra = [this.provisional_padre, this.provisional.keys().next().value as string];
     }
-    const nodos = this.materializar(new Map([...this.provisional, ...this.nodos]), extra);
+    // Los huecos de sintaxis guardan su lugar para reintentar. Los hermanos listos siguen llegando al renderizador.
+    const nodos = this.materializar(new Map([...this.provisional, ...this.nodos]), extra, this.compat === '1.2');
     const recorrer = (ident: string, profundidad: number) => {
       orden.push(ident);
       hijos.set(ident, []);
@@ -1128,14 +1132,14 @@ export class Flujo {
     this.pendiente = '';
     this.cerrado = true;
     const result = this.final();
-    if (this.catalogo.version === '1.1') this.resultado = result;
+    if (this.compat === '1.2') this.resultado = result;
     return result;
   }
 
   private final(): [UINode[], Diagnostic[]] {
     const diagnosticos = [...this.diagnosticos];
     const nodos = this.materializar(new Map(this.nodos));
-    if (this.catalogo.version === '1.1' && !this.reintentado) {
+    if (this.compat === '1.2' && !this.reintentado) {
       for (const [id, { parent }] of locations(nodos.values())) {
         const inferred = this.padresPorSangria.get(id);
         if (inferred && inferred !== parent && !this.al_margen.has(id)) {
@@ -1212,7 +1216,7 @@ export class Flujo {
 
   /** Lo que se le pide al modelo, una vez: sólo esas líneas o, si el bloque usa la sangría, el bloque entero. */
   peticion(diagnosticos: Diagnostic[]): string {
-    if (this.catalogo.version === '1.1') return patchRequest(this.lineasRechazadas(diagnosticos));
+    if (this.compat === '1.2') return patchRequest(this.lineasRechazadas(diagnosticos));
     if (this.con_sangria) {
       return 'Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n'
         + diagnosticos.map((d) => '- ' + textoDe(d)).join('\n');
@@ -1225,7 +1229,7 @@ export class Flujo {
   reintentar(texto: string): [UINode[], Diagnostic[]] {
     if (this.reintentado) throw new Error('Sólo se pide una vez.');
     this.reintentado = true;
-    if (this.catalogo.version === '1.1') return this.parcheDeReintento(texto);
+    if (this.compat === '1.2') return this.parcheDeReintento(texto);
     if (this.con_sangria) {
       this.nodos = new Map();
       this.lineasDeNodos.clear();
@@ -1396,9 +1400,9 @@ export function sangria(linea: string): number {
 }
 
 /** `lectura_de_cambio`: `plano`, `pantalla` (la pantalla entera desde root con sangría) o `ambiguo`. */
-export function lecturaDeCambio(lineas: Iterable<string>, catalogo: Catalogo):
+export function lecturaDeCambio(lineas: Iterable<string>, catalogo: Catalogo, compat: ReaderCompatibility):
   { tipo: 'plano' | 'pantalla' } | { tipo: 'ambiguo'; line: number; id: string | null } {
-  const tabla = catalogo.version === '1.1' ? fichas(catalogo) : null;
+  const tabla = compat === '1.2' ? fichas(catalogo) : null;
   const filas: Array<{ nivel: number; leida: Linea | null; line: number; id: string | null }> = [];
   let line = 0;
   for (const linea of lineas) {
@@ -1575,26 +1579,26 @@ export function unSoloPadre(antes: Map<string, UINode>, nodos: Map<string, UINod
 
 /** `aplicar_cambio`: un bloque de cambios; una línea con sólo un id se tolera si da igual ignorarla que borrarlo. */
 export function aplicarCambio(nodos: Map<string, UINode>, texto: string, catalogo: Catalogo,
-  tabla?: Map<string, Ficha>): [Cambio | null, Diagnostic[]] {
+  compat: ReaderCompatibility): [Cambio | null, Diagnostic[]] {
   const lineas = splitlines(texto);
   const sueltos = lineas.map((x, i) => [x, i] as const).filter(([x]) => ID_ENTERO.test(strip(x))).map(([, i]) => i);
   if (sueltos.length === 1 && nodos.has(strip(lineas[sueltos[0]]))) {
     const i = sueltos[0];
     const ident = strip(lineas[i]);
-    const sin = aplicarCambioInterno([...lineas.slice(0, i), ...lineas.slice(i + 1)].join('\n'), nodos, catalogo, tabla);
+    const sin = aplicarCambioInterno([...lineas.slice(0, i), ...lineas.slice(i + 1)].join('\n'), nodos, catalogo, compat);
     const comoBaja = aplicarCambioInterno([...lineas.slice(0, i), '-' + ident, ...lineas.slice(i + 1)].join('\n'), nodos,
-      catalogo, tabla);
+      catalogo, compat);
     if (sin[0] !== null && comoBaja[0] !== null && pyEq(sin[0].nodos, comoBaja[0].nodos)) {
       sin[0].avisos.unshift(`${ident}: una línea con sólo el id; da lo mismo ignorarla que borrarlo, y se ignora.`);
       return sin;
     }
   }
-  return aplicarCambioInterno(texto, nodos, catalogo, tabla);
+  return aplicarCambioInterno(texto, nodos, catalogo, compat);
 }
 
 function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalogo: Catalogo,
-  tablaDada?: Map<string, Ficha>): [Cambio | null, Diagnostic[]] {
-  const tabla = tablaDada ?? fichas(catalogo);
+  compat: ReaderCompatibility): [Cambio | null, Diagnostic[]] {
+  const tabla = fichas(catalogo);
   const diagnosticos: Diagnostic[] = [];
   const avisos: string[] = [];
   const ultimo = new Map<string, [number, UINode | null]>();   // id → (línea, nodo; null si la última fue una baja)
@@ -1617,7 +1621,7 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
       nodo = linea.tipo === 'baja' ? null : nodoDe(linea, catalogo, tabla, { avisos });
     } catch (exc) {
       if (!(exc instanceof ErrorDeLinea)) throw exc;
-      if (catalogo.version === '1.1' && looksLikeProse(textoLinea, tabla)) {
+      if (compat === '1.2' && looksLikeProse(textoLinea, tabla)) {
         avisos.push(`Línea ${n}: se descarta texto dentro del bloque.`);
         continue;
       }

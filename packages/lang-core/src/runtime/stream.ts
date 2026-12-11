@@ -1,6 +1,6 @@
 import { StreamParser, languageVersion } from '../lang/api.ts';
 import type { Catalog } from '../lang/api.ts';
-import type { Diagnostic, LanguageVersion, UINode } from '../types.ts';
+import type { Diagnostic, ReaderOptions, UINode } from '../types.ts';
 import { fenceRepairs } from '../lang/fence-repair.ts';
 import { FenceSplitter } from './fence.ts';
 import type { FenceEvent } from './fence.ts';
@@ -22,13 +22,12 @@ export interface PacaiStreamSnapshot {
   json: boolean;
 }
 
-export interface PacaiStreamOptions {
+export interface PacaiStreamOptions extends ReaderOptions {
   /**
    * La entrada es la respuesta entera del modelo (texto y una valla ```` ```pacai-ui-lang ````), no sólo el cuerpo del
    * bloque. Se lee a trozos el primer bloque; para un mensaje con varias pantallas, `parseMessage` al terminar.
    */
   fenced?: boolean;
-  version?: LanguageVersion;
 }
 
 const EMPTY: PacaiStreamSnapshot = {
@@ -52,7 +51,7 @@ export class PacaiStream {
   private opened = false;
 
   constructor(private readonly catalog: Catalog, private readonly options: PacaiStreamOptions = {}) {
-    this.parser = new StreamParser(catalog, options.version);
+    this.parser = new StreamParser(catalog, options);
     this.splitter = this.makeSplitter();
   }
 
@@ -85,7 +84,7 @@ export class PacaiStream {
         attrs = event.attrs;
         json = attrs.lang !== true;
         this.opened = true;
-        this.parser = new StreamParser(this.catalog, attrs.lang11 === true ? '1.1' : '1.0');
+        this.parser = new StreamParser(this.catalog, { version: attrs.lang11 === true ? '1.1' : '1.0', compat: this.options.compat });
       } else if (event.type === 'body' && !json) published.push(...this.feed(event.text, false));
     }
     if (text !== this.snap.text || attrs !== this.snap.attrs || json !== this.snap.json || published.length) {
@@ -126,7 +125,7 @@ export class PacaiStream {
 
   /** Empieza otra pantalla desde cero. */
   reset(): void {
-    this.parser = new StreamParser(this.catalog, this.options.version);
+    this.parser = new StreamParser(this.catalog, this.options);
     this.splitter = this.makeSplitter();
     this.map = new Map();
     this.opened = false;
@@ -134,7 +133,8 @@ export class PacaiStream {
   }
 
   private makeSplitter(): FenceSplitter | null {
-    return this.options.fenced ? new FenceSplitter((this.options.version ?? languageVersion(this.catalog)) === '1.1', this.catalog) : null;
+    return this.options.fenced ? new FenceSplitter((this.options.version ?? languageVersion(this.catalog)) === '1.1',
+      this.catalog, this.options.compat) : null;
   }
 
   private feed(chunk: string, notify = true): UINode[][] {

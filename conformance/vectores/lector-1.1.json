@@ -1356,7 +1356,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): Consulta inválida en Select.options.\n  root Select name=estado options={\"tool\":\"tickets\",\"args\":{\"estado\":\"a\"}}",
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1 (root): Consulta inválida en Select.options.\n- (root): Falta root.",
     "por_lineas": {
      "trozos": [
       "root Select name=estado options={\"tool\":\"tickets\",\"args\":{\"estado\":\"a\"}}\n"
@@ -1443,7 +1443,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): Consulta desconocida: no_existe.\n  root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"no_existe\",\"args\":{}}",
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1 (root): Consulta desconocida: no_existe.\n- (root): Falta root.",
     "por_lineas": {
      "trozos": [
       "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"no_existe\",\"args\":{}}\n"
@@ -1528,7 +1528,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): 'estado' is a required property\n  root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{}}",
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1 (root): 'estado' is a required property\n- (root): Falta root.",
     "por_lineas": {
      "trozos": [
       "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{}}\n"
@@ -1613,7 +1613,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): 12 is not of type 'string'\n  root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":12}}",
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1 (root): 12 is not of type 'string'\n- (root): Falta root.",
     "por_lineas": {
      "trozos": [
       "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":12}}\n"
@@ -2099,7 +2099,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): @change no admite call.\n  root Input \"Id\" name=id @change={\"call\":\"cerrar\",\"with\":[\"id\"]}",
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1 (root): @change no admite call.\n- (root): Falta root.",
     "por_lineas": {
      "trozos": [
       "root Input \"Id\" name=id @change={\"call\":\"cerrar\",\"with\":[\"id\"]}\n"
@@ -2182,7 +2182,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): call debe ser la única acción del evento.\n  root Button \"Cerrar\" @press=[{\"call\":\"cerrar\",\"with\":[\"id\"]}]",
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1 (root): call debe ser la única acción del evento.\n- (root): Falta root.",
     "por_lineas": {
      "trozos": [
       "root Button \"Cerrar\" @press=[{\"call\":\"cerrar\",\"with\":[\"id\"]}]\n"
@@ -2285,7 +2285,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): Un argumento de call tiene más de una fuente.\n  root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"open\"}} @row_press={\"call\":\"cerrar\",\"with\":[\"id\"],\"fromItem\":{\"id\":\"id\"}}",
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1 (root): Un argumento de call tiene más de una fuente.\n- (root): Falta root.",
     "por_lineas": {
      "trozos": [
       "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"open\"}} @row_press={\"call\":\"cerrar\",\"with\":[\"id\"],\"fromItem\":{\"id\":\"id\"}}\n"
@@ -2394,7 +2394,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): Argumentos inválidos en call. Usa with para estado y fromItem en una fila o elemento.\n  root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"open\"}} @row_press={\"call\":\"cerrar\",\"with\":[\"id\"]}",
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 1 (root): Argumentos inválidos en call. Usa with para estado y fromItem en una fila o elemento.\n- (root): Falta root.",
     "por_lineas": {
      "trozos": [
       "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"open\"}} @row_press={\"call\":\"cerrar\",\"with\":[\"id\"]}\n"
@@ -2710,7 +2710,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 3, mala (parent: root, position: 2): Consulta desconocida: no_existe.\n  mala Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"no_existe\",\"args\":{}}",
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 3 (mala): Consulta desconocida: no_existe.",
     "por_lineas": {
      "trozos": [
       "root Stack\n",
@@ -3853,7 +3853,7 @@
     "reparaciones": [
      "tabla: referencias de consulta en forma canónica."
     ],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, tabla (parent: root, position: 1): Referencia de estado inválida en args.\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"$1abc\"}}\n- Line 3, otra (parent: root, position: 2): Referencia de estado inválida en args.\n  otra Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":{\"$\":\"1abc\"}}}",
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 2 (tabla): Referencia de estado inválida en args.\n- línea 3 (otra): Referencia de estado inválida en args.",
     "por_lineas": {
      "trozos": [
       "root Stack\n",
@@ -4580,7 +4580,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, tabla (parent: root, position: 1): Argumentos inválidos en call. Usa with para estado y fromItem en una fila o elemento.\n  tabla Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"fromItem\":{\"id\":\"id\",\"íd\":\"otra\"}}",
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 2 (tabla): Argumentos inválidos en call. Usa with para estado y fromItem en una fila o elemento.",
     "por_lineas": {
      "trozos": [
       "root Stack\n",

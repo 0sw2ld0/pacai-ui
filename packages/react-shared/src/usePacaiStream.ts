@@ -17,8 +17,7 @@ export type { PacaiStreamOptions, PacaiStreamSnapshot } from '@pacai-ui/lang-cor
  */
 export function usePacaiStream(catalog: Catalog, options: PacaiStreamOptions = {}) {
   const ref = useRef<PacaiStream | null>(null);
-  const fenced = options.fenced ?? false;
-  if (ref.current === null) ref.current = new PacaiStream(catalog, { fenced, version: options.version });
+  if (ref.current === null) ref.current = new PacaiStream(catalog, options);
   const stream = ref.current;
   const snapshot = useSyncExternalStore(stream.subscribe, stream.getSnapshot, stream.getSnapshot);
   const push = useCallback((chunk: string) => stream.push(chunk), [stream]);

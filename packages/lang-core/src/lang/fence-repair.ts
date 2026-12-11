@@ -1,4 +1,4 @@
-import type { LanguageVersion } from '../types.ts';
+import type { LanguageVersion, ReaderCompatibility } from '../types.ts';
 import { Catalogo } from './catalog.ts';
 import { setKey } from './py.ts';
 import { FENCE_REPAIR_11 } from './tools.ts';
@@ -53,9 +53,10 @@ export function isFenceNode(line: string, version: LanguageVersion, catalog?: Ca
   }
 }
 
-export function fenceRepairs(attrs: FenceAttrs | null | undefined): string[] {
+export function fenceRepairs(attrs: FenceAttrs | null | undefined, compat: ReaderCompatibility = '1.2'): string[] {
   const notes: string[] = [];
-  if (attrs?.alias11 === true) notes.push(FENCE_REPAIR_11);
+  if (attrs?.alias11 === true && attrs.lang11 === true) notes.push(FENCE_REPAIR_11);
+  if (compat === '1.0') return notes;
   if (typeof attrs?.fenceRepair === 'string') notes.push(attrs.fenceRepair);
   if (attrs?.inlineNode === true) notes.push('El primer nodo iba pegado a la valla.');
   return notes;

@@ -568,7 +568,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "",
+    "peticion": "Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n- línea 2 (selector): La opción \"\" del Select «selector» no cumple el tipo o enum de los argumentos de «obligatorio» en «tabla».\n- línea 2 (selector): La opción \"otro\" del Select «selector» no cumple el tipo o enum de los argumentos de «obligatorio» en «tabla».",
     "por_lineas": {
      "trozos": [
       "root Stack > selector,tabla\n",
@@ -1298,7 +1298,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): 'id' is a required property; Additional properties are not allowed ('otra', 'ticket_id' were unexpected)\n  root Form @submit={\"call\":\"cerrar\",\"with\":[\"ticket_id\",\"otra\"]}",
+    "peticion": "Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n- línea 1 (root): 'id' is a required property; Additional properties are not allowed ('otra', 'ticket_id' were unexpected)\n- (root): Falta root.",
     "por_lineas": {
      "trozos": [
       "root Form @submit={\"call\":\"cerrar\",\"with\":[\"ticket_id\",\"otra\"]}\n",

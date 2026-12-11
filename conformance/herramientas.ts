@@ -1,5 +1,5 @@
 import { ToolRuntime, ToolTransportError, parse } from '../packages/lang-core/src/index.ts';
-import type { Catalog, Json, ScreenState, ToolCacheOptions, ToolCall, ToolClock, ToolRequest } from '../packages/lang-core/src/index.ts';
+import type { Catalog, Json, ReaderCompatibility, ScreenState, ToolCacheOptions, ToolCall, ToolClock, ToolRequest } from '../packages/lang-core/src/index.ts';
 
 export type RuntimeStep =
   | { tipo: 'update'; ids?: string[]; state: ScreenState; text?: string; rev?: number }
@@ -17,8 +17,8 @@ export interface ToolRuntimeCase {
   pasos: RuntimeStep[];
 }
 
-export async function runtimeVector(caso: ToolRuntimeCase, catalog: Catalog) {
-  const { nodes, diagnostics } = parse(caso.texto, catalog, '1.1');
+export async function runtimeVector(caso: ToolRuntimeCase, catalog: Catalog, compat: ReaderCompatibility) {
+  const { nodes, diagnostics } = parse(caso.texto, catalog, { version: '1.1', compat });
   if (diagnostics.length) throw new Error(JSON.stringify(diagnostics));
   let time = 0;
   let state: ScreenState = {};

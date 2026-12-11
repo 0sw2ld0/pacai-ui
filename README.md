@@ -1,8 +1,8 @@
 # pacai-ui
 
 PACAI UI Lang es un formato de texto compacto con el que un modelo de lenguaje escribe pantallas, una línea por nodo.
-Este repositorio contiene sus especificaciones 1.0 y 1.1, el núcleo en TypeScript que lo lee mientras llega, renderizadores para
-React y React Native, y apps de ejemplo.
+Este repositorio contiene la sintaxis 1.0 y 1.1, la revisión de lectura 1.2, el núcleo en TypeScript, los
+renderizadores para React y React Native y las apps de ejemplo.
 
 ````text
 ```pacai-ui-lang view=tickets
@@ -13,14 +13,14 @@ root Stack direction=vertical gap=medium
 ```
 ````
 
-El modelo escribe eso; el núcleo lo valida contra el catálogo de la app, arregla lo que es seguro arreglar y lo
-convierte en nodos `pacai.ui/1` o `pacai.ui/1.1`; la app los dibuja y devuelve las acciones del usuario.
+El núcleo valida las líneas contra el catálogo de la app y produce nodos `pacai.ui/1` o `pacai.ui/1.1`.
+La app los dibuja y devuelve las acciones del usuario.
 
 ## Qué hay aquí
 
 | Carpeta | Qué es |
 |---|---|
-| [`spec/`](spec) | La especificación de [PACAI UI Lang 1.0](spec/ui-lang-1.0.md), la extensión de [herramientas 1.1](spec/ui-lang-1.1.md) y sus esquemas JSON y el catálogo de ejemplo con `Metric`. |
+| [`spec/`](spec) | La sintaxis [1.0](spec/ui-lang-1.0.md) y [1.1](spec/ui-lang-1.1.md), la [lectura 1.2](spec/ui-lang-1.2.md), sus esquemas JSON y el catálogo de ejemplo con `Metric`. |
 | [`conformance/`](conformance) | Los casos, los vectores normativos y su generador TypeScript. |
 | [`packages/lang-core`](packages/lang-core) | `@pacai-ui/lang-core`: lector en streaming, validador, cambios, sesión de pantallas, prompt de sistema, el ciclo de la conversación para cualquier arnés y estado en tiempo de ejecución. Sin dependencias. |
 | [`packages/react-native`](packages/react-native) | `@pacai-ui/react-native`: `<PacaiScreen>` y `usePacaiStream` para dibujar las pantallas en React Native. |
@@ -74,6 +74,16 @@ En React Native, [`@pacai-ui/react-native`](packages/react-native) dibuja las pa
 `usePacaiStream`. Puedes añadir un preámbulo, reglas y ejemplos de pantallas validados contra el catálogo.
 La referencia completa está en [`packages/lang-core/API.md`](packages/lang-core/API.md).
 
+## Lectura y recuperación 1.2
+
+El lector acepta vallas `pacai-ui` no canónicas cuando el primer contenido útil es un nodo válido. Registra en
+`repairs` esa recuperación, la prosa descartada dentro del bloque y las decisiones ante sangría ambigua.
+`PacaiConversation` pide una sola corrección de las líneas rechazadas. La corrección se integra como un parche
+en la posición original de cada nodo. Pasa `retry: false` para limitar el turno a una llamada al modelo.
+
+Las aperturas de escritura siguen siendo `pacai-ui-lang` y `pacai-ui-lang-1.1`. Para reproducir la lectura de
+la versión 1.1.0 en cualquiera de las dos sintaxis, pasa `compat: '1.0'` en las opciones del lector.
+
 ## Consultas y mutaciones (1.1)
 
 Declara `tools` en `createCatalog` y pasa el mismo catálogo y un `toolProvider` al renderizador.
@@ -88,8 +98,8 @@ después de compilar `@pacai-ui/lang-core`.
 
 ## Estado
 
-- `@pacai-ui/lang-core` reproduce los 100 vectores históricos de la 1.0, incluidos los mensajes exactos que recibe
-  el modelo en cada paso de una conversación.
+- `@pacai-ui/lang-core` reproduce los vectores históricos de 1.0 y 1.1 con `compat: '1.0'`, incluidos los mensajes
+  exactos que recibe el modelo en cada paso de una conversación.
 - `@pacai-ui/react-native` dibuja los 12 componentes base y `Metric`, con `si`, `filter`, `search`, `set`, `send` y
   `open_url`. Sus pruebas usan un `react-native` simulado.
 - Las dos demos, la de Expo y la del CLI de React Native, funcionan en el simulador de iOS (iPhone 17e, iOS 26.5)
@@ -103,21 +113,25 @@ después de compilar `@pacai-ui/lang-core`.
 
 ## Conformidad
 
-La referencia normativa es [`spec/`](spec) junto con [los vectores](conformance/vectores). Ante una discrepancia
-gana el vector. El generador TypeScript toma las entradas de [`conformance/casos/`](conformance/casos) y calcula
-los resultados con `@pacai-ui/lang-core`.
+La referencia normativa es [`spec/`](spec) junto con [los vectores 1.2](conformance/vectores/1.2). Ante una
+discrepancia gana el vector. El generador toma las entradas de [`conformance/casos/`](conformance/casos).
+La CI reproduce los diez grupos históricos byte por byte y comprueba los nuevos grupos con el lector 1.2.
 
 ```bash
-salida=$(mktemp -d)
-npm run conformance:generar -- --historico --salida "$salida"
-for archivo in "$salida"/*.json; do
-  cmp "conformance/vectores/${archivo##*/}" "$archivo" || break
+historico=$(mktemp -d)
+normativo=$(mktemp -d)
+npm run conformance:generar -- --compat 1.0 --salida "$historico"
+npm run conformance:generar -- --compat 1.2 --salida "$normativo"
+for archivo in "$historico"/*.json; do
+  cmp "conformance/vectores/${archivo##*/}" "$archivo" || exit 1
+done
+for archivo in "$normativo"/*.json; do
+  cmp "conformance/vectores/1.2/${archivo##*/}" "$archivo" || exit 1
 done
 ```
 
-`--historico` conserva la referencia original de la 1.0. Sin esa opción, la salida identifica a
-`@pacai-ui/lang-core`. `--casos` permite generar desde otra carpeta de entradas. El generador escribe archivos
-nuevos y CI exige que los seis archivos de la 1.0 se reproduzcan byte por byte.
+`--compat 1.0` conserva las referencias originales. `--historico` sigue seleccionando los seis grupos de 1.0.
+`--casos` permite generar desde otra carpeta de entradas. El generador escribe archivos nuevos.
 
 AlfalfaCode fue el origen histórico de la 1.0 y es un cliente del formato. Su
 [comprobador opcional](conformance/legado/comprobar.py) contrasta la salida del cliente Python con el registro

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { PacaiConversation, PacaiStream, StreamParser, createCatalog, parse, splitMessage } from '../src/index.ts';
+import { PacaiConversation, PacaiStream, Screens, StreamParser, applyChange, createCatalog, parse, splitMessage } from '../src/index.ts';
 import type { ConversationEvent } from '../src/index.ts';
 import { parseMessage } from '../src/runtime/message.ts';
+import casos from '../../../conformance/casos/recuperacion-1.2.json';
+import herramientas from '../../../conformance/catalogos/herramientas.json';
+import type { LanguageVersion, ToolSpec } from '../src/index.ts';
 
 const catalog = createCatalog({ tools: { list_items: {
   kind: 'query', description: 'List the items.',
@@ -41,7 +44,7 @@ describe('recuperación 1.1 con un modelo fijo', () => {
     expect(events.filter((event) => event.type === 'retry')).toHaveLength(1);
 
     // El reintento histórico, todavía accesible en 1.0, usaba esta misma rama para altas 1.1 con sangría.
-    const legacy = new StreamParser(catalog, '1.0');
+    const legacy = new StreamParser(catalog, { version: '1.1', compat: '1.0' });
     legacy.push(body);
     const oldRequest = legacy.retryRequest(legacy.close().diagnostics)
       + '\nDevuélvelas en un bloque ```pacai-ui-lang-1.1 con el mismo view.';
@@ -99,6 +102,67 @@ describe('recuperación 1.1 con un modelo fijo', () => {
       .toMatchObject({ op: 'patch', view: 'panel', rev: 2 });
     expect(conv.screens.get('panel')!.nodes).toMatchObject({ root: { children: ['title', 'item', 'keep'] },
       title: { props: { text: 'New title' } }, item: { props: { text: 'Added' } }, keep: { props: { text: 'Keep' } } });
+  });
+});
+
+describe('lector 1.2 por defecto con y sin herramientas', () => {
+  it.each(casos.filter((caso) => caso.original !== undefined))('$nombre recupera la pantalla original', async (caso) => {
+    const version = caso.version as LanguageVersion;
+    const catalog = createCatalog(version === '1.1' ? { tools: herramientas as Record<string, ToolSpec> } : undefined);
+    const responses = [caso.texto!, ...(caso.reintento === undefined ? [] : [caso.reintento])];
+    const events: ConversationEvent[] = [];
+    const conv = new PacaiConversation({ catalog, model: async function* () {
+      const next = responses.shift();
+      if (next === undefined) throw new Error('Llamada inesperada al modelo fijo.');
+      yield* next;
+    } });
+    const result = await conv.say('Show the tickets.', { onEvent: (event) => events.push(event) });
+
+    expect(responses).toEqual([]);
+    expect(conv.screens.compat).toBe('1.2');
+    expect(conv.screens.version('panel')).toBe(version);
+    expect(Object.values(conv.screens.get('panel')!.nodes)).toEqual(parse(caso.original!, catalog, { version }).nodes);
+    if (caso.reintento === undefined) {
+      expect(result.retry).toBeUndefined();
+      expect(result.applied[0].errors).toEqual([]);
+      expect(result.applied[0].repairs.length).toBeGreaterThan(0);
+    } else {
+      expect(result.retry!.request).toContain(version === '1.1' ? 'pacai-ui-lang-1.1 view=panel' : 'pacai-ui-lang view=panel');
+      expect(result.retry!.applied[0]).toMatchObject({ data: { op: 'patch', view: 'panel', rev: 2 }, errors: [] });
+      expect(events.filter((event) => event.type === 'retry')).toHaveLength(1);
+    }
+  });
+
+  it('mantiene la compatibilidad elegida al restaurar pantallas y conversaciones', () => {
+    const catalog = createCatalog();
+    const texto = '```pacai-ui-es view=demo\nroot Text "Hola"\n```';
+    const legacyOptions = { catalog, compat: '1.0' as const, model: async () => '' };
+    const legacy = new PacaiConversation(legacyOptions);
+    const recovered = PacaiConversation.fromJSON(legacy.toJSON(), legacyOptions);
+    expect(recovered.retry).toBe(false);
+    expect(parseMessage(texto, recovered.screens)).toEqual([{ type: 'text', text: texto }]);
+    expect(recovered.receiveAssistant(texto)).toEqual([]);
+    expect(splitMessage(texto, { compat: '1.0' })).toEqual([{ type: 'text', text: texto }]);
+    expect(splitMessage(texto, { catalog })[0].type).toBe('ui');
+  });
+
+  it.each(['1.0', '1.1'] as const)('applyChange descarta prosa con sintaxis %s y conserva el modo histórico', (version) => {
+    const base = new Map(parse('root Text "Antes"', catalog, { version }).nodes.map((node) => [node.id, node]));
+    const change = 'Here is the updated title.\nroot Text "Después"';
+    expect(applyChange(base, change, catalog, { version })).toMatchObject({
+      ok: true, nodes: [{ id: 'root', props: { text: 'Después' } }], notices: ['Línea 1: se descarta texto dentro del bloque.'],
+    });
+    expect(applyChange(base, change, catalog, { version, compat: '1.0' })).toMatchObject({ ok: false, diagnostics: [{ line: 1 }] });
+  });
+
+  it('ubica la sangría conflictiva en un cambio rechazado', () => {
+    const screens = new Screens(catalog);
+    const attrs = { view: 'demo', lang: true };
+    screens.apply(attrs, ['root Stack > a,b', 'a Text "A"', 'b Text "B"']);
+    const change = screens.apply(attrs, ['root Stack > a,b', '  a Text "A"', '    b Text "B"']);
+    expect(change).toMatchObject({ data: null, errors: [expect.stringContaining('Línea 3 (b)')],
+      repairs: ['Línea 3 (b): sangría ambigua en el cambio.'] });
+    expect(screens.rev('demo')).toBe(1);
   });
 });
 

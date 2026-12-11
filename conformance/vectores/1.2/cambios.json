@@ -1,0 +1,515 @@
+{
+ "referencia": "PACAI UI Lang 1.2 · @pacai-ui/lang-core",
+ "vectores": [
+  {
+   "nombre": "cambiar-un-texto",
+   "tipo": "cambio",
+   "base": "root Stack direction=vertical\n  titulo Text \"Tickets\" style=title\n  lista List items=[{\"id\":\"t1\",\"title\":\"Login fails\"}]",
+   "texto": "titulo Text \"3 open tickets\" style=title",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical"
+      },
+      "children": [
+       "titulo",
+       "lista"
+      ]
+     },
+     {
+      "id": "titulo",
+      "component": "Text",
+      "props": {
+       "text": "Tickets",
+       "style": "title"
+      }
+     },
+     {
+      "id": "lista",
+      "component": "List",
+      "props": {
+       "items": [
+        {
+         "id": "t1",
+         "title": "Login fails"
+        }
+       ]
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical"
+      },
+      "children": [
+       "titulo",
+       "lista"
+      ]
+     },
+     {
+      "id": "titulo",
+      "component": "Text",
+      "props": {
+       "text": "3 open tickets",
+       "style": "title"
+      }
+     },
+     {
+      "id": "lista",
+      "component": "List",
+      "props": {
+       "items": [
+        {
+         "id": "t1",
+         "title": "Login fails"
+        }
+       ]
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "titulo",
+      "component": "Text",
+      "props": {
+       "text": "3 open tickets",
+       "style": "title"
+      }
+     }
+    ],
+    "borrados": [],
+    "avisos": [],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "anadir-un-hijo",
+   "tipo": "cambio",
+   "base": "root Stack direction=vertical\n  titulo Text \"Tickets\"",
+   "texto": "root Stack direction=vertical > titulo,nuevo\nnuevo Button \"Create\" @press={\"send\":\"crear\"}",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical"
+      },
+      "children": [
+       "titulo"
+      ]
+     },
+     {
+      "id": "titulo",
+      "component": "Text",
+      "props": {
+       "text": "Tickets"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical"
+      },
+      "children": [
+       "titulo",
+       "nuevo"
+      ]
+     },
+     {
+      "id": "titulo",
+      "component": "Text",
+      "props": {
+       "text": "Tickets"
+      }
+     },
+     {
+      "id": "nuevo",
+      "component": "Button",
+      "props": {
+       "label": "Create"
+      },
+      "events": {
+       "press": {
+        "send": "crear"
+       }
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "vertical"
+      },
+      "children": [
+       "titulo",
+       "nuevo"
+      ]
+     },
+     {
+      "id": "nuevo",
+      "component": "Button",
+      "props": {
+       "label": "Create"
+      },
+      "events": {
+       "press": {
+        "send": "crear"
+       }
+      }
+     }
+    ],
+    "borrados": [],
+    "avisos": [],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "borrar",
+   "tipo": "cambio",
+   "base": "root Stack\n  a Text \"A\"\n  b Stack\n    c Text \"C\"",
+   "texto": "-b",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Stack",
+      "children": [
+       "c"
+      ]
+     },
+     {
+      "id": "c",
+      "component": "Text",
+      "props": {
+       "text": "C"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     }
+    ],
+    "borrados": [
+     "b",
+     "c"
+    ],
+    "avisos": [],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "id-suelto-que-da-igual",
+   "tipo": "cambio",
+   "base": "root Stack\n  a Text \"A\"\n  b Text \"B\"",
+   "texto": "root Stack > a\nb",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "B"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     }
+    ],
+    "borrados": [
+     "b"
+    ],
+    "avisos": [
+     "b: una línea con sólo el id; da lo mismo ignorarla que borrarlo, y se ignora."
+    ],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "linea-identica",
+   "tipo": "cambio",
+   "base": "root Stack\n  a Text \"A\"",
+   "texto": "a Text \"A\"",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     }
+    ],
+    "actualizados": [],
+    "borrados": [],
+    "avisos": [],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "cambio-invalido-se-rechaza-entero",
+   "tipo": "cambio",
+   "base": "root Stack\n  a Text \"A\"",
+   "texto": "a Text \"Bien\"\nb Banana",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     }
+    ],
+    "ok": false,
+    "diagnosticos": [
+     [
+      2,
+      "b",
+      "Banana no está en el catálogo."
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "borrar-root-no",
+   "tipo": "cambio",
+   "base": "root Stack\n  a Text \"A\"",
+   "texto": "-root",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     }
+    ],
+    "ok": false,
+    "diagnosticos": [
+     [
+      1,
+      "root",
+      "root no se borra."
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "cambio-con-tabla",
+   "tipo": "cambio",
+   "base": "root Stack\n  t Table columns=[{\"key\":\"a\",\"label\":\"A\"}] rows=[{\"a\":\"1\"}]",
+   "texto": "t Table columns=[{\"key\":\"a\",\"label\":\"A\"}] rows=[{\"a\":\"1\"},{\"a\":\"2\"}]",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "a",
+         "label": "A"
+        }
+       ],
+       "rows": [
+        {
+         "a": "1"
+        }
+       ]
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "a",
+         "label": "A"
+        }
+       ],
+       "rows": [
+        {
+         "a": "1"
+        },
+        {
+         "a": "2"
+        }
+       ]
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "t",
+      "component": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "a",
+         "label": "A"
+        }
+       ],
+       "rows": [
+        {
+         "a": "1"
+        },
+        {
+         "a": "2"
+        }
+       ]
+      }
+     }
+    ],
+    "borrados": [],
+    "avisos": [],
+    "diagnosticos": []
+   }
+  }
+ ]
+}

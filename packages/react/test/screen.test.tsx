@@ -198,6 +198,22 @@ it('publica una pantalla parcial desde una valla dividida y la termina al cerrar
   expect(result.current.push).toBe(push);
 });
 
+it('usa el lector 1.2 por defecto y respeta la compatibilidad en el hook de streaming', () => {
+  const text = '```pacai-ui-es view=demo root Stack\n  title Text "Hola"\n```';
+  const normal = renderHook(() => usePacaiStream(catalog, { fenced: true }));
+  const legacy = renderHook(() => usePacaiStream(catalog, { fenced: true, compat: '1.0' }));
+  act(() => {
+    for (const result of [normal.result, legacy.result]) {
+      result.current.push(text);
+      result.current.close();
+    }
+  });
+  expect(normal.result.current.nodes.map((item) => item.id)).toEqual(['root', 'title']);
+  expect(normal.result.current.repairs).toContain('pacai-ui-es → pacai-ui-lang');
+  expect(legacy.result.current.nodes).toEqual([]);
+  expect(legacy.result.current.text).toBe(text);
+});
+
 it('dibuja PacaiMessage con prosa y vistas y aplica cada mensaje una sola vez', () => {
   const screens = new Screens(catalog);
   const first = 'Mira.\n```pacai-ui-lang view=demo\nroot Text "Primero"\n```\n';

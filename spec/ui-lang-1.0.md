@@ -1,5 +1,8 @@
 # PACAI UI Lang 1.0
 
+El comportamiento de lectura de este documento es histórico y se reproduce con `compat: '1.0'`. La
+[revisión 1.2](ui-lang-1.2.md) es la lectura predeterminada y usa esta misma sintaxis.
+
 PACAI UI Lang es un formato de texto, una línea por nodo, con el que un modelo de lenguaje escribe pantallas. Un
 lector (el núcleo) lo convierte en nodos `pacai.ui/1`, que es lo único que recibe quien dibuja (una app de React
 Native, una web, una app nativa). El formato sólo existe entre el modelo y el núcleo.
@@ -31,12 +34,6 @@ root Stack direction=vertical gap=medium
 ````
 
 Fuera del bloque, el modelo escribe texto normal. Un mensaje puede llevar varios bloques, de vistas distintas.
-
-**Reparación de lectura.** Una valla cuyo nombre empieza exactamente por `pacai-ui` puede leerse como
-`pacai-ui-lang` si su primera línea útil es un nodo válido del catálogo. El lector registra el cambio de
-nombre en `repairs`. También recupera un nodo válido escrito después de los atributos de la apertura y
-registra que lo separó. Un cuerpo JSON, vacío o sin un primer nodo válido conserva su lectura como texto.
-Las aperturas canónicas `pacai-ui` (JSON) y `pacai-ui-lang` mantienen su lectura habitual.
 
 ## 2. Una línea
 

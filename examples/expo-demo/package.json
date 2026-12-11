@@ -14,8 +14,8 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.18",
-    "@pacai-ui/lang-core": "1.1.0",
-    "@pacai-ui/react-native": "1.1.0",
+    "@pacai-ui/lang-core": "1.2.0",
+    "@pacai-ui/react-native": "1.2.0",
     "expo": "~58.1.1",
     "expo-status-bar": "~58.0.5",
     "react": "19.3.0",

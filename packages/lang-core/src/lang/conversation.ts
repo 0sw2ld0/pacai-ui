@@ -3,7 +3,7 @@
  * El orden, la deduplicación del contexto y los textos del ciclo 1.0 están fijados en los vectores de conversaciones.
  */
 
-import type { Json, LanguageVersion, UINode } from '../types.ts';
+import type { Json, LanguageVersion, ReaderCompatibility, ReaderOptions, UINode } from '../types.ts';
 import { Screens, StreamParser, aplicarBloque, systemPrompt, vistasDe } from './api.ts';
 import type { ScreenUpdate, ScreensJSON, SystemPromptOptions } from './api.ts';
 import type { Catalogo } from './catalog.ts';
@@ -114,8 +114,8 @@ export type ConversationEvent =
    * revisión que tendrá); al final llega siempre el cambio aplicado, `partial: false`. */
   | { type: 'screen'; update: ScreenUpdate; partial: boolean; errors: string[]; repairs: string[] }
   /** Un bloque rechazado entero: si se pintó a trozos, la app lo retira. */
-  | { type: 'rejected'; view: string | null; errors: string[] }
-  /** Sólo con `retry: true`: lo que se le pide al modelo para corregir un bloque. */
+  | { type: 'rejected'; view: string | null; errors: string[]; repairs?: string[] }
+  /** Si hay un reintento pendiente, lo que se le pide al modelo para corregir el bloque. */
   | { type: 'retry'; request: string }
   /** La respuesta se cortó (`signal`): no entra en el historial y lo pintado a trozos se retira. */
   | { type: 'aborted' }
@@ -135,15 +135,14 @@ export interface TurnResult {
   retry?: { request: string; text: string; applied: AppliedBlock[] };
 }
 
-export interface ConversationOptions {
+export interface ConversationOptions extends ReaderOptions {
   catalog: Catalogo;
   model: ModelFunction;
-  version?: LanguageVersion;
   /** Las instrucciones propias del arnés: van delante del prompt del formato, separadas por una línea en blanco. */
   system?: string;
   /** Preámbulo, reglas y pantallas de ejemplo para el manual de PACAI UI Lang. */
   promptOptions?: SystemPromptOptions;
-  /** Pedir al modelo, una vez, que corrija un bloque con errores. Apagado por defecto. */
+  /** Pedir al modelo, una vez, que corrija las líneas rechazadas. Activo por defecto en la revisión 1.2. */
   retry?: boolean;
 }
 
@@ -157,6 +156,7 @@ export interface ConversationJSON {
 type Reintento = ReintentoDeVista | {
   request: string;
   view: string;
+  version: LanguageVersion;
   parser: StreamParser | null;          // un alta: el reintento rehace sus líneas; null: se reenvía el bloque
 };
 
@@ -200,7 +200,7 @@ class Lector {
     const fin = this.texto.lastIndexOf('\n') + 1;
     if (fin !== this.completo.length) {
       this.completo = this.texto.slice(0, fin);
-      this.leido = partirConEstado(this.completo, true, this.screens.language === '1.1', false, this.screens.catalog);
+      this.leido = partirConEstado(this.completo, true, this.screens.language === '1.1', false, this.screens.catalog, this.screens.compat);
     }
     const aMedias = this.texto.slice(fin);
     this.prosa(prosa(this.leido.trozos) + (this.leido.abierto || this.leido.pendiente ? '' : principioSeguro(aMedias)));
@@ -209,7 +209,7 @@ class Lector {
 
   /** El final: la prosa que faltaba, con el texto entero. */
   close(): void {
-    this.prosa(prosa(partir(this.texto, true, this.screens.language === '1.1', this.screens.catalog)));
+    this.prosa(prosa(partir(this.texto, true, this.screens.language === '1.1', this.screens.catalog, this.screens.compat)));
   }
 
   private prosa(candidata: string): void {
@@ -233,7 +233,7 @@ class Lector {
         return;
       }
       this.version = bloque.attrs.lang11 === true ? '1.1' : '1.0';
-      this.flujo = new StreamParser(this.screens.catalog, this.version);
+      this.flujo = new StreamParser(this.screens.catalog, { version: this.version, compat: this.screens.compat });
       this.vista = vista;
       this.rev = (this.screens.rev(vista) ?? 0) + 1;
     }
@@ -285,8 +285,8 @@ export class PacaiConversation {
     this.model = options.model;
     this.system = options.system;
     this.promptOptions = options.promptOptions;
-    this.retry = options.retry ?? false;
-    this.screens = new Screens(options.catalog, options.version);
+    this.screens = new Screens(options.catalog, options);
+    this.retry = options.retry ?? (this.screens.compat === '1.2');
   }
 
   /** El mensaje de sistema: `system` (si se dio), una línea en blanco y `systemPrompt(catalog, promptOptions)`. */
@@ -345,32 +345,34 @@ export class PacaiConversation {
     this.messages.push({ role: 'assistant', content: text });
     this.reintento = null;
     const aplicados: AppliedBlock[] = [];
-    for (const trozo of splitMessageLang(text, this.screens.language, this.catalog)) {
+    for (const trozo of splitMessageLang(text, this.screens)) {
       const vista = typeof trozo.attrs.view === 'string' ? trozo.attrs.view : null;
       const alta = vista !== null && !Object.keys(this.screens.get(vista)?.nodes ?? {}).length;
       const r = aplicarBloque(this.screens, trozo.attrs, trozo.lines, this.retry && this.reintento === null);
       aplicados.push({ view: r.data?.view ?? vista, data: r.data, errors: r.errors, repairs: r.repairs });
       if (this.retry && r.errors.length && this.reintento === null) {
-        if (trozo.attrs.lang11 === true) {
+        const version = trozo.attrs.lang11 === true ? '1.1' : '1.0';
+        if (this.screens.compat === '1.2') {
           const plan = vistasDe(this.screens).reintento;
-          if (plan) this.reintento = { ...plan, request: `Use \`\`\`${FENCE_11} view=${plan.view}\n${plan.request}` };
-        } else this.reintento = this.prepararReintento10(vista, alta, trozo.lines, r.errors);
+          const fence = version === '1.1' ? FENCE_11 : VALLA_LANG;
+          if (plan) this.reintento = { ...plan, request: `Use \`\`\`${fence} view=${plan.view}\n${plan.request}` };
+        } else this.reintento = this.prepararReintento10(vista, alta, trozo.lines, r.errors, version);
       }
     }
     return aplicados;
   }
 
-  private prepararReintento10(vista: string | null, alta: boolean, lines: string[], errores: string[]): Reintento {
+  private prepararReintento10(vista: string | null, alta: boolean, lines: string[], errores: string[], version: LanguageVersion): Reintento {
     if (vista !== null && alta) {
-      const parser = new StreamParser(this.catalog);
+      const parser = new StreamParser(this.catalog, { version, compat: '1.0' });
       parser.push(lines.join('\n') + '\n');
       const { diagnostics } = parser.close();
       if (diagnostics.length) {
-        return { view: vista, parser, request: parser.retryRequest(diagnostics)
-          + `\nDevuélvelas en un bloque \`\`\`${VALLA_LANG} con el mismo view.` };
+        return { view: vista, parser, version, request: parser.retryRequest(diagnostics)
+          + `\nDevuélvelas en un bloque \`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} con el mismo view.` };
       }
     }
-    return { view: vista ?? '', parser: null, request: 'El motor rechazó el bloque: ' + errores.slice(0, 8).join('; ')
+    return { view: vista ?? '', parser: null, version, request: 'El motor rechazó el bloque: ' + errores.slice(0, 8).join('; ')
       + '\nVuelve a mandar el bloque entero, corregido.' };
   }
 
@@ -395,7 +397,7 @@ export class PacaiConversation {
     if ('apply' in reintento) {
       this.messages.push({ role: 'assistant', content: text });
       this.reintento = null;
-      const bloques = splitMessageLang(text, this.screens.language, this.catalog);
+      const bloques = splitMessageLang(text, this.screens);
       const bloque = bloques.find((b) => b.attrs.view === reintento.view) ?? bloques.find((b) => !hasKey(b.attrs, 'view'));
       if (!bloque && bloques.length) {
         return [{ view: reintento.view, data: null, errors: [`El reintento esperaba view=${reintento.view}.`], repairs: [] }];
@@ -410,7 +412,7 @@ export class PacaiConversation {
     }
     this.messages.push({ role: 'assistant', content: text });
     this.reintento = null;
-    const bloques = splitMessageLang(text, this.screens.language, this.catalog);
+    const bloques = splitMessageLang(text, this.screens);
     const bloque = bloques.find((b) => b.attrs.view === reintento.view || !hasKey(b.attrs, 'view'));
     const lineas = bloque ? bloque.lines : text.split('\n').filter((l) => strip(l));
     const { nodes, diagnostics } = reintento.parser.retry(lineas.join('\n'));
@@ -419,7 +421,7 @@ export class PacaiConversation {
     if (!nodes.length) return [{ view: reintento.view, data: null, errors: errores, repairs }];
     const vistas = vistasDe(this.screens);
     vistas.reparaciones = [...repairs, ...reintento.parser.repairs];
-    const data = vistas.reemplazar(reintento.view, nodes);
+    const data = vistas.reemplazar(reintento.view, nodes, reintento.version);
     return [{ view: reintento.view, data, errors: errores, repairs: [...vistas.reparaciones] }];
   }
 
@@ -470,7 +472,7 @@ export class PacaiConversation {
     }
     lector.close();
     const applied = this.receiveAssistant(texto);
-    avisar(applied, emitir);
+    avisar(applied, emitir, this.screens.compat);
     const resultado: TurnResult = { text: texto, applied };
     const request = this.retryRequest;
     if (request !== null) {
@@ -485,7 +487,7 @@ export class PacaiConversation {
         throw exc;
       }
       const aplicados = this.receiveRetry(otro);
-      avisar(aplicados, emitir);
+      avisar(aplicados, emitir, this.screens.compat);
       resultado.retry = { request, text: otro, applied: aplicados };
     }
     emitir({ type: 'done', text: texto, applied });
@@ -504,21 +506,24 @@ export class PacaiConversation {
     if (!isObj(json) || json.version !== 1) throw new Error('Conversación guardada desconocida.');
     const conversacion = new PacaiConversation(options);
     conversacion.messages = copia(json.messages);
-    conversacion.screens = Screens.fromJSON(options.catalog, json.screens, options.version);
+    conversacion.screens = Screens.fromJSON(options.catalog, json.screens, options);
     return conversacion;
   }
 }
 
-function avisar(aplicados: AppliedBlock[], emitir: (e: ConversationEvent) => void): void {
+function avisar(aplicados: AppliedBlock[], emitir: (e: ConversationEvent) => void, compat: ReaderCompatibility): void {
   for (const a of aplicados) {
-    if (a.data === null) emitir({ type: 'rejected', view: a.view, errors: a.errors });
+    if (a.data === null) emitir({ type: 'rejected', view: a.view, errors: a.errors,
+      ...(compat === '1.2' && a.repairs.length && { repairs: a.repairs }) });
     else emitir({ type: 'screen', update: a.data, partial: false, errors: a.errors, repairs: a.repairs });
   }
 }
 
 /** Los bloques ```pacai-ui-lang de una respuesta (los ```pacai-ui con JSON no se aplican aquí). */
-function splitMessageLang(text: string, version: LanguageVersion, catalog: Catalogo): Array<{ attrs: Attrs; lines: string[] }> {
+function splitMessageLang(text: string, screens: Screens): Array<{ attrs: Attrs; lines: string[] }> {
   const salida: Array<{ attrs: Attrs; lines: string[] }> = [];
-  for (const t of partir(text, true, version === '1.1', catalog)) if (t.type === 'ui' && t.attrs.lang) salida.push({ attrs: t.attrs, lines: t.lines });
+  for (const t of partir(text, true, screens.language === '1.1', screens.catalog, screens.compat)) {
+    if (t.type === 'ui' && t.attrs.lang) salida.push({ attrs: t.attrs, lines: t.lines });
+  }
   return salida;
 }

@@ -4,13 +4,13 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { LanguageVersion, ScreenState, UINode } from '../types.ts';
+import type { LanguageVersion, ReaderCompatibility, ScreenState, UINode } from '../types.ts';
 import { Catalogo } from './catalog.ts';
 import { ESP, cpSlice, hasKey, pyEq, rstrip, splitWs, splitlines, strip } from './py.ts';
 import { fenceRepairs, isFenceNode, repairedFence } from './fence-repair.ts';
 import type { RepairedFence } from './fence-repair.ts';
 import {
-  ErrorDeLinea, Flujo, aLang, aplicarCambio, estadoDeSi, fichas, lecturaDeCambio, leerLinea, reintentoDeCambio, textoDe,
+  ErrorDeLinea, Flujo, aLang, aplicarCambio, estadoDeSi, fichas, lecturaDeCambio, leerLinea, looksLikeProse, reintentoDeCambio, textoDe,
 } from './ui-lang.ts';
 
 const VALLA = 'pacai-ui';
@@ -20,7 +20,7 @@ const VIEW_SUELTO = new RegExp(`^[${ESP}]*view=([a-z][a-z0-9_]*)[${ESP}]*(?=\\n?
 // La valla de un bloque: ```, ~~~, ::: y *** (sólo pegada al nombre del perfil). `$` de Python: también antes de un
 // salto de línea final.
 const MARCA = '(?<marca>```|~~~|:::|\\*\\*\\*)';
-const ATTRS = `(?<lang>-lang(?<v11>-1[.]1)?)?(?<attrs>(?:[${ESP}]+[a-z_]+=[^${ESP}]+)*)[${ESP}]*(?=\\n?$)`;
+const ATTRS = `(?:(?<lang>-lang(?<v11>-1[.]1)?)|(?<alias>-1[.]1))?(?<attrs>(?:[${ESP}]+[a-z_]+=[^${ESP}]+)*)[${ESP}]*(?=\\n?$)`;
 const APERTURA = new RegExp(`^[${ESP}]*${MARCA}${VALLA}${ATTRS}`, 'u');
 const APERTURA_A_MEDIA_LINEA = new RegExp(`${MARCA}${VALLA}${ATTRS}`, 'u');
 const OTRA_VALLA = new RegExp(`^[${ESP}]*\`\`\``, 'u');
@@ -34,15 +34,16 @@ function attrsDe(m: RegExpExecArray): Attrs {
     const k = a.indexOf('=');
     attrs[a.slice(0, k)] = a.slice(k + 1);
   }
-  if (m.groups!.lang) attrs.lang = true;
-  if (m.groups!.v11) attrs.lang11 = true;
+  if (m.groups!.lang || m.groups!.alias) attrs.lang = true;
+  if (m.groups!.v11 || m.groups!.alias) attrs.lang11 = true;
+  if (m.groups!.alias) attrs.alias11 = true;
   return attrs;
 }
 
 /** Los atributos y la marca de una valla del perfil dentro de un bloque todavía abierto, o null. */
 function reapertura(linea: string, lang: boolean, v11: boolean): [Attrs, string] | null {
   const abre = APERTURA.exec(linea) ?? APERTURA_A_MEDIA_LINEA.exec(linea);
-  if (abre === null || (abre.groups!.lang && !lang) || (abre.groups!.v11 && !v11)) return null;
+  if (abre === null || abre.groups!.alias || (abre.groups!.lang && !lang) || (abre.groups!.v11 && !v11)) return null;
   return [attrsDe(abre), abre.groups!.marca];
 }
 
@@ -55,20 +56,20 @@ function cierra(linea: string, marca: string): boolean {
 
 /** `ui.partir`: trozos del texto del modelo, `text` o `ui` (atributos y líneas). Una valla sin cerrar llega al
  * final. Con `lang`, una valla ```pacai-ui-lang lleva `lang: true` en sus atributos. */
-export function partir(texto: string, lang = true, v11 = true, catalogo?: Catalogo): Trozo[] {
-  return partirConEstado(texto, lang, v11, true, catalogo).trozos;
+export function partir(texto: string, lang = true, v11 = true, catalogo?: Catalogo, compat: ReaderCompatibility = '1.2'): Trozo[] {
+  return partirConEstado(texto, lang, v11, true, catalogo, compat).trozos;
 }
 
 /** `partir` y si el último trozo `ui` sigue abierto (su valla no se cerró): lo que necesita quien lee la respuesta
  * mientras llega. Mismo recorrido que `partir`, línea a línea y sin mirar adelante. */
-export function partirConEstado(texto: string, lang = true, v11 = true, final = false, catalogo?: Catalogo):
+export function partirConEstado(texto: string, lang = true, v11 = true, final = false, catalogo?: Catalogo, compat: ReaderCompatibility = '1.2'):
   { trozos: Trozo[]; abierto: boolean; pendiente: boolean } {
   const trozos: Trozo[] = [];
   let textoActual: string[] = [];
   let ui: [Attrs, string[]] | null = null;
   let marca = '';
   let enCodigo = false;                      // dentro de otro bloque ``` (que no es pacai-ui)
-  let reparable: { valla: RepairedFence; original: string[] } | null = null;
+  let reparable: { valla: RepairedFence; original: string[]; delante: string } | null = null;
   let marcaJson = '';
   for (const linea of splitlines(texto, true)) {
     if (marcaJson) {
@@ -81,18 +82,22 @@ export function partirConEstado(texto: string, lang = true, v11 = true, final = 
         reparable.original.push(linea);
         continue;
       }
-      const { valla, original } = reparable;
+      const { valla, original, delante } = reparable;
       reparable = null;
-      if (!isFenceNode(linea, valla.version, catalogo)) {
+      const contenido = strip(linea);
+      const cerrado = cierra(linea, valla.marker);
+      const valido = compat === '1.2' ? isFenceNode(linea, valla.version, catalogo)
+        : !cerrado && !contenido.startsWith('{') && !contenido.startsWith('[');
+      if (!valido) {
         textoActual.push(...original, linea);
-        if (!cierra(linea, valla.marker)) marcaJson = valla.marker;
+        if (!cerrado) marcaJson = valla.marker;
         continue;
       }
+      if (delante) textoActual.push(delante);
       if (textoActual.length) trozos.push({ type: 'text', text: textoActual.join('') });
       textoActual = [];
-      ui = [valla.attrs, [rstrip(linea)]];
+      ui = [valla.attrs, []];
       marca = valla.marker;
-      continue;
     }
     if (ui === null) {
       let abre = APERTURA.exec(linea);
@@ -104,11 +109,17 @@ export function partirConEstado(texto: string, lang = true, v11 = true, final = 
           delante = rstrip(linea.slice(0, media.index)) + '\n';
         }
       }
-      if (abre && ((!lang && abre.groups!.lang) || (!v11 && abre.groups!.v11))) {
+      if (abre && ((!lang && (abre.groups!.lang || abre.groups!.alias)) ||
+        (!v11 && (abre.groups!.v11 || abre.groups!.alias)))) {
         abre = null;                         // sin el flag, una valla pacai-ui-lang es texto
         delante = '';
       }
-      if (abre) {
+      if (abre?.groups!.alias && compat === '1.0') {
+        reparable = { valla: { marker: abre.groups!.marca, attrs: attrsDe(abre), version: '1.1', inline: '' },
+          original: [linea], delante };
+        continue;
+      }
+      if (abre && !abre.groups!.alias) {
         if (delante) textoActual.push(delante);
         if (textoActual.length) {
           trozos.push({ type: 'text', text: textoActual.join('') });
@@ -117,9 +128,9 @@ export function partirConEstado(texto: string, lang = true, v11 = true, final = 
         ui = [attrsDe(abre), []];
         marca = abre.groups!.marca;
       } else {
-        const valla = lang && !enCodigo ? repairedFence(linea, catalogo, v11) : null;
+        const valla = compat === '1.2' && lang && !enCodigo ? repairedFence(linea, catalogo, v11) : null;
         if (valla) {
-          if (!valla.inline) reparable = { valla, original: [linea] };
+          if (!valla.inline) reparable = { valla, original: [linea], delante: '' };
           else if (isFenceNode(valla.inline, valla.version, catalogo)) {
             if (textoActual.length) trozos.push({ type: 'text', text: textoActual.join('') });
             textoActual = [];
@@ -189,7 +200,7 @@ export class Vistas {
   reparaciones: string[] = [];               // lo que el motor arregló en el último bloque
   reintento: ReintentoDeVista | null = null;
 
-  constructor(readonly catalogo: Catalogo) {}
+  constructor(readonly catalogo: Catalogo, readonly compat: ReaderCompatibility) {}
 
   rev(nombre: string): number | null {
     return this.vistas.get(nombre)?.rev ?? null;
@@ -214,12 +225,14 @@ export class Vistas {
     const hijos = new Set<string>();
     let legible = true;
     let bajas = false;
+    const tabla = this.compat === '1.2' ? fichas(this.catalogo) : null;
     for (const linea of lineas) {
       let leida;
       try {
         leida = leerLinea(linea);
       } catch (exc) {
         if (!(exc instanceof ErrorDeLinea)) throw exc;
+        if (tabla && looksLikeProse(linea, tabla)) continue;
         legible = false;
         if (exc.ident) escritos.add(exc.ident);
         continue;
@@ -239,7 +252,7 @@ export class Vistas {
   aplicarLang(attrsDados: Attrs, lineasDadas: string[], prepararReintento = false): [ScreenUpdate | null, string[]] {
     let attrs = attrsDados;
     let lineas = lineasDadas;
-    this.reparaciones = fenceRepairs(attrs);
+    this.reparaciones = fenceRepairs(attrs, this.compat);
     this.reintento = null;
     if (!hasKey(attrs, 'view')) {
       // Un modelo lo olvida o lo escribe en la línea siguiente a la valla.
@@ -270,21 +283,22 @@ export class Vistas {
     if (vista && (vista.version ?? '1.0') !== version) {
       return [null, [`La vista ${nombre} conserva su versión de PACAI UI Lang.`]];
     }
-    const forma = vista?.nodos.size ? lecturaDeCambio(lineas, catalogo) : { tipo: 'plano' as const };
+    const forma = vista?.nodos.size ? lecturaDeCambio(lineas, catalogo, this.compat) : { tipo: 'plano' as const };
     if (forma.tipo === 'ambiguo') {
-      const lugar = version === '1.1' ? `Línea ${forma.line}${forma.id ? ` (${forma.id})` : ''}: ` : '';
+      const lugar = this.compat === '1.2' ? `Línea ${forma.line}${forma.id ? ` (${forma.id})` : ''}: ` : '';
+      if (lugar) this.reparaciones.push(lugar + 'sangría ambigua en el cambio.');
       return [null, [lugar + 'En un cambio la sangría no cuenta: escribe cada línea al margen y, para tocar los hijos de '
         + 'un nodo, su línea entera con > y la lista completa. Para rehacer la pantalla entera, '
         + 'empieza por root y escríbela toda con su sangría.']];
     }
     if (forma.tipo === 'pantalla') this.reparaciones.push(`${nombre} se escribió entera desde root con sangría: sustituye a la anterior.`);
     if (vista !== undefined && vista.nodos.size && forma.tipo === 'plano') {
-      const [cambio, diagnosticos] = aplicarCambio(vista.nodos, texto, catalogo);
+      const [cambio, diagnosticos] = aplicarCambio(vista.nodos, texto, catalogo, this.compat);
       if (cambio === null) {
-        if (prepararReintento && version === '1.1') {
+        if (prepararReintento && this.compat === '1.2') {
           const { request, completar } = reintentoDeCambio(vista.nodos, texto, diagnosticos);
           this.prepararReintento(nombre, request, (respuesta) => {
-            const [corregido, errores] = aplicarCambio(vista.nodos, completar(respuesta), catalogo);
+            const [corregido, errores] = aplicarCambio(vista.nodos, completar(respuesta), catalogo, this.compat);
             if (!corregido) return { data: null, errors: errores.map(textoDe), repairs: [] };
             const data = this.publicarParche(nombre, vista, corregido.nodos, corregido.actualizados, corregido.borrados);
             return { data, errors: [], repairs: corregido.avisos };
@@ -295,12 +309,12 @@ export class Vistas {
       this.reparaciones.push(...cambio.avisos);   // la última línea de un id ganó: no es un error
       return [this.publicarParche(nombre, vista, cambio.nodos, cambio.actualizados, cambio.borrados), []];
     }
-    const flujo = new Flujo(catalogo);
+    const flujo = new Flujo(catalogo, this.compat);
     flujo.alimentar(texto + '\n');
     const [nodos, diagnosticos] = flujo.cerrar();
-    if (nodos.length || version === '1.1') this.reparaciones.push(...flujo.reparaciones);
+    if (nodos.length || this.compat === '1.2') this.reparaciones.push(...flujo.reparaciones);
     const data = nodos.length ? this.reemplazar(nombre, nodos, version) : null;
-    if (prepararReintento && version === '1.1' && diagnosticos.length) {
+    if (prepararReintento && this.compat === '1.2' && diagnosticos.length) {
       const reparadas = flujo.reparaciones.length;
       this.prepararReintento(nombre, flujo.peticion(diagnosticos), (respuesta) => {
         const [recuperados, errores] = flujo.reintentar(respuesta);

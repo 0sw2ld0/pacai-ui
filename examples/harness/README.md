@@ -38,12 +38,14 @@ el ticket desde su fila y muestra el contexto declarativo que se envía al model
 
 ## En una app
 
-- Activa `retry: true` en `PacaiConversation` si quieres una segunda llamada cuando una vista 1.1 tenga líneas
-  rechazadas. El modelo recibe el error y la posición original de cada línea y devuelve los nodos corregidos con
-  sus ids en la misma vista. La conversación emite `retry` y, si aplica la corrección, un evento final `screen`
-  con `op: 'patch'` y una revisión nueva. Conserva la vista ya publicada mientras esperas el parche.
-- Consulta `repairs` en el evento final `screen` para ver una valla recuperada. En una vista 1.1 también señala
-  la prosa descartada y la sangría ambigua. Usa `errors` para identificar los nodos rechazados.
+- La revisión de lectura [1.2](../../spec/ui-lang-1.2.md) funciona con ambas vallas. Ante líneas rechazadas,
+  `PacaiConversation` pide una corrección con sus ids y posiciones originales. Emite `retry` y, si aplica la
+  corrección, un evento final `screen` con `op: 'patch'` y una revisión nueva. La app conserva la vista ya
+  publicada mientras espera el parche.
+- Consulta `repairs` para ver las vallas recuperadas, la prosa descartada y la sangría ambigua. Usa `errors`
+  para identificar los nodos rechazados.
+- Pasa `retry: false` para limitar cada turno a una llamada, o `compat: '1.0'` para reproducir el lector de
+  1.1.0, con su reintento desactivado por defecto. Pasa las mismas opciones al restaurar una sesión.
 - `onEvent` recibe `text` (prosa), `screen` (con `partial: true` mientras se escribe una pantalla nueva, y al final el
   cambio aplicado), `rejected`, `aborted` y `done`. Una app de React Native dibuja `conv.screens.get(view)` con
   `<PacaiScreen>` y llama a `conv.act(...)` desde su `onAction`.
