@@ -25,7 +25,7 @@ export type RenderedMessagePart =
  */
 export function parseMessage(text: string, screens: Screens): RenderedMessagePart[] {
   const parts: RenderedMessagePart[] = [];
-  for (const part of splitMessage(text, screens.language)) {
+  for (const part of splitMessage(text, screens.catalog, screens.language)) {
     if (part.type === 'text') {
       if (part.text.trim()) parts.push({ type: 'text', text: part.text });
       continue;

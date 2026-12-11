@@ -6,10 +6,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { LanguageVersion, ScreenState, UINode } from '../types.ts';
 import { Catalogo } from './catalog.ts';
-import { ESP, cpSlice, hasKey, rstrip, splitWs, splitlines, strip } from './py.ts';
-import { FENCE_REPAIR_11 } from './tools.ts';
+import { ESP, cpSlice, hasKey, pyEq, rstrip, splitWs, splitlines, strip } from './py.ts';
+import { fenceRepairs, isFenceNode, repairedFence } from './fence-repair.ts';
+import type { RepairedFence } from './fence-repair.ts';
 import {
-  ErrorDeLinea, Flujo, aLang, aplicarCambio, estadoDeSi, fichas, lecturaDeCambio, leerLinea, textoDe,
+  ErrorDeLinea, Flujo, aLang, aplicarCambio, estadoDeSi, fichas, lecturaDeCambio, leerLinea, reintentoDeCambio, textoDe,
 } from './ui-lang.ts';
 
 const VALLA = 'pacai-ui';
@@ -19,7 +20,7 @@ const VIEW_SUELTO = new RegExp(`^[${ESP}]*view=([a-z][a-z0-9_]*)[${ESP}]*(?=\\n?
 // La valla de un bloque: ```, ~~~, ::: y *** (sólo pegada al nombre del perfil). `$` de Python: también antes de un
 // salto de línea final.
 const MARCA = '(?<marca>```|~~~|:::|\\*\\*\\*)';
-const ATTRS = `(?:(?<lang>-lang(?<v11>-1[.]1)?)|(?<alias>-1[.]1))?(?<attrs>(?:[${ESP}]+[a-z_]+=[^${ESP}]+)*)[${ESP}]*(?=\\n?$)`;
+const ATTRS = `(?<lang>-lang(?<v11>-1[.]1)?)?(?<attrs>(?:[${ESP}]+[a-z_]+=[^${ESP}]+)*)[${ESP}]*(?=\\n?$)`;
 const APERTURA = new RegExp(`^[${ESP}]*${MARCA}${VALLA}${ATTRS}`, 'u');
 const APERTURA_A_MEDIA_LINEA = new RegExp(`${MARCA}${VALLA}${ATTRS}`, 'u');
 const OTRA_VALLA = new RegExp(`^[${ESP}]*\`\`\``, 'u');
@@ -33,16 +34,15 @@ function attrsDe(m: RegExpExecArray): Attrs {
     const k = a.indexOf('=');
     attrs[a.slice(0, k)] = a.slice(k + 1);
   }
-  if (m.groups!.lang || m.groups!.alias) attrs.lang = true;
-  if (m.groups!.v11 || m.groups!.alias) attrs.lang11 = true;
-  if (m.groups!.alias) attrs.alias11 = true;
+  if (m.groups!.lang) attrs.lang = true;
+  if (m.groups!.v11) attrs.lang11 = true;
   return attrs;
 }
 
 /** Los atributos y la marca de una valla del perfil dentro de un bloque todavía abierto, o null. */
 function reapertura(linea: string, lang: boolean, v11: boolean): [Attrs, string] | null {
   const abre = APERTURA.exec(linea) ?? APERTURA_A_MEDIA_LINEA.exec(linea);
-  if (abre === null || abre.groups!.alias || (abre.groups!.lang && !lang) || (abre.groups!.v11 && !v11)) return null;
+  if (abre === null || (abre.groups!.lang && !lang) || (abre.groups!.v11 && !v11)) return null;
   return [attrsDe(abre), abre.groups!.marca];
 }
 
@@ -55,20 +55,20 @@ function cierra(linea: string, marca: string): boolean {
 
 /** `ui.partir`: trozos del texto del modelo, `text` o `ui` (atributos y líneas). Una valla sin cerrar llega al
  * final. Con `lang`, una valla ```pacai-ui-lang lleva `lang: true` en sus atributos. */
-export function partir(texto: string, lang = true, v11 = true): Trozo[] {
-  return partirConEstado(texto, lang, v11, true).trozos;
+export function partir(texto: string, lang = true, v11 = true, catalogo?: Catalogo): Trozo[] {
+  return partirConEstado(texto, lang, v11, true, catalogo).trozos;
 }
 
 /** `partir` y si el último trozo `ui` sigue abierto (su valla no se cerró): lo que necesita quien lee la respuesta
  * mientras llega. Mismo recorrido que `partir`, línea a línea y sin mirar adelante. */
-export function partirConEstado(texto: string, lang = true, v11 = true, final = false):
+export function partirConEstado(texto: string, lang = true, v11 = true, final = false, catalogo?: Catalogo):
   { trozos: Trozo[]; abierto: boolean; pendiente: boolean } {
   const trozos: Trozo[] = [];
   let textoActual: string[] = [];
   let ui: [Attrs, string[]] | null = null;
   let marca = '';
   let enCodigo = false;                      // dentro de otro bloque ``` (que no es pacai-ui)
-  let alias: { abre: RegExpExecArray; lineas: string[]; delante: string } | null = null;
+  let reparable: { valla: RepairedFence; original: string[] } | null = null;
   let marcaJson = '';
   for (const linea of splitlines(texto, true)) {
     if (marcaJson) {
@@ -76,28 +76,23 @@ export function partirConEstado(texto: string, lang = true, v11 = true, final = 
       if (cierra(linea, marcaJson)) marcaJson = '';
       continue;
     }
-    if (alias) {
-      const contenido = strip(linea);
-      const marcaAlias = alias.abre.groups!.marca;
-      if (!contenido) {
-        alias.lineas.push(linea);
+    if (reparable) {
+      if (!strip(linea)) {
+        reparable.original.push(linea);
         continue;
       }
-      const cerrado = cierra(linea, marcaAlias);
-      if (cerrado || contenido.startsWith('{') || contenido.startsWith('[')) {
-        textoActual.push(...alias.lineas, linea);
-        alias = null;
-        if (!cerrado) marcaJson = marcaAlias;
+      const { valla, original } = reparable;
+      reparable = null;
+      if (!isFenceNode(linea, valla.version, catalogo)) {
+        textoActual.push(...original, linea);
+        if (!cierra(linea, valla.marker)) marcaJson = valla.marker;
         continue;
       }
-      if (alias.delante) textoActual.push(alias.delante);
-      if (textoActual.length) {
-        trozos.push({ type: 'text', text: textoActual.join('') });
-        textoActual = [];
-      }
-      ui = [attrsDe(alias.abre), []];
-      marca = marcaAlias;
-      alias = null;
+      if (textoActual.length) trozos.push({ type: 'text', text: textoActual.join('') });
+      textoActual = [];
+      ui = [valla.attrs, [rstrip(linea)]];
+      marca = valla.marker;
+      continue;
     }
     if (ui === null) {
       let abre = APERTURA.exec(linea);
@@ -109,14 +104,9 @@ export function partirConEstado(texto: string, lang = true, v11 = true, final = 
           delante = rstrip(linea.slice(0, media.index)) + '\n';
         }
       }
-      if (abre && ((!lang && (abre.groups!.lang || abre.groups!.alias)) ||
-        (!v11 && (abre.groups!.v11 || abre.groups!.alias)))) {
+      if (abre && ((!lang && abre.groups!.lang) || (!v11 && abre.groups!.v11))) {
         abre = null;                         // sin el flag, una valla pacai-ui-lang es texto
         delante = '';
-      }
-      if (abre?.groups!.alias) {
-        alias = { abre, lineas: [linea], delante };
-        continue;
       }
       if (abre) {
         if (delante) textoActual.push(delante);
@@ -127,6 +117,20 @@ export function partirConEstado(texto: string, lang = true, v11 = true, final = 
         ui = [attrsDe(abre), []];
         marca = abre.groups!.marca;
       } else {
+        const valla = lang && !enCodigo ? repairedFence(linea, catalogo, v11) : null;
+        if (valla) {
+          if (!valla.inline) reparable = { valla, original: [linea] };
+          else if (isFenceNode(valla.inline, valla.version, catalogo)) {
+            if (textoActual.length) trozos.push({ type: 'text', text: textoActual.join('') });
+            textoActual = [];
+            ui = [valla.attrs, [valla.inline]];
+            marca = valla.marker;
+          } else {
+            textoActual.push(linea);
+            marcaJson = valla.marker;
+          }
+          continue;
+        }
         if (OTRA_VALLA.test(linea)) enCodigo = !enCodigo;
         textoActual.push(linea);
       }
@@ -149,9 +153,9 @@ export function partirConEstado(texto: string, lang = true, v11 = true, final = 
   }
   const abierto = ui !== null;
   if (ui !== null) trozos.push({ type: 'ui', attrs: ui[0], lines: ui[1] });
-  if (final && alias) textoActual.push(...alias.lineas);
+  if (final && reparable) textoActual.push(...reparable.original);
   if (textoActual.length) trozos.push({ type: 'text', text: textoActual.join('') });
-  return { trozos, abierto, pendiente: alias !== null && !final };
+  return { trozos, abierto, pendiente: reparable !== null && !final };
 }
 
 export interface ScreenUpdate {
@@ -172,11 +176,18 @@ export interface Vista {
   estado: ScreenState;
 }
 
+export interface ReintentoDeVista {
+  view: string;
+  request: string;
+  apply(text: string): { data: ScreenUpdate | null; errors: string[]; repairs: string[] };
+}
+
 /** `ui.Vistas` con PACAI UI Lang: las pantallas de la sesión, su revisión, sus nodos y su estado de partida. */
 export class Vistas {
   vistas = new Map<string, Vista>();
   ultima: string | null = null;              // la última vista que cambió
   reparaciones: string[] = [];               // lo que el motor arregló en el último bloque
+  reintento: ReintentoDeVista | null = null;
 
   constructor(readonly catalogo: Catalogo) {}
 
@@ -225,11 +236,11 @@ export class Vistas {
   }
 
   /** `aplicar_lang`: un bloque ```pacai-ui-lang view=…: un cambio atómico si la vista ya existe; si no, un alta. */
-  aplicarLang(attrsDados: Attrs, lineasDadas: string[]): [ScreenUpdate | null, string[]] {
+  aplicarLang(attrsDados: Attrs, lineasDadas: string[], prepararReintento = false): [ScreenUpdate | null, string[]] {
     let attrs = attrsDados;
     let lineas = lineasDadas;
-    this.reparaciones = [];
-    if (attrs.alias11 === true && attrs.lang11 === true) this.reparaciones.push(FENCE_REPAIR_11);
+    this.reparaciones = fenceRepairs(attrs);
+    this.reintento = null;
     if (!hasKey(attrs, 'view')) {
       // Un modelo lo olvida o lo escribe en la línea siguiente a la valla.
       const suelto = lineas.length ? VIEW_SUELTO.exec(lineas[0]) : null;
@@ -259,36 +270,70 @@ export class Vistas {
     if (vista && (vista.version ?? '1.0') !== version) {
       return [null, [`La vista ${nombre} conserva su versión de PACAI UI Lang.`]];
     }
-    const forma = vista !== undefined && vista.nodos.size ? lecturaDeCambio(lineas) : 'plano';
-    if (forma === 'ambiguo') {
-      return [null, ['En un cambio la sangría no cuenta: escribe cada línea al margen y, para tocar los hijos de '
+    const forma = vista?.nodos.size ? lecturaDeCambio(lineas, catalogo) : { tipo: 'plano' as const };
+    if (forma.tipo === 'ambiguo') {
+      const lugar = version === '1.1' ? `Línea ${forma.line}${forma.id ? ` (${forma.id})` : ''}: ` : '';
+      return [null, [lugar + 'En un cambio la sangría no cuenta: escribe cada línea al margen y, para tocar los hijos de '
         + 'un nodo, su línea entera con > y la lista completa. Para rehacer la pantalla entera, '
         + 'empieza por root y escríbela toda con su sangría.']];
     }
-    if (forma === 'pantalla') this.reparaciones.push(`${nombre} se escribió entera desde root con sangría: sustituye a la anterior.`);
-    if (vista !== undefined && vista.nodos.size && forma === 'plano') {
+    if (forma.tipo === 'pantalla') this.reparaciones.push(`${nombre} se escribió entera desde root con sangría: sustituye a la anterior.`);
+    if (vista !== undefined && vista.nodos.size && forma.tipo === 'plano') {
       const [cambio, diagnosticos] = aplicarCambio(vista.nodos, texto, catalogo);
-      if (cambio === null) return [null, diagnosticos.map(textoDe)];
-      vista.nodos = cambio.nodos;
-      vista.rev += 1;
-      const data: ScreenUpdate = { view: nombre, op: 'patch', rev: vista.rev, nodes: cambio.actualizados,
-        ...(version === '1.1' && { version }) };
-      const estado = estadoDeSi(vista.nodos, vista.estado);
-      if (Object.keys(estado).length) {
-        Object.assign(vista.estado, estado);
-        data.state = estado;
+      if (cambio === null) {
+        if (prepararReintento && version === '1.1') {
+          const { request, completar } = reintentoDeCambio(vista.nodos, texto, diagnosticos);
+          this.prepararReintento(nombre, request, (respuesta) => {
+            const [corregido, errores] = aplicarCambio(vista.nodos, completar(respuesta), catalogo);
+            if (!corregido) return { data: null, errors: errores.map(textoDe), repairs: [] };
+            const data = this.publicarParche(nombre, vista, corregido.nodos, corregido.actualizados, corregido.borrados);
+            return { data, errors: [], repairs: corregido.avisos };
+          });
+        }
+        return [null, diagnosticos.map(textoDe)];
       }
-      if (cambio.borrados.length) data.remove = cambio.borrados;
       this.reparaciones.push(...cambio.avisos);   // la última línea de un id ganó: no es un error
-      this.ultima = nombre;
-      return [data, []];
+      return [this.publicarParche(nombre, vista, cambio.nodos, cambio.actualizados, cambio.borrados), []];
     }
     const flujo = new Flujo(catalogo);
     flujo.alimentar(texto + '\n');
     const [nodos, diagnosticos] = flujo.cerrar();
-    if (!nodos.length) return [null, diagnosticos.map(textoDe)];
-    this.reparaciones.push(...flujo.reparaciones);
-    return [this.reemplazar(nombre, nodos, version), diagnosticos.map(textoDe)];
+    if (nodos.length || version === '1.1') this.reparaciones.push(...flujo.reparaciones);
+    const data = nodos.length ? this.reemplazar(nombre, nodos, version) : null;
+    if (prepararReintento && version === '1.1' && diagnosticos.length) {
+      const reparadas = flujo.reparaciones.length;
+      this.prepararReintento(nombre, flujo.peticion(diagnosticos), (respuesta) => {
+        const [recuperados, errores] = flujo.reintentar(respuesta);
+        const actual = this.vistas.get(nombre);
+        const nodes = recuperados.filter((nodo) => !pyEq(actual?.nodos.get(nodo.id) ?? null, nodo));
+        const data = !nodes.length ? null : actual === undefined ? this.reemplazar(nombre, recuperados, version)
+          : this.publicarParche(nombre, actual, new Map(recuperados.map((nodo) => [nodo.id, nodo])), nodes, []);
+        return { data, errors: errores.map(textoDe), repairs: flujo.reparaciones.slice(reparadas) };
+      });
+    }
+    return [data, diagnosticos.map(textoDe)];
+  }
+
+  private prepararReintento(view: string, request: string, apply: ReintentoDeVista['apply']): void {
+    if (!request) return;
+    const rev = this.rev(view);
+    this.reintento = { view, request, apply: (text) => this.rev(view) === rev ? apply(text)
+      : { data: null, errors: [`La vista ${view} cambió mientras se esperaba el reintento.`], repairs: [] } };
+  }
+
+  private publicarParche(nombre: string, vista: Vista, nodos: Map<string, UINode>, actualizados: UINode[], borrados: string[]): ScreenUpdate {
+    vista.nodos = nodos;
+    vista.rev += 1;
+    const data: ScreenUpdate = { view: nombre, op: 'patch', rev: vista.rev, nodes: actualizados,
+      ...(vista.version === '1.1' && { version: vista.version }) };
+    const estado = estadoDeSi(vista.nodos, vista.estado);
+    if (Object.keys(estado).length) {
+      Object.assign(vista.estado, estado);
+      data.state = estado;
+    }
+    if (borrados.length) data.remove = borrados;
+    this.ultima = nombre;
+    return data;
   }
 
   /** El final de un alta: los nodos (ya validados) pasan a ser la vista entera, con una revisión más. */

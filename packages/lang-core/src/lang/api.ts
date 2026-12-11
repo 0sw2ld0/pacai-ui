@@ -131,7 +131,8 @@ export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): 
     const parts = splitMessage(example, catalog);
     const block = parts.find((part) => part.type === 'ui');
     const fenced = block?.type === 'ui';
-    if (fenced && (!block.attrs.lang || block.attrs.alias11 === true || parts.some((part) => part !== block &&
+    if (fenced && (!block.attrs.lang || block.attrs.alias11 === true || block.attrs.fenceRepair || block.attrs.inlineNode ||
+      parts.some((part) => part !== block &&
       (part.type === 'ui' || part.text.trim())))) continue;
     const version = fenced ? block.attrs.lang11 === true ? '1.1' : '1.0' : languageVersion(catalog);
     const { nodes, diagnostics, repairs } = parse(fenced ? block.lines.join('\n') : example, catalog, version);
@@ -156,8 +157,9 @@ export function languageVersion(catalogOrVersion?: Pick<Catalogo, 'tools'> | Lan
   return catalogOrVersion && Object.keys(catalogOrVersion.tools).length ? '1.1' : '1.0';
 }
 
-export function splitMessage(text: string, catalogOrVersion?: Pick<Catalogo, 'tools'> | LanguageVersion): MessagePart[] {
-  return partir(text, true, languageVersion(catalogOrVersion) === '1.1');
+export function splitMessage(text: string, catalogOrVersion?: Pick<Catalogo, 'tools'> | LanguageVersion,
+  version = languageVersion(catalogOrVersion)): MessagePart[] {
+  return partir(text, true, version === '1.1', catalogOrVersion instanceof Catalogo ? catalogOrVersion : undefined);
 }
 
 export interface ScreenSnapshot { version?: LanguageVersion; nodes: Record<string, UINode>; rev: number; state: ScreenState }
@@ -174,6 +176,14 @@ const VISTAS = new WeakMap<Screens, Vistas>();
 /** @internal Las `Vistas` que hay detrás de un `Screens`. */
 export function vistasDe(screens: Screens): Vistas {
   return VISTAS.get(screens)!;
+}
+
+/** @internal Aplica el bloque y, en conversación, guarda el plan de reintento si hace falta. */
+export function aplicarBloque(screens: Screens, attrs: Attrs, lines: string[], retry = false) {
+  if (attrs.lang11 === true && screens.language !== '1.1') return { data: null, errors: [], repairs: [] };
+  const vistas = vistasDe(screens);
+  const [data, errors] = vistas.aplicarLang(attrs, lines, retry);
+  return { data, errors, repairs: [...vistas.reparaciones] };
 }
 
 function copia<T>(x: T): T {
@@ -240,9 +250,7 @@ export class Screens {
 
   /** `aplicar_lang`: el `data` del bloque (null si no quedó nada válido), los errores y las reparaciones. */
   apply(attrs: Attrs, lines: string[]): { data: ScreenUpdate | null; errors: string[]; repairs: string[] } {
-    if (attrs.lang11 === true && this.language !== '1.1') return { data: null, errors: [], repairs: [] };
-    const [data, errors] = this.vistas.aplicarLang(attrs, lines);
-    return { data, errors, repairs: [...this.vistas.reparaciones] };
+    return aplicarBloque(this, attrs, lines);
   }
 
   get(view: string): ScreenSnapshot | undefined {

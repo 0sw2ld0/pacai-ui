@@ -1,0 +1,151 @@
+import { describe, expect, it } from 'vitest';
+import { PacaiConversation, PacaiStream, StreamParser, createCatalog, parse, splitMessage } from '../src/index.ts';
+import type { ConversationEvent } from '../src/index.ts';
+import { parseMessage } from '../src/runtime/message.ts';
+
+const catalog = createCatalog({ tools: { list_items: {
+  kind: 'query', description: 'List the items.',
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  outputSchema: { type: 'array' },
+} } });
+const block = (body: string, view = 'panel') => '```pacai-ui-lang-1.1 view=' + view + '\n' + body + '\n```';
+
+const heading = 'root Stack direction=vertical gap=medium\n  title Text "Service overview" style=title\n'
+  + '  panel Card "Details for the current reporting period" subtitle="Review the underlying data below"\n'
+  + '    before Text "This text appears immediately above the current selection." style=body\n';
+const footer = '\n    after Text "You can review and export the details from this panel." style=caption\n'
+  + '  end Button "Download this report" variant=secondary @press={"send":"download_report"}';
+
+describe('recuperación 1.1 con un modelo fijo', () => {
+  it.each([
+    ['prop ausente', 'target Text', 'target Text "Status: available"'],
+    ['componente desconocido', 'target UnknownWidget "Filter records"', 'target Button "Filter records"'],
+    ['línea partida', 'target Table columns=[\n    {"key":"name","label":"Name"}] rows=[]',
+      'target Table columns=[{"key":"name","label":"Name"}] rows=[]'],
+  ])('%s restaura la pantalla original y mide el coste del intercambio', async (caso, fallo, correccion) => {
+    const body = heading + '    ' + fallo + footer;
+    const full = heading + '    ' + correccion + footer;
+    const fixed = block(correccion);
+    let calls = 0;
+    const events: ConversationEvent[] = [];
+    const conv = new PacaiConversation({ catalog, retry: true, model: async () => (++calls === 1 ? block(body) : fixed) });
+    const result = await conv.say('Show the report.', { onEvent: (event) => events.push(event) });
+    expect(calls).toBe(2);
+    expect(result.applied[0].errors.length).toBeGreaterThan(0);
+    expect(result.retry?.request).toContain('target (parent: panel, position: 2)');
+    expect(result.retry?.request).toContain(fallo.split('\n')[0]);
+    expect(result.retry?.request).not.toContain('This text appears immediately');
+    expect(result.retry?.applied[0]).toMatchObject({ errors: [], data: { view: 'panel', rev: 2, op: 'patch' } });
+    expect(result.retry?.applied[0].data?.nodes.map((node) => node.id)).toEqual(['panel', 'target']);
+    expect(Object.values(conv.screens.get('panel')!.nodes)).toEqual(parse(full, catalog, '1.1').nodes);
+    expect(events.filter((event) => event.type === 'retry')).toHaveLength(1);
+
+    // El reintento histórico, todavía accesible en 1.0, usaba esta misma rama para altas 1.1 con sangría.
+    const legacy = new StreamParser(catalog, '1.0');
+    legacy.push(body);
+    const oldRequest = legacy.retryRequest(legacy.close().diagnostics)
+      + '\nDevuélvelas en un bloque ```pacai-ui-lang-1.1 con el mismo view.';
+    const bytes = (value: string) => Buffer.byteLength(value, 'utf8');
+    const before = { petición: bytes(oldRequest), respuesta: bytes(block(full)) };
+    const after = { petición: bytes(result.retry!.request), respuesta: bytes(fixed) };
+    expect(after.respuesta).toBeLessThan(before.respuesta);
+    expect(after.petición + after.respuesta).toBeLessThan(before.petición + before.respuesta);
+    console.info(caso, { antes: before, después: after });
+  });
+
+  it('ignora cambios a nodos válidos y conserva hijos de un contenedor rechazado', () => {
+    const parser = new StreamParser(catalog, '1.1');
+    parser.push('root Stack > first,broken,last\nfirst Text "First"\nbroken Unknown > detail\n  detail Text "Detail"\nlast Text "Last"');
+    const { nodes, diagnostics } = parser.close();
+    expect(nodes.map((node) => node.id)).toEqual(['root', 'first', 'last']);
+    expect(parser.retryRequest(diagnostics)).toContain('broken (parent: root, position: 2)');
+    const result = parser.retry('first Text "Different"\nbroken Card "Recovered" > first\nlast Text "Wrong"');
+    expect(result.diagnostics).toEqual([]);
+    expect(result.nodes).toEqual(parse('root Stack\n  first Text "First"\n  broken Card "Recovered"\n'
+      + '    detail Text "Detail"\n  last Text "Last"', catalog, '1.1').nodes);
+    expect(result.nodes[1]).toBe(nodes[1]);
+  });
+
+  it('rechaza un reintento para otra vista o para una revisión que ya cambió', () => {
+    const conv = new PacaiConversation({ catalog, retry: true, model: async () => '' });
+    const body = 'root Stack\n  item Text';
+    conv.receiveAssistant(block(body));
+    expect(conv.receiveRetry(block('item Text "Fixed"', 'other'))[0].data).toBeNull();
+    expect(conv.screens.rev('panel')).toBe(1);
+    expect(conv.screens.get('other')).toBeUndefined();
+    conv.receiveAssistant(block(body, 'fresh'));
+    conv.screens.apply({ view: 'fresh', lang11: true }, ['root Stack gap=large']);
+    expect(conv.receiveRetry(block('item Text "Fixed"', 'fresh'))[0]).toMatchObject({ data: null, errors: [expect.stringContaining('cambió')] });
+    expect(conv.screens.rev('fresh')).toBe(2);
+  });
+
+  it('publica la primera revisión si el primer intento dejó la raíz fuera', () => {
+    const conv = new PacaiConversation({ catalog, retry: true, model: async () => '' });
+    const source = 'root Stack\n  detail Text "Detail"';
+    expect(conv.receiveAssistant(block(source.replace('root Stack', 'root Unknown')))[0].data).toBeNull();
+    expect(conv.retryRequest).toContain('root (parent: none)');
+    expect(conv.receiveRetry(block('root Stack'))[0]).toMatchObject({ data: { rev: 1, op: 'replace' }, errors: [] });
+    expect(Object.values(conv.screens.get('panel')!.nodes)).toEqual(parse(source, catalog, '1.1').nodes);
+  });
+
+  it('un cambio plano rechazado conserva la línea original del padre y las líneas válidas pendientes', () => {
+    const conv = new PacaiConversation({ catalog, retry: true, model: async () => '' });
+    conv.receiveAssistant(block('root Stack > title,keep\ntitle Text "Original"\nkeep Text "Keep"'));
+    conv.receiveAssistant(block('root Stack > title,item,keep\ntitle Text "New title"\nitem Text'));
+    expect(conv.screens.rev('panel')).toBe(1);
+    expect(conv.retryRequest).toContain('item (parent: root, position: 2)');
+    expect(conv.retryRequest).not.toContain('root Stack >');
+    expect(conv.receiveRetry(block('item Text "Added"\ntitle Text "Wrong"\nkeep Text "Ignored"'))[0].data)
+      .toMatchObject({ op: 'patch', view: 'panel', rev: 2 });
+    expect(conv.screens.get('panel')!.nodes).toMatchObject({ root: { children: ['title', 'item', 'keep'] },
+      title: { props: { text: 'New title' } }, item: { props: { text: 'Added' } }, keep: { props: { text: 'Keep' } } });
+  });
+});
+
+describe('reparaciones de lectura', () => {
+  it.each([
+    ['pacai-ui-es', 'root Stack', '1.0', 'pacai-ui-es → pacai-ui-lang'],
+    ['pacai-ui-lang2-1.1', 'root List items={"tool":"list_items","args":{}}', '1.1', 'pacai-ui-lang2-1.1 → pacai-ui-lang-1.1'],
+    ['pacai-ui-lang2-1.1', 'root Stack', '1.0', 'pacai-ui-lang2-1.1 → pacai-ui-lang'],
+    ['pacai-ui-lang', 'root Stack', '1.0', 'El primer nodo iba pegado a la valla.'],
+  ] as const)('lee %s en el mensaje y en el stream con valla', (name, root, version, note) => {
+    const inline = name === 'pacai-ui-lang';
+    const source = '```' + name + ' view=demo' + (inline ? ' ' : '\n\n') + root + '\n```';
+    const actual = version === '1.1' ? catalog : createCatalog();
+    const conv = new PacaiConversation({ catalog: actual, model: async () => '' });
+    expect(parseMessage(source, conv.screens)).toMatchObject([{ type: 'ui', repairs: [note] }]);
+    expect(conv.screens.version('demo')).toBe(version);
+    const stream = new PacaiStream(actual, { fenced: true });
+    for (const char of source) stream.push(char);
+    expect(stream.close().diagnostics).toEqual([]);
+    expect(stream.snapshot).toMatchObject({ nodes: [{ id: 'root' }], repairs: [note], text: '' });
+  });
+
+  it.each(['Use this as prose.', '{"root":1}', '[{"id":"root"}]', 'root Text', 'root Unknown', ''])
+  ('mantiene como texto una valla cuyo primer contenido útil no es un nodo válido (%s)', (content) => {
+    const source = '```pacai-ui-es view=demo\n' + content + '\n```';
+    expect(splitMessage(source, catalog)).toEqual([{ type: 'text', text: source }]);
+    const stream = new PacaiStream(catalog, { fenced: true });
+    for (const char of source) stream.push(char);
+    stream.close();
+    expect(stream.snapshot).toMatchObject({ nodes: [], repairs: [], text: source });
+  });
+
+  it('descarta prosa sin reintento y muestra el padre elegido para una sangría ambigua', async () => {
+    const source = block('root Stack > left,right,note\n  left Card "Left"\n    note Text "Note"\n'
+      + '  This is the next section.\n  right Card "Right"\n     details Text "Details"');
+    const conv = new PacaiConversation({ catalog, retry: true, model: async () => source });
+    const result = await conv.say('Show sections.');
+    expect(result.retry).toBeUndefined();
+    expect(result.applied[0]).toMatchObject({ errors: [], repairs: [expect.stringContaining('Línea 4'),
+      expect.stringContaining('Línea 6 (details)'), expect.stringContaining('Línea 3 (note)')] });
+    expect(conv.screens.get('panel')!.nodes).toMatchObject({ root: { children: ['left', 'right', 'note'] }, right: { children: ['details'] } });
+  });
+
+  it('la prosa sangrada antes de root no determina la sangría del árbol', () => {
+    const body = 'root Stack\n  label Text "Visible"';
+    const expected = parse(body, catalog, '1.1');
+    expect(parse('    Here is your screen.\n' + body, catalog, '1.1')).toEqual({ ...expected,
+      repairs: ['Línea 1: se descarta texto dentro del bloque.'] });
+  });
+});

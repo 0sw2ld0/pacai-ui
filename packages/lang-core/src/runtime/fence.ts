@@ -4,13 +4,17 @@
  * Para el mensaje ya entero, `splitMessage` (lang-core) es la referencia.
  */
 
+import type { Catalogo } from '../lang/catalog.ts';
+import { isFenceNode, repairedFence } from '../lang/fence-repair.ts';
+import type { RepairedFence } from '../lang/fence-repair.ts';
+
 export type FenceEvent =
   | { type: 'text'; text: string }
   | { type: 'open'; attrs: Record<string, string | boolean> }
   | { type: 'body'; text: string }
   | { type: 'close' };
 
-const OPEN = /^\s*(```|~~~|:::|\*\*\*)pacai-ui(?:(-lang)(-1[.]1)?|(-1[.]1))?((?:\s+[a-z_]+=\S+)*)\s*$/;
+const OPEN = /^\s*(```|~~~|:::|\*\*\*)pacai-ui(?:(-lang)(-1[.]1)?)?((?:\s+[a-z_]+=\S+)*)\s*$/;
 
 function closes(line: string, marker: string): boolean {
   const text = line.trim();
@@ -32,15 +36,15 @@ export class FenceSplitter {
   /** Si el bloque abierto es PACAI UI Lang (`pacai-ui-lang`) y no JSON (`pacai-ui`). */
   lang = false;
   private ignoredMarker: string | null = null;
-  private alias: { open: RegExpExecArray; text: string } | null = null;
+  private repaired: { fence: RepairedFence; text: string } | null = null;
+  private otherCode = false;
 
-  constructor(private readonly allow11 = false) {}
+  constructor(private readonly allow11 = false, private readonly catalog?: Catalogo) {}
 
   push(chunk: string): FenceEvent[] {
     const events: FenceEvent[] = [];
     for (const ch of chunk) {
       this.line += ch;
-      if (this.alias && ch !== '\n' && !couldClose(this.line, this.alias.open[1])) this.resolveAlias(events, false);
       if (ch === '\n') {
         this.endLine(events, true);
       } else if (this.marker !== null && !couldClose(this.line, this.marker)) {
@@ -57,9 +61,9 @@ export class FenceSplitter {
   end(): FenceEvent[] {
     const events: FenceEvent[] = [];
     if (this.line) this.endLine(events, false);
-    if (this.alias) {
-      events.push({ type: 'text', text: this.alias.text });
-      this.alias = null;
+    if (this.repaired) {
+      events.push({ type: 'text', text: this.repaired.text });
+      this.repaired = null;
     }
     if (this.marker !== null) {
       events.push({ type: 'close' });
@@ -72,10 +76,23 @@ export class FenceSplitter {
   private flushingLine = false;
 
   private endLine(events: FenceEvent[], newline: boolean): void {
-    if (this.alias && this.resolveAlias(events, true)) return;
     const line = this.line;
     this.line = '';
     const bare = newline ? line.slice(0, -1) : line;
+    if (this.repaired) {
+      const { fence, text } = this.repaired;
+      if (!bare.trim()) {
+        this.repaired.text += line;
+      } else {
+        this.repaired = null;
+        if (isFenceNode(bare, fence.version, this.catalog)) this.startRepaired(events, fence, line);
+        else {
+          events.push({ type: 'text', text: text + line });
+          if (!closes(bare, fence.marker)) this.ignoredMarker = fence.marker;
+        }
+      }
+      return;
+    }
     if (this.marker !== null) {
       if (!this.flushingLine && closes(bare, this.marker)) {
         events.push({ type: 'close' });
@@ -93,48 +110,40 @@ export class FenceSplitter {
       events.push({ type: 'text', text: line });
       return;
     }
-    if ((open?.[3] || open?.[4]) && !this.allow11) {
+    if (open?.[3] && !this.allow11) {
       this.ignoredMarker = open[1];
       events.push({ type: 'text', text: line });
       return;
     }
-    if (open?.[4]) this.alias = { open, text: line };
-    else if (open) this.start(events, open);
-    else events.push({ type: 'text', text: line });
+    if (open) this.start(events, open);
+    else {
+      const fence = !this.done && !this.otherCode ? repairedFence(bare, this.catalog, this.allow11) : null;
+      if (fence && !fence.inline) this.repaired = { fence, text: line };
+      else if (fence && isFenceNode(fence.inline, fence.version, this.catalog)) this.startRepaired(events, fence, fence.inline + '\n');
+      else {
+        if (fence) this.ignoredMarker = fence.marker;
+        else if (bare.trimStart().startsWith('```')) this.otherCode = !this.otherCode;
+        events.push({ type: 'text', text: line });
+      }
+    }
   }
 
-  private resolveAlias(events: FenceEvent[], endLine: boolean): boolean {
-    const { open, text } = this.alias!;
-    const content = this.line.trimStart();
-    if (!content) {
-      this.alias!.text += this.line;
-      this.line = '';
-      return true;
-    }
-    this.alias = null;
-    if (endLine && closes(this.line, open[1])) {
-      events.push({ type: 'text', text: text + this.line });
-      this.line = '';
-      return true;
-    }
-    if (content.startsWith('{') || content.startsWith('[')) {
-      events.push({ type: 'text', text });
-      this.ignoredMarker = open[1];
-    } else this.start(events, open);
-    return false;
+  private startRepaired(events: FenceEvent[], fence: RepairedFence, line: string): void {
+    this.marker = fence.marker;
+    this.lang = true;
+    events.push({ type: 'open', attrs: fence.attrs }, { type: 'body', text: line });
   }
 
   private start(events: FenceEvent[], open: RegExpExecArray): void {
     this.marker = open[1];
-    this.lang = Boolean(open[2] || open[4]);
+    this.lang = Boolean(open[2]);
     const attrs: Record<string, string | boolean> = {};
-    for (const pair of open[5].trim().split(/\s+/).filter(Boolean)) {
+    for (const pair of open[4].trim().split(/\s+/).filter(Boolean)) {
       const i = pair.indexOf('=');
       attrs[pair.slice(0, i)] = pair.slice(i + 1);
     }
     if (this.lang) attrs.lang = true;
-    if (open[3] || open[4]) attrs.lang11 = true;
-    if (open[4]) attrs.alias11 = true;
+    if (open[3]) attrs.lang11 = true;
     events.push({ type: 'open', attrs });
   }
 }

@@ -149,10 +149,13 @@ Eventos de `onEvent`, en orden:
   mensajes del usuario sí) y la app retira lo que pintó a trozos.
 - `{type: 'done', text, applied}`.
 
-`retry` (apagado por defecto): si un bloque tuvo errores, se le pide al modelo una vez que lo corrija. Un alta con
-diagnósticos pide sólo esas líneas (`StreamParser.retryRequest`, más «Devuélvelas en un bloque ```pacai-ui-lang con el
-mismo view.») y la respuesta se lee con `StreamParser.retry`. Cualquier otro rechazo pide el bloque entero. El modo
-predeterminado descarta las líneas inválidas e informa al cliente. La petición de reintento pendiente se omite en `toJSON`.
+`retry` está apagado por defecto. En 1.1, `StreamParser.retryRequest` pide las líneas rechazadas identificables
+con su error, id, padre y posición desde 1. `StreamParser.retry` conserva las líneas ya válidas e inserta cada
+corrección en su lugar original, incluso si llega sin sangría. Devuelve el árbol completo y los errores pendientes.
+`PacaiConversation` pide las mismas líneas en un bloque del mismo `view=` y emite `op: 'patch'` con los nodos
+recuperados y los padres que cambian. Sólo una recuperación aplicada incrementa la revisión. Un cambio plano
+rechazado conserva sus líneas válidas en espera y se aplica de forma atómica después de reparar las rechazadas.
+En 1.0, los reintentos conservan su comportamiento histórico. La petición pendiente se omite en `toJSON`.
 
 ## Tiempo de ejecución (`src/runtime.ts`), para quien dibuja
 
@@ -178,13 +181,18 @@ Los renderizadores también comparten estas piezas sin React:
 `inputSchema` y `outputSchema`. Las mutaciones pueden declarar las consultas que refrescan con
 `invalidates`. La [especificación 1.1](../../spec/ui-lang-1.1.md) define las operaciones y sus argumentos.
 
-- `splitMessage(text, catalog)` reconoce las dos vallas cuando el catálogo tiene herramientas. También puedes
-  pasar `'1.1'` como segundo argumento para habilitarla explícitamente. Sin habilitarla, el bloque 1.1 queda
-  como texto. En una valla 1.1 reconocida, `attrs.lang11` es `true`.
-  Con la 1.1 habilitada, `pacai-ui-1.1` se repara a la valla canónica en bloques de lenguaje (`attrs.alias11`).
-  Los cuerpos vacíos o que empiezan por `{` o `[` se conservan como texto.
+- `splitMessage(text, catalog)` reconoce la valla canónica 1.1 si el catálogo tiene herramientas. También puedes
+  pasar `'1.1'` como segundo argumento para habilitar la valla canónica explícitamente, o como tercer argumento
+  para habilitarla junto con un catálogo. En una valla 1.1 reconocida, `attrs.lang11` es `true`.
+  Con herramientas, `pacai-ui-1.1` se repara a la valla canónica (`attrs.alias11`). En las vallas toleradas,
+  los cuerpos vacíos o que empiezan por `{` o `[` se conservan como texto.
   `new Screens(catalog, version?)` usa la misma regla y `parseMessage` sigue lo que permite `Screens`.
-  En modo con valla, `PacaiStream` elige el lector por el nombre de la valla.
+  Las aperturas toleradas con prefijo `pacai-ui` requieren un primer nodo válido del catálogo. Ese nodo también
+  puede llegar pegado a la valla. Las reparaciones quedan en `repairs`, incluida la apertura usada. En esas
+  aperturas, 1.1 requiere el sufijo `-1.1` y herramientas en el catálogo. Con una valla canónica se conserva
+  la selección habitual. `PacaiStream` aplica la misma regla mientras llegan los trozos.
+- En 1.1, `repairs` identifica las líneas de prosa descartadas y las decisiones de árbol cuando la sangría
+  es ambigua. Una línea de nodo inválida sigue apareciendo en los diagnósticos.
 - Para leer cuerpos sueltos, pasa `'1.1'` a `new StreamParser(catalog, version)`,
   `parse(text, catalog, version)`, `applyChange(nodes, text, catalog, version)` o
   `catalog.nodeErrors(node, version)`. Las APIs usan 1.0 por defecto. `toLang` escribe las referencias

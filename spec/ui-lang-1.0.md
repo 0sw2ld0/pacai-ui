@@ -32,6 +32,12 @@ root Stack direction=vertical gap=medium
 
 Fuera del bloque, el modelo escribe texto normal. Un mensaje puede llevar varios bloques, de vistas distintas.
 
+**Reparación de lectura.** Una valla cuyo nombre empieza exactamente por `pacai-ui` puede leerse como
+`pacai-ui-lang` si su primera línea útil es un nodo válido del catálogo. El lector registra el cambio de
+nombre en `repairs`. También recupera un nodo válido escrito después de los atributos de la apertura y
+registra que lo separó. Un cuerpo JSON, vacío o sin un primer nodo válido conserva su lectura como texto.
+Las aperturas canónicas `pacai-ui` (JSON) y `pacai-ui-lang` mantienen su lectura habitual.
+
 ## 2. Una línea
 
 ```text

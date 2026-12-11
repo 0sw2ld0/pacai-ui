@@ -33,6 +33,7 @@ type Caso = { nombre: string; catalogo?: string; version?: LanguageVersion; tool
   | { tipo: 'stream_con_valla'; trozos: string[] }
   | ({ tipo: 'runtime_herramientas' } & ToolRuntimeCase)
   | { tipo: 'conversacion'; eventos: ConversacionEvento[] }
+  | { tipo: 'reintento_conversacion'; texto: string; reintento: string }
   | { tipo: 'piezas_conversacion'; vista: string; rev: number | null; lineas: string;
       acciones: { textos?: string[]; data: ScreenActionData; rev_actual?: number | null; pantalla?: string }[] }
 );
@@ -95,7 +96,7 @@ function cambio(caso: Extract<Caso, { tipo: 'cambio' }>, cat: Catalog) {
 
 function sesion(caso: Extract<Caso, { tipo: 'sesion' }>, cat: Catalog) {
   const pantallas = new Screens(cat, caso.version);
-  return { turnos: caso.turnos.map((texto) => splitMessage(texto, pantallas.language).map((trozo) => {
+  return { turnos: caso.turnos.map((texto) => splitMessage(texto, cat, pantallas.language).map((trozo) => {
     if (trozo.type === 'text') return { tipo: 'texto', texto: trozo.text };
     const { attrs, lines: lineas } = trozo;
     if (!attrs.lang) return { tipo: 'json', attrs, lineas };
@@ -128,6 +129,13 @@ function generar(caso: Caso) {
     case 'sesion': return sesion(caso, cat);
     case 'prompt': return { prompt: systemPrompt(cat, caso.ejemplos ? { examples: caso.ejemplos } : undefined) };
     case 'conversacion': return conversacion(caso, cat);
+    case 'reintento_conversacion': {
+      const conv = new PacaiConversation({ catalog: cat, version: caso.version, retry: true, model: async () => '' });
+      const inicial = conv.receiveAssistant(caso.texto);
+      const peticion = conv.prepareRetry()?.content ?? null;
+      const aplicado = peticion === null ? [] : conv.receiveRetry(caso.reintento);
+      return { inicial, peticion, aplicado, pantallas: conv.screens.toJSON() };
+    }
     case 'compatibilidad': return { lector10: splitMessage(caso.texto, '1.0'), lector11: splitMessage(caso.texto, '1.1'),
       catalogo: splitMessage(caso.texto, cat), sinCatalogo: splitMessage(caso.texto) };
     case 'stream_con_valla': {

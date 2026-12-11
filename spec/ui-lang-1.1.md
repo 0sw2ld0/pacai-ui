@@ -39,10 +39,13 @@ La app elige qué herramientas expone en cada sesión.
 ## Sintaxis y versión
 
 Un bloque con herramientas usa la valla `pacai-ui-lang-1.1`, con el mismo `view=` y las mismas reglas
-de árbol, sangría y cambios de la 1.0. Con la 1.1 habilitada, el lector acepta `pacai-ui-1.1` como
-reparación de la apertura y registra «pacai-ui-1.1 → pacai-ui-lang-1.1». Espera al primer carácter
-no blanco del cuerpo, también en streaming. Si es `{` o `[`, o el cuerpo está vacío, conserva el
-bloque como texto. La valla JSON `pacai-ui` mantiene su lectura propia.
+de árbol y cambios de la 1.0. Con herramientas, el lector acepta `pacai-ui-1.1` como reparación de la
+apertura y registra «pacai-ui-1.1 → pacai-ui-lang-1.1». La valla JSON `pacai-ui` mantiene su lectura propia.
+
+Para las aperturas toleradas que empiezan exactamente por `pacai-ui`, se aplica la reparación de lectura de la 1.0.
+La apertura reparada elige 1.1 si el nombre termina en `-1.1` y el catálogo tiene herramientas. En los demás
+casos elige 1.0. El lector espera la primera línea útil completa para validarla con el catálogo. Si el nodo
+aparece pegado a la apertura, esa línea cuenta como la primera del cuerpo. Ambas reparaciones llegan a `repairs`.
 
 Los únicos destinos de consulta son `Table.rows`,
 `List.items` y `Chart.series`. Cada destino admite su valor literal habitual o un descriptor con exactamente
@@ -117,6 +120,10 @@ los casos ambiguos conservan el diagnóstico original.
   diagnósticos con línea e id. Se descarta la línea inválida de un alta y se rechaza entero un cambio inválido.
   El lector conserva los nombres y los argumentos explícitos. La autorización y los efectos corresponden al
   proveedor de la app.
+- Una línea de prosa reconocible dentro del bloque se descarta y se registra en `repairs` con el número de
+  línea. Una línea con forma de nodo conserva sus diagnósticos si está incompleta o es inválida. Una sangría
+  que contradice una lista de hijos, cambia el padre de un id repetido o se sale de los niveles esperados
+  registra una reparación con línea, id y padre elegido. La lista de hijos explícita tiene precedencia.
 - Una publicación parcial puede mostrar un hueco de datos. Las consultas se habilitan al aplicar la
   revisión completa. El lector publica el nodo con su descriptor cuando recibe la línea completa. Los controles de mutación se habilitan sólo en una revisión aplicada y visible.
 - En una vista 1.1, `screenContext` identifica la versión y serializa el árbol declarativo, incluidos los
@@ -139,6 +146,19 @@ root List items={"tool":"list_tags","args":{"inbox":"soporte"}}
 
 To change this screen, use the same ```pacai-ui-lang-1.1 view=etiquetas block and the flat change syntax.
 ````
+
+## Reintento por parche
+
+`StreamParser.retryRequest` enumera las líneas rechazadas con su error, el id original, el padre y la posición
+entre hermanos (desde 1). Las líneas corregidas conservan su id. El lector usa su lugar en el árbol original
+aunque la respuesta sea plana o llegue en otro orden. Los nodos ya aceptados conservan sus props y eventos.
+El lector ignora las líneas de esos ids que el modelo vuelva a enviar. Una línea que vuelve a fallar conserva
+su diagnóstico. Se hace un solo reintento.
+
+Con `retry: true`, `PacaiConversation` pide las correcciones en un bloque con el mismo `view=`. Un alta
+publicada recibe un `patch` con los nodos recuperados y los padres cuya lista de hijos cambió. La vista
+conserva su nombre y avanza una revisión cuando se aplica el parche. Si el alta carecía de una raíz válida,
+su recuperación publica la primera revisión. Los cambios ordinarios conservan su aplicación atómica.
 
 ## Renderizador
 
@@ -199,9 +219,9 @@ Un lector 1.1 sigue aplicando los bloques `pacai-ui-lang` según la 1.0, con el 
 y contexto. Una vista conserva su versión durante sus cambios. Para cambiar de versión
 se crea una vista con otro `view=`. Las vistas de ambas versiones pueden coexistir.
 
-El lector 1.0 trata las vallas de tres acentos con nombre `pacai-ui-lang-1.1` o `pacai-ui-1.1` como bloques de código ordinario
-en el texto. No arma nodos ni ejecuta acciones de ese bloque. Así se evita que pinte sólo una parte de una
-vista que requiere herramientas. La app puede acompañar una respuesta con un resumen de texto. El esquema
+El lector 1.0 trata la valla canónica `pacai-ui-lang-1.1` como un bloque de código ordinario.
+Para una apertura tolerada como `pacai-ui-1.1`, exige que el primer nodo sea válido según el catálogo 1.0.
+La app puede acompañar una respuesta con un resumen de texto. El esquema
 1.0 de nodos y acciones permanece intacto. La vista extendida tiene un perfil JSON aparte `pacai.ui/1.1` y lleva `version: "1.1"` en sus
 actualizaciones y snapshots. `send` conserva su salida `pacai.ui.action/1` en ambas versiones.
 El prompt publicita la 1.1 cuando el catálogo declara herramientas. El lector reconoce su valla
