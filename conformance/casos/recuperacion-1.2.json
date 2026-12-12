@@ -184,5 +184,91 @@
   "catalogo": "herramientas",
   "texto": "```pacai-ui-lang-1.1 view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n      detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```",
   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}"
+ },
+ {
+  "nombre": "alta-plana-con-root-ilegible-conserva-sus-hijos",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack gap= > a,b\na Text \"A\"\nb Text \"B\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nroot Stack gap=small > a,b\n```"
+ },
+ {
+  "nombre": "correccion-con-hijos-nuevos",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack > a,s\na Text \"A\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\ns Card \"S\"\n  x Text \"X\"\n```"
+ },
+ {
+  "nombre": "hueco-dentro-de-un-text-va-detras",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"A\"\n    b Button label=\n  c Text \"C\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nb Button \"B\"\n```"
+ },
+ {
+  "nombre": "titulo-de-una-tabla-corregida",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  t Table \"Ventas\" columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=\n```",
+  "reintento": "```pacai-ui-lang view=panel\nt Table \"Ventas\" columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=[{\"n\":1}]\n```"
+ },
+ {
+  "nombre": "sin-root-conserva-el-orden",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\na Text \"A\"\nb Text\nc Text \"C\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nb Text \"B\"\n```"
+ },
+ {
+  "nombre": "select-publicado-recibe-la-reparacion-del-filtro",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  f Select \"Estado\" name=estado options=[{\"value\":\"todos\",\"label\":\"Todos\"},{\"value\":\"ABIERTO\",\"label\":\"Abierto\"}]\n  t Table columns=[{\"key\":\"estado\",\"label\":\"E\"}] rows=[{\"estado\":\"Abierto\"}] filter={\"$\":\"estado\",\"key\":\"estado\"} search=\n```",
+  "reintento": "```pacai-ui-lang view=panel\nt Table columns=[{\"key\":\"estado\",\"label\":\"E\"}] rows=[{\"estado\":\"Abierto\"}] filter={\"$\":\"estado\",\"key\":\"estado\"}\n```"
+ },
+ {
+  "nombre": "cambio-con-padre-ilegible-borra-y-reordena",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack > a,b\na Text \"A\"\nb Text \"B\"\n```\n\n```pacai-ui-lang view=panel\nroot Stack gap= > b,c\nc Text \"C\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nroot Stack gap=small > b,c\n```"
+ },
+ {
+  "nombre": "cambio-con-nodo-suelto-acepta-la-linea-del-padre",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack > a,b\na Text \"A\"\nb Text \"B\"\n```\n\n```pacai-ui-lang view=panel\nc Text \"C\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nroot Stack > a,b,c\n```"
+ },
+ {
+  "nombre": "pantalla-entera-con-root-rechazado-retira-los-nodos-viejos",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack > a,b\na Text \"A\"\nb Text \"B\"\n```\n\n```pacai-ui-lang view=panel\nroot Unknown\n  z Text \"Z\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nroot Stack\n```"
+ },
+ {
+  "nombre": "pantalla-entera-con-una-linea-ilegible",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack > a,b\na Text \"A\"\nb Text \"B\"\n```\n\n```pacai-ui-lang view=panel\nroot Stack\n  z Text \"Z\"\n  y Text \"sin cerrar\n```",
+  "reintento": "```pacai-ui-lang view=panel\ny Text \"Y\"\n```"
+ },
+ {
+  "nombre": "componente-en-minuscula-se-pide",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  t text \"Hola\"\n  panel card \"Datos\"\n    x Text \"dentro\"\n  main title Text \"T\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nt Text \"Hola\"\npanel Card \"Datos\"\nmain Text \"T\"\n```"
+ },
+ {
+  "nombre": "dos-bloques-de-la-misma-vista-no-gastan-el-reintento",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Text\n  b Text \"B\"\n```\n```pacai-ui-lang view=panel\nb Text \"B2\"\n```"
+ },
+ {
+  "nombre": "mencion-de-la-valla-en-el-texto",
+  "tipo": "sesion",
+  "turnos": [
+   "```pacai-ui-lang``` es el formato.\n\n```pacai-ui-lang view=panel\nroot Text \"Uno\"\n```",
+   "***pacai-ui-lang*** es el formato.\n\n```pacai-ui-lang view=panel\nroot Text \"Dos\"\n```",
+   "```pacai-ui-es view=x\nEsto no es un nodo.\n\n```pacai-ui-lang view=panel\nroot Text \"Tres\"\n```"
+  ]
+ },
+ {
+  "nombre": "varias-bajas-en-una-linea",
+  "tipo": "cambio",
+  "base": "root Stack > a,b,c\na Text \"A\"\nb Text \"B\"\nc Text \"C\"",
+  "texto": "a Text \"A2\"\n-b, -c"
  }
 ]

@@ -20,11 +20,17 @@ son normativos para el comportamiento predeterminado. Los vectores de 1.0 y 1.1 
   la valla `pacai-ui` para JSON.
 - Un nodo válido pegado a la apertura, después de los atributos, se separa y se lee como primera línea del
   bloque. Esa separación también queda en `repairs`.
+- Una apertura canónica siempre abre un bloque, aunque antes haya quedado a medias una apertura tolerada. Una
+  mención de la valla dentro de una frase es texto y no afecta a lo que sigue.
 
 ## Líneas y árbol
 
 - La prosa reconocible dentro del bloque se descarta con una reparación que indica la línea. Una línea con
   forma de nodo conserva su diagnóstico si el componente es desconocido o el nodo está incompleto o es inválido.
+  Eso incluye un componente en minúscula o traducido, un id con espacios y un id seguido de texto entre comillas.
+- Un componente que no admite hijos nunca los recibe por sangría. Esos nodos pasan detrás de él, en el primer
+  ascendiente que los admite, con una reparación.
+- En un cambio, `-b, -c` son dos bajas y queda un aviso.
 - Una sangría fuera de los niveles esperados, un cambio de padre por repetir un id en otro nivel, o una
   discrepancia entre la sangría y una lista de hijos dejan una nota con línea, id y padre. La lista explícita
   conserva su precedencia. Un cambio que no se puede interpretar de forma inequívoca se rechaza y señala la
@@ -38,9 +44,26 @@ de un hijo nombrado explícitamente, se pide por id. Una línea partida puede co
 fragmentos. Las correcciones conservan los ids y se reinsertan según el árbol original. La respuesta puede
 llegar plana y en otro orden. Se ignoran los ids aceptados que el modelo repita.
 
+Reglas para reconstruir el árbol:
+
+- Si la lista de hijos de la línea rechazada se pudo leer, se conserva. Si no, vale la de la corrección.
+- Se aceptan nodos nuevos que cuelguen de una línea corregida. Cualquier otro id nuevo se ignora.
+- Un nodo nuevo de un cambio que no cuelga de nadie se resuelve también con la línea de su padre.
+- Sin `root`, los nodos conservan el orden en que se escribieron.
+- Las reparaciones que dependen del árbol entero, como las opciones de un filtro o el título de una tabla, se
+  aplican al resultado y pueden modificar nodos ya publicados.
+- Una reescritura entera de una vista existente con líneas ilegibles no sustituye a la pantalla anterior hasta
+  que la corrección la completa.
+
 `PacaiConversation` activa este reintento por defecto. `retry: false` permite limitar un turno a una llamada
 al modelo. La petición de reintento usa la valla original de la vista y el mismo `view=`. Un parche aplicado
 publica los nodos recuperados y los padres con listas de hijos modificadas y avanza la revisión. Se conservan
 las props y eventos de los nodos ya aceptados. Si no se había publicado la vista, la recuperación publica
 la primera revisión. Un cambio plano rechazado conserva sus líneas válidas y sólo se aplica cuando pasa la
-validación completa. Una corrección desfasada se rechaza si la vista ya cambió.
+validación completa. El parche incluye `remove` cuando la corrección retira nodos. Una corrección desfasada se
+rechaza si la vista ya cambió, y otro bloque aplicado de la misma vista en la misma respuesta anula la corrección
+pendiente.
+
+Si la llamada de corrección falla, el turno termina con la primera respuesta ya aplicada, la petición sale del
+historial y `TurnResult.retry.error` lleva el error. Si la aplicación corta el turno, se rechaza como cualquier
+otro corte y la petición tampoco queda en el historial.

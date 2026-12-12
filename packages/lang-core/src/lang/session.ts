@@ -71,7 +71,17 @@ export function partirConEstado(texto: string, lang = true, v11 = true, final = 
   let enCodigo = false;                      // dentro de otro bloque ``` (que no es pacai-ui)
   let reparable: { valla: RepairedFence; original: string[]; delante: string } | null = null;
   let marcaJson = '';
+  // Una apertura canónica manda siempre: lo ignorado antes no puede tragarse la pantalla que viene después.
+  const canonica = (linea: string): boolean => {
+    const abre = compat === '1.2' ? APERTURA.exec(linea) : null;
+    return abre !== null && !abre.groups!.alias && (lang || !abre.groups!.lang) && (v11 || !abre.groups!.v11);
+  };
   for (const linea of splitlines(texto, true)) {
+    if (marcaJson && canonica(linea)) marcaJson = '';
+    if (reparable && canonica(linea)) {
+      textoActual.push(...reparable.original);
+      reparable = null;
+    }
     if (marcaJson) {
       textoActual.push(linea);
       if (cierra(linea, marcaJson)) marcaJson = '';
@@ -129,17 +139,15 @@ export function partirConEstado(texto: string, lang = true, v11 = true, final = 
         marca = abre.groups!.marca;
       } else {
         const valla = compat === '1.2' && lang && !enCodigo ? repairedFence(linea, catalogo, v11) : null;
-        if (valla) {
-          if (!valla.inline) reparable = { valla, original: [linea], delante: '' };
-          else if (isFenceNode(valla.inline, valla.version, catalogo)) {
-            if (textoActual.length) trozos.push({ type: 'text', text: textoActual.join('') });
-            textoActual = [];
-            ui = [valla.attrs, [valla.inline]];
-            marca = valla.marker;
-          } else {
-            textoActual.push(linea);
-            marcaJson = valla.marker;
-          }
+        if (valla && !valla.inline) {
+          reparable = { valla, original: [linea], delante: '' };
+          continue;
+        }
+        if (valla && isFenceNode(valla.inline, valla.version, catalogo)) {
+          if (textoActual.length) trozos.push({ type: 'text', text: textoActual.join('') });
+          textoActual = [];
+          ui = [valla.attrs, [valla.inline]];
+          marca = valla.marker;
           continue;
         }
         if (OTRA_VALLA.test(linea)) enCodigo = !enCodigo;
@@ -291,12 +299,13 @@ export class Vistas {
         + 'un nodo, su línea entera con > y la lista completa. Para rehacer la pantalla entera, '
         + 'empieza por root y escríbela toda con su sangría.']];
     }
+    if (forma.tipo === 'pantalla' && forma.rota) return this.pantallaRota(nombre, texto, catalogo, version, prepararReintento);
     if (forma.tipo === 'pantalla') this.reparaciones.push(`${nombre} se escribió entera desde root con sangría: sustituye a la anterior.`);
     if (vista !== undefined && vista.nodos.size && forma.tipo === 'plano') {
       const [cambio, diagnosticos] = aplicarCambio(vista.nodos, texto, catalogo, this.compat);
       if (cambio === null) {
         if (prepararReintento && this.compat === '1.2') {
-          const { request, completar } = reintentoDeCambio(vista.nodos, texto, diagnosticos);
+          const { request, completar } = reintentoDeCambio(vista.nodos, texto, diagnosticos, catalogo);
           this.prepararReintento(nombre, request, (respuesta) => {
             const [corregido, errores] = aplicarCambio(vista.nodos, completar(respuesta), catalogo, this.compat);
             if (!corregido) return { data: null, errors: errores.map(textoDe), repairs: [] };
@@ -321,11 +330,31 @@ export class Vistas {
         const actual = this.vistas.get(nombre);
         const nodes = recuperados.filter((nodo) => !pyEq(actual?.nodos.get(nodo.id) ?? null, nodo));
         const data = !nodes.length ? null : actual === undefined ? this.reemplazar(nombre, recuperados, version)
-          : this.publicarParche(nombre, actual, new Map(recuperados.map((nodo) => [nodo.id, nodo])), nodes, []);
+          : this.publicarParche(nombre, actual, new Map(recuperados.map((nodo) => [nodo.id, nodo])), nodes,
+            [...actual.nodos.keys()].filter((id) => !recuperados.some((nodo) => nodo.id === id)));
         return { data, errors: errores.map(textoDe), repairs: flujo.reparaciones.slice(reparadas) };
       });
     }
     return [data, diagnosticos.map(textoDe)];
+  }
+
+  /** Una pantalla escrita entera sobre otra, con líneas que no se leen: la anterior se queda hasta que la corrección la
+   * completa. */
+  private pantallaRota(nombre: string, texto: string, catalogo: Catalogo, version: LanguageVersion,
+    prepararReintento: boolean): [ScreenUpdate | null, string[]] {
+    const flujo = new Flujo(catalogo, this.compat);
+    flujo.alimentar(texto + '\n');
+    const [, diagnosticos] = flujo.cerrar();
+    this.reparaciones.push(...flujo.reparaciones);
+    const reparadas = flujo.reparaciones.length;
+    if (prepararReintento) {
+      this.prepararReintento(nombre, flujo.peticion(diagnosticos), (respuesta) => {
+        const [nodos, errores] = flujo.reintentar(respuesta);
+        const data = errores.length || !nodos.length ? null : this.reemplazar(nombre, nodos, version);
+        return { data, errors: errores.map(textoDe), repairs: flujo.reparaciones.slice(reparadas) };
+      });
+    }
+    return [null, diagnosticos.map(textoDe)];
   }
 
   private prepararReintento(view: string, request: string, apply: ReintentoDeVista['apply']): void {

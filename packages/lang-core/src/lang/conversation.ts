@@ -131,8 +131,8 @@ export interface TurnResult {
   /** El texto entero de la respuesta del modelo. */
   text: string;
   applied: AppliedBlock[];
-  /** Sólo con `retry: true` y si hizo falta. */
-  retry?: { request: string; text: string; applied: AppliedBlock[] };
+  /** Si hizo falta pedir una corrección. `error`: la llamada falló y la pantalla se queda con la primera respuesta. */
+  retry?: { request: string; text: string; applied: AppliedBlock[]; error?: unknown };
 }
 
 export interface ConversationOptions extends ReaderOptions {
@@ -348,7 +348,12 @@ export class PacaiConversation {
     for (const trozo of splitMessageLang(text, this.screens)) {
       const vista = typeof trozo.attrs.view === 'string' ? trozo.attrs.view : null;
       const alta = vista !== null && !Object.keys(this.screens.get(vista)?.nodes ?? {}).length;
+      // Otro bloque de la misma vista deja sin sentido la corrección del anterior: ya no es la misma revisión.
+      const mismaVista = this.screens.compat === '1.2' && this.reintento !== null && this.reintento.view === vista;
+      const previo: Reintento | null = this.reintento;
+      if (mismaVista) this.reintento = null;
       const r = aplicarBloque(this.screens, trozo.attrs, trozo.lines, this.retry && this.reintento === null);
+      if (mismaVista && r.data === null) this.reintento = previo;
       aplicados.push({ view: r.data?.view ?? vista, data: r.data, errors: r.errors, repairs: r.repairs });
       if (this.retry && r.errors.length && this.reintento === null) {
         const version = trozo.attrs.lang11 === true ? '1.1' : '1.0';
@@ -483,8 +488,13 @@ export class PacaiConversation {
         otro = await this.pedir(options, null);
       } catch (exc) {
         this.reintento = null;
+        if (this.screens.compat === '1.2') this.messages.pop();   // la petición se queda sin respuesta: fuera del historial
         if (options.signal?.aborted) emitir({ type: 'aborted' });
-        throw exc;
+        if (options.signal?.aborted || this.screens.compat === '1.0') throw exc;
+        // La primera respuesta ya está aplicada: el turno vale, sin la corrección.
+        resultado.retry = { request, text: '', applied: [], error: exc };
+        emitir({ type: 'done', text: texto, applied });
+        return resultado;
       }
       const aplicados = this.receiveRetry(otro);
       avisar(aplicados, emitir, this.screens.compat);

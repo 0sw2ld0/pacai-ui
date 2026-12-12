@@ -88,6 +88,15 @@ export class FenceSplitter {
     const line = this.line;
     this.line = '';
     const bare = newline ? line.slice(0, -1) : line;
+    if (this.compat === '1.2' && !this.done && this.marker === null) {
+      // Una apertura canónica manda siempre: lo ignorado antes no puede tragarse la pantalla que viene después.
+      const canonical = OPEN.exec(bare);
+      if (canonical && !canonical[4] && (!canonical[3] || this.allow11)) {
+        if (this.repaired) events.push({ type: 'text', text: this.repaired.text });
+        this.repaired = null;
+        this.ignoredMarker = null;
+      }
+    }
     if (this.repaired) {
       const { fence, text } = this.repaired;
       if (!bare.trim()) {
@@ -131,8 +140,7 @@ export class FenceSplitter {
       if (fence && !fence.inline) this.repaired = { fence, text: line };
       else if (fence && isFenceNode(fence.inline, fence.version, this.catalog)) this.startRepaired(events, fence, fence.inline + '\n');
       else {
-        if (fence) this.ignoredMarker = fence.marker;
-        else if (bare.trimStart().startsWith('```')) this.otherCode = !this.otherCode;
+        if (bare.trimStart().startsWith('```')) this.otherCode = !this.otherCode;
         events.push({ type: 'text', text: line });
       }
     }

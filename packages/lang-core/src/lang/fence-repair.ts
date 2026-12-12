@@ -5,7 +5,8 @@ import { FENCE_REPAIR_11 } from './tools.ts';
 import { ErrorDeLinea, fichas, leerLinea, nodoDe } from './ui-lang.ts';
 
 type FenceAttrs = Record<string, string | boolean>;
-const OPEN = /^\s*(```|~~~|:::|\*\*\*)(pacai-ui\S*)(.*)$/;
+// El nombre acaba en un espacio o en el fin de línea: «***pacai-ui-lang*** es…» nombra el formato, no abre un bloque.
+const OPEN = /^\s*(```|~~~|:::|\*\*\*)(pacai-ui[A-Za-z0-9_.-]*)(?=\s|$)(.*)$/;
 const EXACT = new Set(['pacai-ui', 'pacai-ui-lang', 'pacai-ui-lang-1.1']);
 let base: Catalogo | undefined;
 
@@ -42,7 +43,7 @@ export function repairedFence(line: string, catalog?: Catalogo, allow11 = false)
 
 export function isFenceNode(line: string, version: LanguageVersion, catalog?: Catalogo): boolean {
   try {
-    const actual = (catalog ?? (base ??= new Catalogo())).forVersion(version);
+    const actual = (catalog ?? (base = base ?? new Catalogo())).forVersion(version);
     const node = leerLinea(line);
     if (node.tipo !== 'alta') return false;
     nodoDe(node, actual, fichas(actual), { reparaciones: [] });

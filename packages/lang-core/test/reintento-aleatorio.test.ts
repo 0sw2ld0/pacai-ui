@@ -1,0 +1,184 @@
+// Pantallas y cambios al azar, con semilla fija: se rompen una o varias líneas, el modelo responde con las originales y
+// la pantalla final tiene que ser la que habría salido bien a la primera.
+import { describe, expect, it } from 'vitest';
+import { PacaiConversation, createCatalog, parse, toLang } from '../src/index.ts';
+import type { UINode } from '../src/index.ts';
+
+const catalog = createCatalog();
+const CASOS = 2500;
+const bloque = (lineas: string[]) => '```pacai-ui-lang view=v\n' + lineas.join('\n') + '\n```';
+
+function azar(semilla: number) {
+  let a = semilla >>> 0;
+  const r = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const n = (max: number) => Math.floor(r() * max);
+  return { r, n, uno: <T>(xs: T[]): T => xs[n(xs.length)], mezcla: <T>(xs: T[]): T[] => xs.map((x) => [r(), x] as const).sort((x, y) => x[0] - y[0]).map(([, x]) => x) };
+}
+type Azar = ReturnType<typeof azar>;
+
+interface N { id: string; linea: string; hijos: N[] | null }
+
+function arbol(z: Azar): N {
+  let k = 0;
+  const nodo = (nivel: number): N => {
+    const id = `n${++k}`;
+    if (nivel < 3 && k < 12 && z.r() < 0.35) {
+      const linea = z.r() < 0.5 ? `${id} Card "Tarjeta ${k}"` : `${id} Stack direction=vertical`;
+      return { id, linea, hijos: Array.from({ length: 1 + z.n(3) }, () => nodo(nivel + 1)) };
+    }
+    return { id, hijos: null, linea: z.uno([`${id} Text "Texto ${k}"`, `${id} Button "Ir ${k}" @press={"send":"ir_${k}"}`,
+      `${id} Input "Campo ${k}" name=campo_${k}`, `${id} Table columns=[{"key":"a","label":"A"}] rows=[{"a":"${k}"}]`]) };
+  };
+  return { id: 'root', linea: 'root Stack gap=medium', hijos: Array.from({ length: 1 + z.n(4) }, () => nodo(1)) };
+}
+
+const aplanar = (n: N): N[] => [n, ...(n.hijos ?? []).flatMap(aplanar)];
+const plana = (n: N) => n.linea + (n.hijos?.length ? ' > ' + n.hijos.map((h) => h.id).join(',') : '');
+const conSangria = (n: N, nivel = 0): string[] => ['  '.repeat(nivel) + n.linea, ...(n.hijos ?? []).flatMap((h) => conSangria(h, nivel + 1))];
+
+/** Una línea con un error que el motor no puede reparar solo. */
+function romper(linea: string, z: Azar): string {
+  const blancos = /^\s*/.exec(linea)![0];
+  const m = /^(\S+) (\S+)(.*?)( > .*)?$/.exec(linea.trim())!;
+  const [, id, comp, resto, hijos = ''] = m;
+  return blancos + z.uno([
+    () => `${id} ${comp}${resto} foo=${hijos}`,                       // sin valor
+    () => `${id} ${comp}${resto} nope=1${hijos}`,                     // prop que no existe
+    () => `${id} Widget${resto}${hijos}`,                             // componente que no existe
+    () => `${id} ${comp.toLowerCase()}${resto}${hijos}`,              // en minúscula
+    () => `${id} ${comp}${resto} suelto${hijos}`,                     // palabra suelta
+    () => `${id} ${comp}${resto} x={"a":${hijos}`,                    // JSON sin cerrar
+  ])();
+}
+
+/** Lo que podría contestar el modelo: las líneas pedidas, con o sin sangría, en otro orden, o el bloque entero. */
+function respuesta(rotas: Set<string>, originales: string[], z: Azar): string[] {
+  const pedidas = originales.filter((l) => rotas.has(l.trim().split(' ')[0]));
+  return z.uno([() => pedidas, () => pedidas.map((l) => l.trim()), () => z.mezcla(pedidas.map((l) => l.trim())),
+    () => ['Here are the corrected lines.', ...pedidas.map((l) => l.trim())], () => originales])();
+}
+
+const pantalla = (conv: PacaiConversation) => Object.fromEntries(Object.entries(conv.screens.get('v')?.nodes ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)));
+const porId = (nodos: UINode[]) => Object.fromEntries(nodos.map((n) => [n.id, n] as const).sort(([a], [b]) => (a < b ? -1 : 1)));
+const idDe = (linea: string) => linea.trim().split(' ')[0].replace(/^-/, '');
+
+function estropear(lineas: string[], z: Azar): { rotas: Set<string>; texto: string[] } {
+  const candidatas = lineas.map((l, i) => [l, i] as const).filter(([l]) => !l.startsWith('-')).map(([, i]) => i);
+  const cuales = new Set(z.mezcla(candidatas).slice(0, 1 + z.n(Math.min(3, candidatas.length))));
+  return { rotas: new Set([...cuales].map((i) => idDe(lineas[i]))), texto: lineas.map((l, i) => (cuales.has(i) ? romper(l, z) : l)) };
+}
+
+function comprobar(conv: PacaiConversation, texto: string[], rotas: Set<string>, originales: string[], esperado: UINode[], z: Azar) {
+  const [antes] = conv.receiveAssistant(bloque(texto));
+  expect(antes.errors.length).toBeGreaterThan(0);
+  for (const id of rotas) expect(conv.retryRequest).toContain(`${id} (parent`);
+  const contesta = respuesta(rotas, originales, z);
+  const [despues] = conv.receiveRetry(z.r() < 0.2 ? contesta.join('\n') : bloque(contesta));
+  expect(despues.errors).toEqual([]);
+  expect(pantalla(conv)).toEqual(porId(esperado));
+  for (const nodo of Object.values(conv.screens.get('v')!.nodes)) expect(catalog.nodeErrors(nodo)).toEqual([]);
+  // Quien mezcla los parches llega a la misma pantalla.
+  return [antes, despues];
+}
+
+const conFallo = (semilla: number, detalle: () => unknown, prueba: () => void) => {
+  try {
+    prueba();
+  } catch (error) {
+    throw new Error(`semilla ${semilla}\n${JSON.stringify(detalle(), null, 1)}\n${(error as Error).message}`);
+  }
+};
+
+describe('reintento por parche al azar', () => {
+  it.each([['con sangría', true], ['plana', false]] as const)(`un alta %s recupera la pantalla (${CASOS} casos)`, (_, sangria) => {
+    for (let semilla = 1; semilla <= CASOS; semilla++) {
+      const z = azar(semilla);
+      const raiz = arbol(z);
+      const originales = sangria ? conSangria(raiz) : [aplanar(raiz)[0], ...z.mezcla(aplanar(raiz).slice(1))].map(plana);
+      const { nodes, diagnostics } = parse(originales.join('\n'), catalog);
+      expect(diagnostics).toEqual([]);
+      const { rotas, texto } = estropear(originales, z);
+      conFallo(semilla, () => ({ originales, texto }), () => {
+        const conv = new PacaiConversation({ catalog, model: async () => '' });
+        const bloques = comprobar(conv, texto, rotas, originales, nodes, z);
+        const cliente = new Map<string, UINode>();
+        for (const { data } of bloques) {
+          if (data?.op === 'replace') cliente.clear();
+          for (const n of data?.nodes ?? []) cliente.set(n.id, n);
+          for (const id of data?.remove ?? []) cliente.delete(id);
+        }
+        expect(porId([...cliente.values()])).toEqual(porId(nodes));
+      });
+    }
+  });
+
+  it(`un cambio plano recupera la pantalla (${CASOS} casos)`, () => {
+    let hechos = 0;
+    for (let semilla = 1; semilla <= CASOS; semilla++) {
+      const z = azar(semilla + 100_000);
+      const raiz = arbol(z);
+      const base = conSangria(raiz);
+      const nuevo: N = structuredClone(raiz);
+      let extra = 0;
+      for (let k = 1 + z.n(3); k > 0; k--) {
+        const todos = aplanar(nuevo);
+        const padre = z.uno(todos.filter((n) => n.hijos));
+        const op = z.n(4);
+        if (op === 0) {
+          const id = `x${++extra}`;
+          padre.hijos!.splice(z.n(padre.hijos!.length + 1), 0, { id, linea: `${id} Text "Nuevo ${extra}"`, hijos: null });
+        } else if (op === 1 && padre.hijos!.length > 1) padre.hijos!.splice(z.n(padre.hijos!.length), 1);
+        else if (op === 2) padre.hijos = z.mezcla(padre.hijos!);
+        else {
+          const hoja = z.uno(todos.filter((n) => n !== nuevo));
+          hoja.linea = hoja.hijos ? `${hoja.id} Card "Cambiada"` : `${hoja.id} Text "Cambiado"`;
+        }
+      }
+      const antes = new Map(aplanar(raiz).map((n) => [n.id, plana(n)]));
+      const originales = z.mezcla(aplanar(nuevo).filter((n) => antes.get(n.id) !== plana(n)).map(plana));
+      if (!originales.length) continue;
+      hechos++;
+      const { rotas, texto } = estropear(originales, z);
+      conFallo(semilla, () => ({ base, originales, texto }), () => {
+        const bien = new PacaiConversation({ catalog, model: async () => '' });
+        bien.receiveAssistant(bloque(base));
+        expect(bien.receiveAssistant(bloque(originales))[0].errors).toEqual([]);
+        const conv = new PacaiConversation({ catalog, model: async () => '' });
+        conv.receiveAssistant(bloque(base));
+        const esperado = Object.values(bien.screens.get('v')!.nodes);
+        const [antes] = comprobar(conv, texto, rotas, originales, esperado, azar(semilla));
+        expect(antes.data).toBeNull();           // un cambio es atómico: nada se aplica hasta que la corrección vale
+      });
+    }
+    expect(hechos).toBeGreaterThan(2000);
+  });
+
+  it('todo lo que recuperaba compat 1.0 lo recupera la 1.2, con la respuesta que pide cada una', () => {
+    for (let semilla = 1; semilla <= 800; semilla++) {
+      const z = azar(semilla + 200_000);
+      const raiz = arbol(z);
+      const sangria = z.r() < 0.5;
+      const originales = sangria ? conSangria(raiz) : aplanar(raiz).map(plana);
+      const { rotas, texto } = estropear(originales, z);
+      const pedidas = originales.filter((l) => rotas.has(idDe(l)));
+      const turno = (compat: '1.0' | '1.2', contesta: string[]) => {
+        const conv = new PacaiConversation({ catalog, compat, retry: true, model: async () => '' });
+        conv.receiveAssistant(bloque(texto));
+        const [r] = conv.retryRequest === null ? [{ errors: ['sin petición'] }] : conv.receiveRetry(bloque(contesta));
+        return { errores: r.errors, texto: toLang(Object.values(conv.screens.get('v')?.nodes ?? {}), catalog).split('\n').sort() };
+      };
+      conFallo(semilla, () => ({ originales, texto }), () => {
+        const antigua = turno('1.0', sangria ? originales : pedidas);
+        const nueva = turno('1.2', pedidas);
+        if (!antigua.errores.length) expect(nueva).toEqual(antigua);
+        expect(nueva.errores).toEqual([]);
+      });
+    }
+  });
+});

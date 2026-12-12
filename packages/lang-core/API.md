@@ -141,7 +141,7 @@ class PacaiConversation {
   static fromJSON(json, options): PacaiConversation
 }
 type AppliedBlock = { view: string | null; data: ScreenUpdate | null; errors: string[]; repairs: string[] }
-type TurnResult = { text: string; applied: AppliedBlock[]; retry?: { request; text; applied } }
+type TurnResult = { text: string; applied: AppliedBlock[]; retry?: { request; text; applied; error? } }
 ```
 
 Pasa `promptOptions` a `PacaiConversation` para usar las mismas opciones que en `systemPrompt`. Si también das
@@ -167,7 +167,9 @@ corrección en su lugar original, incluso si llega sin sangría. Devuelve el ár
 `PacaiConversation` pide las mismas líneas en un bloque del mismo `view=` y emite `op: 'patch'` con los nodos
 recuperados y los padres que cambian. Sólo una recuperación aplicada incrementa la revisión. Un cambio plano
 rechazado conserva sus líneas válidas en espera y se aplica de forma atómica después de reparar las rechazadas.
-`PacaiConversation` intenta esta corrección una vez por turno. `retry: false` la desactiva.
+`PacaiConversation` intenta esta corrección una vez por turno. Es una llamada más al modelo y `retry: false` la
+desactiva. Si esa llamada falla, el turno se resuelve con la primera respuesta y `retry.error` lleva el error. Si se
+corta con `signal`, el turno rechaza. En los dos casos la petición sale del historial.
 Con `compat: '1.0'`, se conserva el reintento histórico y queda apagado por defecto. `toJSON` omite la petición
 pendiente y la opción `compat`. Pasa las mismas opciones al restaurar la sesión.
 
