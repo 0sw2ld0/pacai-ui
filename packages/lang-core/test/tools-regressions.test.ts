@@ -175,22 +175,22 @@ it('repara la valla abreviada en el lector, en un alta, en un cambio y en el str
   const source = aliasBlock('\n' + body);
   const attrs = { view: 'demo', lang: true, lang11: true, alias11: true };
   expect(splitMessage(source, catalog)).toEqual([{ type: 'ui', attrs, lines: [body] }]);
-  expect(splitMessage(source, '1.1')).toEqual(splitMessage(source, catalog));
+  expect(splitMessage(source, '1.1')).toEqual([{ type: 'text', text: source }]);
   expect(splitMessage(source)).toEqual([{ type: 'text', text: source }]);
   const screens = new Screens(catalog);
   expect(screens.apply(attrs, [body])).toMatchObject({ data: { rev: 1, version: '1.1' }, errors: [], repairs: [fenceRepair] });
   expect(parseMessage(aliasBlock(table('cerrado')), screens)).toMatchObject([{ type: 'ui', rev: 2, repairs: [fenceRepair] }]);
   expect(new Screens(createCatalog()).apply(attrs, [body]).data).toBeNull();
 
-  const splitter = new FenceSplitter(true);
+  const splitter = new FenceSplitter(true, catalog);
   expect(splitter.push('```pacai-ui-1')).toEqual([]);
   expect(splitter.push('.1 view=demo\n \n')).toEqual([]);
-  expect(splitter.push(body).slice(0, 1)).toEqual([{ type: 'open', attrs }]);
+  expect(splitter.push(body + '\n').slice(0, 1)).toEqual([{ type: 'open', attrs }]);
   const stream = new PacaiStream(catalog, { fenced: true });
   for (const ch of source.slice(0, source.indexOf(body))) stream.push(ch);
   expect(stream.snapshot.attrs).toBeNull();
   expect(stream.push(body)).toEqual([]);
-  expect(stream.snapshot.repairs).toEqual([fenceRepair]);
+  expect(stream.snapshot.repairs).toEqual([]);
   expect(stream.push('\n').flat()).toMatchObject([{ id: 'root' }]);
   stream.push('```');
   expect(stream.close().diagnostics).toEqual([]);
@@ -229,7 +229,7 @@ it.each(['\n  {"profile":"pacai.ui/1.1"}', '\n  [{"id":"root"}]', '\n '])(
 it('emite la reparación de la valla en los eventos parciales y finales de PacaiConversation', async () => {
   const source = aliasBlock('root Text "Hola"');
   const events: ConversationEvent[] = [];
-  const conversation = new PacaiConversation({ catalog: createCatalog(), version: '1.1',
+  const conversation = new PacaiConversation({ catalog, version: '1.1',
     model: async function* () { yield* source; } });
   const { applied } = await conversation.say('Hola', { onEvent: (e) => events.push(e) });
   expect(applied).toMatchObject([{ errors: [], repairs: [fenceRepair], data: { version: '1.1' } }]);

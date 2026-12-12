@@ -1,29 +1,28 @@
-// Los archivos históricos de 1.0 son normativos junto con spec/. El generador sólo recibe los casos de entrada.
+// Los vectores 1.2 fijan el comportamiento predeterminado y los históricos fijan la compatibilidad.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  ARCHIVOS_1_0, CASOS, REFERENCIA_1_0, VECTORES, ficherosJson, generarGrupo, serializarGrupo,
+  ARCHIVOS_HISTORICOS, CASOS, VECTORES, VECTORES_1_2, ficherosJson, generarGrupo, serializarGrupo,
 } from '../../../conformance/generar.ts';
 
-const archivos = ficherosJson(VECTORES);
-
-it('cada grupo de vectores tiene un archivo de casos', () => {
-  expect(archivos).toEqual(expect.arrayContaining([...ARCHIVOS_1_0]));
-  expect(ficherosJson(CASOS)).toEqual(archivos);
+it('conserva los grupos históricos y aplica 1.2 a todos los casos', () => {
+  expect(ficherosJson(VECTORES)).toEqual(ARCHIVOS_HISTORICOS);
+  expect(ficherosJson(VECTORES_1_2)).toEqual(ficherosJson(CASOS));
 });
 
-for (const nombre of archivos) {
-  const historico = readFileSync(join(VECTORES, nombre));
-  const esperado: Awaited<ReturnType<typeof generarGrupo>> = JSON.parse(historico.toString('utf8'));
-  const esHistorico = ARCHIVOS_1_0.some((archivo) => archivo === nombre);
-  const generado = await generarGrupo(join(CASOS, nombre), esHistorico ? REFERENCIA_1_0 : undefined);
-  describe(nombre, () => {
-    esperado.vectores.forEach((vector, indice) => {
-      it(vector.nombre, () => expect(generado.vectores[indice]).toStrictEqual(vector));
+for (const [compat, carpeta] of [['1.0', VECTORES], ['1.2', VECTORES_1_2]] as const) {
+  for (const nombre of ficherosJson(carpeta)) {
+    const archivo = readFileSync(join(carpeta, nombre));
+    const esperado: Awaited<ReturnType<typeof generarGrupo>> = JSON.parse(archivo.toString('utf8'));
+    const generado = await generarGrupo(join(CASOS, nombre), compat);
+    describe(`compat ${compat} · ${nombre}`, () => {
+      esperado.vectores.forEach((vector, indice) => {
+        it(vector.nombre, () => expect(generado.vectores[indice]).toStrictEqual(vector));
+      });
+      it('reproduce el archivo byte por byte', () => {
+        expect(Buffer.from(serializarGrupo(generado), 'utf8').equals(archivo)).toBe(true);
+      });
     });
-    it('reproduce el archivo byte por byte', () => {
-      expect(Buffer.from(serializarGrupo(generado), 'utf8').equals(historico)).toBe(true);
-    });
-  });
+  }
 }

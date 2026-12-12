@@ -11,13 +11,13 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { Diagnostic, LanguageVersion, UINode } from '../types.ts';
+import type { Diagnostic, LanguageVersion, ReaderCompatibility, UINode } from '../types.ts';
 import { CANONICAL_QUERY_NOTE, isToolQuery, normalizeToolQueries, queryProp, querySelectErrors, renameQueryReference,
   repairFormCall } from './tools.ts';
 import { BASE, CON_HIJOS, Catalogo, EVENTOS, asciiDe, eventosEnAscii, plano } from './catalog.ts';
 import {
   ESP, ErrorJson, cmpStr, cpSlice, deepCopy, dumps, dumpsCompacto, floatRepr, hasKey, isObj, isSpace, lstrip, pyEq, pyIn,
-  pyIter, pyStr, rawDecode, reEscape, setKey, sinMarcas, sorted, splitlines, strip, truthy,
+  pyIter, pyStr, rawDecode, reEscape, setKey, sinMarcas, sorted, splitlines, splitWs, strip, truthy,
 } from './py.ts';
 
 export const VALLA_LANG = 'pacai-ui-lang';
@@ -680,6 +680,96 @@ function diag(line: number | null, id: string | null, message: string): Diagnost
   return { line, id, message };
 }
 
+interface RetryLine {
+  line: number | null;
+  id: string;
+  source?: string;
+  parent: string | null;
+  position: number | null;
+  error: string;
+}
+
+function patchRequest(lines: RetryLine[]): string {
+  if (!lines.length) return '';
+  const groups = new Map<string, RetryLine[]>();
+  for (const line of lines) {
+    const group = groups.get(line.id);
+    if (group) group.push(line);
+    else groups.set(line.id, [line]);
+  }
+  const source = (line: RetryLine) => line.source ? `\n  ${line.source}` : '';
+  return 'Return node lines with the same IDs.\n' + [...groups.values()].map(([line, ...rest]) => {
+    const slot = line.parent === null ? 'parent: none' : `parent: ${line.parent}, position: ${line.position}`;
+    return `- ${line.line === null ? '' : `Line ${line.line}, `}${line.id} (${slot}): ${line.error}${source(line)}`
+      + rest.map((part) => `\n  ${part.line === null ? '' : `Line ${part.line}: `}${part.error}${source(part)}`).join('');
+  }).join('\n');
+}
+
+function locations(nodes: Iterable<UINode>): Map<string, { parent: string; position: number }> {
+  const positions = new Map<string, { parent: string; position: number }>();
+  for (const node of nodes) {
+    hijosDe(node).forEach((id, index) => {
+      if (!positions.has(id)) positions.set(id, { parent: node.id, position: index + 1 });
+    });
+  }
+  return positions;
+}
+
+/** `-b, -c`: varias bajas en una línea. */
+const VARIAS_BAJAS = /^-\s*[a-z][a-z0-9_]*(?:\s*,\s*-?\s*[a-z][a-z0-9_]*)+$/;
+
+/** Lo que sigue al componente en una línea de nodo: un texto, un enlace, una prop, un evento, los hijos o nada. */
+const TRAS_COMPONENTE = /^\s*(?:$|["$>]|@?[\p{L}_][\p{L}\p{N}_]*=)/u;
+
+/** Una línea que no se lee como nodo y es texto para el usuario. Ante la duda no es prosa: un nodo mal escrito tiene que
+ * dejar un diagnóstico, nunca perderse como una reparación. */
+export function looksLikeProse(line: string, table: Map<string, Ficha>): boolean {
+  const text = strip(line);
+  if (/^(?:root\b|[~\[{"@]|-[\p{L}\p{N}_]+(?:[\s,]+-?[\p{L}\p{N}_]+)*$)/u.test(text) || /[\w@]=|\s[>]/.test(text)) return false;
+  const words = text.split(/\s+/);
+  if (table.has(words[0]) || /^(?:[A-Z][A-Za-z0-9]*$|["$])/.test(words[1] ?? '')) return false;
+  if (/^\p{Ll}/u.test(words[0])) {
+    const components = new Set([...table.keys()].map((name) => name.toLowerCase()));
+    const rest = text.slice(words[0].length).trimStart();
+    // `t text "Hola"`: el componente en minúscula. `t texto "Hola"`: el componente traducido.
+    if (components.has((words[1] ?? '').toLowerCase()) && TRAS_COMPONENTE.test(rest.slice(words[1].length))) return false;
+    if (/^\S+\s+"[^"]*"?$/.test(rest)) return false;
+    // `main title Text "T"`: un id con espacios delante de un componente de verdad.
+    if ([2, 3].some((k) => table.has(words[k] ?? '') && /^["$]/.test(words[k + 1] ?? ''))) return false;
+  }
+  return /\p{L}/u.test(text) && (words.length > 1 || /[.:!?…]$/.test(text));
+}
+
+/** Los ids de una lista `> a,b` al final de una línea que no se pudo leer entera. */
+function hijosDelTexto(texto: string): string[] {
+  const m = /(?:^|\s)>\s*([^>"{}[\]=]+)$/.exec(strip(texto));
+  if (!m) return [];
+  return unicos(m[1].split(',').map((h) => normalizarId(strip(h))).filter((h): h is string => h !== null));
+}
+
+/** Los hijos de una línea corregida: los suyos si trae todos los de la original; si no, los originales y los que añade. */
+function hijosCorregidos(originales: string[], escritos: string[]): string[] {
+  if (originales.every((h) => escritos.includes(h))) return escritos;
+  return [...originales, ...escritos.filter((h) => !originales.includes(h))];
+}
+
+interface LineaCorregida { id: string; raw: string; padre: string | null }
+
+/** Las líneas de la respuesta a un reintento, con su id y el de la línea de la que cuelgan por la sangría. */
+function lineasCorregidas(texto: string): LineaCorregida[] {
+  const pila: Array<[number, string]> = [];
+  const salida: LineaCorregida[] = [];
+  for (const raw of splitlines(texto)) {
+    const id = normalizarId(splitWs(raw)[0]?.replace(/^-/, '') ?? '');
+    if (!id) continue;
+    const nivel = sangria(raw);
+    while (pila.length && pila[pila.length - 1][0] >= nivel) pila.pop();
+    salida.push({ id, raw, padre: pila.length ? pila[pila.length - 1][1] : null });
+    pila.push([nivel, id]);
+  }
+  return salida;
+}
+
 /** `Flujo`: un alta completa que llega por trozos. `alimentar` devuelve las publicaciones nuevas; `cerrar` da el árbol
  * final y lo que hay que pedirle al modelo. */
 export class Flujo {
@@ -689,6 +779,10 @@ export class Flujo {
   publicado = new Map<string, UINode>();        // id → el nodo tal como se publicó
   diagnosticos: Diagnostic[] = [];
   private lineasDeNodos = new Map<string, number>();
+  private rechazos = new Map<number, { id: string; source: string; children: string[] | null }>();  // null: no se leyó su lista
+  private huecosDeSintaxis = new Set<string>();
+  private padresPorSangria = new Map<string, string | null>();
+  private resultado: [UINode[], Diagnostic[]] | null = null;
   n = 0;
   cerrado = false;
   reintentado = false;
@@ -708,8 +802,8 @@ export class Flujo {
   hay_root = false;
   provisional_padre: string | null = null;
 
-  constructor(readonly catalogo: Catalogo, tabla?: Map<string, Ficha>) {
-    this.tabla = tabla ?? fichas(catalogo);
+  constructor(readonly catalogo: Catalogo, readonly compat: ReaderCompatibility = '1.2') {
+    this.tabla = fichas(catalogo);
     this.empezarSangria();
   }
 
@@ -828,7 +922,7 @@ export class Flujo {
   }
 
   /** Los nodos con los hijos que dice la sangría añadidos tras los de su lista `>`. */
-  private materializar(nodos: Map<string, UINode>, extra: [string, string] | null = null): Map<string, UINode> {
+  private materializar(nodos: Map<string, UINode>, extra: [string, string] | null = null, paraPublicar = false): Map<string, UINode> {
     const implicitos = new Map<string, string[]>();
     for (const [p, h] of this.implicitos) implicitos.set(p, [...h]);
     if (extra !== null) {
@@ -842,7 +936,9 @@ export class Flujo {
     for (const [ident, nodo] of nodos) {
       const propios = [...hijosDe(nodo)];
       const mas = (implicitos.get(ident) ?? []).filter((h) => !nombrados.has(h) && !propios.includes(h)
-        && (!this.al_margen.has(h) || this.con_sangria));
+        && (!paraPublicar || !this.huecosDeSintaxis.has(h) || nodos.has(h))
+        && (!this.al_margen.has(h) || this.con_sangria)
+        && (this.compat === '1.0' || this.tabla.get(nodo.component)?.hijos !== false));
       salida.set(ident, mas.length ? conHijos(nodo, [...propios, ...mas]) : nodo);
     }
     return salida;
@@ -897,9 +993,11 @@ export class Flujo {
     this.n += 1;
     let leida: Linea | null = null;
     const sangriaLinea = sangria(linea);
+    const baseAnterior = this.base;
     if (this.base === null) this.base = sangriaLinea;
     let [relativa, padre, alMargen] = this.situar(sangriaLinea, null);
     let titulo: UINode | null = null;
+    let sangriaReparada = false;
     let nodo: UINode;
     try {
       leida = leerLinea(this.conComponente(this.conId(linea, relativa)));
@@ -924,11 +1022,16 @@ export class Flujo {
       if (padre !== null && padre !== leida.ident && !alMargen) {
         let nota: string | null;
         [padre, nota] = this.padreQueAdmite(padre, leida.ident);
-        if (nota && !this.reparaciones.includes(nota)) this.reparaciones.push(nota);
+        if (nota) {
+          sangriaReparada = true;
+          const reparacion = this.compat === '1.2' ? `Línea ${this.n} (${leida.ident}): ${nota}` : nota;
+          if (!this.reparaciones.includes(reparacion)) this.reparaciones.push(reparacion);
+        }
       }
       titulo = this.tituloEncima(leida, padre, alMargen);
       nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: this.reparaciones });
-      if (this.catalogo.version === '1.1') this.lineasDeNodos.set(nodo.id, this.n);
+      if (this.compat === '1.2') this.anotarSangria(relativa, nodo.id, padre, sangriaReparada);
+      if (this.compat === '1.2' || this.catalogo.version === '1.1') this.lineasDeNodos.set(nodo.id, this.n);
       if (this.nodos.has(leida.ident)) {
         if (pyEq(this.nodos.get(leida.ident), nodo)) {
           this.apilar(relativa, leida.ident);  // la misma línea otra vez: sólo cuenta su sitio
@@ -945,14 +1048,39 @@ export class Flujo {
       }
     } catch (exc) {
       if (!(exc instanceof ErrorDeLinea)) throw exc;
+      if (this.compat === '1.2' && leida === null && looksLikeProse(linea, this.tabla)) {
+        this.base = baseAnterior;
+        this.reparaciones.push(`Línea ${this.n}: se descarta texto dentro del bloque.`);
+        return [];
+      }
       this.diagnosticos.push(diag(this.n, exc.ident, exc.motivo));
       if (this.primero === null) this.primero = '';
       if (exc.ident === 'root' || ROOT_LINEA.test(strip(linea))) this.root_rechazado = true;
       if (leida !== null && leida.tipo === 'alta' && !this.nodos.has(leida.ident)) {
         for (const h of leida.hijos) this.hijos_rechazados.add(h);
       }
+      if (this.compat === '1.2' && leida === null) for (const h of hijosDelTexto(linea)) this.hijos_rechazados.add(h);
       // Lo que va más adentro que una línea rechazada cuelga de ella (y tampoco se ve), no de su abuelo.
-      const ident = leida !== null && !this.nodos.has(leida.ident) ? leida.ident : null;
+      const fallido = leida?.ident ?? (this.compat === '1.2' ? exc.ident : null);
+      const ident = fallido !== null && !this.nodos.has(fallido) ? fallido : null;
+      if (this.compat === '1.2') {
+        if (leida === null && ident !== null) this.huecosDeSintaxis.add(ident);
+        const anterior = this.rechazos.get(this.n - 1);
+        const id = ident ?? (exc.ident === null && /^[\s]*[\[\]{}",]/.test(linea) ? anterior?.id : undefined);
+        if (id) this.rechazos.set(this.n, { id, source: strip(linea),
+          children: leida?.hijos ?? (ident === null ? anterior?.children : undefined) ?? null });
+        if (ident !== null && padre !== null && padre !== ident && !alMargen) {
+          // Su hueco queda donde iría la línea corregida: nunca dentro de un nodo que no admite hijos.
+          try {
+            const [sitio, nota] = this.padreQueAdmite(padre, ident);
+            padre = sitio;
+            if (nota) this.reparaciones.push(`Línea ${this.n} (${ident}): ${nota}`);
+          } catch (otro) {
+            if (!(otro instanceof ErrorDeLinea)) throw otro;
+            padre = null;
+          }
+        }
+      }
       this.apilar(relativa, ident);
       if (ident !== null && padre !== null && padre !== ident) this.colgar(padre, ident, alMargen);
       return [];
@@ -960,6 +1088,7 @@ export class Flujo {
     if (titulo !== null) {
       this.nodos.set(titulo.id, titulo);
       this.titulos.set(nodo.id, titulo.id);
+      if (this.compat === '1.2') this.lineasDeNodos.set(titulo.id, this.n);
       this.colgar(padre, titulo.id, alMargen);
       this.reparaciones.push(`${nodo.id}: ${nodo.component} no lleva título; `
         + `${dumps(titulo.props!.text, { ensureAscii: false })} va encima, como ${titulo.id}.`);
@@ -968,7 +1097,40 @@ export class Flujo {
     if (this.primero === null) this.primero = nodo.id;
     this.apilar(relativa, nodo.id);
     this.colgar(padre !== nodo.id ? padre : null, nodo.id, alMargen);
+    if (this.compat === '1.2') this.sacarHijos(nodo.id);
     return this.publicar();
+  }
+
+  /** Lo que esperaba dentro de `id` cuando su línea no valía, si al final es un componente sin hijos, va detrás. */
+  private sacarHijos(id: string): void {
+    const hijos = this.implicitos.get(id);
+    if (!hijos?.length || this.tabla.get(this.nodos.get(id)!.component)?.hijos !== false) return;
+    this.implicitos.delete(id);
+    const lista = [...this.implicitos].find(([, otros]) => otros.includes(id));
+    const padre = lista?.[0] ?? [...this.nodos.values()].find((n) => hijosDe(n).includes(id))?.id ?? null;
+    for (const hijo of hijos) {
+      if (padre === null || this.nodos.has(padre)) this.hijos_rechazados.delete(hijo);
+      if (this.al_margen.has(id)) this.al_margen.add(hijo);
+      this.padresPorSangria.set(hijo, padre);
+      if (padre !== null) {
+        this.reparaciones.push(`Línea ${this.lineasDeNodos.get(hijo) ?? this.n} (${hijo}): ${hijo} iba dentro de ${id}, `
+          + `que no admite hijos: va detrás, en ${padre}.`);
+      }
+    }
+    if (lista) lista[1].splice(lista[1].indexOf(id) + 1, 0, ...hijos);
+    else if (padre !== null) this.implicitos.set(padre, [...hijos, ...(this.implicitos.get(padre) ?? [])]);
+  }
+
+  private anotarSangria(relativa: number, id: string, padre: string | null, reparada: boolean): void {
+    const anterior = this.padresPorSangria.get(id);
+    const nivelPadre = [...this.pila].reverse().find(([, i]) => i === padre)?.[0];
+    if (!reparada && relativa > 0 && nivelPadre !== undefined && relativa !== nivelPadre + 2) {
+      this.reparaciones.push(`Línea ${this.n} (${id}): sangría ambigua, se lee bajo ${padre}.`);
+    }
+    if (anterior !== undefined && anterior !== padre) {
+      this.reparaciones.push(`Línea ${this.n} (${id}): la sangría cambia el padre de ${anterior ?? 'ninguno'} a ${padre ?? 'ninguno'}.`);
+    }
+    this.padresPorSangria.set(id, padre);
   }
 
   /** `p_turno "En turno"` se lee como un Card con ese título; `comida "Comidas" Panel …` pone el componente delante. */
@@ -1014,7 +1176,8 @@ export class Flujo {
     if (this.provisional.size && this.provisional_padre !== null) {
       extra = [this.provisional_padre, this.provisional.keys().next().value as string];
     }
-    const nodos = this.materializar(new Map([...this.provisional, ...this.nodos]), extra);
+    // Los huecos de sintaxis guardan su lugar para reintentar. Los hermanos listos siguen llegando al renderizador.
+    const nodos = this.materializar(new Map([...this.provisional, ...this.nodos]), extra, this.compat === '1.2');
     const recorrer = (ident: string, profundidad: number) => {
       orden.push(ident);
       hijos.set(ident, []);
@@ -1050,12 +1213,23 @@ export class Flujo {
     if (strip(this.pendiente)) this.linea(this.pendiente);
     this.pendiente = '';
     this.cerrado = true;
-    return this.final();
+    const result = this.final();
+    if (this.compat === '1.2') this.resultado = result;
+    return result;
   }
 
   private final(): [UINode[], Diagnostic[]] {
     const diagnosticos = [...this.diagnosticos];
     const nodos = this.materializar(new Map(this.nodos));
+    if (this.compat === '1.2' && !this.reintentado) {
+      for (const [id, { parent }] of locations(nodos.values())) {
+        const inferred = this.padresPorSangria.get(id);
+        if (inferred && inferred !== parent && !this.al_margen.has(id)) {
+          const note = `Línea ${this.lineasDeNodos.get(id)} (${id}): la lista de ${parent} prevalece sobre la sangría bajo ${inferred}.`;
+          if (!this.reparaciones.includes(note)) this.reparaciones.push(note);
+        }
+      }
+    }
     if (!nodos.has('root')) {
       const intento = this.nodos.has('root') || this.root_rechazado || diagnosticos.some((d) => d.id === 'root');
       const motivo = intento ? 'Falta root.' : this.repararRoot(nodos);
@@ -1124,6 +1298,7 @@ export class Flujo {
 
   /** Lo que se le pide al modelo, una vez: sólo esas líneas o, si el bloque usa la sangría, el bloque entero. */
   peticion(diagnosticos: Diagnostic[]): string {
+    if (this.compat === '1.2') return patchRequest(this.lineasRechazadas(diagnosticos));
     if (this.con_sangria) {
       return 'Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n'
         + diagnosticos.map((d) => '- ' + textoDe(d)).join('\n');
@@ -1136,6 +1311,7 @@ export class Flujo {
   reintentar(texto: string): [UINode[], Diagnostic[]] {
     if (this.reintentado) throw new Error('Sólo se pide una vez.');
     this.reintentado = true;
+    if (this.compat === '1.2') return this.parcheDeReintento(texto);
     if (this.con_sangria) {
       this.nodos = new Map();
       this.lineasDeNodos.clear();
@@ -1151,6 +1327,279 @@ export class Flujo {
     for (const linea of splitlines(texto)) this.linea(linea);
     return this.final();
   }
+
+  /** Los hijos de una línea rechazada: los que se leyeron o, si no se leyó, los conocidos del final de su texto. */
+  private hijosRechazados(): Map<string, { children: string[]; leidos: boolean }> {
+    const conocidos = new Set([...this.nodos.keys(), ...[...this.rechazos.values()].map((r) => r.id)]);
+    const salida = new Map<string, { children: string[]; leidos: boolean }>();
+    for (const { id, children, source } of this.rechazos.values()) {
+      const previo = salida.get(id);
+      if (previo?.leidos || (previo?.children.length && !children?.length)) continue;
+      salida.set(id, { children: children ?? hijosDelTexto(source).filter((h) => h !== id && conocidos.has(h)), leidos: children !== null });
+    }
+    return salida;
+  }
+
+  private lineasRechazadas(diagnosticos: Diagnostic[]): RetryLine[] {
+    const nodos = new Map(this.nodos);
+    for (const [id, { children }] of this.hijosRechazados()) {
+      if (!nodos.has(id)) nodos.set(id, { id, component: '', children });
+    }
+    const lugares = locations(this.materializar(nodos).values());
+    return diagnosticos.flatMap((error): RetryLine[] => {
+      const rechazo = error.line === null ? undefined : this.rechazos.get(error.line);
+      const id = rechazo?.id ?? error.id;
+      if (!id || this.nodos.has(id) || (!rechazo && !lugares.has(id))) return [];
+      return [{ line: error.line, id, source: rechazo?.source, error: error.message,
+        parent: null, position: null, ...lugares.get(id) }];
+    });
+  }
+
+  private parcheDeReintento(texto: string): [UINode[], Diagnostic[]] {
+    const [publicadosAntes, originales] = this.resultado ?? this.cerrar();
+    const pendientes = new Map(this.lineasRechazadas(originales).map((linea) => [linea.id, linea]));
+    const publicados = new Map(publicadosAntes.map((nodo) => [nodo.id, nodo]));
+    const padresPublicados = locations(publicados.values());
+    const rechazados = this.hijosRechazados();
+    const correccion = lineasCorregidas(texto);
+    const recuperados = new Map<string, UINode>();
+    const errores = new Map<string, Diagnostic>();
+    // Las reparaciones dependientes del árbol pueden modificar props. Trabajan en una copia del alta.
+    this.nodos = deepCopy(this.nodos);
+    // Un nodo ya publicado no cambia de padre por el reintento.
+    const puedeLlevar = (id: string, hijo: string) => hijo !== id && (padresPublicados.get(hijo)?.parent ?? id) === id
+      && !(hijo === 'root');
+    const leer = (id: string, raw: string): void => {
+      const linea = leerLinea(this.conComponente(raw));
+      if (linea.tipo !== 'alta') throw new ErrorDeLinea('Un reintento lleva la línea entera del nodo.', id);
+      const original = rechazados.get(id);
+      const escritos = linea.hijos.filter((h) => puedeLlevar(id, h));
+      const previos = (original?.children ?? []).filter((h) => puedeLlevar(id, h));
+      const manda = original?.leidos || !escritos.length;
+      const opciones = [manda ? hijosCorregidos(previos, escritos) : escritos];
+      if (previos.length) opciones.push(escritos);   // la lista original podía ser justo el error
+      const lista = [...this.implicitos].find(([, hijos]) => hijos.includes(id));
+      const titulo = recuperados.has(id) ? null : this.tituloEncima(linea, lista?.[0] ?? null, this.al_margen.has(id));
+      let fallo: ErrorDeLinea | null = null;
+      for (const hijos of opciones) {
+        const notas: string[] = [];
+        try {
+          const nodo = nodoDe({ ...linea, hijos, operador: hijos.length ? '>' : null }, this.catalogo, this.tabla, { reparaciones: notas });
+          for (const nota of notas) if (!this.reparaciones.includes(nota)) this.reparaciones.push(nota);
+          recuperados.set(id, nodo);
+          this.nodos.set(id, nodo);
+          if (titulo && lista) {
+            this.nodos.set(titulo.id, titulo);
+            this.titulos.set(id, titulo.id);
+            this.lineasDeNodos.set(titulo.id, pendientes.get(id)?.line ?? Infinity);
+            lista[1].splice(lista[1].indexOf(id), 0, titulo.id);
+            if (this.al_margen.has(id)) this.al_margen.add(titulo.id);
+            this.reparaciones.push(`${id}: ${nodo.component} no lleva título; `
+              + `${dumps(titulo.props!.text, { ensureAscii: false })} va encima, como ${titulo.id}.`);
+          }
+          return;
+        } catch (error) {
+          if (!(error instanceof ErrorDeLinea)) throw error;
+          if (fallo === null || fallo === undefined) fallo = error;
+        }
+      }
+      throw fallo!;
+    };
+    for (const { id, raw } of correccion) {
+      const pendiente = pendientes.get(id);
+      if (!pendiente || recuperados.has(id)) continue;
+      try {
+        leer(id, raw);
+        errores.delete(id);
+      } catch (error) {
+        if (!(error instanceof ErrorDeLinea)) throw error;
+        errores.set(id, diag(pendiente.line, id, error.motivo));
+      }
+    }
+    if (!recuperados.size) return [publicadosAntes, originales.map((error) => errores.get(error.id ?? '') ?? error)];
+    // Los nodos que la corrección añade valen si cuelgan de una línea corregida, por su lista o por la sangría.
+    const nuevas = new Map(correccion.filter(({ id }) => !this.nodos.has(id) && !pendientes.has(id) && id !== 'root').map((l) => [l.id, l]));
+    for (let sigue = true; sigue;) {
+      sigue = false;
+      const nombrados = new Set([...recuperados.values()].flatMap(hijosDe));
+      for (const [id, { raw, padre }] of nuevas) {
+        const cuelga = padre !== null && recuperados.has(padre);
+        if (!nombrados.has(id) && !cuelga) continue;
+        nuevas.delete(id);
+        sigue = true;
+        try {
+          leer(id, raw);
+          if (!nombrados.has(id)) this.colgar(padre, id, false);
+        } catch (error) {
+          if (!(error instanceof ErrorDeLinea)) throw error;
+          this.diagnosticos.push(diag(null, id, error.motivo));
+        }
+        break;
+      }
+    }
+    for (const id of nuevas.keys()) this.reparaciones.push(`${id}: no se pidió en el reintento ni cuelga de una línea corregida; se ignora.`);
+    for (const id of recuperados.keys()) this.sacarHijos(id);
+    // Cada línea corregida y quien la recibe tienen que seguir valiendo juntos.
+    for (const nodo of this.materializar(this.nodos).values()) {
+      const fallos = this.catalogo.erroresDelNodo(nodo);
+      if (!fallos.length) continue;
+      const culpables = recuperados.has(nodo.id) ? [nodo.id] : hijosDe(nodo).filter((h) => recuperados.has(h));
+      for (const id of culpables) {
+        recuperados.delete(id);
+        this.nodos.delete(id);
+        errores.set(id, diag(pendientes.get(id)?.line ?? null, id, fallos.slice(0, 3).join('; ')));
+      }
+    }
+    if (!recuperados.size) return [publicadosAntes, originales.map((error) => errores.get(error.id ?? '') ?? error)];
+    const orden = (id: string) => pendientes.get(id)?.line ?? this.lineasDeNodos.get(id) ?? Infinity;
+    this.nodos = new Map([...this.nodos].map(([id, nodo], i) => ({ id, nodo, linea: orden(id), i }))
+      .sort((a, b) => (a.linea === b.linea ? a.i - b.i : a.linea - b.linea)).map(({ id, nodo }) => [id, nodo]));
+    const primera = this.rechazos.get(1)?.id;
+    if (this.primero === '' && !publicados.size && primera && recuperados.has(primera)) this.primero = primera;
+    this.diagnosticos = this.diagnosticos.flatMap((error) => {
+      const id = this.rechazos.get(error.line ?? 0)?.id ?? error.id ?? '';
+      return recuperados.has(id) ? [] : [errores.get(id) ?? error];
+    });
+    const [nodos, diagnosticos] = this.final();
+    const padresNuevos = locations(nodos);
+    if (nodos.filter((nodo) => publicados.has(nodo.id)).length !== publicados.size ||
+      [...padresPublicados].some(([id, slot]) => padresNuevos.get(id)?.parent !== slot.parent)) {
+      return [publicadosAntes, [...originales, diag(null, null, 'El reintento cambiaría el padre de un nodo ya publicado.')]];
+    }
+    // Un nodo ya publicado sólo cambia por sus hijos nuevos o por una reparación del árbol (el filtro de una tabla recuperada).
+    const estables = nodos.map((nodo) => (pyEq(publicados.get(nodo.id) ?? null, nodo) ? publicados.get(nodo.id)! : nodo));
+    return [estables, diagnosticos];
+  }
+}
+
+/** Un cambio rechazado conserva sus líneas aceptadas y sólo sustituye las señaladas por el lector. */
+export function reintentoDeCambio(nodos: Map<string, UINode>, texto: string, diagnosticos: Diagnostic[], catalogo: Catalogo) {
+  const tabla = fichas(catalogo);
+  const lineas = splitlines(texto).filter((linea) => strip(linea));
+  const estructura = new Map(nodos);
+  const posiciones = new Map<string, number>();
+  const hijosEscritos = new Map<string, string[]>();
+  for (const [index, raw] of lineas.entries()) {
+    const id = normalizarId(splitWs(raw)[0]?.replace(/^[-~]/, '') ?? '');
+    if (id) posiciones.set(id, index + 1);
+    try {
+      const linea = leerLinea(raw);
+      if (linea.tipo !== 'alta') continue;
+      hijosEscritos.set(linea.ident, linea.hijos);
+      estructura.set(linea.ident, { id: linea.ident, component: linea.componente!, children: linea.hijos });
+    } catch (error) {
+      if (!(error instanceof ErrorDeLinea)) throw error;
+      // Una línea ilegible conserva en la petición el sitio de los hijos que nombra su final.
+      const children = hijosDelTexto(raw);
+      if (id && children.length) estructura.set(id, { id, component: '', children });
+    }
+  }
+  const lugares = locations([...hijosEscritos.keys()].map((id) => estructura.get(id)!).concat([...estructura.values()]));
+  const diagnosticados = new Set(diagnosticos.filter((error) => error.line !== null).map((error) => error.id));
+  const idsPorLinea = new Map(diagnosticos.filter((error) => error.line !== null && error.id).map((error) => [error.line!, error.id!]));
+  const pendientes = diagnosticos.flatMap((error): RetryLine[] => {
+    const source = error.line === null ? '' : strip(lineas[error.line - 1] ?? '');
+    const idOriginal = error.id ?? (error.line !== null && /^[\[\]{}",]/.test(source) ? idsPorLinea.get(error.line - 1) : undefined);
+    if (!idOriginal) return [];
+    if (error.line !== null) idsPorLinea.set(error.line, idOriginal);
+    const hijo = error.line === null ? hijosDe(estructura.get(idOriginal))
+      .find((id) => error.message === faltaHijoEnCambio(idOriginal, id)) : undefined;
+    if (hijo && diagnosticados.has(hijo)) return [];
+    const id = hijo ?? idOriginal;
+    const line = error.line ?? posiciones.get(id) ?? null;
+    const lugar = lugares.get(id);
+    if (line === null && (!lugar || nodos.has(id))) return [];
+    return [{ line, id, source: line === null ? undefined : strip(lineas[line - 1] ?? ''), error: error.message,
+      parent: null, position: null, ...lugar }];
+  });
+  return {
+    request: patchRequest(pendientes),
+    completar(respuesta: string): string {
+      const porId = new Map<string, RetryLine[]>();
+      for (const linea of pendientes) {
+        const slots = porId.get(linea.id);
+        if (slots) slots.push(linea);
+        else porId.set(linea.id, [linea]);
+      }
+      const completas = [...lineas];
+      const correccion = lineasCorregidas(respuesta);
+      const esNuevo = (id: string) => !nodos.has(id) && !posiciones.has(id);
+      const pedidos = new Set(porId.keys());
+      const aceptadas = new Map<string, number>();   // id → su línea en `completas`
+      const leer = (raw: string): Linea | null => {
+        try {
+          return leerLinea(raw);
+        } catch (error) {
+          if (!(error instanceof ErrorDeLinea)) throw error;
+          return null;
+        }
+      };
+      const conLista = (raw: string, leida: Linea, hijos: string[]): string => {
+        const corte = leida.operador ? raw.lastIndexOf(leida.operador) : strip(raw).endsWith('>') ? raw.lastIndexOf('>') : raw.length;
+        const admite = tabla.get(leida.componente ?? '')?.hijos !== false;
+        return strip(raw.slice(0, corte)) + (hijos.length && admite ? ' > ' + hijos.join(',') : '');
+      };
+      const porSangria = (id: string) => correccion.filter((l) => l.padre === id && esNuevo(l.id)).map((l) => l.id);
+      for (const { id, raw } of correccion) {
+        const slots = porId.get(id);
+        if (!slots?.length) continue;
+        const [objetivo, ...fragmentos] = slots;
+        const leida = leer(raw);
+        if (!leida || (leida.tipo === 'baja' && !objetivo.source?.startsWith('-'))) continue;
+        let corregida = strip(raw);
+        if (leida.tipo === 'alta') {
+          const escritos = unicos([...leida.hijos, ...porSangria(id)]);
+          const originales = hijosEscritos.get(id);
+          // La lista que se leyó bien manda: la corrección sólo puede reordenarla o añadir nodos nuevos. Si la línea no se
+          // leyó, manda la de la corrección.
+          const hijos = originales ? hijosCorregidos(originales, escritos.filter((h) => originales.includes(h) || esNuevo(h)))
+            : escritos.length ? escritos
+              : objetivo.line === null ? [] : hijosDelTexto(objetivo.source ?? '').length ? hijosDelTexto(objetivo.source ?? '')
+                : hijosDe(nodos.get(id));
+          corregida = conLista(corregida, leida, hijos);
+        }
+        porId.delete(id);
+        aceptadas.set(id, objetivo.line === null ? completas.push(corregida) - 1 : objetivo.line - 1);
+        completas[aceptadas.get(id)!] = corregida;
+        for (const fragmento of fragmentos) {
+          if (fragmento.line !== null && fragmento.line !== objetivo.line) completas[fragmento.line - 1] = '';
+        }
+      }
+      // La línea del padre que la petición manda reescribir para colgar un nodo suelto: sólo cuenta su lista de hijos.
+      const sueltos = new Set(pendientes.filter((l) => l.parent === null && !nodos.has(l.id)).map((l) => l.id));
+      for (const { id, raw } of correccion) {
+        if (pedidos.has(id) || esNuevo(id) || aceptadas.has(id)) continue;
+        const leida = leer(raw);
+        if (leida?.tipo !== 'alta') continue;
+        const escritos = unicos([...leida.hijos, ...correccion.filter((l) => l.padre === id).map((l) => l.id)]);
+        if (!escritos.some((h) => sueltos.has(h))) continue;
+        const k = posiciones.has(id) ? posiciones.get(id)! - 1 : -1;
+        const actual = k >= 0 ? completas[k] : aLang([nodos.get(id)!], tabla);
+        const linea = leer(actual);
+        if (linea?.tipo !== 'alta') continue;
+        const hijos = hijosCorregidos(linea.hijos, escritos.filter((h) => linea.hijos.includes(h) || sueltos.has(h) || esNuevo(h)));
+        aceptadas.set(id, k >= 0 ? k : completas.push('') - 1);
+        completas[aceptadas.get(id)!] = conLista(actual, linea, hijos);
+      }
+      // Los nodos nuevos que cuelgan de una línea aceptada.
+      for (let sigue = true; sigue;) {
+        sigue = false;
+        const nombrados = new Set([...aceptadas.values()].flatMap((k) => leer(completas[k])?.hijos ?? []));
+        for (const { id, raw } of correccion) {
+          if (!nombrados.has(id) || aceptadas.has(id) || !esNuevo(id) || pedidos.has(id)) continue;
+          const leida = leer(raw);
+          const hijos = unicos([...(leida?.hijos ?? []), ...porSangria(id)]).filter(esNuevo);
+          aceptadas.set(id, completas.push(leida?.tipo === 'alta' ? conLista(raw, leida, hijos) : strip(raw)) - 1);
+          sigue = true;
+        }
+      }
+      return completas.join('\n');
+    },
+  };
+}
+
+function faltaHijoEnCambio(padre: string, hijo: string): string {
+  return `${hijo} no existe (hijo de ${padre}).`;
 }
 
 /** Los espacios al principio de la línea; un tabulador cuenta como dos. */
@@ -1160,38 +1609,54 @@ export function sangria(linea: string): number {
 }
 
 /** `lectura_de_cambio`: `plano`, `pantalla` (la pantalla entera desde root con sangría) o `ambiguo`. */
-export function lecturaDeCambio(lineas: Iterable<string>): 'plano' | 'pantalla' | 'ambiguo' {
-  const filas: Array<[number, Linea | null]> = [];
+export function lecturaDeCambio(lineas: Iterable<string>, catalogo: Catalogo, compat: ReaderCompatibility):
+  { tipo: 'plano' } | { tipo: 'pantalla'; rota?: boolean } | { tipo: 'ambiguo'; line: number; id: string | null } {
+  const tabla = compat === '1.2' ? fichas(catalogo) : null;
+  const filas: Array<{ nivel: number; leida: Linea | null; line: number; id: string | null }> = [];
+  let line = 0;
   for (const linea of lineas) {
     if (!strip(linea)) continue;
+    line++;
     let leida: Linea | null;
+    let id: string | null;
     try {
       leida = leerLinea(linea);
+      id = leida.ident;
     } catch (exc) {
       if (!(exc instanceof ErrorDeLinea)) throw exc;
+      if (tabla && looksLikeProse(linea, tabla)) continue;
       leida = null;
+      id = exc.ident;
     }
-    filas.push([sangria(linea), leida]);
+    filas.push({ nivel: sangria(linea), leida, line, id });
   }
-  if (!filas.length) return 'plano';
-  const base = filas[0][0];
-  const relativas = filas.map(([s, l]) => [Math.max(0, s - base), l] as [number, Linea | null]);
-  if (!relativas.some(([s]) => s)) return 'plano';
-  const primera = relativas[0][1];
+  if (!filas.length) return { tipo: 'plano' };
+  const base = filas[0].nivel;
+  if (!filas.some(({ nivel }) => nivel > base)) return { tipo: 'plano' };
+  const primera = filas[0].leida;
   if (primera !== null && primera.tipo === 'alta' && primera.ident === 'root'
-    && relativas.every(([, x]) => x !== null && x.tipo === 'alta' && !x.operador)) {
-    return 'pantalla';
+    && filas.every(({ leida }) => leida !== null && leida.tipo === 'alta' && !leida.operador)) {
+    return { tipo: 'pantalla' };
+  }
+  // La pantalla entera con alguna línea que no se lee: también es una pantalla, y la corrección pide sólo esas líneas.
+  if (compat === '1.2' && filas[0].id === 'root' && filas.filter(({ nivel }) => nivel === base).length === 1
+    && filas.every(({ leida }) => leida === null || (leida.tipo === 'alta' && !leida.operador))) {
+    return { tipo: 'pantalla', rota: true };
   }
   const pila: Array<[number, Linea | null]> = [];
-  for (const [s, leida] of relativas) {
+  for (const fila of filas) {
+    const { leida } = fila;
+    const s = Math.max(0, fila.nivel - base);
     while (pila.length && pila[pila.length - 1][0] >= s) pila.pop();
     if (pila.length && s) {
       const padre = pila[pila.length - 1][1];
-      if (padre === null || leida === null || !padre.hijos.includes(leida.ident)) return 'ambiguo';
+      if (padre === null || leida === null || !padre.hijos.includes(leida.ident)) {
+        return { tipo: 'ambiguo', line: fila.line, id: fila.id };
+      }
     }
     pila.push([s, leida]);
   }
-  return 'plano';
+  return { tipo: 'plano' };
 }
 
 /** Cierre implícito de una línea a medias: el texto entre comillas que siga abierto y los corchetes y llaves. */
@@ -1328,34 +1793,40 @@ export function unSoloPadre(antes: Map<string, UINode>, nodos: Map<string, UINod
 
 /** `aplicar_cambio`: un bloque de cambios; una línea con sólo un id se tolera si da igual ignorarla que borrarlo. */
 export function aplicarCambio(nodos: Map<string, UINode>, texto: string, catalogo: Catalogo,
-  tabla?: Map<string, Ficha>): [Cambio | null, Diagnostic[]] {
+  compat: ReaderCompatibility): [Cambio | null, Diagnostic[]] {
   const lineas = splitlines(texto);
   const sueltos = lineas.map((x, i) => [x, i] as const).filter(([x]) => ID_ENTERO.test(strip(x))).map(([, i]) => i);
   if (sueltos.length === 1 && nodos.has(strip(lineas[sueltos[0]]))) {
     const i = sueltos[0];
     const ident = strip(lineas[i]);
-    const sin = aplicarCambioInterno([...lineas.slice(0, i), ...lineas.slice(i + 1)].join('\n'), nodos, catalogo, tabla);
+    const sin = aplicarCambioInterno([...lineas.slice(0, i), ...lineas.slice(i + 1)].join('\n'), nodos, catalogo, compat);
     const comoBaja = aplicarCambioInterno([...lineas.slice(0, i), '-' + ident, ...lineas.slice(i + 1)].join('\n'), nodos,
-      catalogo, tabla);
+      catalogo, compat);
     if (sin[0] !== null && comoBaja[0] !== null && pyEq(sin[0].nodos, comoBaja[0].nodos)) {
       sin[0].avisos.unshift(`${ident}: una línea con sólo el id; da lo mismo ignorarla que borrarlo, y se ignora.`);
       return sin;
     }
   }
-  return aplicarCambioInterno(texto, nodos, catalogo, tabla);
+  return aplicarCambioInterno(texto, nodos, catalogo, compat);
 }
 
 function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalogo: Catalogo,
-  tablaDada?: Map<string, Ficha>): [Cambio | null, Diagnostic[]] {
-  const tabla = tablaDada ?? fichas(catalogo);
+  compat: ReaderCompatibility): [Cambio | null, Diagnostic[]] {
+  const tabla = fichas(catalogo);
   const diagnosticos: Diagnostic[] = [];
   const avisos: string[] = [];
   const ultimo = new Map<string, [number, UINode | null]>();   // id → (línea, nodo; null si la última fue una baja)
   const alias = new Alias(nodos.keys());
-  let n = 0;
+  const filas: Array<[number, string]> = [];
   for (const textoLinea of splitlines(texto)) {
     if (!strip(textoLinea)) continue;
-    n++;
+    const k = (filas[filas.length - 1]?.[0] ?? 0) + 1;
+    const bajas = compat === '1.2' && VARIAS_BAJAS.test(strip(textoLinea))
+      ? strip(textoLinea).split(',').map((b) => '-' + strip(b).replace(/^-\s*/, '')) : null;
+    if (bajas) avisos.push(`Línea ${k}: ${bajas.join(', ')} se leen como una baja cada una.`);
+    for (const fila of bajas ?? [textoLinea]) filas.push([k, fila]);
+  }
+  for (const [n, textoLinea] of filas) {
     let linea: Linea;
     let nodo: UINode | null;
     try {
@@ -1370,6 +1841,10 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
       nodo = linea.tipo === 'baja' ? null : nodoDe(linea, catalogo, tabla, { avisos });
     } catch (exc) {
       if (!(exc instanceof ErrorDeLinea)) throw exc;
+      if (compat === '1.2' && looksLikeProse(textoLinea, tabla)) {
+        avisos.push(`Línea ${n}: se descarta texto dentro del bloque.`);
+        continue;
+      }
       diagnosticos.push(diag(n, exc.ident, exc.motivo));
       continue;
     }
@@ -1429,7 +1904,7 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
   }
   for (const ident of sorted(tocados)) {
     for (const hijo of hijosDe(nuevos.get(ident))) {
-      if (!nuevos.has(hijo)) diagnosticos.push(diag(null, ident, `${hijo} no existe (hijo de ${ident}).`));
+      if (!nuevos.has(hijo)) diagnosticos.push(diag(null, ident, faltaHijoEnCambio(ident, hijo)));
     }
   }
   const alcanza = alcanzables(nuevos);

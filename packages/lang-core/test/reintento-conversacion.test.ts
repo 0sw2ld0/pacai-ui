@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import { PacaiConversation, PacaiStream, StreamParser, createCatalog } from '../src/index.ts';
+import type { ChatMessage, ConversationEvent } from '../src/index.ts';
+
+const catalog = createCatalog();
+const bloque = (cuerpo: string, vista = 'panel') => '```pacai-ui-lang view=' + vista + '\n' + cuerpo + '\n```';
+const FALLIDA = bloque('root Stack\n  a Text "A"\n  b Text');
+
+/** Contesta con cada respuesta en orden; una función puede lanzar. */
+function conversacion(respuestas: (string | (() => string))[], opciones: { retry?: boolean; compat?: '1.0' | '1.2' } = {}) {
+  let llamadas = 0;
+  const conv = new PacaiConversation({ catalog, ...opciones, model: async () => {
+    const r = respuestas[llamadas++];
+    return typeof r === 'function' ? r() : r;
+  } });
+  return { conv, llamadas: () => llamadas };
+}
+const roles = (mensajes: ChatMessage[]) => mensajes.map((m) => m.role);
+
+describe('el reintento dentro de una conversación', () => {
+  it('un fallo de red al pedir la corrección conserva la primera respuesta y deja el historial limpio', async () => {
+    const red = new Error('sin red');
+    const { conv, llamadas } = conversacion([FALLIDA, () => { throw red; }, bloque('a Text "A2"')]);
+    const eventos: ConversationEvent[] = [];
+    const turno = await conv.say('Hola', { onEvent: (e) => eventos.push(e) });
+    expect(llamadas()).toBe(2);
+    expect(turno.retry).toMatchObject({ text: '', applied: [], error: red });
+    expect(eventos[eventos.length - 1]).toMatchObject({ type: 'done', text: FALLIDA });
+    expect(Object.keys(conv.screens.get('panel')!.nodes)).toEqual(['root', 'a']);
+    expect(conv.messages[conv.messages.length - 1]).toMatchObject({ role: 'assistant', content: FALLIDA });
+    expect(conv.retryRequest).toBeNull();
+    await conv.say('Cambia A');
+    expect(conv.screens.get('panel')!.nodes.a.props).toEqual({ text: 'A2' });
+  });
+
+  it('cortar durante la corrección rechaza el turno sin dejar la petición en el historial', async () => {
+    const corte = new AbortController();
+    const { conv } = conversacion([FALLIDA, () => { corte.abort(); throw new Error('cortado'); }]);
+    const eventos: ConversationEvent[] = [];
+    await expect(conv.say('Hola', { signal: corte.signal, onEvent: (e) => eventos.push(e) })).rejects.toThrow('cortado');
+    expect(eventos[eventos.length - 1].type).toBe('aborted');
+    expect(roles(conv.messages).pop()).toBe('assistant');
+  });
+
+  it('con compat 1.0 un fallo de red sigue rechazando el turno', async () => {
+    const { conv } = conversacion([FALLIDA, () => { throw new Error('sin red'); }], { retry: true, compat: '1.0' });
+    await expect(conv.say('Hola')).rejects.toThrow('sin red');
+  });
+
+  it('retry: false hace una sola llamada', async () => {
+    const { conv, llamadas } = conversacion([FALLIDA], { retry: false });
+    expect((await conv.say('Hola')).retry).toBeUndefined();
+    expect(llamadas()).toBe(1);
+  });
+
+  it('otro bloque de la misma vista anula la corrección pendiente', async () => {
+    const { conv, llamadas } = conversacion([FALLIDA + '\n' + bloque('a Text "A2"')]);
+    await conv.say('Hola');
+    expect(llamadas()).toBe(1);
+    expect(conv.screens.get('panel')!.nodes.a.props).toEqual({ text: 'A2' });
+  });
+
+  it('una pantalla entera con una línea ilegible no sustituye a la anterior hasta corregirse', () => {
+    const { conv } = conversacion([]);
+    conv.receiveAssistant(bloque('root Stack\n  a Text "A"'));
+    const [rechazado] = conv.receiveAssistant(bloque('root Stack\n  z Text "Z"\n  y Text "sin cerrar'));
+    expect(rechazado.data).toBeNull();
+    expect(Object.keys(conv.screens.get('panel')!.nodes)).toEqual(['root', 'a']);
+    conv.prepareRetry();
+    const [corregido] = conv.receiveRetry(bloque('y Text "Y"'));
+    expect(corregido.data).toMatchObject({ op: 'replace', rev: 2 });
+    expect(Object.keys(conv.screens.get('panel')!.nodes).sort()).toEqual(['root', 'y', 'z']);
+  });
+});
+
+describe('lo que se dibuja mientras llega', () => {
+  it('una mención de la valla no se come la pantalla siguiente', () => {
+    for (const mencion of ['```pacai-ui-lang``` es el formato.', '***pacai-ui-lang*** es el formato.', '```pacai-ui-es view=x\nEsto no es un nodo.']) {
+      const texto = mencion + '\n\n' + bloque('root Text "Hola"');
+      for (const paso of [1, 7, texto.length]) {
+        const stream = new PacaiStream(catalog, { fenced: true });
+        for (let i = 0; i < texto.length; i += paso) stream.push(texto.slice(i, i + paso));
+        expect(stream.close().nodes.map((n) => n.props?.text), mencion).toEqual(['Hola']);
+      }
+    }
+  });
+
+  it('un componente sin hijos no los tiene en ninguna lectura parcial', () => {
+    const lector = new StreamParser(catalog);
+    const cuerpo = 'root Stack\n  a Text "A"\n    b Button label=\n    c Text "C"\n  a Text "A2"\n    d Text "D"';
+    for (const letra of cuerpo) {
+      for (const nodo of lector.push(letra).flat()) if (nodo.component === 'Text') expect(nodo.children).toBeUndefined();
+    }
+    for (const nodo of lector.close().nodes) if (nodo.component === 'Text') expect(nodo.children).toBeUndefined();
+  });
+});

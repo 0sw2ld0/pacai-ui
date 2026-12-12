@@ -6,6 +6,12 @@ export type Json = null | boolean | number | string | Json[] | { [clave: string]
 export interface Ref { $: string }
 
 export type LanguageVersion = '1.0' | '1.1';
+/** Revisión del lector. Es independiente de la sintaxis de la vista. */
+export type ReaderCompatibility = '1.0' | '1.2';
+export interface ReaderOptions {
+  version?: LanguageVersion;
+  compat?: ReaderCompatibility;
+}
 export type ToolSchema = boolean | Record<string, unknown>;
 export type ToolSpec = { description: string; inputSchema: Record<string, unknown>; outputSchema: ToolSchema } & (
   | { kind: 'query' }

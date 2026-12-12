@@ -1,5 +1,8 @@
 # PACAI UI Lang 1.1 · Consultas y herramientas
 
+El comportamiento de lectura de este documento es histórico y se reproduce con `compat: '1.0'`. La
+[revisión 1.2](ui-lang-1.2.md) es la lectura predeterminada y usa esta misma sintaxis para las herramientas.
+
 Este documento amplía [PACAI UI Lang 1.0](ui-lang-1.0.md). El [perfil JSON](pacai-ui-1.1.schema.json)
 y los vectores de conformidad completan la especificación.
 

@@ -1,7 +1,7 @@
 import { StreamParser, languageVersion } from '../lang/api.ts';
 import type { Catalog } from '../lang/api.ts';
-import type { Diagnostic, LanguageVersion, UINode } from '../types.ts';
-import { FENCE_REPAIR_11 } from '../lang/tools.ts';
+import type { Diagnostic, ReaderOptions, UINode } from '../types.ts';
+import { fenceRepairs } from '../lang/fence-repair.ts';
 import { FenceSplitter } from './fence.ts';
 import type { FenceEvent } from './fence.ts';
 
@@ -22,13 +22,12 @@ export interface PacaiStreamSnapshot {
   json: boolean;
 }
 
-export interface PacaiStreamOptions {
+export interface PacaiStreamOptions extends ReaderOptions {
   /**
    * La entrada es la respuesta entera del modelo (texto y una valla ```` ```pacai-ui-lang ````), no sólo el cuerpo del
    * bloque. Se lee a trozos el primer bloque; para un mensaje con varias pantallas, `parseMessage` al terminar.
    */
   fenced?: boolean;
-  version?: LanguageVersion;
 }
 
 const EMPTY: PacaiStreamSnapshot = {
@@ -52,7 +51,7 @@ export class PacaiStream {
   private opened = false;
 
   constructor(private readonly catalog: Catalog, private readonly options: PacaiStreamOptions = {}) {
-    this.parser = new StreamParser(catalog, options.version);
+    this.parser = new StreamParser(catalog, options);
     this.splitter = this.makeSplitter();
   }
 
@@ -85,7 +84,7 @@ export class PacaiStream {
         attrs = event.attrs;
         json = attrs.lang !== true;
         this.opened = true;
-        this.parser = new StreamParser(this.catalog, attrs.lang11 === true ? '1.1' : '1.0');
+        this.parser = new StreamParser(this.catalog, { version: attrs.lang11 === true ? '1.1' : '1.0', compat: this.options.compat });
       } else if (event.type === 'body' && !json) published.push(...this.feed(event.text, false));
     }
     if (text !== this.snap.text || attrs !== this.snap.attrs || json !== this.snap.json || published.length) {
@@ -101,7 +100,7 @@ export class PacaiStream {
     if (this.snap.done) return { nodes: this.snap.nodes, diagnostics: this.snap.diagnostics };
     if (this.splitter) {
       // Un encabezado suelto al final conserva el comportamiento histórico. El alias sólo abre con cuerpo.
-      this.consume(this.splitter.end().filter((event) => event.type !== 'open' || event.attrs.alias11 === true), false);
+      this.consume(this.splitter.end().filter((event) => event.type !== 'open' || fenceRepairs(event.attrs).length), false);
     }
     const result = !this.splitter || (this.opened && !this.snap.json)
       ? this.parser.close()
@@ -126,7 +125,7 @@ export class PacaiStream {
 
   /** Empieza otra pantalla desde cero. */
   reset(): void {
-    this.parser = new StreamParser(this.catalog, this.options.version);
+    this.parser = new StreamParser(this.catalog, this.options);
     this.splitter = this.makeSplitter();
     this.map = new Map();
     this.opened = false;
@@ -134,7 +133,8 @@ export class PacaiStream {
   }
 
   private makeSplitter(): FenceSplitter | null {
-    return this.options.fenced ? new FenceSplitter((this.options.version ?? languageVersion(this.catalog)) === '1.1') : null;
+    return this.options.fenced ? new FenceSplitter((this.options.version ?? languageVersion(this.catalog)) === '1.1',
+      this.catalog, this.options.compat) : null;
   }
 
   private feed(chunk: string, notify = true): UINode[][] {
@@ -146,7 +146,7 @@ export class PacaiStream {
 
   private restOf(attrs = this.snap.attrs): Omit<PacaiStreamSnapshot, 'nodes' | 'nodeMap'> {
     const { nodes: _n, nodeMap: _m, ...rest } = this.snap;
-    return { ...rest, repairs: [...(attrs?.alias11 === true ? [FENCE_REPAIR_11] : []), ...this.parser.repairs] };
+    return { ...rest, repairs: [...fenceRepairs(attrs), ...this.parser.repairs] };
   }
 
   private update(rest: Omit<PacaiStreamSnapshot, 'nodes' | 'nodeMap'> | PacaiStreamSnapshot): void {

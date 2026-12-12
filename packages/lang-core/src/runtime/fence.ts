@@ -4,6 +4,11 @@
  * Para el mensaje ya entero, `splitMessage` (lang-core) es la referencia.
  */
 
+import type { ReaderCompatibility } from '../types.ts';
+import type { Catalogo } from '../lang/catalog.ts';
+import { isFenceNode, repairedFence } from '../lang/fence-repair.ts';
+import type { RepairedFence } from '../lang/fence-repair.ts';
+
 export type FenceEvent =
   | { type: 'text'; text: string }
   | { type: 'open'; attrs: Record<string, string | boolean> }
@@ -33,8 +38,11 @@ export class FenceSplitter {
   lang = false;
   private ignoredMarker: string | null = null;
   private alias: { open: RegExpExecArray; text: string } | null = null;
+  private repaired: { fence: RepairedFence; text: string } | null = null;
+  private otherCode = false;
 
-  constructor(private readonly allow11 = false) {}
+  constructor(private readonly allow11 = false, private readonly catalog?: Catalogo,
+    private readonly compat: ReaderCompatibility = '1.2') {}
 
   push(chunk: string): FenceEvent[] {
     const events: FenceEvent[] = [];
@@ -61,6 +69,10 @@ export class FenceSplitter {
       events.push({ type: 'text', text: this.alias.text });
       this.alias = null;
     }
+    if (this.repaired) {
+      events.push({ type: 'text', text: this.repaired.text });
+      this.repaired = null;
+    }
     if (this.marker !== null) {
       events.push({ type: 'close' });
       this.marker = null;
@@ -76,6 +88,29 @@ export class FenceSplitter {
     const line = this.line;
     this.line = '';
     const bare = newline ? line.slice(0, -1) : line;
+    if (this.compat === '1.2' && !this.done && this.marker === null) {
+      // Una apertura canónica manda siempre: lo ignorado antes no puede tragarse la pantalla que viene después.
+      const canonical = OPEN.exec(bare);
+      if (canonical && !canonical[4] && (!canonical[3] || this.allow11)) {
+        if (this.repaired) events.push({ type: 'text', text: this.repaired.text });
+        this.repaired = null;
+        this.ignoredMarker = null;
+      }
+    }
+    if (this.repaired) {
+      const { fence, text } = this.repaired;
+      if (!bare.trim()) {
+        this.repaired.text += line;
+      } else {
+        this.repaired = null;
+        if (isFenceNode(bare, fence.version, this.catalog)) this.startRepaired(events, fence, line);
+        else {
+          events.push({ type: 'text', text: text + line });
+          if (!closes(bare, fence.marker)) this.ignoredMarker = fence.marker;
+        }
+      }
+      return;
+    }
     if (this.marker !== null) {
       if (!this.flushingLine && closes(bare, this.marker)) {
         events.push({ type: 'close' });
@@ -93,14 +128,28 @@ export class FenceSplitter {
       events.push({ type: 'text', text: line });
       return;
     }
-    if ((open?.[3] || open?.[4]) && !this.allow11) {
+    if ((open?.[3] || (open?.[4] && this.compat === '1.0')) && !this.allow11) {
       this.ignoredMarker = open[1];
       events.push({ type: 'text', text: line });
       return;
     }
-    if (open?.[4]) this.alias = { open, text: line };
-    else if (open) this.start(events, open);
-    else events.push({ type: 'text', text: line });
+    if (open?.[4] && this.compat === '1.0') this.alias = { open, text: line };
+    else if (open && !open[4]) this.start(events, open);
+    else {
+      const fence = this.compat === '1.2' && !this.done && !this.otherCode ? repairedFence(bare, this.catalog, this.allow11) : null;
+      if (fence && !fence.inline) this.repaired = { fence, text: line };
+      else if (fence && isFenceNode(fence.inline, fence.version, this.catalog)) this.startRepaired(events, fence, fence.inline + '\n');
+      else {
+        if (bare.trimStart().startsWith('```')) this.otherCode = !this.otherCode;
+        events.push({ type: 'text', text: line });
+      }
+    }
+  }
+
+  private startRepaired(events: FenceEvent[], fence: RepairedFence, line: string): void {
+    this.marker = fence.marker;
+    this.lang = true;
+    events.push({ type: 'open', attrs: fence.attrs }, { type: 'body', text: line });
   }
 
   private resolveAlias(events: FenceEvent[], endLine: boolean): boolean {

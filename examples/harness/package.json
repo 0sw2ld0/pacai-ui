@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@pacai-ui/lang-core": "1.1.0"
+    "@pacai-ui/lang-core": "1.2.0"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

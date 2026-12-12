@@ -3,7 +3,7 @@ export * from './types.ts';
 export {
   Catalog, StreamParser, Screens, applyChange, createCatalog, parse, splitMessage, systemPrompt, toLang, toolDestinationErrors,
 } from './lang/api.ts';
-export type { ChangeResult, MessagePart, ParseResult, ScreenSnapshot, ScreenUpdate, ScreensJSON, SystemPromptOptions } from './lang/api.ts';
+export type { ChangeResult, MessagePart, ParseResult, ScreenSnapshot, ScreenUpdate, ScreensJSON, SplitMessageOptions, SystemPromptOptions } from './lang/api.ts';
 export {
   LANGUAGE_REMINDER, PacaiConversation, actionMessage, screenContext, screenHeader, screenLines,
 } from './lang/conversation.ts';

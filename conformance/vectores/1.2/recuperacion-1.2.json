@@ -1,0 +1,5495 @@
+{
+ "referencia": "PACAI UI Lang 1.2 · @pacai-ui/lang-core",
+ "vectores": [
+  {
+   "nombre": "reintento-de-alta-anidada-en-su-posicion",
+   "tipo": "reintento_conversacion",
+   "version": "1.1",
+   "texto": "```pacai-ui-lang-1.1 view=panel\nroot Stack\n  card Card \"Panel\"\n    antes Text \"Antes\"\n    detalle Text\n    despues Text \"Después\"\n```",
+   "reintento": "```pacai-ui-lang-1.1 view=panel\ndetalle Text \"Detalle\"\nantes Text \"Texto que se ignora\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "card"
+         ]
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Panel"
+         },
+         "children": [
+          "antes",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        }
+       ],
+       "alt": "Pantalla: Panel · Antes · Después",
+       "version": "1.1"
+      },
+      "errors": [
+       "línea 4 (detalle): 'props' is a required property"
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang-1.1 view=panel\nReturn node lines with the same IDs.\n- Line 4, detalle (parent: card, position: 2): 'props' is a required property\n  detalle Text",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Panel"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        }
+       ],
+       "version": "1.1"
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "card"
+         ]
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Panel"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        }
+       ],
+       "state": {},
+       "version": "1.1"
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "reintento-de-linea-partida-y-hermanos",
+   "tipo": "alta",
+   "version": "1.1",
+   "texto": "root Stack\n  antes Text \"Antes\"\n  tabla Table columns=[\n  {\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n  despues Text \"Después\"",
+   "reintento": "tabla Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "antes",
+       "despues"
+      ]
+     },
+     {
+      "id": "antes",
+      "component": "Text",
+      "props": {
+       "text": "Antes"
+      }
+     },
+     {
+      "id": "despues",
+      "component": "Text",
+      "props": {
+       "text": "Después"
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      3,
+      "tabla",
+      "JSON mal cerrado en «[»."
+     ],
+     [
+      4,
+      null,
+      "Una línea empieza por un id [a-z][a-z0-9_]*."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Return node lines with the same IDs.\n- Line 3, tabla (parent: root, position: 2): JSON mal cerrado en «[».\n  tabla Table columns=[\n  Line 4: Una línea empieza por un id [a-z][a-z0-9_]*.\n  {\"key\":\"id\",\"label\":\"Id\"}] rows=[]",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  antes Text \"Antes\"\n",
+      "  tabla Table columns=[\n",
+      "  {\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n",
+      "  despues Text \"Después\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "antes"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "antes",
+          "despues"
+         ]
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "antes",
+        "despues"
+       ]
+      },
+      {
+       "id": "antes",
+       "component": "Text",
+       "props": {
+        "text": "Antes"
+       }
+      },
+      {
+       "id": "despues",
+       "component": "Text",
+       "props": {
+        "text": "Después"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       3,
+       "tabla",
+       "JSON mal cerrado en «[»."
+      ],
+      [
+       4,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      "ntes Te",
+      "xt \"Ant",
+      "es\"\n  t",
+      "abla Ta",
+      "ble col",
+      "umns=[\n",
+      "  {\"key",
+      "\":\"id\",",
+      "\"label\"",
+      ":\"Id\"}]",
+      " rows=[",
+      "]\n  des",
+      "pues Te",
+      "xt \"Des",
+      "pués\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "antes"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Ant"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "antes",
+          "despues"
+         ]
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Des"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "antes",
+        "despues"
+       ]
+      },
+      {
+       "id": "antes",
+       "component": "Text",
+       "props": {
+        "text": "Antes"
+       }
+      },
+      {
+       "id": "despues",
+       "component": "Text",
+       "props": {
+        "text": "Después"
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       3,
+       "tabla",
+       "JSON mal cerrado en «[»."
+      ],
+      [
+       4,
+       null,
+       "Una línea empieza por un id [a-z][a-z0-9_]*."
+      ]
+     ]
+    },
+    "lang": "root Stack\n  antes Text \"Antes\"\n  despues Text \"Después\"",
+    "reintento": {
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "antes",
+        "tabla",
+        "despues"
+       ]
+      },
+      {
+       "id": "antes",
+       "component": "Text",
+       "props": {
+        "text": "Antes"
+       }
+      },
+      {
+       "id": "tabla",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id",
+          "label": "Id"
+         }
+        ],
+        "rows": []
+       }
+      },
+      {
+       "id": "despues",
+       "component": "Text",
+       "props": {
+        "text": "Después"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "vallas-toleradas-10-y-11-con-el-mismo-catalogo",
+   "tipo": "sesion",
+   "version": "1.1",
+   "catalogo": "herramientas",
+   "turnos": [
+    "```pacai-ui-es view=ayuda\nroot Text \"Ayuda\"\n```",
+    "```pacai-ui-lang-es-1.1 view=estado\nroot Stack\n  titulo Text \"Estado\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "ayuda",
+        "lang": true,
+        "fenceRepair": "pacai-ui-es → pacai-ui-lang"
+       },
+       "lineas": [
+        "root Text \"Ayuda\""
+       ],
+       "data": {
+        "view": "ayuda",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Text",
+          "props": {
+           "text": "Ayuda"
+          }
+         }
+        ],
+        "alt": "Pantalla: Ayuda"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-es → pacai-ui-lang"
+       ]
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "estado",
+        "lang": true,
+        "lang11": true,
+        "fenceRepair": "pacai-ui-lang-es-1.1 → pacai-ui-lang-1.1"
+       },
+       "lineas": [
+        "root Stack",
+        "  titulo Text \"Estado\""
+       ],
+       "data": {
+        "view": "estado",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "titulo"
+          ]
+         },
+         {
+          "id": "titulo",
+          "component": "Text",
+          "props": {
+           "text": "Estado"
+          }
+         }
+        ],
+        "alt": "Pantalla: Estado",
+        "version": "1.1"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang-es-1.1 → pacai-ui-lang-1.1"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "valla-tolerada-10-sin-herramientas-y-nodo-pegado",
+   "tipo": "sesion",
+   "version": "1.0",
+   "turnos": [
+    "```pacai-ui-lang2 view=ayuda\nroot Text \"Ayuda\"\n```",
+    "```pacai-ui-lang view=panel root Stack\n  ayuda Text \"Ayuda\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "ayuda",
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang2 → pacai-ui-lang"
+       },
+       "lineas": [
+        "root Text \"Ayuda\""
+       ],
+       "data": {
+        "view": "ayuda",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Text",
+          "props": {
+           "text": "Ayuda"
+          }
+         }
+        ],
+        "alt": "Pantalla: Ayuda"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang2 → pacai-ui-lang"
+       ]
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "panel",
+        "lang": true,
+        "inlineNode": true
+       },
+       "lineas": [
+        "root Stack",
+        "  ayuda Text \"Ayuda\""
+       ],
+       "data": {
+        "view": "panel",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "ayuda"
+          ]
+         },
+         {
+          "id": "ayuda",
+          "component": "Text",
+          "props": {
+           "text": "Ayuda"
+          }
+         }
+        ],
+        "alt": "Pantalla: Ayuda"
+       },
+       "errores": [],
+       "reparaciones": [
+        "El primer nodo iba pegado a la valla."
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "valla-tolerada-con-prosa-json-o-primer-nodo-invalido",
+   "tipo": "sesion",
+   "version": "1.1",
+   "catalogo": "herramientas",
+   "turnos": [
+    "```pacai-ui-es view=ayuda\nEsto se queda como texto.\nroot Stack\n```",
+    "```pacai-ui-xx view=ayuda\n{\"profile\":\"pacai.ui/1\"}\n```",
+    "```pacai-ui-es view=ayuda root Text\n  ayuda Text \"Ayuda\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "texto",
+       "texto": "```pacai-ui-es view=ayuda\nEsto se queda como texto.\nroot Stack\n```"
+      }
+     ],
+     [
+      {
+       "tipo": "texto",
+       "texto": "```pacai-ui-xx view=ayuda\n{\"profile\":\"pacai.ui/1\"}\n```"
+      }
+     ],
+     [
+      {
+       "tipo": "texto",
+       "texto": "```pacai-ui-es view=ayuda root Text\n  ayuda Text \"Ayuda\"\n```"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "fragmentos-de-valla-reparada-11-con-primer-nodo-pegado",
+   "tipo": "stream_con_valla",
+   "version": "1.1",
+   "catalogo": "herramientas",
+   "trozos": [
+    "```pacai-ui-lang2-",
+    "1.1 view=panel ro",
+    "ot Stack\n  t Text \"Hola\"",
+    "\n```"
+   ],
+   "esperado": {
+    "pasos": [
+     {
+      "publicados": [],
+      "attrs": null,
+      "reparaciones": [],
+      "texto": ""
+     },
+     {
+      "publicados": [],
+      "attrs": null,
+      "reparaciones": [],
+      "texto": ""
+     },
+     {
+      "publicados": [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ],
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Hola"
+         }
+        }
+       ]
+      ],
+      "attrs": {
+       "view": "panel",
+       "lang": true,
+       "lang11": true,
+       "fenceRepair": "pacai-ui-lang2-1.1 → pacai-ui-lang-1.1",
+       "inlineNode": true
+      },
+      "reparaciones": [
+       "pacai-ui-lang2-1.1 → pacai-ui-lang-1.1",
+       "El primer nodo iba pegado a la valla."
+      ],
+      "texto": ""
+     },
+     {
+      "publicados": [],
+      "attrs": {
+       "view": "panel",
+       "lang": true,
+       "lang11": true,
+       "fenceRepair": "pacai-ui-lang2-1.1 → pacai-ui-lang-1.1",
+       "inlineNode": true
+      },
+      "reparaciones": [
+       "pacai-ui-lang2-1.1 → pacai-ui-lang-1.1",
+       "El primer nodo iba pegado a la valla."
+      ],
+      "texto": ""
+     }
+    ],
+    "final": {
+     "diagnostics": [],
+     "repairs": [
+      "pacai-ui-lang2-1.1 → pacai-ui-lang-1.1",
+      "El primer nodo iba pegado a la valla."
+     ],
+     "done": true,
+     "text": "",
+     "attrs": {
+      "view": "panel",
+      "lang": true,
+      "lang11": true,
+      "fenceRepair": "pacai-ui-lang2-1.1 → pacai-ui-lang-1.1",
+      "inlineNode": true
+     },
+     "json": false,
+     "nodes": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "Hola"
+       }
+      }
+     ],
+     "nodeMap": {
+      "root": {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      "t": {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "Hola"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "nombre": "prosa-dentro-del-alta-sin-diagnostico",
+   "tipo": "alta",
+   "version": "1.1",
+   "texto": "root Stack\n  Esta línea es para el usuario.\n  texto Text \"Contenido\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "texto"
+      ]
+     },
+     {
+      "id": "texto",
+      "component": "Text",
+      "props": {
+       "text": "Contenido"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "Línea 2: se descarta texto dentro del bloque."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  Esta línea es para el usuario.\n",
+      "  texto Text \"Contenido\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "texto"
+         ]
+        },
+        {
+         "id": "texto",
+         "component": "Text",
+         "props": {
+          "text": "Contenido"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "texto"
+       ]
+      },
+      {
+       "id": "texto",
+       "component": "Text",
+       "props": {
+        "text": "Contenido"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  E",
+      "sta lín",
+      "ea es p",
+      "ara el ",
+      "usuario",
+      ".\n  tex",
+      "to Text",
+      " \"Conte",
+      "nido\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "texto"
+         ]
+        },
+        {
+         "id": "texto",
+         "component": "Text",
+         "props": {
+          "text": "Conte"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "texto",
+         "component": "Text",
+         "props": {
+          "text": "Contenido"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "texto"
+       ]
+      },
+      {
+       "id": "texto",
+       "component": "Text",
+       "props": {
+        "text": "Contenido"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "lang": "root Stack\n  texto Text \"Contenido\""
+   }
+  },
+  {
+   "nombre": "sangria-ambigua-y-lista-de-hijos-preferida",
+   "tipo": "alta",
+   "version": "1.1",
+   "texto": "root Stack > card,nota\n  card Card \"Panel\"\n    nota Text \"A nivel de la tarjeta\"\n     detalle Text \"Debajo de la tarjeta\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "card",
+       "nota"
+      ]
+     },
+     {
+      "id": "card",
+      "component": "Card",
+      "props": {
+       "title": "Panel"
+      },
+      "children": [
+       "detalle"
+      ]
+     },
+     {
+      "id": "detalle",
+      "component": "Text",
+      "props": {
+       "text": "Debajo de la tarjeta"
+      }
+     },
+     {
+      "id": "nota",
+      "component": "Text",
+      "props": {
+       "text": "A nivel de la tarjeta"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "Línea 4 (detalle): detalle iba dentro de nota, que no admite hijos: va detrás, en card.",
+     "Línea 3 (nota): la lista de root prevalece sobre la sangría bajo card."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack > card,nota\n",
+      "  card Card \"Panel\"\n",
+      "    nota Text \"A nivel de la tarjeta\"\n",
+      "     detalle Text \"Debajo de la tarjeta\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "card"
+         ]
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Panel"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "card",
+          "nota"
+         ]
+        },
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "A nivel de la tarjeta"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Panel"
+         },
+         "children": [
+          "detalle"
+         ]
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Debajo de la tarjeta"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "card",
+        "nota"
+       ]
+      },
+      {
+       "id": "card",
+       "component": "Card",
+       "props": {
+        "title": "Panel"
+       },
+       "children": [
+        "detalle"
+       ]
+      },
+      {
+       "id": "detalle",
+       "component": "Text",
+       "props": {
+        "text": "Debajo de la tarjeta"
+       }
+      },
+      {
+       "id": "nota",
+       "component": "Text",
+       "props": {
+        "text": "A nivel de la tarjeta"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack > c",
+      "ard,not",
+      "a\n  car",
+      "d Card ",
+      "\"Panel\"",
+      "\n    no",
+      "ta Text",
+      " \"A niv",
+      "el de l",
+      "a tarje",
+      "ta\"\n   ",
+      "  detal",
+      "le Text",
+      " \"Debaj",
+      "o de la",
+      " tarjet",
+      "a\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "card"
+         ]
+        },
+        {
+         "id": "card",
+         "component": "Card"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Panel"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "card",
+          "nota"
+         ]
+        },
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "A niv"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "A nivel de l"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "A nivel de la tarje"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "nota",
+         "component": "Text",
+         "props": {
+          "text": "A nivel de la tarjeta"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Panel"
+         },
+         "children": [
+          "detalle"
+         ]
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Debaj"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Debajo de la"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Debajo de la tarjet"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Debajo de la tarjeta"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "card",
+        "nota"
+       ]
+      },
+      {
+       "id": "card",
+       "component": "Card",
+       "props": {
+        "title": "Panel"
+       },
+       "children": [
+        "detalle"
+       ]
+      },
+      {
+       "id": "detalle",
+       "component": "Text",
+       "props": {
+        "text": "Debajo de la tarjeta"
+       }
+      },
+      {
+       "id": "nota",
+       "component": "Text",
+       "props": {
+        "text": "A nivel de la tarjeta"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "lang": "root Stack\n  card Card \"Panel\"\n    detalle Text \"Debajo de la tarjeta\"\n  nota Text \"A nivel de la tarjeta\""
+   }
+  },
+  {
+   "nombre": "fallo-prop-ausente-1.0",
+   "tipo": "reintento_conversacion",
+   "version": "1.0",
+   "catalogo": "base",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]\n```",
+   "reintento": "```pacai-ui-lang view=panel\ndetalle Text \"Detalle\"\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Después"
+      },
+      "errors": [
+       "línea 5 (detalle): 'props' is a required property"
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 5, detalle (parent: card, position: 2): 'props' is a required property\n  detalle Text",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "fallo-componente-desconocido-1.0",
+   "tipo": "reintento_conversacion",
+   "version": "1.0",
+   "catalogo": "base",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Widget \"Detalle\"\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]\n```",
+   "reintento": "```pacai-ui-lang view=panel\ndetalle Text \"Detalle\"\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Después"
+      },
+      "errors": [
+       "línea 5 (detalle): Widget no está en el catálogo."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 5, detalle (parent: card, position: 2): Widget no está en el catálogo.\n  detalle Widget \"Detalle\"",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "fallo-linea-partida-1.0",
+   "tipo": "reintento_conversacion",
+   "version": "1.0",
+   "catalogo": "base",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Table columns=[\n    {\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]\n```",
+   "reintento": "```pacai-ui-lang view=panel\ndetalle Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Después"
+      },
+      "errors": [
+       "línea 5 (detalle): JSON mal cerrado en «[».",
+       "línea 6: Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 5, detalle (parent: card, position: 2): JSON mal cerrado en «[».\n  detalle Table columns=[\n  Line 6: Una línea empieza por un id [a-z][a-z0-9_]*.\n  {\"key\":\"id\",\"label\":\"Id\"}] rows=[]",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "detalle",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           }
+          ],
+          "rows": []
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           }
+          ],
+          "rows": []
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "fallo-valla-inventada-1.0",
+   "tipo": "reintento_conversacion",
+   "version": "1.0",
+   "catalogo": "base",
+   "texto": "```pacai-ui-es view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Detalle · Después"
+      },
+      "errors": [],
+      "repairs": [
+       "pacai-ui-es → pacai-ui-lang"
+      ]
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "fallo-root-pegado-1.0",
+   "tipo": "reintento_conversacion",
+   "version": "1.0",
+   "catalogo": "base",
+   "texto": "```pacai-ui-lang view=panel root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Detalle · Después"
+      },
+      "errors": [],
+      "repairs": [
+       "El primer nodo iba pegado a la valla."
+      ]
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "fallo-prosa-1.0",
+   "tipo": "reintento_conversacion",
+   "version": "1.0",
+   "catalogo": "base",
+   "texto": "```pacai-ui-lang view=panel\n  Here is the ticket summary.\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Detalle · Después"
+      },
+      "errors": [],
+      "repairs": [
+       "Línea 1: se descarta texto dentro del bloque."
+      ]
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "fallo-sangria-ambigua-1.0",
+   "tipo": "reintento_conversacion",
+   "version": "1.0",
+   "catalogo": "base",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n      detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Detalle · Después"
+      },
+      "errors": [],
+      "repairs": [
+       "Línea 5 (detalle): detalle iba dentro de antes, que no admite hijos: va detrás, en card."
+      ]
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": [
+           {
+            "id": "uno",
+            "title": "Primer ticket"
+           }
+          ]
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "fallo-prop-ausente-1.1",
+   "tipo": "reintento_conversacion",
+   "version": "1.1",
+   "catalogo": "herramientas",
+   "texto": "```pacai-ui-lang-1.1 view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```",
+   "reintento": "```pacai-ui-lang-1.1 view=panel\ndetalle Text \"Detalle\"\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Después",
+       "version": "1.1"
+      },
+      "errors": [
+       "línea 5 (detalle): 'props' is a required property"
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang-1.1 view=panel\nReturn node lines with the same IDs.\n- Line 5, detalle (parent: card, position: 2): 'props' is a required property\n  detalle Text",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        }
+       ],
+       "version": "1.1"
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "state": {},
+       "version": "1.1"
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "fallo-componente-desconocido-1.1",
+   "tipo": "reintento_conversacion",
+   "version": "1.1",
+   "catalogo": "herramientas",
+   "texto": "```pacai-ui-lang-1.1 view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Widget \"Detalle\"\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```",
+   "reintento": "```pacai-ui-lang-1.1 view=panel\ndetalle Text \"Detalle\"\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Después",
+       "version": "1.1"
+      },
+      "errors": [
+       "línea 5 (detalle): Widget no está en el catálogo."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang-1.1 view=panel\nReturn node lines with the same IDs.\n- Line 5, detalle (parent: card, position: 2): Widget no está en el catálogo.\n  detalle Widget \"Detalle\"",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        }
+       ],
+       "version": "1.1"
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "state": {},
+       "version": "1.1"
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "fallo-linea-partida-1.1",
+   "tipo": "reintento_conversacion",
+   "version": "1.1",
+   "catalogo": "herramientas",
+   "texto": "```pacai-ui-lang-1.1 view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Table columns=[\n    {\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```",
+   "reintento": "```pacai-ui-lang-1.1 view=panel\ndetalle Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Después",
+       "version": "1.1"
+      },
+      "errors": [
+       "línea 5 (detalle): JSON mal cerrado en «[».",
+       "línea 6: Una línea empieza por un id [a-z][a-z0-9_]*."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang-1.1 view=panel\nReturn node lines with the same IDs.\n- Line 5, detalle (parent: card, position: 2): JSON mal cerrado en «[».\n  detalle Table columns=[\n  Line 6: Una línea empieza por un id [a-z][a-z0-9_]*.\n  {\"key\":\"id\",\"label\":\"Id\"}] rows=[]",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "detalle",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           }
+          ],
+          "rows": []
+         }
+        }
+       ],
+       "version": "1.1"
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           }
+          ],
+          "rows": []
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "state": {},
+       "version": "1.1"
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "fallo-valla-inventada-1.1",
+   "tipo": "reintento_conversacion",
+   "version": "1.1",
+   "catalogo": "herramientas",
+   "texto": "```pacai-ui-es-1.1 view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Detalle · Después",
+       "version": "1.1"
+      },
+      "errors": [],
+      "repairs": [
+       "pacai-ui-es-1.1 → pacai-ui-lang-1.1"
+      ]
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "state": {},
+       "version": "1.1"
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "fallo-root-pegado-1.1",
+   "tipo": "reintento_conversacion",
+   "version": "1.1",
+   "catalogo": "herramientas",
+   "texto": "```pacai-ui-lang-1.1 view=panel root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Detalle · Después",
+       "version": "1.1"
+      },
+      "errors": [],
+      "repairs": [
+       "El primer nodo iba pegado a la valla."
+      ]
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "state": {},
+       "version": "1.1"
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "fallo-prosa-1.1",
+   "tipo": "reintento_conversacion",
+   "version": "1.1",
+   "catalogo": "herramientas",
+   "texto": "```pacai-ui-lang-1.1 view=panel\n  Here is the ticket summary.\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Detalle · Después",
+       "version": "1.1"
+      },
+      "errors": [],
+      "repairs": [
+       "Línea 1: se descarta texto dentro del bloque."
+      ]
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "state": {},
+       "version": "1.1"
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "fallo-sangria-ambigua-1.1",
+   "tipo": "reintento_conversacion",
+   "version": "1.1",
+   "catalogo": "herramientas",
+   "texto": "```pacai-ui-lang-1.1 view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n      detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```",
+   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Text \"Detalle\"\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "alt": "Pantalla: Tickets · Resumen · Antes · Detalle · Después",
+       "version": "1.1"
+      },
+      "errors": [],
+      "repairs": [
+       "Línea 5 (detalle): detalle iba dentro de antes, que no admite hijos: va detrás, en card."
+      ]
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "card",
+          "tickets"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Tickets"
+         }
+        },
+        {
+         "id": "card",
+         "component": "Card",
+         "props": {
+          "title": "Resumen"
+         },
+         "children": [
+          "antes",
+          "detalle",
+          "despues"
+         ]
+        },
+        {
+         "id": "antes",
+         "component": "Text",
+         "props": {
+          "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Text",
+         "props": {
+          "text": "Detalle"
+         }
+        },
+        {
+         "id": "despues",
+         "component": "Text",
+         "props": {
+          "text": "Después"
+         }
+        },
+        {
+         "id": "tickets",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "tickets",
+           "args": {
+            "estado": "abierto"
+           }
+          }
+         }
+        }
+       ],
+       "state": {},
+       "version": "1.1"
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "alta-plana-con-root-ilegible-conserva-sus-hijos",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack gap= > a,b\na Text \"A\"\nb Text \"B\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nroot Stack gap=small > a,b\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": null,
+      "errors": [
+       "línea 1 (root): gap= sin valor.",
+       "(root): Falta root."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 1, root (parent: none): gap= sin valor.\n  root Stack gap= > a,b",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "gap": "small"
+         },
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ],
+       "alt": "Pantalla: A · B"
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "gap": "small"
+         },
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "correccion-con-hijos-nuevos",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack > a,s\na Text \"A\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\ns Card \"S\"\n  x Text \"X\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ],
+       "alt": "Pantalla: A"
+      },
+      "errors": [
+       "(s): Falta la línea de s (hijo de root)."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- s (parent: root, position: 2): Falta la línea de s (hijo de root).",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "s"
+         ]
+        },
+        {
+         "id": "s",
+         "component": "Card",
+         "props": {
+          "title": "S"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "X"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "s"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "s",
+         "component": "Card",
+         "props": {
+          "title": "S"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "X"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "hueco-dentro-de-un-text-va-detras",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"A\"\n    b Button label=\n  c Text \"C\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nb Button \"B\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "c"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ],
+       "alt": "Pantalla: A · C"
+      },
+      "errors": [
+       "línea 3 (b): label= sin valor."
+      ],
+      "repairs": [
+       "Línea 3 (b): b iba dentro de a, que no admite hijos: va detrás, en root."
+      ]
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 3, b (parent: root, position: 2): label= sin valor.\n  b Button label=",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b",
+          "c"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Button",
+         "props": {
+          "label": "B"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b",
+          "c"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Button",
+         "props": {
+          "label": "B"
+         }
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "titulo-de-una-tabla-corregida",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  t Table \"Ventas\" columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=\n```",
+   "reintento": "```pacai-ui-lang view=panel\nt Table \"Ventas\" columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=[{\"n\":1}]\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ],
+       "alt": "Pantalla sin texto."
+      },
+      "errors": [
+       "línea 2 (t): rows= sin valor."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 2, t (parent: root, position: 1): rows= sin valor.\n  t Table \"Ventas\" columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t_titulo",
+          "t"
+         ]
+        },
+        {
+         "id": "t_titulo",
+         "component": "Text",
+         "props": {
+          "text": "Ventas",
+          "style": "subtitle"
+         }
+        },
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "n",
+            "label": "N"
+           }
+          ],
+          "rows": [
+           {
+            "n": 1
+           }
+          ]
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": [
+       "t: Table no lleva título; \"Ventas\" va encima, como t_titulo."
+      ]
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t_titulo",
+          "t"
+         ]
+        },
+        {
+         "id": "t_titulo",
+         "component": "Text",
+         "props": {
+          "text": "Ventas",
+          "style": "subtitle"
+         }
+        },
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "n",
+            "label": "N"
+           }
+          ],
+          "rows": [
+           {
+            "n": 1
+           }
+          ]
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "sin-root-conserva-el-orden",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\na Text \"A\"\nb Text\nc Text \"C\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nb Text \"B\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": [
+          "a",
+          "c"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ],
+       "alt": "Pantalla: A · C"
+      },
+      "errors": [
+       "línea 2 (b): 'props' is a required property"
+      ],
+      "repairs": [
+       "Faltaba root: un Stack vertical envuelve a, c."
+      ]
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 2, b (parent: none): 'props' is a required property\n  b Text",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": [
+          "a",
+          "b",
+          "c"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": [
+       "Faltaba root: un Stack vertical envuelve a, b, c."
+      ]
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "vertical"
+         },
+         "children": [
+          "a",
+          "b",
+          "c"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "select-publicado-recibe-la-reparacion-del-filtro",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  f Select \"Estado\" name=estado options=[{\"value\":\"todos\",\"label\":\"Todos\"},{\"value\":\"ABIERTO\",\"label\":\"Abierto\"}]\n  t Table columns=[{\"key\":\"estado\",\"label\":\"E\"}] rows=[{\"estado\":\"Abierto\"}] filter={\"$\":\"estado\",\"key\":\"estado\"} search=\n```",
+   "reintento": "```pacai-ui-lang view=panel\nt Table columns=[{\"key\":\"estado\",\"label\":\"E\"}] rows=[{\"estado\":\"Abierto\"}] filter={\"$\":\"estado\",\"key\":\"estado\"}\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "f"
+         ]
+        },
+        {
+         "id": "f",
+         "component": "Select",
+         "props": {
+          "label": "Estado",
+          "name": "estado",
+          "options": [
+           {
+            "value": "todos",
+            "label": "Todos"
+           },
+           {
+            "value": "ABIERTO",
+            "label": "Abierto"
+           }
+          ]
+         }
+        }
+       ],
+       "alt": "Pantalla: Estado"
+      },
+      "errors": [
+       "línea 3 (t): search= sin valor."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 3, t (parent: root, position: 2): search= sin valor.\n  t Table columns=[{\"key\":\"estado\",\"label\":\"E\"}] rows=[{\"estado\":\"Abierto\"}] filter={\"$\":\"estado\",\"key\":\"estado\"} search=",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "f",
+          "t"
+         ]
+        },
+        {
+         "id": "f",
+         "component": "Select",
+         "props": {
+          "label": "Estado",
+          "name": "estado",
+          "options": [
+           {
+            "value": "",
+            "label": "Todos"
+           },
+           {
+            "value": "Abierto",
+            "label": "Abierto"
+           }
+          ]
+         }
+        },
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "estado",
+            "label": "E"
+           }
+          ],
+          "rows": [
+           {
+            "estado": "Abierto"
+           }
+          ],
+          "filter": {
+           "$": "estado",
+           "key": "estado"
+          }
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": [
+       "f: la opción \"todos\" (todas) no está en las filas; pasa a valor vacío, que las deja ver todas.",
+       "f: la opción \"ABIERTO\" se escribe como en las filas, \"Abierto\"."
+      ]
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "f",
+          "t"
+         ]
+        },
+        {
+         "id": "f",
+         "component": "Select",
+         "props": {
+          "label": "Estado",
+          "name": "estado",
+          "options": [
+           {
+            "value": "",
+            "label": "Todos"
+           },
+           {
+            "value": "Abierto",
+            "label": "Abierto"
+           }
+          ]
+         }
+        },
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "estado",
+            "label": "E"
+           }
+          ],
+          "rows": [
+           {
+            "estado": "Abierto"
+           }
+          ],
+          "filter": {
+           "$": "estado",
+           "key": "estado"
+          }
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "cambio-con-padre-ilegible-borra-y-reordena",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack > a,b\na Text \"A\"\nb Text \"B\"\n```\n\n```pacai-ui-lang view=panel\nroot Stack gap= > b,c\nc Text \"C\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nroot Stack gap=small > b,c\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ],
+       "alt": "Pantalla: A · B"
+      },
+      "errors": [],
+      "repairs": []
+     },
+     {
+      "view": "panel",
+      "data": null,
+      "errors": [
+       "línea 1 (root): gap= sin valor.",
+       "(c): c no cuelga de ningún nodo: ponlo en los hijos de su padre (reescribe la línea del padre)."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 1, root (parent: none): gap= sin valor.\n  root Stack gap= > b,c\n- Line 2, c (parent: root, position: 2): c no cuelga de ningún nodo: ponlo en los hijos de su padre (reescribe la línea del padre).\n  c Text \"C\"",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "gap": "small"
+         },
+         "children": [
+          "b",
+          "c"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ],
+       "remove": [
+        "a"
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "gap": "small"
+         },
+         "children": [
+          "b",
+          "c"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "cambio-con-nodo-suelto-acepta-la-linea-del-padre",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack > a,b\na Text \"A\"\nb Text \"B\"\n```\n\n```pacai-ui-lang view=panel\nc Text \"C\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nroot Stack > a,b,c\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ],
+       "alt": "Pantalla: A · B"
+      },
+      "errors": [],
+      "repairs": []
+     },
+     {
+      "view": "panel",
+      "data": null,
+      "errors": [
+       "(c): c no cuelga de ningún nodo: ponlo en los hijos de su padre (reescribe la línea del padre)."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 1, c (parent: none): c no cuelga de ningún nodo: ponlo en los hijos de su padre (reescribe la línea del padre).\n  c Text \"C\"",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b",
+          "c"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b",
+          "c"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "pantalla-entera-con-root-rechazado-retira-los-nodos-viejos",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack > a,b\na Text \"A\"\nb Text \"B\"\n```\n\n```pacai-ui-lang view=panel\nroot Unknown\n  z Text \"Z\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nroot Stack\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ],
+       "alt": "Pantalla: A · B"
+      },
+      "errors": [],
+      "repairs": []
+     },
+     {
+      "view": "panel",
+      "data": null,
+      "errors": [
+       "línea 1 (root): Unknown no está en el catálogo.",
+       "(root): Falta root."
+      ],
+      "repairs": [
+       "panel se escribió entera desde root con sangría: sustituye a la anterior."
+      ]
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 1, root (parent: none): Unknown no está en el catálogo.\n  root Unknown",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "z"
+         ]
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Z"
+         }
+        }
+       ],
+       "remove": [
+        "a",
+        "b"
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "z"
+         ]
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Z"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "pantalla-entera-con-una-linea-ilegible",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack > a,b\na Text \"A\"\nb Text \"B\"\n```\n\n```pacai-ui-lang view=panel\nroot Stack\n  z Text \"Z\"\n  y Text \"sin cerrar\n```",
+   "reintento": "```pacai-ui-lang view=panel\ny Text \"Y\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ],
+       "alt": "Pantalla: A · B"
+      },
+      "errors": [],
+      "repairs": []
+     },
+     {
+      "view": "panel",
+      "data": null,
+      "errors": [
+       "línea 3 (y): JSON mal cerrado en «\"sin cerrar»."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 3, y (parent: root, position: 2): JSON mal cerrado en «\"sin cerrar».\n  y Text \"sin cerrar",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "z",
+          "y"
+         ]
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Z"
+         }
+        },
+        {
+         "id": "y",
+         "component": "Text",
+         "props": {
+          "text": "Y"
+         }
+        }
+       ],
+       "alt": "Pantalla: Z · Y"
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "z",
+          "y"
+         ]
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Z"
+         }
+        },
+        {
+         "id": "y",
+         "component": "Text",
+         "props": {
+          "text": "Y"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "componente-en-minuscula-se-pide",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  t text \"Hola\"\n  panel card \"Datos\"\n    x Text \"dentro\"\n  main title Text \"T\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nt Text \"Hola\"\npanel Card \"Datos\"\nmain Text \"T\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ],
+       "alt": "Pantalla sin texto."
+      },
+      "errors": [
+       "línea 2 (t): Falta el componente después del id.",
+       "línea 3 (panel): Falta el componente después del id.",
+       "línea 5 (main): Falta el componente después del id.",
+       "(x): x no cuelga de root."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 2, t (parent: root, position: 1): Falta el componente después del id.\n  t text \"Hola\"\n- Line 3, panel (parent: root, position: 2): Falta el componente después del id.\n  panel card \"Datos\"\n- Line 5, main (parent: root, position: 3): Falta el componente después del id.\n  main title Text \"T\"",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "panel",
+          "main"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Hola"
+         }
+        },
+        {
+         "id": "panel",
+         "component": "Card",
+         "props": {
+          "title": "Datos"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "dentro"
+         }
+        },
+        {
+         "id": "main",
+         "component": "Text",
+         "props": {
+          "text": "T"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "panel",
+          "main"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Hola"
+         }
+        },
+        {
+         "id": "panel",
+         "component": "Card",
+         "props": {
+          "title": "Datos"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "dentro"
+         }
+        },
+        {
+         "id": "main",
+         "component": "Text",
+         "props": {
+          "text": "T"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "dos-bloques-de-la-misma-vista-no-gastan-el-reintento",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Text\n  b Text \"B\"\n```\n```pacai-ui-lang view=panel\nb Text \"B2\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ],
+       "alt": "Pantalla: B"
+      },
+      "errors": [
+       "línea 2 (a): 'props' is a required property"
+      ],
+      "repairs": []
+     },
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B2"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B2"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "mencion-de-la-valla-en-el-texto",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang``` es el formato.\n\n```pacai-ui-lang view=panel\nroot Text \"Uno\"\n```",
+    "***pacai-ui-lang*** es el formato.\n\n```pacai-ui-lang view=panel\nroot Text \"Dos\"\n```",
+    "```pacai-ui-es view=x\nEsto no es un nodo.\n\n```pacai-ui-lang view=panel\nroot Text \"Tres\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "texto",
+       "texto": "```pacai-ui-lang``` es el formato.\n\n"
+      },
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "panel",
+        "lang": true
+       },
+       "lineas": [
+        "root Text \"Uno\""
+       ],
+       "data": {
+        "view": "panel",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Text",
+          "props": {
+           "text": "Uno"
+          }
+         }
+        ],
+        "alt": "Pantalla: Uno"
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ],
+     [
+      {
+       "tipo": "texto",
+       "texto": "***pacai-ui-lang*** es el formato.\n\n"
+      },
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "panel",
+        "lang": true
+       },
+       "lineas": [
+        "root Text \"Dos\""
+       ],
+       "data": {
+        "view": "panel",
+        "op": "patch",
+        "rev": 2,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Text",
+          "props": {
+           "text": "Dos"
+          }
+         }
+        ]
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ],
+     [
+      {
+       "tipo": "texto",
+       "texto": "```pacai-ui-es view=x\nEsto no es un nodo.\n\n"
+      },
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "panel",
+        "lang": true
+       },
+       "lineas": [
+        "root Text \"Tres\""
+       ],
+       "data": {
+        "view": "panel",
+        "op": "patch",
+        "rev": 3,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Text",
+          "props": {
+           "text": "Tres"
+          }
+         }
+        ]
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "varias-bajas-en-una-linea",
+   "tipo": "cambio",
+   "base": "root Stack > a,b,c\na Text \"A\"\nb Text \"B\"\nc Text \"C\"",
+   "texto": "a Text \"A2\"\n-b, -c",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b",
+       "c"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "B"
+      }
+     },
+     {
+      "id": "c",
+      "component": "Text",
+      "props": {
+       "text": "C"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A2"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A2"
+      }
+     }
+    ],
+    "borrados": [
+     "b",
+     "c"
+    ],
+    "avisos": [
+     "Línea 2: -b, -c se leen como una baja cada una."
+    ],
+    "diagnosticos": []
+   }
+  }
+ ]
+}

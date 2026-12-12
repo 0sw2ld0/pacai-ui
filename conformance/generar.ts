@@ -1,12 +1,12 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import {
   LANGUAGE_REMINDER, PacaiConversation, PacaiStream, Screens, StreamParser, actionMessage, applyChange, createCatalog, parse,
   screenContext, screenHeader, splitMessage, systemPrompt, toLang,
 } from '../packages/lang-core/src/index.ts';
-import type { Catalog, CatalogDeclaration, Diagnostic, LanguageVersion, ScreenActionData, ToolSpec } from '../packages/lang-core/src/index.ts';
+import type { Catalog, CatalogDeclaration, Diagnostic, LanguageVersion, ReaderCompatibility, ScreenActionData, ToolSpec } from '../packages/lang-core/src/index.ts';
 
 import { runtimeVector } from './herramientas.ts';
 import type { ToolRuntimeCase } from './herramientas.ts';
@@ -17,7 +17,11 @@ export const REFERENCIA_1_0 = 'AlfalfaCode 0.102.2 (71bded922d3f)';
 export const ARCHIVOS_1_0 = [
   'altas.json', 'cambios.json', 'conversaciones.json', 'prompts.json', 'pruebas-del-motor.json', 'sesiones.json',
 ] as const;
+const ARCHIVOS_1_1 = ['consultas-reactivas-1.1.json', 'lector-1.1.json', 'reparaciones-1.1.json', 'runtime-1.1.json'] as const;
+export const ARCHIVOS_HISTORICOS: readonly string[] = [...ARCHIVOS_1_0, ...ARCHIVOS_1_1].sort();
+export const VECTORES_1_2 = join(VECTORES, '1.2');
 const REFERENCIA_TS = 'PACAI UI Lang · @pacai-ui/lang-core';
+const REFERENCIA_1_2 = 'PACAI UI Lang 1.2 · @pacai-ui/lang-core';
 const METRIC = JSON.parse(readFileSync(new URL('../spec/catalogos/metric.json', import.meta.url), 'utf8')) as CatalogDeclaration['components'];
 
 type ConversacionEvento = { tipo: 'usuario' | 'modelo'; texto: string }
@@ -33,6 +37,7 @@ type Caso = { nombre: string; catalogo?: string; version?: LanguageVersion; tool
   | { tipo: 'stream_con_valla'; trozos: string[] }
   | ({ tipo: 'runtime_herramientas' } & ToolRuntimeCase)
   | { tipo: 'conversacion'; eventos: ConversacionEvento[] }
+  | { tipo: 'reintento_conversacion'; texto: string; reintento?: string; original?: string }
   | { tipo: 'piezas_conversacion'; vista: string; rev: number | null; lineas: string;
       acciones: { textos?: string[]; data: ScreenActionData; rev_actual?: number | null; pantalla?: string }[] }
 );
@@ -54,17 +59,17 @@ function diag({ line, id, message }: Diagnostic): [number | null, string | null,
   return [line, id, message];
 }
 
-function alta(caso: Extract<Caso, { tipo: 'alta' }>, cat: Catalog) {
+function alta(caso: Extract<Caso, { tipo: 'alta' }>, cat: Catalog, compat: ReaderCompatibility) {
   const { texto, reintento } = caso;
-  const flujo = new StreamParser(cat, caso.version);
+  const flujo = new StreamParser(cat, { version: caso.version, compat });
   flujo.push(texto.endsWith('\n') ? texto : texto + '\n');
   const { nodes, diagnostics } = flujo.close();
   // El reintento puede añadir reparaciones. El vector conserva las del alta original.
   const reparaciones = [...flujo.repairs];
-  const peticion = diagnostics.length ? flujo.retryRequest(diagnostics) : null;
+  const peticion = diagnostics.length ? flujo.retryRequest(diagnostics) || null : null;
 
   function porTrozos(trozos: string[]) {
-    const lector = new StreamParser(cat, caso.version);
+    const lector = new StreamParser(cat, { version: caso.version, compat });
     const publicaciones = trozos.map((trozo) => lector.push(trozo));
     const final = lector.close();
     return { trozos, publicaciones, nodos: final.nodes, diagnosticos: final.diagnostics.map(diag) };
@@ -84,18 +89,19 @@ function alta(caso: Extract<Caso, { tipo: 'alta' }>, cat: Catalog) {
   };
 }
 
-function cambio(caso: Extract<Caso, { tipo: 'cambio' }>, cat: Catalog) {
-  const base = parse(caso.base, cat, caso.version);
+function cambio(caso: Extract<Caso, { tipo: 'cambio' }>, cat: Catalog, compat: ReaderCompatibility) {
+  const options = { version: caso.version, compat };
+  const base = parse(caso.base, cat, options);
   if (!base.nodes.length || base.diagnostics.length) throw new Error(`base no válida: ${caso.nombre}`);
-  const result = applyChange(Object.fromEntries(base.nodes.map((nodo) => [nodo.id, nodo])), caso.texto, cat, caso.version);
+  const result = applyChange(Object.fromEntries(base.nodes.map((nodo) => [nodo.id, nodo])), caso.texto, cat, options);
   if (!result.ok) return { base: base.nodes, ok: false, diagnosticos: result.diagnostics.map(diag) };
   return { base: base.nodes, ok: true, nodos: result.nodes, actualizados: result.updated,
     borrados: result.removed, avisos: result.notices, diagnosticos: result.diagnostics.map(diag) };
 }
 
-function sesion(caso: Extract<Caso, { tipo: 'sesion' }>, cat: Catalog) {
-  const pantallas = new Screens(cat, caso.version);
-  return { turnos: caso.turnos.map((texto) => splitMessage(texto, pantallas.language).map((trozo) => {
+function sesion(caso: Extract<Caso, { tipo: 'sesion' }>, cat: Catalog, compat: ReaderCompatibility) {
+  const pantallas = new Screens(cat, { version: caso.version, compat });
+  return { turnos: caso.turnos.map((texto) => splitMessage(texto, cat, { version: pantallas.language, compat }).map((trozo) => {
     if (trozo.type === 'text') return { tipo: 'texto', texto: trozo.text };
     const { attrs, lines: lineas } = trozo;
     if (!attrs.lang) return { tipo: 'json', attrs, lineas };
@@ -104,8 +110,8 @@ function sesion(caso: Extract<Caso, { tipo: 'sesion' }>, cat: Catalog) {
   })) };
 }
 
-function conversacion(caso: Extract<Caso, { tipo: 'conversacion' }>, cat: Catalog) {
-  const conv = new PacaiConversation({ catalog: cat, model: () => Promise.resolve('') });
+function conversacion(caso: Extract<Caso, { tipo: 'conversacion' }>, cat: Catalog, compat: ReaderCompatibility) {
+  const conv = new PacaiConversation({ catalog: cat, version: caso.version, compat, model: async () => '' });
   return { pasos: caso.eventos.map((evento) => {
     const antes = conv.messages.length;
     if (evento.tipo === 'usuario') conv.prepareUser(evento.texto);
@@ -116,22 +122,41 @@ function conversacion(caso: Extract<Caso, { tipo: 'conversacion' }>, cat: Catalo
   }) };
 }
 
-function generar(caso: Caso) {
+function generar(caso: Caso, compat: ReaderCompatibility) {
   if (caso.tipo === 'catalogo_herramientas') {
     try { return { tools: catalogo(caso.catalogo, caso.tools).tools }; }
     catch (error) { return { error: error instanceof Error ? error.message : String(error) }; }
   }
   const cat = catalogo(caso.catalogo, caso.tools);
   switch (caso.tipo) {
-    case 'alta': return alta(caso, cat);
-    case 'cambio': return cambio(caso, cat);
-    case 'sesion': return sesion(caso, cat);
+    case 'alta': return alta(caso, cat, compat);
+    case 'cambio': return cambio(caso, cat, compat);
+    case 'sesion': return sesion(caso, cat, compat);
     case 'prompt': return { prompt: systemPrompt(cat, caso.ejemplos ? { examples: caso.ejemplos } : undefined) };
-    case 'conversacion': return conversacion(caso, cat);
-    case 'compatibilidad': return { lector10: splitMessage(caso.texto, '1.0'), lector11: splitMessage(caso.texto, '1.1'),
-      catalogo: splitMessage(caso.texto, cat), sinCatalogo: splitMessage(caso.texto) };
+    case 'conversacion': return conversacion(caso, cat, compat);
+    case 'reintento_conversacion': {
+      const conv = new PacaiConversation({ catalog: cat, version: caso.version, compat, model: async () => '' });
+      const inicial = conv.receiveAssistant(caso.texto);
+      const peticion = conv.prepareRetry()?.content ?? null;
+      const aplicado = peticion === null || caso.reintento === undefined ? [] : conv.receiveRetry(caso.reintento);
+      if (caso.original !== undefined && compat === '1.2') {
+        const original = parse(caso.original, cat, { version: caso.version, compat });
+        const final = conv.screens.toJSON().views;
+        if (original.diagnostics.length || !original.nodes.length || final.length !== 1 ||
+          JSON.stringify(final[0].nodes) !== JSON.stringify(original.nodes) || (final[0].version ?? '1.0') !== caso.version) {
+          throw new Error(`la vista final difiere del original: ${caso.nombre}`);
+        }
+        const errors = peticion === null ? inicial.flatMap((block) => block.errors) : aplicado.flatMap((block) => block.errors);
+        if (errors.length || (peticion !== null) !== (caso.reintento !== undefined)) {
+          throw new Error(`recuperación incompleta: ${caso.nombre}`);
+        }
+      }
+      return { inicial, peticion, aplicado, pantallas: conv.screens.toJSON() };
+    }
+    case 'compatibilidad': return { lector10: splitMessage(caso.texto, '1.0', { compat }), lector11: splitMessage(caso.texto, '1.1', { compat }),
+      catalogo: splitMessage(caso.texto, cat, { compat }), sinCatalogo: splitMessage(caso.texto, { compat }) };
     case 'stream_con_valla': {
-      const stream = new PacaiStream(cat, { fenced: true, version: caso.version });
+      const stream = new PacaiStream(cat, { fenced: true, version: caso.version, compat });
       const pasos = caso.trozos.map((trozo) => {
         const publicados = stream.push(trozo);
         const { attrs, repairs, text } = stream.snapshot;
@@ -140,7 +165,7 @@ function generar(caso: Caso) {
       stream.close();
       return { pasos, final: stream.snapshot };
     }
-    case 'runtime_herramientas': return runtimeVector(caso, cat);
+    case 'runtime_herramientas': return runtimeVector(caso, cat, compat);
     case 'piezas_conversacion': return {
       linea_idioma: LANGUAGE_REMINDER,
       cabecera: screenHeader(caso.vista, caso.rev),
@@ -151,9 +176,11 @@ function generar(caso: Caso) {
   }
 }
 
-export async function generarGrupo(archivo: string, referencia = REFERENCIA_TS) {
+export async function generarGrupo(archivo: string, compat: ReaderCompatibility = '1.2') {
+  const referencia = compat === '1.2' ? REFERENCIA_1_2
+    : ARCHIVOS_1_0.some((nombre) => nombre === basename(archivo)) ? REFERENCIA_1_0 : REFERENCIA_TS;
   const casos: Caso[] = JSON.parse(readFileSync(archivo, 'utf8'));
-  const vectores = await Promise.all(casos.map(async (caso) => ({ ...caso, esperado: await generar(caso) })));
+  const vectores = await Promise.all(casos.map(async (caso) => ({ ...caso, esperado: await generar(caso, compat) })));
   return { referencia, vectores };
 }
 
@@ -166,11 +193,15 @@ async function main() {
     casos: { type: 'string', default: CASOS },
     salida: { type: 'string' },
     historico: { type: 'boolean', default: false },
+    compat: { type: 'string' },
   } });
   if (!values.salida) throw new Error('Indica --salida con una carpeta para los vectores generados.');
-  const archivos = values.historico ? ARCHIVOS_1_0 : ficherosJson(values.casos);
+  const compat = values.compat ?? (values.historico ? '1.0' : '1.2');
+  if (compat !== '1.0' && compat !== '1.2') throw new Error('Elige --compat 1.0 o --compat 1.2.');
+  const archivos = values.historico && values.compat === undefined ? ARCHIVOS_1_0
+    : compat === '1.0' && resolve(values.casos) === resolve(CASOS) ? ARCHIVOS_HISTORICOS : ficherosJson(values.casos);
   const grupos = await Promise.all(archivos.map(async (nombre) => ({
-    nombre, datos: await generarGrupo(join(values.casos, nombre), values.historico ? REFERENCIA_1_0 : REFERENCIA_TS),
+    nombre, datos: await generarGrupo(join(values.casos, nombre), compat),
   })));
   mkdirSync(values.salida, { recursive: true });
   for (const { nombre, datos } of grupos) {
