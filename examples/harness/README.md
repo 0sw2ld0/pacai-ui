@@ -38,7 +38,7 @@ el ticket desde su fila y muestra el contexto declarativo que se envía al model
 
 ## En una app
 
-- La revisión de lectura [1.2](../../spec/ui-lang-1.2.md) funciona con ambas vallas. Ante líneas rechazadas,
+- La lectura ([1.2](../../spec/ui-lang-1.2.md) y [1.3](../../spec/ui-lang-1.3.md)) funciona con ambas vallas. Ante líneas rechazadas,
   `PacaiConversation` pide una corrección con sus ids y posiciones originales. Emite `retry` y, si aplica la
   corrección, un evento final `screen` con `op: 'patch'` y una revisión nueva. La app conserva la vista ya
   publicada mientras espera el parche.

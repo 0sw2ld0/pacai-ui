@@ -1,13 +1,14 @@
 # PACAI UI Lang 1.2 · Lectura y recuperación
 
-La 1.2 es la revisión de lectura y recuperación predeterminada. Conserva la sintaxis de [1.0](ui-lang-1.0.md)
+La 1.2 es una revisión de lectura y recuperación. La [1.3](ui-lang-1.3.md), predeterminada, aplica estas mismas reglas
+y añade otras. `compat: '1.2'` selecciona sólo las de este documento. Conserva la sintaxis de [1.0](ui-lang-1.0.md)
 y [1.1](ui-lang-1.1.md), incluidas sus vallas, catálogos, esquemas JSON y acciones. `pacai-ui-lang` indica
 sintaxis 1.0 y `pacai-ui-lang-1.1` indica sintaxis 1.1. `Screens.version(view)` sigue indicando esa sintaxis.
 
 `compat: '1.0'` selecciona el comportamiento histórico de las dos sintaxis tal como se publicó en 1.1.0.
 La opción actúa en el lector y no se guarda en las vistas ni cambia su número de revisión. Las aplicaciones
 que restauran una sesión indican la compatibilidad al crear el lector. Los [vectores 1.2](../conformance/vectores/1.2)
-son normativos para el comportamiento predeterminado. Los vectores de 1.0 y 1.1 fijan la compatibilidad histórica.
+son normativos para `compat: '1.2'`. Los vectores de 1.0 y 1.1 fijan la compatibilidad histórica.
 
 ## Vallas
 

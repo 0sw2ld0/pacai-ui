@@ -42,7 +42,7 @@ export class FenceSplitter {
   private otherCode = false;
 
   constructor(private readonly allow11 = false, private readonly catalog?: Catalogo,
-    private readonly compat: ReaderCompatibility = '1.2') {}
+    private readonly compat: ReaderCompatibility = '1.3') {}
 
   push(chunk: string): FenceEvent[] {
     const events: FenceEvent[] = [];
@@ -88,7 +88,7 @@ export class FenceSplitter {
     const line = this.line;
     this.line = '';
     const bare = newline ? line.slice(0, -1) : line;
-    if (this.compat === '1.2' && !this.done && this.marker === null) {
+    if (this.compat !== '1.0' && !this.done && this.marker === null) {
       // Una apertura canónica manda siempre: lo ignorado antes no puede tragarse la pantalla que viene después.
       const canonical = OPEN.exec(bare);
       if (canonical && !canonical[4] && (!canonical[3] || this.allow11)) {
@@ -136,7 +136,7 @@ export class FenceSplitter {
     if (open?.[4] && this.compat === '1.0') this.alias = { open, text: line };
     else if (open && !open[4]) this.start(events, open);
     else {
-      const fence = this.compat === '1.2' && !this.done && !this.otherCode ? repairedFence(bare, this.catalog, this.allow11) : null;
+      const fence = this.compat !== '1.0' && !this.done && !this.otherCode ? repairedFence(bare, this.catalog, this.allow11) : null;
       if (fence && !fence.inline) this.repaired = { fence, text: line };
       else if (fence && isFenceNode(fence.inline, fence.version, this.catalog)) this.startRepaired(events, fence, fence.inline + '\n');
       else {

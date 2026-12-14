@@ -49,7 +49,7 @@ function romper(linea: string, z: Azar): string {
   const [, id, comp, resto, hijos = ''] = m;
   return blancos + z.uno([
     () => `${id} ${comp}${resto} foo=${hijos}`,                       // sin valor
-    () => `${id} ${comp}${resto} nope=1${hijos}`,                     // prop que no existe
+    () => `${id} ${comp}${resto} nope=$x${hijos}`,                    // prop que no existe, con un enlace
     () => `${id} Widget${resto}${hijos}`,                             // componente que no existe
     () => `${id} ${comp.toLowerCase()}${resto}${hijos}`,              // en minúscula
     () => `${id} ${comp}${resto} suelto${hijos}`,                     // palabra suelta
@@ -215,8 +215,8 @@ describe('reintento por parche al azar', () => {
         expect(lector.repairs.filter((r) => r.includes('iba partida'))).toHaveLength(ids.size);
         // El mismo corte, con una prop que no existe en la línea partida: se pide sólo esa y lo demás se conserva.
         const id = z.uno([...ids]);
-        const mala = texto.map((l) => (idDe(l) === id && id !== 'root' ? l.replace(/^(\s*\S+ \S+)/, '$1 nope=1') : l));
-        if (id === 'root' || /nope=1\s+["$]/.test(mala.join('\n'))) return;
+        const mala = texto.map((l) => (idDe(l) === id && id !== 'root' ? l.replace(/^(\s*\S+ \S+)/, '$1 nope=$$x') : l));
+        if (id === 'root' || /nope=\$x\s+["$]/.test(mala.join('\n'))) return;
         rotas++;
         const conv = new PacaiConversation({ catalog, model: async () => '' });
         conv.receiveAssistant(bloque(mala));
@@ -250,5 +250,41 @@ describe('reintento por parche al azar', () => {
       });
     }
     expect(movidos).toBeGreaterThan(500);
+  });
+
+  it('una prop que sobra o un id repetido no pierden nada ni llaman al modelo', () => {
+    let repetidos = 0;
+    for (let semilla = 1; semilla <= CASOS; semilla++) {
+      const z = azar(semilla + 500_000);
+      const raiz = arbol(z);
+      const { nodes } = parse(conSangria(raiz).join('\n'), catalog);
+      const todos = aplanar(raiz).slice(1);
+      const copia = new Map<string, string>();   // id nuevo → el que escribió el modelo
+      if (todos.length > 1 && z.r() < 0.7) {
+        const k = 1 + z.n(todos.length - 1);
+        const otro = todos[z.n(k)];
+        const sinId = (n: N) => n.linea.slice(n.id.length);
+        // Dos contenedores iguales en todo menos en sus hijos son la misma línea: sus hijos se juntan.
+        if (sinId(otro) !== sinId(todos[k])) {
+          copia.set(todos[k].id, otro.id);
+          repetidos++;
+        }
+      }
+      const texto = conSangria(raiz).map((l) => {
+        const escrito = copia.get(idDe(l));
+        const linea = escrito ? l.replace(/\S+/, escrito) : l;
+        return z.r() < 0.4 ? linea + z.uno([' nope=1', ' color=azul', ' subtitulo="Más"', ' talla=[1,2]']) : linea;
+      });
+      conFallo(semilla, () => ({ texto }), () => {
+        const conv = new PacaiConversation({ catalog, model: async () => '' });
+        const [r] = conv.receiveAssistant(bloque(texto));
+        expect(r.errors).toEqual([]);
+        expect(conv.retryRequest).toBeNull();
+        const nombre = (id: string) => (copia.has(id) ? `${copia.get(id)}_2` : id);
+        const esperado = nodes.map((n) => ({ ...n, id: nombre(n.id), ...(n.children && { children: n.children.map(nombre) }) }));
+        expect(pantalla(conv)).toEqual(porId(esperado));
+      });
+    }
+    expect(repetidos).toBeGreaterThan(1000);
   });
 });

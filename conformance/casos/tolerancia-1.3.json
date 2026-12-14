@@ -1,0 +1,79 @@
+[
+ {
+  "nombre": "prop-de-mas-conserva-el-nodo-y-sus-hijos",
+  "tipo": "alta",
+  "texto": "root Stack direction=grid columns=2\n  p Card \"Campañas\" color=azul\n    x Text \"X\" size=16\n  d Select \"Día\" name=dia kind=date options=[{\"value\":\"hoy\",\"label\":\"Hoy\"}]"
+ },
+ {
+  "nombre": "valor-opcional-que-no-vale",
+  "tipo": "alta",
+  "texto": "root Stack gap=enorme\n  a Text \"A\" style=gigante\n  b Button \"B\" variant=fantasma @press={\"send\":\"b\"}"
+ },
+ {
+  "nombre": "condicion-mal-escrita-se-pide",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"A\" si={\"$\":\"region\",\"eu\":\"eu\"}\n  b Text \"B\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\na Text \"A\" si={\"$\":\"region\",\"es\":\"eu\"}\n```"
+ },
+ {
+  "nombre": "accion-como-prop-se-pide",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Button \"Pagar\" press=\"pagar\"\n  b Button \"Ver\" href=\"https://ejemplo.com\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\na Button \"Pagar\" @press={\"send\":\"pagar\"}\nb Button \"Ver\" @press={\"open_url\":\"https://ejemplo.com\"}\n```"
+ },
+ {
+  "nombre": "valores-de-conducta-se-piden",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Input \"Clave\" name=clave kind=password\n  b Button \"Pagar\" disabled=quizas @press={\"send\":\"pagar\"}\n```",
+  "reintento": "```pacai-ui-lang view=panel\na Input \"Clave\" name=clave\nb Button \"Pagar\" disabled=true @press={\"send\":\"pagar\"}\n```"
+ },
+ {
+  "nombre": "falta-una-obligatoria-y-sobra-otra",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Input \"Nombre\" color=azul\n```",
+  "reintento": "```pacai-ui-lang view=panel\na Input \"Nombre\" name=nombre\n```"
+ },
+ {
+  "nombre": "cambio-con-una-prop-de-mas",
+  "tipo": "cambio",
+  "base": "root Stack > a,b\na Text \"A\"\nb Text \"B\"",
+  "texto": "a Text \"A2\" color=azul\nb Text \"B2\" style=gigante"
+ },
+ {
+  "nombre": "id-repetido-con-otro-componente",
+  "tipo": "alta",
+  "texto": "root Stack\n  hora Text \"Jueves 19:00\" style=title\n  f Form \"Guardar\"\n    hora Input \"Hora\" name=hora\n  z Text \"Fin\""
+ },
+ {
+  "nombre": "id-repetido-con-sus-hijos",
+  "tipo": "alta",
+  "texto": "root Stack\n  p Card \"A\"\n    t Text \"a\"\n  p Card \"B\"\n    t Text \"b\""
+ },
+ {
+  "nombre": "mismo-campo-en-dos-formularios",
+  "tipo": "alta",
+  "texto": "root Stack\n  f Form \"Uno\"\n    destino Input \"Destino\" name=destino\n  g Form \"Dos\"\n    destino Input \"Destino\" name=destino"
+ },
+ {
+  "nombre": "linea-reescrita-en-el-mismo-sitio",
+  "tipo": "alta",
+  "texto": "root Stack\n  t Text \"Hola\" style=title\n  t Text \"Hola\" style=subtitle"
+ },
+ {
+  "nombre": "pantalla-que-vuelve-a-empezar",
+  "tipo": "alta",
+  "texto": "root Stack\n  t Text \"Hola\"\nroot Stack\n  t Text \"Adiós\"\n  u Text \"U\""
+ },
+ {
+  "nombre": "id-repetido-rechazado-se-pide-con-su-id-nuevo",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  hora Text \"Jueves\"\n  hora Input \"Hora\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nhora_2 Input \"Hora\" name=hora\n```"
+ },
+ {
+  "nombre": "id-repetido-en-un-cambio",
+  "tipo": "cambio",
+  "base": "root Stack > a,b\na Text \"A\"\nb Text \"B\"",
+  "texto": "a Text \"Uno\"\na Text \"Dos\""
+ }
+]

@@ -286,7 +286,7 @@ export class PacaiConversation {
     this.system = options.system;
     this.promptOptions = options.promptOptions;
     this.screens = new Screens(options.catalog, options);
-    this.retry = options.retry ?? (this.screens.compat === '1.2');
+    this.retry = options.retry ?? (this.screens.compat !== '1.0');
   }
 
   /** El mensaje de sistema: `system` (si se dio), una línea en blanco y `systemPrompt(catalog, promptOptions)`. */
@@ -349,7 +349,7 @@ export class PacaiConversation {
       const vista = typeof trozo.attrs.view === 'string' ? trozo.attrs.view : null;
       const alta = vista !== null && !Object.keys(this.screens.get(vista)?.nodes ?? {}).length;
       // Otro bloque de la misma vista deja sin sentido la corrección del anterior: ya no es la misma revisión.
-      const mismaVista = this.screens.compat === '1.2' && this.reintento !== null && this.reintento.view === vista;
+      const mismaVista = this.screens.compat !== '1.0' && this.reintento !== null && this.reintento.view === vista;
       const previo: Reintento | null = this.reintento;
       if (mismaVista) this.reintento = null;
       const r = aplicarBloque(this.screens, trozo.attrs, trozo.lines, this.retry && this.reintento === null);
@@ -357,7 +357,7 @@ export class PacaiConversation {
       aplicados.push({ view: r.data?.view ?? vista, data: r.data, errors: r.errors, repairs: r.repairs });
       if (this.retry && r.errors.length && this.reintento === null) {
         const version = trozo.attrs.lang11 === true ? '1.1' : '1.0';
-        if (this.screens.compat === '1.2') {
+        if (this.screens.compat !== '1.0') {
           const plan = vistasDe(this.screens).reintento;
           const fence = version === '1.1' ? FENCE_11 : VALLA_LANG;
           if (plan) this.reintento = { ...plan, request: `Use \`\`\`${fence} view=${plan.view}\n${plan.request}` };
@@ -488,7 +488,7 @@ export class PacaiConversation {
         otro = await this.pedir(options, null);
       } catch (exc) {
         this.reintento = null;
-        if (this.screens.compat === '1.2') this.messages.pop();   // la petición se queda sin respuesta: fuera del historial
+        if (this.screens.compat !== '1.0') this.messages.pop();   // la petición se queda sin respuesta: fuera del historial
         if (options.signal?.aborted) emitir({ type: 'aborted' });
         if (options.signal?.aborted || this.screens.compat === '1.0') throw exc;
         // La primera respuesta ya está aplicada: el turno vale, sin la corrección.
@@ -524,7 +524,7 @@ export class PacaiConversation {
 function avisar(aplicados: AppliedBlock[], emitir: (e: ConversationEvent) => void, compat: ReaderCompatibility): void {
   for (const a of aplicados) {
     if (a.data === null) emitir({ type: 'rejected', view: a.view, errors: a.errors,
-      ...(compat === '1.2' && a.repairs.length && { repairs: a.repairs }) });
+      ...(compat !== '1.0' && a.repairs.length && { repairs: a.repairs }) });
     else emitir({ type: 'screen', update: a.data, partial: false, errors: a.errors, repairs: a.repairs });
   }
 }

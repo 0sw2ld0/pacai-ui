@@ -1,0 +1,2842 @@
+{
+ "referencia": "PACAI UI Lang 1.3 · @pacai-ui/lang-core",
+ "vectores": [
+  {
+   "nombre": "prop-de-mas-conserva-el-nodo-y-sus-hijos",
+   "tipo": "alta",
+   "texto": "root Stack direction=grid columns=2\n  p Card \"Campañas\" color=azul\n    x Text \"X\" size=16\n  d Select \"Día\" name=dia kind=date options=[{\"value\":\"hoy\",\"label\":\"Hoy\"}]",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "direction": "grid"
+      },
+      "children": [
+       "p",
+       "d"
+      ]
+     },
+     {
+      "id": "p",
+      "component": "Card",
+      "props": {
+       "title": "Campañas"
+      },
+      "children": [
+       "x"
+      ]
+     },
+     {
+      "id": "x",
+      "component": "Text",
+      "props": {
+       "text": "X"
+      }
+     },
+     {
+      "id": "d",
+      "component": "Select",
+      "props": {
+       "label": "Día",
+       "name": "dia",
+       "options": [
+        {
+         "value": "hoy",
+         "label": "Hoy"
+        }
+       ]
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "root: Stack no tiene columns; se quita columns=2.",
+     "p: Card no tiene color; se quita color=\"azul\".",
+     "x: Text no tiene size; se quita size=16.",
+     "d: Select no tiene kind; se quita kind=\"date\"."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack direction=grid columns=2\n",
+      "  p Card \"Campañas\" color=azul\n",
+      "    x Text \"X\" size=16\n",
+      "  d Select \"Día\" name=dia kind=date options=[{\"value\":\"hoy\",\"label\":\"Hoy\"}]\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "grid"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "grid"
+         },
+         "children": [
+          "p"
+         ]
+        },
+        {
+         "id": "p",
+         "component": "Card",
+         "props": {
+          "title": "Campañas"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "p",
+         "component": "Card",
+         "props": {
+          "title": "Campañas"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "X"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "grid"
+         },
+         "children": [
+          "p",
+          "d"
+         ]
+        },
+        {
+         "id": "d",
+         "component": "Select",
+         "props": {
+          "label": "Día",
+          "name": "dia",
+          "options": [
+           {
+            "value": "hoy",
+            "label": "Hoy"
+           }
+          ]
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "grid"
+       },
+       "children": [
+        "p",
+        "d"
+       ]
+      },
+      {
+       "id": "p",
+       "component": "Card",
+       "props": {
+        "title": "Campañas"
+       },
+       "children": [
+        "x"
+       ]
+      },
+      {
+       "id": "x",
+       "component": "Text",
+       "props": {
+        "text": "X"
+       }
+      },
+      {
+       "id": "d",
+       "component": "Select",
+       "props": {
+        "label": "Día",
+        "name": "dia",
+        "options": [
+         {
+          "value": "hoy",
+          "label": "Hoy"
+         }
+        ]
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack dir",
+      "ection=",
+      "grid co",
+      "lumns=2",
+      "\n  p Ca",
+      "rd \"Cam",
+      "pañas\" ",
+      "color=a",
+      "zul\n   ",
+      " x Text",
+      " \"X\" si",
+      "ze=16\n ",
+      " d Sele",
+      "ct \"Día",
+      "\" name=",
+      "dia kin",
+      "d=date ",
+      "options",
+      "=[{\"val",
+      "ue\":\"ho",
+      "y\",\"lab",
+      "el\":\"Ho",
+      "y\"}]"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "grid"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "props": {
+          "direction": "grid"
+         },
+         "children": [
+          "p"
+         ]
+        },
+        {
+         "id": "p",
+         "component": "Card",
+         "props": {
+          "title": "Cam"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "p",
+         "component": "Card",
+         "props": {
+          "title": "Campañas"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "p",
+         "component": "Card",
+         "props": {
+          "title": "Campañas"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "X"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "props": {
+        "direction": "grid"
+       },
+       "children": [
+        "p",
+        "d"
+       ]
+      },
+      {
+       "id": "p",
+       "component": "Card",
+       "props": {
+        "title": "Campañas"
+       },
+       "children": [
+        "x"
+       ]
+      },
+      {
+       "id": "x",
+       "component": "Text",
+       "props": {
+        "text": "X"
+       }
+      },
+      {
+       "id": "d",
+       "component": "Select",
+       "props": {
+        "label": "Día",
+        "name": "dia",
+        "options": [
+         {
+          "value": "hoy",
+          "label": "Hoy"
+         }
+        ]
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "valor-opcional-que-no-vale",
+   "tipo": "alta",
+   "texto": "root Stack gap=enorme\n  a Text \"A\" style=gigante\n  b Button \"B\" variant=fantasma @press={\"send\":\"b\"}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Button",
+      "props": {
+       "label": "B"
+      },
+      "events": {
+       "press": {
+        "send": "b"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "root: gap=\"enorme\" no vale en Stack; se quita.",
+     "a: style=\"gigante\" no vale en Text; se quita.",
+     "b: variant=\"fantasma\" no vale en Button; se quita."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack gap=enorme\n",
+      "  a Text \"A\" style=gigante\n",
+      "  b Button \"B\" variant=fantasma @press={\"send\":\"b\"}\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Button",
+         "props": {
+          "label": "B"
+         },
+         "events": {
+          "press": {
+           "send": "b"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Button",
+       "props": {
+        "label": "B"
+       },
+       "events": {
+        "press": {
+         "send": "b"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack gap",
+      "=enorme",
+      "\n  a Te",
+      "xt \"A\" ",
+      "style=g",
+      "igante\n",
+      "  b But",
+      "ton \"B\"",
+      " varian",
+      "t=fanta",
+      "sma @pr",
+      "ess={\"s",
+      "end\":\"b",
+      "\"}"
+     ],
+     "publicaciones": [
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Button",
+         "props": {
+          "label": "B"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "A"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Button",
+       "props": {
+        "label": "B"
+       },
+       "events": {
+        "press": {
+         "send": "b"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "condicion-mal-escrita-se-pide",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"A\" si={\"$\":\"region\",\"eu\":\"eu\"}\n  b Text \"B\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\na Text \"A\" si={\"$\":\"region\",\"es\":\"eu\"}\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ],
+       "alt": "Pantalla: B"
+      },
+      "errors": [
+       "línea 2 (a): 'es' is a required property; Additional properties are not allowed ('eu' was unexpected)"
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, a (parent: root, position: 1): 'es' is a required property; Additional properties are not allowed ('eu' was unexpected)\n  a Text \"A\" si={\"$\":\"region\",\"eu\":\"eu\"}",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": [
+       "a: si ignorado, ningún Select guarda region; se ve siempre."
+      ]
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "accion-como-prop-se-pide",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Button \"Pagar\" press=\"pagar\"\n  b Button \"Ver\" href=\"https://ejemplo.com\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\na Button \"Pagar\" @press={\"send\":\"pagar\"}\nb Button \"Ver\" @press={\"open_url\":\"https://ejemplo.com\"}\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ],
+       "alt": "Pantalla sin texto."
+      },
+      "errors": [
+       "línea 2 (a): Additional properties are not allowed ('press' was unexpected)",
+       "línea 3 (b): Additional properties are not allowed ('href' was unexpected)"
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, a (parent: root, position: 1): Additional properties are not allowed ('press' was unexpected)\n  a Button \"Pagar\" press=\"pagar\"\n- Line 3, b (parent: root, position: 2): Additional properties are not allowed ('href' was unexpected)\n  b Button \"Ver\" href=\"https://ejemplo.com\"",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Button",
+         "props": {
+          "label": "Pagar"
+         },
+         "events": {
+          "press": {
+           "send": "pagar"
+          }
+         }
+        },
+        {
+         "id": "b",
+         "component": "Button",
+         "props": {
+          "label": "Ver"
+         },
+         "events": {
+          "press": {
+           "open_url": "https://ejemplo.com"
+          }
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Button",
+         "props": {
+          "label": "Pagar"
+         },
+         "events": {
+          "press": {
+           "send": "pagar"
+          }
+         }
+        },
+        {
+         "id": "b",
+         "component": "Button",
+         "props": {
+          "label": "Ver"
+         },
+         "events": {
+          "press": {
+           "open_url": "https://ejemplo.com"
+          }
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "valores-de-conducta-se-piden",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Input \"Clave\" name=clave kind=password\n  b Button \"Pagar\" disabled=quizas @press={\"send\":\"pagar\"}\n```",
+   "reintento": "```pacai-ui-lang view=panel\na Input \"Clave\" name=clave\nb Button \"Pagar\" disabled=true @press={\"send\":\"pagar\"}\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ],
+       "alt": "Pantalla sin texto."
+      },
+      "errors": [
+       "línea 2 (a): 'password' is not one of ['text', 'number', 'multiline', 'email', 'date']",
+       "línea 3 (b): 'quizas' is not valid under any of the given schemas"
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, a (parent: root, position: 1): 'password' is not one of ['text', 'number', 'multiline', 'email', 'date']\n  a Input \"Clave\" name=clave kind=password\n- Line 3, b (parent: root, position: 2): 'quizas' is not valid under any of the given schemas\n  b Button \"Pagar\" disabled=quizas @press={\"send\":\"pagar\"}",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Input",
+         "props": {
+          "label": "Clave",
+          "name": "clave"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Button",
+         "props": {
+          "label": "Pagar",
+          "disabled": true
+         },
+         "events": {
+          "press": {
+           "send": "pagar"
+          }
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Input",
+         "props": {
+          "label": "Clave",
+          "name": "clave"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Button",
+         "props": {
+          "label": "Pagar",
+          "disabled": true
+         },
+         "events": {
+          "press": {
+           "send": "pagar"
+          }
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "falta-una-obligatoria-y-sobra-otra",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Input \"Nombre\" color=azul\n```",
+   "reintento": "```pacai-ui-lang view=panel\na Input \"Nombre\" name=nombre\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ],
+       "alt": "Pantalla sin texto."
+      },
+      "errors": [
+       "línea 2 (a): 'name' is a required property; Additional properties are not allowed ('color' was unexpected)"
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, a (parent: root, position: 1): 'name' is a required property; Additional properties are not allowed ('color' was unexpected)\n  a Input \"Nombre\" color=azul",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Input",
+         "props": {
+          "label": "Nombre",
+          "name": "nombre"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Input",
+         "props": {
+          "label": "Nombre",
+          "name": "nombre"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "cambio-con-una-prop-de-mas",
+   "tipo": "cambio",
+   "base": "root Stack > a,b\na Text \"A\"\nb Text \"B\"",
+   "texto": "a Text \"A2\" color=azul\nb Text \"B2\" style=gigante",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "B"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A2"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "B2"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A2"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "B2"
+      }
+     }
+    ],
+    "borrados": [],
+    "avisos": [
+     "a: Text no tiene color; se quita color=\"azul\".",
+     "b: style=\"gigante\" no vale en Text; se quita."
+    ],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "id-repetido-con-otro-componente",
+   "tipo": "alta",
+   "texto": "root Stack\n  hora Text \"Jueves 19:00\" style=title\n  f Form \"Guardar\"\n    hora Input \"Hora\" name=hora\n  z Text \"Fin\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "hora",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "hora",
+      "component": "Text",
+      "props": {
+       "text": "Jueves 19:00",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "hora_2"
+      ]
+     },
+     {
+      "id": "hora_2",
+      "component": "Input",
+      "props": {
+       "label": "Hora",
+       "name": "hora"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "Línea 4 (hora): el id ya es de otro nodo; éste se llama hora_2."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  hora Text \"Jueves 19:00\" style=title\n",
+      "  f Form \"Guardar\"\n",
+      "    hora Input \"Hora\" name=hora\n",
+      "  z Text \"Fin\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "hora"
+         ]
+        },
+        {
+         "id": "hora",
+         "component": "Text",
+         "props": {
+          "text": "Jueves 19:00",
+          "style": "title"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "hora",
+          "f"
+         ]
+        },
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         },
+         "children": [
+          "hora_2"
+         ]
+        },
+        {
+         "id": "hora_2",
+         "component": "Input",
+         "props": {
+          "label": "Hora",
+          "name": "hora"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "hora",
+          "f",
+          "z"
+         ]
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "hora",
+        "f",
+        "z"
+       ]
+      },
+      {
+       "id": "hora",
+       "component": "Text",
+       "props": {
+        "text": "Jueves 19:00",
+        "style": "title"
+       }
+      },
+      {
+       "id": "f",
+       "component": "Form",
+       "props": {
+        "submit_label": "Guardar"
+       },
+       "children": [
+        "hora_2"
+       ]
+      },
+      {
+       "id": "hora_2",
+       "component": "Input",
+       "props": {
+        "label": "Hora",
+        "name": "hora"
+       }
+      },
+      {
+       "id": "z",
+       "component": "Text",
+       "props": {
+        "text": "Fin"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  h",
+      "ora Tex",
+      "t \"Juev",
+      "es 19:0",
+      "0\" styl",
+      "e=title",
+      "\n  f Fo",
+      "rm \"Gua",
+      "rdar\"\n ",
+      "   hora",
+      " Input ",
+      "\"Hora\" ",
+      "name=ho",
+      "ra\n  z ",
+      "Text \"F",
+      "in\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "hora"
+         ]
+        },
+        {
+         "id": "hora",
+         "component": "Text",
+         "props": {
+          "text": "Juev"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "hora",
+         "component": "Text",
+         "props": {
+          "text": "Jueves 19:0"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "hora",
+         "component": "Text",
+         "props": {
+          "text": "Jueves 19:00",
+          "style": "title"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "hora",
+          "f"
+         ]
+        },
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": "Gua"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         },
+         "children": [
+          "hora_2"
+         ]
+        },
+        {
+         "id": "hora_2",
+         "component": "Input",
+         "props": {
+          "label": "Hora",
+          "name": "hora"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "hora",
+          "f",
+          "z"
+         ]
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "F"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "hora",
+        "f",
+        "z"
+       ]
+      },
+      {
+       "id": "hora",
+       "component": "Text",
+       "props": {
+        "text": "Jueves 19:00",
+        "style": "title"
+       }
+      },
+      {
+       "id": "f",
+       "component": "Form",
+       "props": {
+        "submit_label": "Guardar"
+       },
+       "children": [
+        "hora_2"
+       ]
+      },
+      {
+       "id": "hora_2",
+       "component": "Input",
+       "props": {
+        "label": "Hora",
+        "name": "hora"
+       }
+      },
+      {
+       "id": "z",
+       "component": "Text",
+       "props": {
+        "text": "Fin"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "id-repetido-con-sus-hijos",
+   "tipo": "alta",
+   "texto": "root Stack\n  p Card \"A\"\n    t Text \"a\"\n  p Card \"B\"\n    t Text \"b\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "p",
+       "p_2"
+      ]
+     },
+     {
+      "id": "p",
+      "component": "Card",
+      "props": {
+       "title": "A"
+      },
+      "children": [
+       "t"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "a"
+      }
+     },
+     {
+      "id": "p_2",
+      "component": "Card",
+      "props": {
+       "title": "B"
+      },
+      "children": [
+       "t_2"
+      ]
+     },
+     {
+      "id": "t_2",
+      "component": "Text",
+      "props": {
+       "text": "b"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "Línea 4 (p): el id ya es de otro nodo; éste se llama p_2.",
+     "Línea 5 (t): el id ya es de otro nodo; éste se llama t_2."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  p Card \"A\"\n",
+      "    t Text \"a\"\n",
+      "  p Card \"B\"\n",
+      "    t Text \"b\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "p"
+         ]
+        },
+        {
+         "id": "p",
+         "component": "Card",
+         "props": {
+          "title": "A"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "p",
+         "component": "Card",
+         "props": {
+          "title": "A"
+         },
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "a"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "p",
+          "p_2"
+         ]
+        },
+        {
+         "id": "p_2",
+         "component": "Card",
+         "props": {
+          "title": "B"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "p_2",
+         "component": "Card",
+         "props": {
+          "title": "B"
+         },
+         "children": [
+          "t_2"
+         ]
+        },
+        {
+         "id": "t_2",
+         "component": "Text",
+         "props": {
+          "text": "b"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "p",
+        "p_2"
+       ]
+      },
+      {
+       "id": "p",
+       "component": "Card",
+       "props": {
+        "title": "A"
+       },
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "a"
+       }
+      },
+      {
+       "id": "p_2",
+       "component": "Card",
+       "props": {
+        "title": "B"
+       },
+       "children": [
+        "t_2"
+       ]
+      },
+      {
+       "id": "t_2",
+       "component": "Text",
+       "props": {
+        "text": "b"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  p",
+      " Card \"",
+      "A\"\n    ",
+      "t Text ",
+      "\"a\"\n  p",
+      " Card \"",
+      "B\"\n    ",
+      "t Text ",
+      "\"b\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "p"
+         ]
+        },
+        {
+         "id": "p",
+         "component": "Card",
+         "props": {
+          "title": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "p",
+         "component": "Card",
+         "props": {
+          "title": "A"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "p",
+         "component": "Card",
+         "props": {
+          "title": "A"
+         },
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "a"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "p",
+          "p_2"
+         ]
+        },
+        {
+         "id": "p_2",
+         "component": "Card",
+         "props": {
+          "title": "B"
+         }
+        }
+       ]
+      ],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "p",
+        "p_2"
+       ]
+      },
+      {
+       "id": "p",
+       "component": "Card",
+       "props": {
+        "title": "A"
+       },
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "a"
+       }
+      },
+      {
+       "id": "p_2",
+       "component": "Card",
+       "props": {
+        "title": "B"
+       },
+       "children": [
+        "t_2"
+       ]
+      },
+      {
+       "id": "t_2",
+       "component": "Text",
+       "props": {
+        "text": "b"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "mismo-campo-en-dos-formularios",
+   "tipo": "alta",
+   "texto": "root Stack\n  f Form \"Uno\"\n    destino Input \"Destino\" name=destino\n  g Form \"Dos\"\n    destino Input \"Destino\" name=destino",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "f",
+       "g"
+      ]
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Uno"
+      },
+      "children": [
+       "destino"
+      ]
+     },
+     {
+      "id": "destino",
+      "component": "Input",
+      "props": {
+       "label": "Destino",
+       "name": "destino"
+      }
+     },
+     {
+      "id": "g",
+      "component": "Form",
+      "props": {
+       "submit_label": "Dos"
+      },
+      "children": [
+       "destino_2"
+      ]
+     },
+     {
+      "id": "destino_2",
+      "component": "Input",
+      "props": {
+       "label": "Destino",
+       "name": "destino"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "Línea 5 (destino): el id ya es de otro nodo; éste se llama destino_2."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  f Form \"Uno\"\n",
+      "    destino Input \"Destino\" name=destino\n",
+      "  g Form \"Dos\"\n",
+      "    destino Input \"Destino\" name=destino\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "f"
+         ]
+        },
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": "Uno"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": "Uno"
+         },
+         "children": [
+          "destino"
+         ]
+        },
+        {
+         "id": "destino",
+         "component": "Input",
+         "props": {
+          "label": "Destino",
+          "name": "destino"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "f",
+          "g"
+         ]
+        },
+        {
+         "id": "g",
+         "component": "Form",
+         "props": {
+          "submit_label": "Dos"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "g",
+         "component": "Form",
+         "props": {
+          "submit_label": "Dos"
+         },
+         "children": [
+          "destino_2"
+         ]
+        },
+        {
+         "id": "destino_2",
+         "component": "Input",
+         "props": {
+          "label": "Destino",
+          "name": "destino"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "f",
+        "g"
+       ]
+      },
+      {
+       "id": "f",
+       "component": "Form",
+       "props": {
+        "submit_label": "Uno"
+       },
+       "children": [
+        "destino"
+       ]
+      },
+      {
+       "id": "destino",
+       "component": "Input",
+       "props": {
+        "label": "Destino",
+        "name": "destino"
+       }
+      },
+      {
+       "id": "g",
+       "component": "Form",
+       "props": {
+        "submit_label": "Dos"
+       },
+       "children": [
+        "destino_2"
+       ]
+      },
+      {
+       "id": "destino_2",
+       "component": "Input",
+       "props": {
+        "label": "Destino",
+        "name": "destino"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  f",
+      " Form \"",
+      "Uno\"\n  ",
+      "  desti",
+      "no Inpu",
+      "t \"Dest",
+      "ino\" na",
+      "me=dest",
+      "ino\n  g",
+      " Form \"",
+      "Dos\"\n  ",
+      "  desti",
+      "no Inpu",
+      "t \"Dest",
+      "ino\" na",
+      "me=dest",
+      "ino"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "f"
+         ]
+        },
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": "Uno"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": "Uno"
+         },
+         "children": [
+          "destino"
+         ]
+        },
+        {
+         "id": "destino",
+         "component": "Input",
+         "props": {
+          "label": "Destino",
+          "name": "dest"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "destino",
+         "component": "Input",
+         "props": {
+          "label": "Destino",
+          "name": "destino"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "f",
+          "g"
+         ]
+        },
+        {
+         "id": "g",
+         "component": "Form",
+         "props": {
+          "submit_label": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "g",
+         "component": "Form",
+         "props": {
+          "submit_label": "Dos"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "f",
+        "g"
+       ]
+      },
+      {
+       "id": "f",
+       "component": "Form",
+       "props": {
+        "submit_label": "Uno"
+       },
+       "children": [
+        "destino"
+       ]
+      },
+      {
+       "id": "destino",
+       "component": "Input",
+       "props": {
+        "label": "Destino",
+        "name": "destino"
+       }
+      },
+      {
+       "id": "g",
+       "component": "Form",
+       "props": {
+        "submit_label": "Dos"
+       },
+       "children": [
+        "destino_2"
+       ]
+      },
+      {
+       "id": "destino_2",
+       "component": "Input",
+       "props": {
+        "label": "Destino",
+        "name": "destino"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "linea-reescrita-en-el-mismo-sitio",
+   "tipo": "alta",
+   "texto": "root Stack\n  t Text \"Hola\" style=title\n  t Text \"Hola\" style=subtitle",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Hola",
+       "style": "subtitle"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "t va dos veces: vale la línea 3."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  t Text \"Hola\" style=title\n",
+      "  t Text \"Hola\" style=subtitle\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Hola",
+          "style": "title"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Hola",
+          "style": "subtitle"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "Hola",
+        "style": "subtitle"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  t",
+      " Text \"",
+      "Hola\" s",
+      "tyle=ti",
+      "tle\n  t",
+      " Text \"",
+      "Hola\" s",
+      "tyle=su",
+      "btitle"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Hola",
+          "style": "title"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "Hola",
+        "style": "subtitle"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "pantalla-que-vuelve-a-empezar",
+   "tipo": "alta",
+   "texto": "root Stack\n  t Text \"Hola\"\nroot Stack\n  t Text \"Adiós\"\n  u Text \"U\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "u"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Adiós"
+      }
+     },
+     {
+      "id": "u",
+      "component": "Text",
+      "props": {
+       "text": "U"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "t va dos veces: vale la línea 4."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  t Text \"Hola\"\n",
+      "root Stack\n",
+      "  t Text \"Adiós\"\n",
+      "  u Text \"U\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Hola"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Adiós"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "u"
+         ]
+        },
+        {
+         "id": "u",
+         "component": "Text",
+         "props": {
+          "text": "U"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t",
+        "u"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "Adiós"
+       }
+      },
+      {
+       "id": "u",
+       "component": "Text",
+       "props": {
+        "text": "U"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  t",
+      " Text \"",
+      "Hola\"\nr",
+      "oot Sta",
+      "ck\n  t ",
+      "Text \"A",
+      "diós\"\n ",
+      " u Text",
+      " \"U\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Hola"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Adiós"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "u"
+         ]
+        },
+        {
+         "id": "u",
+         "component": "Text",
+         "props": {
+          "text": "U"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t",
+        "u"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Text",
+       "props": {
+        "text": "Adiós"
+       }
+      },
+      {
+       "id": "u",
+       "component": "Text",
+       "props": {
+        "text": "U"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "id-repetido-rechazado-se-pide-con-su-id-nuevo",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  hora Text \"Jueves\"\n  hora Input \"Hora\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nhora_2 Input \"Hora\" name=hora\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "hora"
+         ]
+        },
+        {
+         "id": "hora",
+         "component": "Text",
+         "props": {
+          "text": "Jueves"
+         }
+        }
+       ],
+       "alt": "Pantalla: Jueves"
+      },
+      "errors": [
+       "línea 3 (hora_2): 'name' is a required property"
+      ],
+      "repairs": [
+       "Línea 3 (hora): el id ya es de otro nodo; éste se llama hora_2."
+      ]
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 3, hora_2 (parent: root, position: 2): 'name' is a required property\n  hora_2 Input \"Hora\"",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "hora",
+          "hora_2"
+         ]
+        },
+        {
+         "id": "hora_2",
+         "component": "Input",
+         "props": {
+          "label": "Hora",
+          "name": "hora"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "hora",
+          "hora_2"
+         ]
+        },
+        {
+         "id": "hora",
+         "component": "Text",
+         "props": {
+          "text": "Jueves"
+         }
+        },
+        {
+         "id": "hora_2",
+         "component": "Input",
+         "props": {
+          "label": "Hora",
+          "name": "hora"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "id-repetido-en-un-cambio",
+   "tipo": "cambio",
+   "base": "root Stack > a,b\na Text \"A\"\nb Text \"B\"",
+   "texto": "a Text \"Uno\"\na Text \"Dos\"",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "A"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "B"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "Dos"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "B"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "Dos"
+      }
+     }
+    ],
+    "borrados": [],
+    "avisos": [
+     "a: va dos veces; vale la línea 2."
+    ],
+    "diagnosticos": []
+   }
+  }
+ ]
+}

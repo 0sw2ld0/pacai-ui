@@ -1,7 +1,7 @@
 # PACAI UI Lang 1.0
 
 El comportamiento de lectura de este documento es histórico y se reproduce con `compat: '1.0'`. La
-[revisión 1.2](ui-lang-1.2.md) es la lectura predeterminada y usa esta misma sintaxis.
+[revisión 1.3](ui-lang-1.3.md) es la lectura predeterminada y usa esta misma sintaxis.
 
 PACAI UI Lang es un formato de texto, una línea por nodo, con el que un modelo de lenguaje escribe pantallas. Un
 lector (el núcleo) lo convierte en nodos `pacai.ui/1`, que es lo único que recibe quien dibuja (una app de React

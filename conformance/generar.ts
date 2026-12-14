@@ -19,9 +19,12 @@ export const ARCHIVOS_1_0 = [
 ] as const;
 const ARCHIVOS_1_1 = ['consultas-reactivas-1.1.json', 'lector-1.1.json', 'reparaciones-1.1.json', 'runtime-1.1.json'] as const;
 export const ARCHIVOS_HISTORICOS: readonly string[] = [...ARCHIVOS_1_0, ...ARCHIVOS_1_1].sort();
+export const ARCHIVOS_1_2: readonly string[] = [...ARCHIVOS_HISTORICOS, 'recuperacion-1.2.json'].sort();
 export const VECTORES_1_2 = join(VECTORES, '1.2');
+export const VECTORES_1_3 = join(VECTORES, '1.3');
 const REFERENCIA_TS = 'PACAI UI Lang · @pacai-ui/lang-core';
 const REFERENCIA_1_2 = 'PACAI UI Lang 1.2 · @pacai-ui/lang-core';
+const REFERENCIA_1_3 = 'PACAI UI Lang 1.3 · @pacai-ui/lang-core';
 const METRIC = JSON.parse(readFileSync(new URL('../spec/catalogos/metric.json', import.meta.url), 'utf8')) as CatalogDeclaration['components'];
 
 type ConversacionEvento = { tipo: 'usuario' | 'modelo'; texto: string }
@@ -139,7 +142,7 @@ function generar(caso: Caso, compat: ReaderCompatibility) {
       const inicial = conv.receiveAssistant(caso.texto);
       const peticion = conv.prepareRetry()?.content ?? null;
       const aplicado = peticion === null || caso.reintento === undefined ? [] : conv.receiveRetry(caso.reintento);
-      if (caso.original !== undefined && compat === '1.2') {
+      if (caso.original !== undefined && compat !== '1.0') {
         const original = parse(caso.original, cat, { version: caso.version, compat });
         const final = conv.screens.toJSON().views;
         if (original.diagnostics.length || !original.nodes.length || final.length !== 1 ||
@@ -176,8 +179,8 @@ function generar(caso: Caso, compat: ReaderCompatibility) {
   }
 }
 
-export async function generarGrupo(archivo: string, compat: ReaderCompatibility = '1.2') {
-  const referencia = compat === '1.2' ? REFERENCIA_1_2
+export async function generarGrupo(archivo: string, compat: ReaderCompatibility = '1.3') {
+  const referencia = compat === '1.3' ? REFERENCIA_1_3 : compat === '1.2' ? REFERENCIA_1_2
     : ARCHIVOS_1_0.some((nombre) => nombre === basename(archivo)) ? REFERENCIA_1_0 : REFERENCIA_TS;
   const casos: Caso[] = JSON.parse(readFileSync(archivo, 'utf8'));
   const vectores = await Promise.all(casos.map(async (caso) => ({ ...caso, esperado: await generar(caso, compat) })));
@@ -196,10 +199,11 @@ async function main() {
     compat: { type: 'string' },
   } });
   if (!values.salida) throw new Error('Indica --salida con una carpeta para los vectores generados.');
-  const compat = values.compat ?? (values.historico ? '1.0' : '1.2');
-  if (compat !== '1.0' && compat !== '1.2') throw new Error('Elige --compat 1.0 o --compat 1.2.');
+  const compat = values.compat ?? (values.historico ? '1.0' : '1.3');
+  if (compat !== '1.0' && compat !== '1.2' && compat !== '1.3') throw new Error('Elige --compat 1.0, 1.2 o 1.3.');
+  const propios = resolve(values.casos) === resolve(CASOS);
   const archivos = values.historico && values.compat === undefined ? ARCHIVOS_1_0
-    : compat === '1.0' && resolve(values.casos) === resolve(CASOS) ? ARCHIVOS_HISTORICOS : ficherosJson(values.casos);
+    : !propios || compat === '1.3' ? ficherosJson(values.casos) : compat === '1.0' ? ARCHIVOS_HISTORICOS : ARCHIVOS_1_2;
   const grupos = await Promise.all(archivos.map(async (nombre) => ({
     nombre, datos: await generarGrupo(join(values.casos, nombre), compat),
   })));

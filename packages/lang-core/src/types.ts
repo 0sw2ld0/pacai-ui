@@ -7,7 +7,7 @@ export interface Ref { $: string }
 
 export type LanguageVersion = '1.0' | '1.1';
 /** Revisión del lector. Es independiente de la sintaxis de la vista. */
-export type ReaderCompatibility = '1.0' | '1.2';
+export type ReaderCompatibility = '1.0' | '1.2' | '1.3';
 export interface ReaderOptions {
   version?: LanguageVersion;
   compat?: ReaderCompatibility;

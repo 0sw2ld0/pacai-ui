@@ -516,7 +516,7 @@ export function estadoDeSi(nodos: Map<string, any>, estado: Record<string, any>)
   return salida;
 }
 
-export interface OpcionesNodo { ficha?: Ficha; reparaciones?: string[] | null; avisos?: string[] | null }
+export interface OpcionesNodo { ficha?: Ficha; reparaciones?: string[] | null; avisos?: string[] | null; tolerar?: boolean }
 
 /** `nodo_de`: el nodo `pacai.ui/1` de una línea de alta, ya validado contra el catálogo. `ErrorDeLinea` si no vale. */
 export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Ficha>, op: OpcionesNodo = {}): UINode {
@@ -613,8 +613,60 @@ export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Fich
     const repair = repairFormCall(nodo, catalogo.tools);
     if (repair) anotar(repair);
   }
+  if (op.tolerar) for (const nota of quitarProps(nodo, ficha, catalogo)) anotar(nota);
   validar(nodo, catalogo, linea.ident);
   return nodo;
+}
+
+/** Props que cambian lo que se ve o lo que se puede hacer: sin ellas la pantalla engañaría. Se piden al modelo. */
+const PROPS_DE_CONDUCTA = new Set(['si', 'filter', 'search', 'name', 'kind', 'disabled', 'required', 'multiple']);
+/** Lo mismo con una prop que el componente no tiene: el modelo quería una condición o una acción. */
+const PROPS_QUE_ACTUAN = /^(?:si|filter|search|href|url|link|to|action|on[A-Z_].*)$/;
+
+/** Si el valor lleva un enlace de estado, una consulta, una acción o una dirección. */
+function actua(v: any): boolean {
+  if (typeof v === 'string') return /^\s*(?:[a-z][a-z0-9+.-]*:\/\/|mailto:|tel:|\$[A-Za-z_])/i.test(v);
+  if (Array.isArray(v)) return v.some(actua);
+  if (!isObj(v)) return false;
+  return Object.entries(v as Record<string, any>).some(([k, x]) => ['$', 'tool', 'call', 'send', 'set', 'open_url'].includes(k) || actua(x));
+}
+
+/** Lectura 1.3: las props que sobran o traen un valor que no vale se quitan si el nodo vale sin ellas. Devuelve las notas;
+ * si no hay forma de que valga, el nodo queda como estaba. */
+function quitarProps(nodo: UINode, ficha: Ficha, catalogo: Catalogo): string[] {
+  if (!nodo.props || !catalogo.erroresDelNodo(nodo).length) return [];
+  const originales: Record<string, any> = nodo.props;
+  const con = (claves: string[]): UINode => {
+    const props: Record<string, any> = {};
+    for (const k of claves) setKey(props, k, originales[k]);
+    const { props: _, ...resto } = nodo;
+    return claves.length ? { ...resto, props } : resto;
+  };
+  const errores = (claves: string[]) => catalogo.erroresDelNodo(con(claves));
+  const todas = Object.keys(originales);
+  // Las obligatorias no se tocan. Una prop sobra, en vez de traer un mal valor, si el componente no la tiene con ninguno.
+  const obligatoria = (k: string) => errores(todas.filter((x) => x !== k)).some((e) => e.includes(`'${k}' is a required property`));
+  const candidatas = todas.filter((k) => !obligatoria(k));
+  const sobra = (k: string) => errores(todas).some((e) => e.startsWith('Additional properties') && e.includes(`'${k}'`));
+  const fijas = todas.filter((k) => !candidatas.includes(k) || actua(originales[k]) || ficha.eventos.includes(k)
+    || (sobra(k) ? PROPS_QUE_ACTUAN.test(k) : PROPS_DE_CONDUCTA.has(k)));
+  if (errores(fijas).length) return [];
+  const quedan = [...fijas];
+  const notas: string[] = [];
+  for (const k of todas) {
+    if (fijas.includes(k)) continue;
+    if (!errores([...quedan, k]).length) {
+      quedan.push(k);
+      continue;
+    }
+    const valor = cpSlice(dumps(originales[k], { ensureAscii: false }), 0, 80);
+    notas.push(sobra(k) ? `${nodo.id}: ${nodo.component} no tiene ${k}; se quita ${k}=${valor}.`
+      : `${nodo.id}: ${k}=${valor} no vale en ${nodo.component}; se quita.`);
+  }
+  const final = con(todas.filter((k) => quedan.includes(k)));
+  if (final.props) nodo.props = final.props;
+  else delete nodo.props;
+  return notas;
 }
 
 /** Las reparaciones de los nombres de acción que se pasaron a ASCII: `añadir_gasto → anadir_gasto`. */
@@ -773,6 +825,9 @@ function lineasCorregidas(lineas: string[]): LineaCorregida[] {
   return salida;
 }
 
+/** Las reglas que añade la lectura 1.3. */
+const tolera = (compat: ReaderCompatibility): boolean => compat !== '1.0' && compat !== '1.2';
+
 /** `Flujo`: un alta completa que llega por trozos. `alimentar` devuelve las publicaciones nuevas; `cerrar` da el árbol
  * final y lo que hay que pedirle al modelo. */
 export class Flujo {
@@ -807,11 +862,14 @@ export class Flujo {
   // Nodo sin hijos → lo último que se escribió dentro de él y va detrás, con su sangría y si puede llevar hijos.
   private recolocados = new Map<string, { id: string; relativa: number; admite: boolean }>();
   private readonly ensamblador: Ensamblador;
+  private readonly tolera: boolean;
+  private vuelveAEmpezar = false;               // root va dos veces: el modelo reescribe la pantalla y vale lo último
   private deshacer: (() => void) | null = null;  // vuelve a antes de la última línea, si la siguiente la completa
 
-  constructor(readonly catalogo: Catalogo, readonly compat: ReaderCompatibility = '1.2') {
+  constructor(readonly catalogo: Catalogo, readonly compat: ReaderCompatibility = '1.3') {
     this.tabla = fichas(catalogo);
     this.ensamblador = new Ensamblador(catalogo, this.tabla);
+    this.tolera = tolera(compat);
     this.empezarSangria();
   }
 
@@ -896,7 +954,7 @@ export class Flujo {
   }
 
   private recolocar(padre: string, id: string, relativa: number, componente: string | null): void {
-    if (this.compat === '1.2') this.recolocados.set(padre, { id, relativa, admite: this.tabla.get(componente ?? '')?.hijos !== false });
+    if (this.compat !== '1.0') this.recolocados.set(padre, { id, relativa, admite: this.tabla.get(componente ?? '')?.hijos !== false });
   }
 
   /** De quién cuelga `hijo`, que por la sangría va dentro de `padre`, y la nota si cambia. */
@@ -1016,7 +1074,7 @@ export class Flujo {
 
   /** Cómo volver al estado de ahora. Lo publicado no se recuerda: ya se vio. */
   private recordar(): () => void {
-    const { n, base, con_sangria, hay_root, root_rechazado, primero } = this;
+    const { n, base, con_sangria, hay_root, root_rechazado, primero, vuelveAEmpezar } = this;
     const nodos = new Map(this.nodos);
     const diagnosticos = [...this.diagnosticos];
     const reparaciones = this.reparaciones.length;
@@ -1032,7 +1090,7 @@ export class Flujo {
     const al_margen = new Set(this.al_margen);
     const recolocados = new Map(this.recolocados);
     return () => {
-      Object.assign(this, { n, base, con_sangria, hay_root, root_rechazado, primero, nodos, diagnosticos, lineasDeNodos, rechazos,
+      Object.assign(this, { n, base, con_sangria, hay_root, root_rechazado, primero, vuelveAEmpezar, nodos, diagnosticos, lineasDeNodos, rechazos,
         huecosDeSintaxis, padresPorSangria, hijos_rechazados, titulos, pila, implicitos, al_margen,
         recolocados });
       this.alias.formas = formas;
@@ -1048,6 +1106,7 @@ export class Flujo {
     try {
       const leida = leerLinea(cerrarCola(texto));
       if (leida.tipo !== 'alta' || this.nodos.has(leida.ident)) return new Map();   // nunca pisa una línea entera
+      // Sin tolerancia: `style=ti` es un valor a medias, no uno que no vale.
       const nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: [] });
       const prop = queryProp(nodo.component);
       if (this.catalogo.version === '1.1' && prop && isToolQuery(nodo.props?.[prop])) return new Map();
@@ -1099,6 +1158,14 @@ export class Flujo {
         leida.ident = `${viejo}_${n}`;
         this.reparaciones.push(`${viejo} va dentro de otro ${viejo}: el de dentro se llama ${leida.ident}.`);
       }
+      if (leida.ident === 'root' && this.nodos.has('root')) this.vuelveAEmpezar = true;
+      if (this.esOtroNodo(leida, padre, alMargen)) {
+        const viejo = leida.ident;
+        let n = 2;
+        while (this.nodos.has(`${viejo}_${n}`) || this.alias.formas.has(`${viejo}_${n}`)) n++;
+        leida.ident = `${viejo}_${n}`;
+        this.reparaciones.push(`Línea ${this.n} (${viejo}): el id ya es de otro nodo; éste se llama ${leida.ident}.`);
+      }
       if (padre !== null && padre !== leida.ident && !alMargen) {
         let nota: string | null;
         const caja = this.entrarEnRecolocado(padre, relativa, leida.ident);
@@ -1108,14 +1175,14 @@ export class Flujo {
         if (nota) {
           this.recolocar(escrito, leida.ident, relativa, leida.componente);
           sangriaReparada = true;
-          const reparacion = this.compat === '1.2' ? `Línea ${this.n} (${leida.ident}): ${nota}` : nota;
+          const reparacion = this.compat !== '1.0' ? `Línea ${this.n} (${leida.ident}): ${nota}` : nota;
           if (!this.reparaciones.includes(reparacion)) this.reparaciones.push(reparacion);
         }
       }
       titulo = this.tituloEncima(leida, padre, alMargen);
-      nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: this.reparaciones });
-      if (this.compat === '1.2') this.anotarSangria(relativa, nodo.id, padre, sangriaReparada);
-      if (this.compat === '1.2' || this.catalogo.version === '1.1') this.lineasDeNodos.set(nodo.id, this.n);
+      nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: this.reparaciones, tolerar: this.tolera });
+      if (this.compat !== '1.0') this.anotarSangria(relativa, nodo.id, padre, sangriaReparada);
+      if (this.compat !== '1.0' || this.catalogo.version === '1.1') this.lineasDeNodos.set(nodo.id, this.n);
       if (this.nodos.has(leida.ident)) {
         if (pyEq(this.nodos.get(leida.ident), nodo)) {
           this.apilar(relativa, leida.ident);  // la misma línea otra vez: sólo cuenta su sitio
@@ -1132,7 +1199,7 @@ export class Flujo {
       }
     } catch (exc) {
       if (!(exc instanceof ErrorDeLinea)) throw exc;
-      if (this.compat === '1.2' && leida === null && looksLikeProse(linea, this.tabla)) {
+      if (this.compat !== '1.0' && leida === null && looksLikeProse(linea, this.tabla)) {
         this.base = baseAnterior;
         this.reparaciones.push(`Línea ${this.n}: se descarta texto dentro del bloque.`);
         return [];
@@ -1143,15 +1210,18 @@ export class Flujo {
       if (leida !== null && leida.tipo === 'alta' && !this.nodos.has(leida.ident)) {
         for (const h of leida.hijos) this.hijos_rechazados.add(h);
       }
-      if (this.compat === '1.2' && leida === null) for (const h of hijosDelTexto(linea)) this.hijos_rechazados.add(h);
+      if (this.compat !== '1.0' && leida === null) for (const h of hijosDelTexto(linea)) this.hijos_rechazados.add(h);
       // Lo que va más adentro que una línea rechazada cuelga de ella (y tampoco se ve), no de su abuelo.
-      const fallido = leida?.ident ?? (this.compat === '1.2' ? exc.ident : null);
+      const fallido = leida?.ident ?? (this.compat !== '1.0' ? exc.ident : null);
       const ident = fallido !== null && !this.nodos.has(fallido) ? fallido : null;
-      if (this.compat === '1.2') {
+      if (this.compat !== '1.0') {
         if (leida === null && ident !== null) this.huecosDeSintaxis.add(ident);
         const anterior = this.rechazos.get(this.n - 1);
         const id = ident ?? (exc.ident === null && /^[\s]*[\[\]{}",]/.test(linea) ? anterior?.id : undefined);
-        if (id) this.rechazos.set(this.n, { id, source: strip(linea),
+        // Un nodo al que se le cambió el id se pide ya con el nuevo.
+        const source = this.tolera && id && id === leida?.ident ? strip(linea).replace(/^\S+/, (escrito) =>
+          (new RegExp(`^${reEscape(escrito)}_\\d+$`).test(id) ? id : escrito)) : strip(linea);
+        if (id) this.rechazos.set(this.n, { id, source,
           children: leida?.hijos ?? (ident === null ? anterior?.children : undefined) ?? null });
         if (ident !== null && padre !== null && padre !== ident && !alMargen) {
           // Su hueco queda donde iría la línea corregida: nunca dentro de un nodo que no admite hijos.
@@ -1174,7 +1244,7 @@ export class Flujo {
     if (titulo !== null) {
       this.nodos.set(titulo.id, titulo);
       this.titulos.set(nodo.id, titulo.id);
-      if (this.compat === '1.2') this.lineasDeNodos.set(titulo.id, this.n);
+      if (this.compat !== '1.0') this.lineasDeNodos.set(titulo.id, this.n);
       this.colgar(padre, titulo.id, alMargen);
       this.reparaciones.push(`${nodo.id}: ${nodo.component} no lleva título; `
         + `${dumps(titulo.props!.text, { ensureAscii: false })} va encima, como ${titulo.id}.`);
@@ -1183,8 +1253,26 @@ export class Flujo {
     if (this.primero === null) this.primero = nodo.id;
     this.apilar(relativa, nodo.id);
     this.colgar(padre !== nodo.id ? padre : null, nodo.id, alMargen);
-    if (this.compat === '1.2') this.sacarHijos(nodo.id);
+    if (this.compat !== '1.0') this.sacarHijos(nodo.id);
     return this.publicar();
+  }
+
+  /** Lectura 1.3: si una línea con un id que ya existe es otro nodo y no la misma línea reescrita. Cada uno cuelga de su
+   * sitio por la sangría y cambia el padre, el componente o el texto con que se reconoce. */
+  private esOtroNodo(leida: Linea, padre: string | null, alMargen: boolean): boolean {
+    const id = leida.ident;
+    const antes = this.nodos.get(id);
+    if (!this.tolera || this.vuelveAEmpezar || antes === undefined || id === 'root' || padre === null || padre === id || alMargen) return false;
+    const suyo = [...this.implicitos].find(([, hijos]) => hijos.includes(id))?.[0];
+    if (suyo === undefined || this.al_margen.has(id) || [...this.nodos.values()].some((n) => hijosDe(n).includes(id))) return false;
+    if (leida.componente !== antes.component) return true;
+    const ficha = this.tabla.get(antes.component);
+    const claves = [ficha?.posicional, 'name', 'title', 'text', 'label'].filter((k): k is string => typeof k === 'string');
+    const valor = (k: string) => (k === ficha?.posicional && leida.hay_posicional ? leida.posicional : leida.props[k]);
+    const comunes = claves.filter((k) => valor(k) !== undefined && antes.props?.[k] !== undefined);
+    // Sin un texto con que reconocerlas (dos tablas, dos gráficas), son la misma si traen lo mismo.
+    const distinto = comunes.length ? comunes.some((k) => !pyEq(valor(k), antes.props![k])) : !pyEq(leida.props, antes.props ?? {});
+    return distinto || padre !== suyo;
   }
 
   /** Lo que esperaba dentro de `id` cuando su línea no valía, si al final es un componente sin hijos, va detrás. */
@@ -1263,7 +1351,7 @@ export class Flujo {
       extra = [this.provisional_padre, this.provisional.keys().next().value as string];
     }
     // Los huecos de sintaxis guardan su lugar para reintentar. Los hermanos listos siguen llegando al renderizador.
-    const nodos = this.materializar(new Map([...this.provisional, ...this.nodos]), extra, this.compat === '1.2');
+    const nodos = this.materializar(new Map([...this.provisional, ...this.nodos]), extra, this.compat !== '1.0');
     const recorrer = (ident: string, profundidad: number) => {
       orden.push(ident);
       hijos.set(ident, []);
@@ -1301,14 +1389,14 @@ export class Flujo {
     this.pendiente = '';
     this.cerrado = true;
     const result = this.final();
-    if (this.compat === '1.2') this.resultado = result;
+    if (this.compat !== '1.0') this.resultado = result;
     return result;
   }
 
   private final(): [UINode[], Diagnostic[]] {
     const diagnosticos = [...this.diagnosticos];
     const nodos = this.materializar(new Map(this.nodos));
-    if (this.compat === '1.2' && !this.reintentado) {
+    if (this.compat !== '1.0' && !this.reintentado) {
       for (const [id, { parent }] of locations(nodos.values())) {
         const inferred = this.padresPorSangria.get(id);
         if (inferred && inferred !== parent && !this.al_margen.has(id)) {
@@ -1385,7 +1473,7 @@ export class Flujo {
 
   /** Lo que se le pide al modelo, una vez: sólo esas líneas o, si el bloque usa la sangría, el bloque entero. */
   peticion(diagnosticos: Diagnostic[]): string {
-    if (this.compat === '1.2') return patchRequest(this.lineasRechazadas(diagnosticos));
+    if (this.compat !== '1.0') return patchRequest(this.lineasRechazadas(diagnosticos));
     if (this.con_sangria) {
       return 'Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n'
         + diagnosticos.map((d) => '- ' + textoDe(d)).join('\n');
@@ -1398,7 +1486,7 @@ export class Flujo {
   reintentar(texto: string): [UINode[], Diagnostic[]] {
     if (this.reintentado) throw new Error('Sólo se pide una vez.');
     this.reintentado = true;
-    if (this.compat === '1.2') return this.parcheDeReintento(texto);
+    if (this.compat !== '1.0') return this.parcheDeReintento(texto);
     if (this.con_sangria) {
       this.nodos = new Map();
       this.lineasDeNodos.clear();
@@ -1471,7 +1559,7 @@ export class Flujo {
       for (const hijos of opciones) {
         const notas: string[] = [];
         try {
-          const nodo = nodoDe({ ...linea, hijos, operador: hijos.length ? '>' : null }, this.catalogo, this.tabla, { reparaciones: notas });
+          const nodo = nodoDe({ ...linea, hijos, operador: hijos.length ? '>' : null }, this.catalogo, this.tabla, { reparaciones: notas, tolerar: this.tolera });
           for (const nota of notas) if (!this.reparaciones.includes(nota)) this.reparaciones.push(nota);
           recuperados.set(id, nodo);
           this.nodos.set(id, nodo);
@@ -1698,7 +1786,7 @@ export function sangria(linea: string): number {
 /** `lectura_de_cambio`: `plano`, `pantalla` (la pantalla entera desde root con sangría) o `ambiguo`. */
 export function lecturaDeCambio(lineas: Iterable<string>, catalogo: Catalogo, compat: ReaderCompatibility):
   { tipo: 'plano' } | { tipo: 'pantalla'; rota?: boolean } | { tipo: 'ambiguo'; line: number; id: string | null } {
-  const tabla = compat === '1.2' ? fichas(catalogo) : null;
+  const tabla = compat !== '1.0' ? fichas(catalogo) : null;
   const filas: Array<{ nivel: number; leida: Linea | null; line: number; id: string | null }> = [];
   let line = 0;
   for (const linea of tabla ? unirLineas([...lineas].join('\n'), catalogo, tabla, true).lineas : lineas) {
@@ -1726,7 +1814,7 @@ export function lecturaDeCambio(lineas: Iterable<string>, catalogo: Catalogo, co
     return { tipo: 'pantalla' };
   }
   // La pantalla entera con alguna línea que no se lee: también es una pantalla, y la corrección pide sólo esas líneas.
-  if (compat === '1.2' && filas[0].id === 'root' && filas.filter(({ nivel }) => nivel === base).length === 1
+  if (compat !== '1.0' && filas[0].id === 'root' && filas.filter(({ nivel }) => nivel === base).length === 1
     && filas.every(({ leida }) => leida === null || (leida.tipo === 'alta' && !leida.operador))) {
     return { tipo: 'pantalla', rota: true };
   }
@@ -1881,7 +1969,7 @@ export function unSoloPadre(antes: Map<string, UINode>, nodos: Map<string, UINod
 /** `aplicar_cambio`: un bloque de cambios; una línea con sólo un id se tolera si da igual ignorarla que borrarlo. */
 export function aplicarCambio(nodos: Map<string, UINode>, texto: string, catalogo: Catalogo,
   compat: ReaderCompatibility): [Cambio | null, Diagnostic[]] {
-  if (compat === '1.2') {
+  if (compat !== '1.0') {
     const { lineas, notas } = unirLineas(texto, catalogo, fichas(catalogo), true);
     const resultado = aplicarCambioUnido(lineas, nodos, catalogo, compat);
     resultado[0]?.avisos.unshift(...notas);
@@ -1918,7 +2006,7 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
   for (const textoLinea of splitlines(texto)) {
     if (!strip(textoLinea)) continue;
     const k = (filas[filas.length - 1]?.[0] ?? 0) + 1;
-    const bajas = compat === '1.2' && VARIAS_BAJAS.test(strip(textoLinea))
+    const bajas = compat !== '1.0' && VARIAS_BAJAS.test(strip(textoLinea))
       ? strip(textoLinea).split(',').map((b) => '-' + strip(b).replace(/^-\s*/, '')) : null;
     if (bajas) avisos.push(`Línea ${k}: ${bajas.join(', ')} se leen como una baja cada una.`);
     for (const fila of bajas ?? [textoLinea]) filas.push([k, fila]);
@@ -1935,10 +2023,10 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
         throw new ErrorDeLinea('Un cambio es la línea entera del nodo («id Comp …», con todos sus hijos tras >), '
           + 'sin ~ ni +>.', linea.ident);
       }
-      nodo = linea.tipo === 'baja' ? null : nodoDe(linea, catalogo, tabla, { avisos });
+      nodo = linea.tipo === 'baja' ? null : nodoDe(linea, catalogo, tabla, { avisos, tolerar: tolera(compat) });
     } catch (exc) {
       if (!(exc instanceof ErrorDeLinea)) throw exc;
-      if (compat === '1.2' && looksLikeProse(textoLinea, tabla)) {
+      if (compat !== '1.0' && looksLikeProse(textoLinea, tabla)) {
         avisos.push(`Línea ${n}: se descarta texto dentro del bloque.`);
         continue;
       }

@@ -2,19 +2,20 @@
 
 Es la referencia de lo que exporta `src/index.ts`. El paquete no depende de nada: funciona con cualquier arnés de agente
 y cualquier modelo. La referencia normativa es [`spec/`](../../spec) junto con los
-[vectores 1.2](../../conformance/vectores/1.2). La prueba de compatibilidad reproduce byte por byte los
+[vectores 1.3](../../conformance/vectores/1.3). La prueba de compatibilidad reproduce byte por byte los
 [vectores históricos 1.0 y 1.1](../../conformance/vectores).
 
 ## Sintaxis y compatibilidad
 
 ```ts
 type LanguageVersion = '1.0' | '1.1'
-type ReaderCompatibility = '1.0' | '1.2'
+type ReaderCompatibility = '1.0' | '1.2' | '1.3'
 interface ReaderOptions { version?: LanguageVersion; compat?: ReaderCompatibility }
 ```
 
-`version` elige la sintaxis. `compat` elige las reglas de lectura. La [revisión 1.2](../../spec/ui-lang-1.2.md)
-es predeterminada para ambas sintaxis. Pasa `{ compat: '1.0' }` para usar el comportamiento de 1.1.0.
+`version` elige la sintaxis. `compat` elige las reglas de lectura. La [revisión 1.3](../../spec/ui-lang-1.3.md)
+es predeterminada para ambas sintaxis. Pasa `{ compat: '1.2' }` para usar la lectura de 1.2.x o `{ compat: '1.0' }`
+para la de 1.1.0.
 Donde antes se aceptaba una cadena de versión, sigue eligiendo la sintaxis. También puedes pasar
 `{ version: '1.1', compat: '1.0' }` para indicar las dos opciones.
 
@@ -161,7 +162,7 @@ Eventos de `onEvent`, en orden:
   mensajes del usuario sí) y la app retira lo que pintó a trozos.
 - `{type: 'done', text, applied}`.
 
-En la revisión 1.2, `StreamParser.retryRequest` pide las líneas rechazadas identificables
+Desde la revisión 1.2, `StreamParser.retryRequest` pide las líneas rechazadas identificables
 con su error, id, padre y posición desde 1. `StreamParser.retry` conserva las líneas ya válidas e inserta cada
 corrección en su lugar original, incluso si llega sin sangría. Devuelve el árbol completo y los errores pendientes.
 `PacaiConversation` pide las mismas líneas en un bloque del mismo `view=` y emite `op: 'patch'` con los nodos
@@ -192,12 +193,13 @@ Los renderizadores también comparten estas piezas sin React:
   `{ fenced, version, compat }`.
 - `parseMessage(text, screens)` usa `screens.compat` y devuelve prosa, vistas y errores en orden.
 
-## Reparaciones de lectura 1.2
+## Reparaciones de lectura
 
 Las aperturas toleradas con prefijo `pacai-ui` requieren un primer nodo válido del catálogo. Ese nodo puede
 llegar pegado a la apertura. Una línea de nodo partida en varias se une sin llamar al modelo. Las reparaciones de
 valla, líneas partidas, prosa y sangría quedan en `repairs`. En un cambio
-plano, `applyChange` entrega sus reparaciones en `notices`. Las líneas de nodo inválidas conservan sus
+plano, `applyChange` entrega sus reparaciones en `notices`. En la 1.3 también queda ahí cada prop quitada, con su
+valor, y cada id repetido que se cambió. Las líneas de nodo inválidas conservan sus
 diagnósticos. Para una apertura reparada, la sintaxis 1.1 requiere el sufijo `-1.1` y herramientas en el catálogo.
 
 ## Herramientas y vistas 1.1

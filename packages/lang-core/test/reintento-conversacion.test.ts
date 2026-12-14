@@ -7,7 +7,7 @@ const bloque = (cuerpo: string, vista = 'panel') => '```pacai-ui-lang view=' + v
 const FALLIDA = bloque('root Stack\n  a Text "A"\n  b Text');
 
 /** Contesta con cada respuesta en orden; una función puede lanzar. */
-function conversacion(respuestas: (string | (() => string))[], opciones: { retry?: boolean; compat?: '1.0' | '1.2' } = {}) {
+function conversacion(respuestas: (string | (() => string))[], opciones: { retry?: boolean; compat?: '1.0' | '1.2' | '1.3' } = {}) {
   let llamadas = 0;
   const conv = new PacaiConversation({ catalog, ...opciones, model: async () => {
     const r = respuestas[llamadas++];
@@ -124,5 +124,43 @@ describe('lo que se dibuja mientras llega', () => {
       for (const nodo of lector.push(letra).flat()) if (nodo.component === 'Text') expect(nodo.children).toBeUndefined();
     }
     for (const nodo of lector.close().nodes) if (nodo.component === 'Text') expect(nodo.children).toBeUndefined();
+  });
+});
+
+describe('lectura 1.3', () => {
+  it('una prop que sobra no gasta una llamada ni pierde lo que hay dentro', async () => {
+    const texto = bloque('root Stack\n  p Card "Campañas" color=azul\n    x Text "X" style=gigante');
+    const { conv, llamadas } = conversacion([texto]);
+    const turno = await conv.say('Hola');
+    expect(llamadas()).toBe(1);
+    expect(turno.applied[0]).toMatchObject({ errors: [], repairs: [
+      'p: Card no tiene color; se quita color="azul".', 'x: style="gigante" no vale en Text; se quita.'] });
+    expect(conv.screens.get('panel')!.nodes.p.children).toEqual(['x']);
+  });
+
+  it('una acción o una condición mal escritas se siguen pidiendo', () => {
+    for (const linea of ['a Text "A" si={"$":"r","eu":"eu"}', 'a Button "A" href="https://ejemplo.com"', 'a Button "A" press="pagar"',
+      'a Input "A" name=a kind=password', 'a Button "A" disabled=quizas', 'a Text "A" color=$tema']) {
+      const { conv } = conversacion([]);
+      conv.receiveAssistant(bloque('root Stack\n  ' + linea));
+      expect(conv.retryRequest, linea).toContain('a (parent: root');
+    }
+  });
+
+  it('un valor a medias no se toma por malo mientras llega', () => {
+    const lector = new StreamParser(catalog);
+    const vistos = [...'root Stack\n  a Text "A" style=title\n'].flatMap((letra) => lector.push(letra).flat()).filter((n) => n.id === 'a');
+    expect(vistos.map((n) => n.props)).toEqual([{ text: '' }, { text: 'A' }, { text: 'A', style: 'title' }]);
+    expect(lector.repairs).toEqual([]);
+  });
+
+  it('dos piezas con el mismo id se conservan, y compat 1.2 mantiene la última', () => {
+    const texto = bloque('root Stack\n  hora Text "Jueves"\n  f Form "Guardar"\n    hora Input "Hora" name=hora');
+    const nueva = conversacion([]).conv;
+    nueva.receiveAssistant(texto);
+    expect(nueva.screens.get('panel')!.nodes).toMatchObject({ root: { children: ['hora', 'f'] }, f: { children: ['hora_2'] } });
+    const antes = conversacion([], { compat: '1.2' }).conv;
+    antes.receiveAssistant(texto);
+    expect(Object.keys(antes.screens.get('panel')!.nodes).sort()).toEqual(['f', 'hora', 'root']);
   });
 });
