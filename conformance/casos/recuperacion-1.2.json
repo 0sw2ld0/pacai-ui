@@ -91,7 +91,6 @@
   "version": "1.0",
   "catalogo": "base",
   "texto": "```pacai-ui-lang view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Table columns=[\n    {\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]\n```",
-  "reintento": "```pacai-ui-lang view=panel\ndetalle Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n```",
   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]"
  },
  {
@@ -150,7 +149,6 @@
   "version": "1.1",
   "catalogo": "herramientas",
   "texto": "```pacai-ui-lang-1.1 view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Table columns=[\n    {\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```",
-  "reintento": "```pacai-ui-lang-1.1 view=panel\ndetalle Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n```",
   "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}"
  },
  {
@@ -270,5 +268,53 @@
   "tipo": "cambio",
   "base": "root Stack > a,b,c\na Text \"A\"\nb Text \"B\"\nc Text \"C\"",
   "texto": "a Text \"A2\"\n-b, -c"
+ },
+ {
+  "nombre": "texto-partido-al-margen-conserva-lo-que-sigue",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  t Text \"Resumen\ndel mes\" style=title\n  c Card \"Metas de ahorro\"\n    x Text \"Viaje\"\n  z Text \"Fin\"\n```"
+ },
+ {
+  "nombre": "titulo-y-props-en-lineas-aparte",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  c Card\n\"Metas\"\n    subtitle=\"Este mes\"\n    x Text \"Viaje\"\n  t Table columns=[\n    {\"key\":\"n\",\"label\":\"N\"}\n  ] rows=[\n    {\"n\":1}\n  ]\n  z Text \"Z\"\n```"
+ },
+ {
+  "nombre": "lista-de-hijos-partida",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack >\n  a,\n  b\na Text \"A\"\nb Text \"B\"\n```"
+ },
+ {
+  "nombre": "texto-partido-con-vinetas-y-codigo",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  l Text \"Compra:\n- pan\n- leche\"\n  c Code \"def f():\n    return 1\" language=python\n```"
+ },
+ {
+  "nombre": "linea-partida-ilegible-se-pide-una-vez",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  t Table columns=[\n{\"key\":\"n\" \"label\":\"N\"}\n] rows=[{\"n\":1}]\n  c Card \"Metas\"\n    x Text \"Viaje\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nt Table columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=[{\"n\":1}]\n```"
+ },
+ {
+  "nombre": "texto-sin-cerrar-no-se-come-otro-nodo-mal-escrito",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  t Text \"sin cerrar\n  y Boton\n  z Text \"Z\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nt Text \"T\"\ny Button \"Y\"\n```"
+ },
+ {
+  "nombre": "cambio-con-lineas-partidas",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack > a,b,c\na Text \"A\"\nb Text \"B\"\nc Text \"C\"\n```\n\n```pacai-ui-lang view=panel\na Text \"A\nnueva\"\n-b\nc Text\n\"C2\"\n```"
+ },
+ {
+  "nombre": "linea-partida-por-trozos",
+  "tipo": "alta",
+  "texto": "root Stack\n  t Table columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=[\n    {\"n\":1},\n    {\"n\":2}\n  ]\n  z Text \"Z\"",
+  "trozos": [
+   "root Stack\n  t Table columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=[\n",
+   "    {\"n\":1},\n",
+   "    {\"n\":2}\n  ]\n  z Te",
+   "xt \"Z\""
+  ]
  }
 ]

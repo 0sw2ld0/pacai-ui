@@ -28,6 +28,12 @@ son normativos para el comportamiento predeterminado. Los vectores de 1.0 y 1.1 
 - La prosa reconocible dentro del bloque se descarta con una reparación que indica la línea. Una línea con
   forma de nodo conserva su diagnóstico si el componente es desconocido o el nodo está incompleto o es inválido.
   Eso incluye un componente en minúscula o traducido, un id con espacios y un id seguido de texto entre comillas.
+- Una cadena, una lista o un objeto JSON sin cerrar, o una lista de hijos que acaba en coma, siguen en las líneas de
+  después. Se unen hasta que se cierran o empieza otro nodo, y la sangría de los trozos no cuenta para el árbol. Una
+  línea que empieza por una prop, un texto entre comillas o `>` completa la anterior, siempre que el resultado valga.
+  Dentro de una cadena, el corte es un espacio, también si cae en mitad de una palabra. Es un salto de línea en `Code`, ante una viñeta o un número de lista, y
+  tras una línea en blanco. `repairs` indica la línea y cuántas ocupaba. Si no se puede leer, toda la línea partida es
+  una sola línea rechazada. Mientras llega, se dibuja con lo que lleva.
 - Un componente que no admite hijos nunca los recibe por sangría. Esos nodos pasan detrás de él, en el primer
   ascendiente que los admite, con una reparación.
 - En un cambio, `-b, -c` son dos bajas y queda un aviso.
@@ -40,8 +46,8 @@ son normativos para el comportamiento predeterminado. Los vectores de 1.0 y 1.1 
 
 El lector pide una sola corrección de las líneas rechazadas identificables. La petición incluye la línea
 original, el error, el id, el id del padre y la posición entre hermanos, empezando en 1. Si falta la línea
-de un hijo nombrado explícitamente, se pide por id. Una línea partida puede compartir id y posición con sus
-fragmentos. Las correcciones conservan los ids y se reinsertan según el árbol original. La respuesta puede
+de un hijo nombrado explícitamente, se pide por id. La petición dice que se devuelvan sólo esas líneas. Si la
+respuesta repite la pantalla entera, también se acepta. Las correcciones conservan los ids y se reinsertan según el árbol original. La respuesta puede
 llegar plana y en otro orden. Se ignoran los ids aceptados que el modelo repita.
 
 Reglas para reconstruir el árbol:

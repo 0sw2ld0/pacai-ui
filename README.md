@@ -77,7 +77,8 @@ La referencia completa está en [`packages/lang-core/API.md`](packages/lang-core
 ## Lectura y recuperación 1.2
 
 El lector acepta vallas `pacai-ui` no canónicas cuando el primer contenido útil es un nodo válido. Registra en
-`repairs` esa recuperación, la prosa descartada dentro del bloque y las decisiones ante sangría ambigua.
+`repairs` esa recuperación, la prosa descartada dentro del bloque, las líneas partidas que une y las decisiones
+ante sangría ambigua.
 `PacaiConversation` pide una sola corrección de las líneas rechazadas. La corrección se integra como un parche
 en la posición original de cada nodo. Pasa `retry: false` para limitar el turno a una llamada al modelo.
 

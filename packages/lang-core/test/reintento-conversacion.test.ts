@@ -73,6 +73,38 @@ describe('el reintento dentro de una conversación', () => {
   });
 });
 
+describe('líneas partidas', () => {
+  it('un texto partido al margen no pierde lo que sigue ni llama al modelo', async () => {
+    const { conv, llamadas } = conversacion([bloque('root Stack\n  t Text "Resumen\ndel mes" style=title\n  c Card "Metas"\n    x Text "Viaje"')]);
+    const turno = await conv.say('Hola');
+    expect(llamadas()).toBe(1);
+    expect(turno.applied[0].errors).toEqual([]);
+    expect(turno.applied[0].repairs).toEqual(['Línea 2 (t): iba partida en 2 líneas; se lee entera.']);
+    expect(conv.screens.get('panel')!.nodes).toMatchObject({ root: { children: ['t', 'c'] }, t: { props: { text: 'Resumen del mes' } }, c: { children: ['x'] } });
+  });
+
+  it('una línea que no completa bien a la anterior no la estropea', () => {
+    const { conv } = conversacion([]);
+    const [r] = conv.receiveAssistant(bloque('root Stack\n  z Text "Z"\n  nope=1\n  y Text "Y"'));
+    expect(r.errors).toHaveLength(1);
+    expect(conv.screens.get('panel')!.nodes).toMatchObject({ z: { props: { text: 'Z' } }, y: { props: { text: 'Y' } } });
+  });
+
+  it('una tabla escrita en varias líneas crece fila a fila', () => {
+    const lector = new StreamParser(catalog);
+    lector.push('root Stack\n  t Table columns=[{"key":"n","label":"N"}] rows=[\n');
+    const filas = ['{"n":1},\n', '{"n":2}\n', ']\n'].map((trozo) => lector.push(trozo).flat().find((n) => n.id === 't')?.props?.rows);
+    expect(filas).toEqual([[{ n: 1 }], [{ n: 1 }, { n: 2 }], undefined]);
+    expect(lector.close().diagnostics).toEqual([]);
+  });
+
+  it('compat 1.0 no une líneas', () => {
+    const lector = new StreamParser(catalog, { compat: '1.0' });
+    lector.push('root Stack\n  t Text "Resumen\ndel mes"\n');
+    expect(lector.close().diagnostics.length).toBeGreaterThan(0);
+  });
+});
+
 describe('lo que se dibuja mientras llega', () => {
   it('una mención de la valla no se come la pantalla siguiente', () => {
     for (const mencion of ['```pacai-ui-lang``` es el formato.', '***pacai-ui-lang*** es el formato.', '```pacai-ui-es view=x\nEsto no es un nodo.']) {

@@ -195,7 +195,8 @@ Los renderizadores también comparten estas piezas sin React:
 ## Reparaciones de lectura 1.2
 
 Las aperturas toleradas con prefijo `pacai-ui` requieren un primer nodo válido del catálogo. Ese nodo puede
-llegar pegado a la apertura. Las reparaciones de valla, prosa y sangría quedan en `repairs`. En un cambio
+llegar pegado a la apertura. Una línea de nodo partida en varias se une sin llamar al modelo. Las reparaciones de
+valla, líneas partidas, prosa y sangría quedan en `repairs`. En un cambio
 plano, `applyChange` entrega sus reparaciones en `notices`. Las líneas de nodo inválidas conservan sus
 diagnósticos. Para una apertura reparada, la sintaxis 1.1 requiere el sufijo `-1.1` y herramientas en el catálogo.
 

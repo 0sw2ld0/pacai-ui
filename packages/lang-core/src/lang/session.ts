@@ -12,6 +12,7 @@ import type { RepairedFence } from './fence-repair.ts';
 import {
   ErrorDeLinea, Flujo, aLang, aplicarCambio, estadoDeSi, fichas, lecturaDeCambio, leerLinea, looksLikeProse, reintentoDeCambio, textoDe,
 } from './ui-lang.ts';
+import { unirLineas } from './partidas.ts';
 
 const VALLA = 'pacai-ui';
 export const NOMBRE = /^[a-z][a-z0-9_]*(?=\n?$)/;
@@ -234,7 +235,7 @@ export class Vistas {
     let legible = true;
     let bajas = false;
     const tabla = this.compat === '1.2' ? fichas(this.catalogo) : null;
-    for (const linea of lineas) {
+    for (const linea of tabla ? unirLineas(lineas.join('\n'), this.catalogo, tabla, true).lineas : lineas) {
       let leida;
       try {
         leida = leerLinea(linea);

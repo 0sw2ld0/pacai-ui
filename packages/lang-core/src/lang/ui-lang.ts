@@ -14,6 +14,8 @@
 import type { Diagnostic, LanguageVersion, ReaderCompatibility, UINode } from '../types.ts';
 import { CANONICAL_QUERY_NOTE, isToolQuery, normalizeToolQueries, queryProp, querySelectErrors, renameQueryReference,
   repairFormCall } from './tools.ts';
+import { Ensamblador, notaDeUnion, unirLineas } from './partidas.ts';
+import type { LineaLogica } from './partidas.ts';
 import { BASE, CON_HIJOS, Catalogo, EVENTOS, asciiDe, eventosEnAscii, plano } from './catalog.ts';
 import {
   ESP, ErrorJson, cmpStr, cpSlice, deepCopy, dumps, dumpsCompacto, floatRepr, hasKey, isObj, isSpace, lstrip, pyEq, pyIn,
@@ -698,7 +700,8 @@ function patchRequest(lines: RetryLine[]): string {
     else groups.set(line.id, [line]);
   }
   const source = (line: RetryLine) => line.source ? `\n  ${line.source}` : '';
-  return 'Return node lines with the same IDs.\n' + [...groups.values()].map(([line, ...rest]) => {
+  return 'Return only the corrected lines for these nodes, with the same IDs. '
+    + 'The rest of the screen is kept: do not write it again.\n' + [...groups.values()].map(([line, ...rest]) => {
     const slot = line.parent === null ? 'parent: none' : `parent: ${line.parent}, position: ${line.position}`;
     return `- ${line.line === null ? '' : `Line ${line.line}, `}${line.id} (${slot}): ${line.error}${source(line)}`
       + rest.map((part) => `\n  ${part.line === null ? '' : `Line ${part.line}: `}${part.error}${source(part)}`).join('');
@@ -756,10 +759,10 @@ function hijosCorregidos(originales: string[], escritos: string[]): string[] {
 interface LineaCorregida { id: string; raw: string; padre: string | null }
 
 /** Las líneas de la respuesta a un reintento, con su id y el de la línea de la que cuelgan por la sangría. */
-function lineasCorregidas(texto: string): LineaCorregida[] {
+function lineasCorregidas(lineas: string[]): LineaCorregida[] {
   const pila: Array<[number, string]> = [];
   const salida: LineaCorregida[] = [];
-  for (const raw of splitlines(texto)) {
+  for (const raw of lineas) {
     const id = normalizarId(splitWs(raw)[0]?.replace(/^-/, '') ?? '');
     if (!id) continue;
     const nivel = sangria(raw);
@@ -801,9 +804,12 @@ export class Flujo {
   con_sangria = false;
   hay_root = false;
   provisional_padre: string | null = null;
+  private readonly ensamblador: Ensamblador;
+  private deshacer: (() => void) | null = null;  // vuelve a antes de la última línea, si la siguiente la completa
 
   constructor(readonly catalogo: Catalogo, readonly compat: ReaderCompatibility = '1.2') {
     this.tabla = fichas(catalogo);
+    this.ensamblador = new Ensamblador(catalogo, this.tabla);
     this.empezarSangria();
   }
 
@@ -954,17 +960,57 @@ export class Flujo {
       this.pendiente = this.pendiente.slice(k + 1);
       this.provisional = new Map();
       this.provisional_padre = null;
-      const publicacion = this.linea(linea);
-      if (publicacion.length) publicaciones.push(publicacion);
+      for (const publicacion of this.recibir(linea)) if (publicacion.length) publicaciones.push(publicacion);
     }
-    this.provisional = this.leerPendiente();
+    // Lo que lleva una línea partida sólo cambia al llegar otra línea entera.
+    if (this.ensamblador.abierta === null || trozo.includes('\n')) this.provisional = this.leerPendiente();
     const publicacion = this.publicar();
     if (publicacion.length) publicaciones.push(publicacion);
     return publicaciones;
   }
 
+  /** Una línea escrita: puede quedar a la espera de las siguientes o completar la anterior. */
+  private recibir(linea: string): UINode[][] {
+    return this.compat === '1.0' ? [this.linea(linea)] : this.ensamblador.poner(linea).map((logica) => this.logica(logica));
+  }
+
+  private logica(logica: LineaLogica): UINode[] {
+    if (logica.sustituye) this.deshacer?.();
+    this.deshacer = this.recordar();
+    const publicacion = this.linea(logica.raw);
+    if (logica.unida) this.reparaciones.push(notaDeUnion(logica, this.n));
+    this.n += logica.n - 1;
+    return publicacion;
+  }
+
+  /** Cómo volver al estado de ahora. Lo publicado no se recuerda: ya se vio. */
+  private recordar(): () => void {
+    const { n, base, con_sangria, hay_root, root_rechazado, primero } = this;
+    const nodos = new Map(this.nodos);
+    const diagnosticos = [...this.diagnosticos];
+    const reparaciones = this.reparaciones.length;
+    const lineasDeNodos = new Map(this.lineasDeNodos);
+    const rechazos = new Map(this.rechazos);
+    const huecosDeSintaxis = new Set(this.huecosDeSintaxis);
+    const padresPorSangria = new Map(this.padresPorSangria);
+    const hijos_rechazados = new Set(this.hijos_rechazados);
+    const formas = new Map(this.alias.formas);
+    const titulos = new Map(this.titulos);
+    const pila = [...this.pila];
+    const implicitos = new Map([...this.implicitos].map(([id, hijos]) => [id, [...hijos]]));
+    const al_margen = new Set(this.al_margen);
+    return () => {
+      Object.assign(this, { n, base, con_sangria, hay_root, root_rechazado, primero, nodos, diagnosticos, lineasDeNodos, rechazos,
+        huecosDeSintaxis, padresPorSangria, hijos_rechazados, titulos, pila, implicitos, al_margen });
+      this.alias.formas = formas;
+      this.reparaciones.length = reparaciones;
+    };
+  }
+
   private leerPendiente(): Map<string, UINode> {
-    const texto = strip(this.pendiente);
+    // Una línea partida se enseña con lo que lleva, sin la línea que está llegando.
+    const cruda = this.ensamblador.abierta?.replace(/,\s*$/, '') ?? this.pendiente;
+    const texto = strip(cruda);
     if (this.cerrado || !texto) return new Map();
     try {
       const leida = leerLinea(cerrarCola(texto));
@@ -972,7 +1018,7 @@ export class Flujo {
       const nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: [] });
       const prop = queryProp(nodo.component);
       if (this.catalogo.version === '1.1' && prop && isToolQuery(nodo.props?.[prop])) return new Map();
-      let [, padre, alMargen] = this.situar(sangria(this.pendiente), leida.ident);
+      let [, padre, alMargen] = this.situar(sangria(cruda), leida.ident);
       if (alMargen && !this.con_sangria) padre = null;
       if (padre !== null) [padre] = this.padreQueAdmite(padre, leida.ident);
       this.provisional_padre = padre;          // la sangría llega antes que el resto: ya se sabe dónde va
@@ -1210,7 +1256,8 @@ export class Flujo {
   cerrar(): [UINode[], Diagnostic[]] {
     this.provisional = new Map();
     this.provisional_padre = null;
-    if (strip(this.pendiente)) this.linea(this.pendiente);
+    if (strip(this.pendiente)) this.recibir(this.pendiente);
+    for (const logica of this.ensamblador.cerrar()) this.logica(logica);
     this.pendiente = '';
     this.cerrado = true;
     const result = this.final();
@@ -1361,7 +1408,7 @@ export class Flujo {
     const publicados = new Map(publicadosAntes.map((nodo) => [nodo.id, nodo]));
     const padresPublicados = locations(publicados.values());
     const rechazados = this.hijosRechazados();
-    const correccion = lineasCorregidas(texto);
+    const correccion = lineasCorregidas(unirLineas(texto, this.catalogo, this.tabla).lineas);
     const recuperados = new Map<string, UINode>();
     const errores = new Map<string, Diagnostic>();
     // Las reparaciones dependientes del árbol pueden modificar props. Trabajan en una copia del alta.
@@ -1475,7 +1522,7 @@ export class Flujo {
 /** Un cambio rechazado conserva sus líneas aceptadas y sólo sustituye las señaladas por el lector. */
 export function reintentoDeCambio(nodos: Map<string, UINode>, texto: string, diagnosticos: Diagnostic[], catalogo: Catalogo) {
   const tabla = fichas(catalogo);
-  const lineas = splitlines(texto).filter((linea) => strip(linea));
+  const { lineas } = unirLineas(texto, catalogo, tabla, true);
   const estructura = new Map(nodos);
   const posiciones = new Map<string, number>();
   const hijosEscritos = new Map<string, string[]>();
@@ -1522,7 +1569,7 @@ export function reintentoDeCambio(nodos: Map<string, UINode>, texto: string, dia
         else porId.set(linea.id, [linea]);
       }
       const completas = [...lineas];
-      const correccion = lineasCorregidas(respuesta);
+      const correccion = lineasCorregidas(unirLineas(respuesta, catalogo, tabla, true).lineas);
       const esNuevo = (id: string) => !nodos.has(id) && !posiciones.has(id);
       const pedidos = new Set(porId.keys());
       const aceptadas = new Map<string, number>();   // id → su línea en `completas`
@@ -1614,7 +1661,7 @@ export function lecturaDeCambio(lineas: Iterable<string>, catalogo: Catalogo, co
   const tabla = compat === '1.2' ? fichas(catalogo) : null;
   const filas: Array<{ nivel: number; leida: Linea | null; line: number; id: string | null }> = [];
   let line = 0;
-  for (const linea of lineas) {
+  for (const linea of tabla ? unirLineas([...lineas].join('\n'), catalogo, tabla, true).lineas : lineas) {
     if (!strip(linea)) continue;
     line++;
     let leida: Linea | null;
@@ -1794,7 +1841,17 @@ export function unSoloPadre(antes: Map<string, UINode>, nodos: Map<string, UINod
 /** `aplicar_cambio`: un bloque de cambios; una línea con sólo un id se tolera si da igual ignorarla que borrarlo. */
 export function aplicarCambio(nodos: Map<string, UINode>, texto: string, catalogo: Catalogo,
   compat: ReaderCompatibility): [Cambio | null, Diagnostic[]] {
-  const lineas = splitlines(texto);
+  if (compat === '1.2') {
+    const { lineas, notas } = unirLineas(texto, catalogo, fichas(catalogo), true);
+    const resultado = aplicarCambioUnido(lineas, nodos, catalogo, compat);
+    resultado[0]?.avisos.unshift(...notas);
+    return resultado;
+  }
+  return aplicarCambioUnido(splitlines(texto), nodos, catalogo, compat);
+}
+
+function aplicarCambioUnido(lineas: string[], nodos: Map<string, UINode>, catalogo: Catalogo,
+  compat: ReaderCompatibility): [Cambio | null, Diagnostic[]] {
   const sueltos = lineas.map((x, i) => [x, i] as const).filter(([x]) => ID_ENTERO.test(strip(x))).map(([, i]) => i);
   if (sueltos.length === 1 && nodos.has(strip(lineas[sueltos[0]]))) {
     const i = sueltos[0];
@@ -1807,7 +1864,7 @@ export function aplicarCambio(nodos: Map<string, UINode>, texto: string, catalog
       return sin;
     }
   }
-  return aplicarCambioInterno(texto, nodos, catalogo, compat);
+  return aplicarCambioInterno(lineas.join('\n'), nodos, catalogo, compat);
 }
 
 function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalogo: Catalogo,

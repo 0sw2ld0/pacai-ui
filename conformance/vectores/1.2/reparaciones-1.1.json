@@ -653,7 +653,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): Additional properties are not allowed ('otro' was unexpected)\n  root Button \"Cerrar\" @press={\"call\":\"cerrar\",\"with\":{\"id\":\"identificacion\",\"otro\":\"razon\"}}",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 1, root (parent: none): Additional properties are not allowed ('otro' was unexpected)\n  root Button \"Cerrar\" @press={\"call\":\"cerrar\",\"with\":{\"id\":\"identificacion\",\"otro\":\"razon\"}}",
     "por_lineas": {
      "trozos": [
       "root Button \"Cerrar\" @press={\"call\":\"cerrar\",\"with\":{\"id\":\"identificacion\",\"otro\":\"razon\"}}\n"
@@ -800,7 +800,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): Un argumento de call tiene más de una fuente.\n  root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"with\":{\"id\":\"clave\"},\"fromItem\":{\"id\":\"ticket_id\"}}",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 1, root (parent: none): Un argumento de call tiene más de una fuente.\n  root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"with\":{\"id\":\"clave\"},\"fromItem\":{\"id\":\"ticket_id\"}}",
     "por_lineas": {
      "trozos": [
       "root Table columns=[{\"key\":\"id\"}] rows={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}} @row_press={\"call\":\"cerrar\",\"with\":{\"id\":\"clave\"},\"fromItem\":{\"id\":\"ticket_id\"}}\n"

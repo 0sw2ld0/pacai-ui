@@ -1,7 +1,7 @@
 // Pantallas y cambios al azar, con semilla fija: se rompen una o varias líneas, el modelo responde con las originales y
 // la pantalla final tiene que ser la que habría salido bien a la primera.
 import { describe, expect, it } from 'vitest';
-import { PacaiConversation, createCatalog, parse, toLang } from '../src/index.ts';
+import { PacaiConversation, StreamParser, createCatalog, parse, toLang } from '../src/index.ts';
 import type { UINode } from '../src/index.ts';
 
 const catalog = createCatalog();
@@ -180,5 +180,52 @@ describe('reintento por parche al azar', () => {
         expect(nueva.errores).toEqual([]);
       });
     }
+  });
+
+  it('una línea partida se lee entera, al margen o con sangría, y no arrastra a las siguientes', () => {
+    let rotas = 0;
+    for (let semilla = 1; semilla <= 1200; semilla++) {
+      const z = azar(semilla + 300_000);
+      const raiz = arbol(z);
+      for (const n of aplanar(raiz)) n.linea = n.linea.replace(/"(Tarjeta|Texto|Campo) /, `"$1 ${z.uno(['del mes', 'de Banco Andino', 'con \\"comillas\\" dentro', '[uno] {dos}'])} `);
+      const sangria = z.r() < 0.5;
+      const originales = sangria ? conSangria(raiz) : aplanar(raiz).map(plana);
+      const { nodes, diagnostics } = parse(originales.join('\n'), catalog);
+      expect(diagnostics).toEqual([]);
+      const ids = new Set<string>();
+      const texto = originales.map((linea) => {
+        // Los huecos después del componente: dentro de un texto o entre props.
+        const huecos = [...linea.matchAll(/ /g)].map((m) => m.index!).filter((i) => i > linea.search(/[A-Z]/));
+        if (!huecos.length || z.r() < 0.6) return linea;
+        const id = idDe(linea);
+        ids.add(id);
+        const cortes = z.mezcla(huecos).slice(0, 1 + z.n(2)).sort((a, b) => a - b);
+        const trozos = cortes.map((c, i) => linea.slice(i ? cortes[i - 1] + 1 : 0, c)).concat(linea.slice(cortes[cortes.length - 1] + 1));
+        return trozos.map((t, i) => (i ? ' '.repeat(z.uno([0, 0, 2, 4, 8])) : '') + t).join('\n');
+      });
+      if (!ids.size) continue;
+      conFallo(semilla, () => ({ originales, texto }), () => {
+        const lector = new StreamParser(catalog);
+        const entero = texto.join('\n');
+        const vistos = new Map<string, UINode>();
+        for (let i = 0; i < entero.length; i += 5) for (const p of lector.push(entero.slice(i, i + 5))) for (const n of p) vistos.set(n.id, n);
+        const final = lector.close();
+        expect(final.diagnostics).toEqual([]);
+        expect(porId(final.nodes)).toEqual(porId(nodes));
+        expect(lector.repairs.filter((r) => r.includes('iba partida'))).toHaveLength(ids.size);
+        // El mismo corte, con una prop que no existe en la línea partida: se pide sólo esa y lo demás se conserva.
+        const id = z.uno([...ids]);
+        const mala = texto.map((l) => (idDe(l) === id && id !== 'root' ? l.replace(/^(\s*\S+ \S+)/, '$1 nope=1') : l));
+        if (id === 'root' || /nope=1\s+["$]/.test(mala.join('\n'))) return;
+        rotas++;
+        const conv = new PacaiConversation({ catalog, model: async () => '' });
+        conv.receiveAssistant(bloque(mala));
+        expect(conv.retryRequest!.match(/^- /gm)).toHaveLength(1);
+        const [r] = conv.receiveRetry(bloque([originales.find((l) => idDe(l) === id)!]));
+        expect(r.errors).toEqual([]);
+        expect(pantalla(conv)).toEqual(porId(nodes));
+      });
+    }
+    expect(rotas).toBeGreaterThan(200);
   });
 });

@@ -7455,7 +7455,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, a (parent: root, position: 1): Banana no está en el catálogo.\n  a Banana \"x\"",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, a (parent: root, position: 1): Banana no está en el catálogo.\n  a Banana \"x\"",
     "por_lineas": {
      "trozos": [
       "root Stack\n",
@@ -7593,7 +7593,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, t (parent: root, position: 1): JSON mal cerrado en «[{\"a\":\"1\"}».\n  t Table columns=[{\"key\":\"a\",\"label\":\"A\"}] rows=[{\"a\":\"1\"}",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, t (parent: root, position: 1): JSON mal cerrado en «[{\"a\":\"1\"}».\n  t Table columns=[{\"key\":\"a\",\"label\":\"A\"}] rows=[{\"a\":\"1\"}",
     "por_lineas": {
      "trozos": [
       "root Stack\n",
@@ -7609,7 +7609,34 @@
         }
        ]
       ],
-      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "a",
+            "label": "A"
+           }
+          ],
+          "rows": [
+           {
+            "a": "1"
+           }
+          ]
+         }
+        }
+       ]
+      ],
       [
        [
         {
@@ -7713,32 +7740,8 @@
         }
        ]
       ],
-      [
-       [
-        {
-         "id": "root",
-         "component": "Stack"
-        }
-       ]
-      ],
-      [
-       [
-        {
-         "id": "root",
-         "component": "Stack",
-         "children": [
-          "b"
-         ]
-        },
-        {
-         "id": "b",
-         "component": "Text",
-         "props": {
-          "text": "ok"
-         }
-        }
-       ]
-      ]
+      [],
+      []
      ],
      "nodos": [
       {
@@ -7795,7 +7798,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, a (parent: root, position: 1): Additional properties are not allowed ('color' was unexpected)\n  a Text \"x\" color=red",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, a (parent: root, position: 1): Additional properties are not allowed ('color' was unexpected)\n  a Text \"x\" color=red",
     "por_lineas": {
      "trozos": [
       "root Stack\n",
@@ -7943,7 +7946,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, b (parent: root, position: 1): Button no tiene el evento open_url (tiene press).\n  b Button \"Go\" @open_url={\"open_url\":\"https://example.pe\"}",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, b (parent: root, position: 1): Button no tiene el evento open_url (tiene press).\n  b Button \"Go\" @open_url={\"open_url\":\"https://example.pe\"}",
     "por_lineas": {
      "trozos": [
       "root Stack\n",
@@ -8051,7 +8054,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): Banana no está en el catálogo.\n  root Banana",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 1, root (parent: none): Banana no está en el catálogo.\n  root Banana",
     "por_lineas": {
      "trozos": [
       "root Banana\n",
@@ -8133,7 +8136,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- b (parent: root, position: 2): Falta la línea de b (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- b (parent: root, position: 2): Falta la línea de b (hijo de root).",
     "por_lineas": {
      "trozos": [
       "root Stack > a,b\n",
@@ -8921,7 +8924,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 3, b (parent: root, position: 2): Banana no está en el catálogo.\n  b Banana",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 3, b (parent: root, position: 2): Banana no está en el catálogo.\n  b Banana",
     "por_lineas": {
      "trozos": [
       "root Stack > a,b\n",
@@ -9107,7 +9110,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 3, b (parent: root, position: 2): Banana no está en el catálogo.\n  b Banana",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 3, b (parent: root, position: 2): Banana no está en el catálogo.\n  b Banana",
     "por_lineas": {
      "trozos": [
       "root Stack\n",
@@ -9299,7 +9302,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, m (parent: root, position: 1): Metric no está en el catálogo.\n  m Metric \"x\" value=\"1\"",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, m (parent: root, position: 1): Metric no está en el catálogo.\n  m Metric \"x\" value=\"1\"",
     "por_lineas": {
      "trozos": [
       "root Stack\n",

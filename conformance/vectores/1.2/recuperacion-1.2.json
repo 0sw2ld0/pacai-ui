@@ -58,7 +58,7 @@
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang-1.1 view=panel\nReturn node lines with the same IDs.\n- Line 4, detalle (parent: card, position: 2): 'props' is a required property\n  detalle Text",
+    "peticion": "Use ```pacai-ui-lang-1.1 view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 4, detalle (parent: card, position: 2): 'props' is a required property\n  detalle Text",
     "aplicado": [
      {
       "view": "panel",
@@ -161,6 +161,7 @@
       "component": "Stack",
       "children": [
        "antes",
+       "tabla",
        "despues"
       ]
      },
@@ -172,6 +173,19 @@
       }
      },
      {
+      "id": "tabla",
+      "component": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "id",
+         "label": "Id"
+        }
+       ],
+       "rows": []
+      }
+     },
+     {
       "id": "despues",
       "component": "Text",
       "props": {
@@ -179,20 +193,11 @@
       }
      }
     ],
-    "diagnosticos": [
-     [
-      3,
-      "tabla",
-      "JSON mal cerrado en «[»."
-     ],
-     [
-      4,
-      null,
-      "Una línea empieza por un id [a-z][a-z0-9_]*."
-     ]
+    "diagnosticos": [],
+    "reparaciones": [
+     "Línea 3 (tabla): iba partida en 2 líneas; se lee entera."
     ],
-    "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 3, tabla (parent: root, position: 2): JSON mal cerrado en «[».\n  tabla Table columns=[\n  Line 4: Una línea empieza por un id [a-z][a-z0-9_]*.\n  {\"key\":\"id\",\"label\":\"Id\"}] rows=[]",
+    "peticion": null,
     "por_lineas": {
      "trozos": [
       "root Stack\n",
@@ -229,7 +234,6 @@
        ]
       ],
       [],
-      [],
       [
        [
         {
@@ -237,6 +241,32 @@
          "component": "Stack",
          "children": [
           "antes",
+          "tabla"
+         ]
+        },
+        {
+         "id": "tabla",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           }
+          ],
+          "rows": []
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "antes",
+          "tabla",
           "despues"
          ]
         },
@@ -256,6 +286,7 @@
        "component": "Stack",
        "children": [
         "antes",
+        "tabla",
         "despues"
        ]
       },
@@ -267,6 +298,19 @@
        }
       },
       {
+       "id": "tabla",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id",
+          "label": "Id"
+         }
+        ],
+        "rows": []
+       }
+      },
+      {
        "id": "despues",
        "component": "Text",
        "props": {
@@ -274,18 +318,7 @@
        }
       }
      ],
-     "diagnosticos": [
-      [
-       3,
-       "tabla",
-       "JSON mal cerrado en «[»."
-      ],
-      [
-       4,
-       null,
-       "Una línea empieza por un id [a-z][a-z0-9_]*."
-      ]
-     ]
+     "diagnosticos": []
     },
     "por_trozos_7": {
      "trozos": [
@@ -355,7 +388,31 @@
       [],
       [],
       [],
-      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "antes",
+          "tabla"
+         ]
+        },
+        {
+         "id": "tabla",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           }
+          ],
+          "rows": []
+         }
+        }
+       ]
+      ],
       [],
       [
        [
@@ -364,6 +421,7 @@
          "component": "Stack",
          "children": [
           "antes",
+          "tabla",
           "despues"
          ]
         },
@@ -394,6 +452,7 @@
        "component": "Stack",
        "children": [
         "antes",
+        "tabla",
         "despues"
        ]
       },
@@ -405,6 +464,19 @@
        }
       },
       {
+       "id": "tabla",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "id",
+          "label": "Id"
+         }
+        ],
+        "rows": []
+       }
+      },
+      {
        "id": "despues",
        "component": "Text",
        "props": {
@@ -412,20 +484,9 @@
        }
       }
      ],
-     "diagnosticos": [
-      [
-       3,
-       "tabla",
-       "JSON mal cerrado en «[»."
-      ],
-      [
-       4,
-       null,
-       "Una línea empieza por un id [a-z][a-z0-9_]*."
-      ]
-     ]
+     "diagnosticos": []
     },
-    "lang": "root Stack\n  antes Text \"Antes\"\n  despues Text \"Después\"",
+    "lang": "root Stack\n  antes Text \"Antes\"\n  tabla Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n  despues Text \"Después\"",
     "reintento": {
      "nodos": [
       {
@@ -1412,7 +1473,7 @@
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 5, detalle (parent: card, position: 2): 'props' is a required property\n  detalle Text",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 5, detalle (parent: card, position: 2): 'props' is a required property\n  detalle Text",
     "aplicado": [
      {
       "view": "panel",
@@ -1600,7 +1661,7 @@
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 5, detalle (parent: card, position: 2): Widget no está en el catálogo.\n  detalle Widget \"Detalle\"",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 5, detalle (parent: card, position: 2): Widget no está en el catálogo.\n  detalle Widget \"Detalle\"",
     "aplicado": [
      {
       "view": "panel",
@@ -1715,7 +1776,6 @@
    "version": "1.0",
    "catalogo": "base",
    "texto": "```pacai-ui-lang view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Table columns=[\n    {\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]\n```",
-   "reintento": "```pacai-ui-lang view=panel\ndetalle Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n```",
    "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n    despues Text \"Después\"\n  tickets List items=[{\"id\":\"uno\",\"title\":\"Primer ticket\"}]",
    "esperado": {
     "inicial": [
@@ -1750,6 +1810,7 @@
          },
          "children": [
           "antes",
+          "detalle",
           "despues"
          ]
         },
@@ -1758,6 +1819,19 @@
          "component": "Text",
          "props": {
           "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           }
+          ],
+          "rows": []
          }
         },
         {
@@ -1782,58 +1856,19 @@
        ],
        "alt": "Pantalla: Tickets · Resumen · Antes · Después"
       },
-      "errors": [
-       "línea 5 (detalle): JSON mal cerrado en «[».",
-       "línea 6: Una línea empieza por un id [a-z][a-z0-9_]*."
-      ],
-      "repairs": []
-     }
-    ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 5, detalle (parent: card, position: 2): JSON mal cerrado en «[».\n  detalle Table columns=[\n  Line 6: Una línea empieza por un id [a-z][a-z0-9_]*.\n  {\"key\":\"id\",\"label\":\"Id\"}] rows=[]",
-    "aplicado": [
-     {
-      "view": "panel",
-      "data": {
-       "view": "panel",
-       "op": "patch",
-       "rev": 2,
-       "nodes": [
-        {
-         "id": "card",
-         "component": "Card",
-         "props": {
-          "title": "Resumen"
-         },
-         "children": [
-          "antes",
-          "detalle",
-          "despues"
-         ]
-        },
-        {
-         "id": "detalle",
-         "component": "Table",
-         "props": {
-          "columns": [
-           {
-            "key": "id",
-            "label": "Id"
-           }
-          ],
-          "rows": []
-         }
-        }
-       ]
-      },
       "errors": [],
-      "repairs": []
+      "repairs": [
+       "Línea 5 (detalle): iba partida en 2 líneas; se lee entera."
+      ]
      }
     ],
+    "peticion": null,
+    "aplicado": [],
     "pantallas": {
      "views": [
       {
        "view": "panel",
-       "rev": 2,
+       "rev": 1,
        "nodes": [
         {
          "id": "root",
@@ -2642,7 +2677,7 @@
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang-1.1 view=panel\nReturn node lines with the same IDs.\n- Line 5, detalle (parent: card, position: 2): 'props' is a required property\n  detalle Text",
+    "peticion": "Use ```pacai-ui-lang-1.1 view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 5, detalle (parent: card, position: 2): 'props' is a required property\n  detalle Text",
     "aplicado": [
      {
       "view": "panel",
@@ -2833,7 +2868,7 @@
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang-1.1 view=panel\nReturn node lines with the same IDs.\n- Line 5, detalle (parent: card, position: 2): Widget no está en el catálogo.\n  detalle Widget \"Detalle\"",
+    "peticion": "Use ```pacai-ui-lang-1.1 view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 5, detalle (parent: card, position: 2): Widget no está en el catálogo.\n  detalle Widget \"Detalle\"",
     "aplicado": [
      {
       "view": "panel",
@@ -2950,7 +2985,6 @@
    "version": "1.1",
    "catalogo": "herramientas",
    "texto": "```pacai-ui-lang-1.1 view=panel\nroot Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Table columns=[\n    {\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}\n```",
-   "reintento": "```pacai-ui-lang-1.1 view=panel\ndetalle Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n```",
    "original": "root Stack > titulo,card,tickets\n  titulo Text \"Tickets\"\n  card Card \"Resumen\" > antes,detalle,despues\n    antes Text \"Antes\"\n    detalle Table columns=[{\"key\":\"id\",\"label\":\"Id\"}] rows=[]\n    despues Text \"Después\"\n  tickets List items={\"tool\":\"tickets\",\"args\":{\"estado\":\"abierto\"}}",
    "esperado": {
     "inicial": [
@@ -2985,6 +3019,7 @@
          },
          "children": [
           "antes",
+          "detalle",
           "despues"
          ]
         },
@@ -2993,6 +3028,19 @@
          "component": "Text",
          "props": {
           "text": "Antes"
+         }
+        },
+        {
+         "id": "detalle",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "id",
+            "label": "Id"
+           }
+          ],
+          "rows": []
          }
         },
         {
@@ -3018,59 +3066,19 @@
        "alt": "Pantalla: Tickets · Resumen · Antes · Después",
        "version": "1.1"
       },
-      "errors": [
-       "línea 5 (detalle): JSON mal cerrado en «[».",
-       "línea 6: Una línea empieza por un id [a-z][a-z0-9_]*."
-      ],
-      "repairs": []
-     }
-    ],
-    "peticion": "Use ```pacai-ui-lang-1.1 view=panel\nReturn node lines with the same IDs.\n- Line 5, detalle (parent: card, position: 2): JSON mal cerrado en «[».\n  detalle Table columns=[\n  Line 6: Una línea empieza por un id [a-z][a-z0-9_]*.\n  {\"key\":\"id\",\"label\":\"Id\"}] rows=[]",
-    "aplicado": [
-     {
-      "view": "panel",
-      "data": {
-       "view": "panel",
-       "op": "patch",
-       "rev": 2,
-       "nodes": [
-        {
-         "id": "card",
-         "component": "Card",
-         "props": {
-          "title": "Resumen"
-         },
-         "children": [
-          "antes",
-          "detalle",
-          "despues"
-         ]
-        },
-        {
-         "id": "detalle",
-         "component": "Table",
-         "props": {
-          "columns": [
-           {
-            "key": "id",
-            "label": "Id"
-           }
-          ],
-          "rows": []
-         }
-        }
-       ],
-       "version": "1.1"
-      },
       "errors": [],
-      "repairs": []
+      "repairs": [
+       "Línea 5 (detalle): iba partida en 2 líneas; se lee entera."
+      ]
      }
     ],
+    "peticion": null,
+    "aplicado": [],
     "pantallas": {
      "views": [
       {
        "view": "panel",
-       "rev": 2,
+       "rev": 1,
        "nodes": [
         {
          "id": "root",
@@ -3825,7 +3833,7 @@
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 1, root (parent: none): gap= sin valor.\n  root Stack gap= > a,b",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 1, root (parent: none): gap= sin valor.\n  root Stack gap= > a,b",
     "aplicado": [
      {
       "view": "panel",
@@ -3942,7 +3950,7 @@
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- s (parent: root, position: 2): Falta la línea de s (hijo de root).",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- s (parent: root, position: 2): Falta la línea de s (hijo de root).",
     "aplicado": [
      {
       "view": "panel",
@@ -4075,7 +4083,7 @@
       ]
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 3, b (parent: root, position: 2): label= sin valor.\n  b Button label=",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 3, b (parent: root, position: 2): label= sin valor.\n  b Button label=",
     "aplicado": [
      {
       "view": "panel",
@@ -4178,7 +4186,7 @@
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 2, t (parent: root, position: 1): rows= sin valor.\n  t Table \"Ventas\" columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, t (parent: root, position: 1): rows= sin valor.\n  t Table \"Ventas\" columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=",
     "aplicado": [
      {
       "view": "panel",
@@ -4325,7 +4333,7 @@
       ]
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 2, b (parent: none): 'props' is a required property\n  b Text",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, b (parent: none): 'props' is a required property\n  b Text",
     "aplicado": [
      {
       "view": "panel",
@@ -4456,7 +4464,7 @@
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 3, t (parent: root, position: 2): search= sin valor.\n  t Table columns=[{\"key\":\"estado\",\"label\":\"E\"}] rows=[{\"estado\":\"Abierto\"}] filter={\"$\":\"estado\",\"key\":\"estado\"} search=",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 3, t (parent: root, position: 2): search= sin valor.\n  t Table columns=[{\"key\":\"estado\",\"label\":\"E\"}] rows=[{\"estado\":\"Abierto\"}] filter={\"$\":\"estado\",\"key\":\"estado\"} search=",
     "aplicado": [
      {
       "view": "panel",
@@ -4634,7 +4642,7 @@
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 1, root (parent: none): gap= sin valor.\n  root Stack gap= > b,c\n- Line 2, c (parent: root, position: 2): c no cuelga de ningún nodo: ponlo en los hijos de su padre (reescribe la línea del padre).\n  c Text \"C\"",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 1, root (parent: none): gap= sin valor.\n  root Stack gap= > b,c\n- Line 2, c (parent: root, position: 2): c no cuelga de ningún nodo: ponlo en los hijos de su padre (reescribe la línea del padre).\n  c Text \"C\"",
     "aplicado": [
      {
       "view": "panel",
@@ -4760,7 +4768,7 @@
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 1, c (parent: none): c no cuelga de ningún nodo: ponlo en los hijos de su padre (reescribe la línea del padre).\n  c Text \"C\"",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 1, c (parent: none): c no cuelga de ningún nodo: ponlo en los hijos de su padre (reescribe la línea del padre).\n  c Text \"C\"",
     "aplicado": [
      {
       "view": "panel",
@@ -4889,7 +4897,7 @@
       ]
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 1, root (parent: none): Unknown no está en el catálogo.\n  root Unknown",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 1, root (parent: none): Unknown no está en el catálogo.\n  root Unknown",
     "aplicado": [
      {
       "view": "panel",
@@ -5001,7 +5009,7 @@
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 3, y (parent: root, position: 2): JSON mal cerrado en «\"sin cerrar».\n  y Text \"sin cerrar",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 3, y (parent: root, position: 2): JSON mal cerrado en «\"sin cerrar».\n  y Text \"sin cerrar",
     "aplicado": [
      {
       "view": "panel",
@@ -5106,7 +5114,7 @@
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn node lines with the same IDs.\n- Line 2, t (parent: root, position: 1): Falta el componente después del id.\n  t text \"Hola\"\n- Line 3, panel (parent: root, position: 2): Falta el componente después del id.\n  panel card \"Datos\"\n- Line 5, main (parent: root, position: 3): Falta el componente después del id.\n  main title Text \"T\"",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, t (parent: root, position: 1): Falta el componente después del id.\n  t text \"Hola\"\n- Line 3, panel (parent: root, position: 2): Falta el componente después del id.\n  panel card \"Datos\"\n- Line 5, main (parent: root, position: 3): Falta el componente después del id.\n  main title Text \"T\"",
     "aplicado": [
      {
       "view": "panel",
@@ -5489,6 +5497,1192 @@
      "Línea 2: -b, -c se leen como una baja cada una."
     ],
     "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "texto-partido-al-margen-conserva-lo-que-sigue",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  t Text \"Resumen\ndel mes\" style=title\n  c Card \"Metas de ahorro\"\n    x Text \"Viaje\"\n  z Text \"Fin\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "c",
+          "z"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Resumen del mes",
+          "style": "title"
+         }
+        },
+        {
+         "id": "c",
+         "component": "Card",
+         "props": {
+          "title": "Metas de ahorro"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "Viaje"
+         }
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        }
+       ],
+       "alt": "Pantalla: Resumen del mes · Metas de ahorro · Viaje · Fin"
+      },
+      "errors": [],
+      "repairs": [
+       "Línea 2 (t): iba partida en 2 líneas; se lee entera."
+      ]
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "c",
+          "z"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Resumen del mes",
+          "style": "title"
+         }
+        },
+        {
+         "id": "c",
+         "component": "Card",
+         "props": {
+          "title": "Metas de ahorro"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "Viaje"
+         }
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "titulo-y-props-en-lineas-aparte",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  c Card\n\"Metas\"\n    subtitle=\"Este mes\"\n    x Text \"Viaje\"\n  t Table columns=[\n    {\"key\":\"n\",\"label\":\"N\"}\n  ] rows=[\n    {\"n\":1}\n  ]\n  z Text \"Z\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "c",
+          "t",
+          "z"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Card",
+         "props": {
+          "title": "Metas",
+          "subtitle": "Este mes"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "Viaje"
+         }
+        },
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "n",
+            "label": "N"
+           }
+          ],
+          "rows": [
+           {
+            "n": 1
+           }
+          ]
+         }
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Z"
+         }
+        }
+       ],
+       "alt": "Pantalla: Metas · Viaje · Z"
+      },
+      "errors": [],
+      "repairs": [
+       "Línea 2 (c): iba partida en 3 líneas; se lee entera.",
+       "Línea 6 (t): iba partida en 5 líneas; se lee entera."
+      ]
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "c",
+          "t",
+          "z"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Card",
+         "props": {
+          "title": "Metas",
+          "subtitle": "Este mes"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "Viaje"
+         }
+        },
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "n",
+            "label": "N"
+           }
+          ],
+          "rows": [
+           {
+            "n": 1
+           }
+          ]
+         }
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Z"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "lista-de-hijos-partida",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack >\n  a,\n  b\na Text \"A\"\nb Text \"B\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ],
+       "alt": "Pantalla: A · B"
+      },
+      "errors": [],
+      "repairs": [
+       "Línea 1 (root): iba partida en 3 líneas; se lee entera."
+      ]
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "texto-partido-con-vinetas-y-codigo",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  l Text \"Compra:\n- pan\n- leche\"\n  c Code \"def f():\n    return 1\" language=python\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "l",
+          "c"
+         ]
+        },
+        {
+         "id": "l",
+         "component": "Text",
+         "props": {
+          "text": "Compra:\n- pan\n- leche"
+         }
+        },
+        {
+         "id": "c",
+         "component": "Code",
+         "props": {
+          "code": "def f():\n    return 1",
+          "language": "python"
+         }
+        }
+       ],
+       "alt": "Pantalla: Compra:\n- pan\n- leche"
+      },
+      "errors": [],
+      "repairs": [
+       "Línea 2 (l): iba partida en 3 líneas; se lee entera.",
+       "Línea 5 (c): iba partida en 2 líneas; se lee entera."
+      ]
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "l",
+          "c"
+         ]
+        },
+        {
+         "id": "l",
+         "component": "Text",
+         "props": {
+          "text": "Compra:\n- pan\n- leche"
+         }
+        },
+        {
+         "id": "c",
+         "component": "Code",
+         "props": {
+          "code": "def f():\n    return 1",
+          "language": "python"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "linea-partida-ilegible-se-pide-una-vez",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  t Table columns=[\n{\"key\":\"n\" \"label\":\"N\"}\n] rows=[{\"n\":1}]\n  c Card \"Metas\"\n    x Text \"Viaje\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nt Table columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=[{\"n\":1}]\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "c"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Card",
+         "props": {
+          "title": "Metas"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "Viaje"
+         }
+        }
+       ],
+       "alt": "Pantalla: Metas · Viaje"
+      },
+      "errors": [
+       "línea 2 (t): JSON mal cerrado en «[ {\"key\":\"n\" \"label\":\"N\"} ] rows=[{\"n\":1»."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, t (parent: root, position: 1): JSON mal cerrado en «[ {\"key\":\"n\" \"label\":\"N\"} ] rows=[{\"n\":1».\n  t Table columns=[ {\"key\":\"n\" \"label\":\"N\"} ] rows=[{\"n\":1}]",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "c"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "n",
+            "label": "N"
+           }
+          ],
+          "rows": [
+           {
+            "n": 1
+           }
+          ]
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "c"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "n",
+            "label": "N"
+           }
+          ],
+          "rows": [
+           {
+            "n": 1
+           }
+          ]
+         }
+        },
+        {
+         "id": "c",
+         "component": "Card",
+         "props": {
+          "title": "Metas"
+         },
+         "children": [
+          "x"
+         ]
+        },
+        {
+         "id": "x",
+         "component": "Text",
+         "props": {
+          "text": "Viaje"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "texto-sin-cerrar-no-se-come-otro-nodo-mal-escrito",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  t Text \"sin cerrar\n  y Boton\n  z Text \"Z\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nt Text \"T\"\ny Button \"Y\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "z"
+         ]
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Z"
+         }
+        }
+       ],
+       "alt": "Pantalla: Z"
+      },
+      "errors": [
+       "línea 2 (t): JSON mal cerrado en «\"sin cerrar».",
+       "línea 3 (y): Boton no está en el catálogo."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, t (parent: root, position: 1): JSON mal cerrado en «\"sin cerrar».\n  t Text \"sin cerrar\n- Line 3, y (parent: root, position: 2): Boton no está en el catálogo.\n  y Boton",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "y",
+          "z"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "T"
+         }
+        },
+        {
+         "id": "y",
+         "component": "Button",
+         "props": {
+          "label": "Y"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "y",
+          "z"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "T"
+         }
+        },
+        {
+         "id": "y",
+         "component": "Button",
+         "props": {
+          "label": "Y"
+         }
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Z"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "cambio-con-lineas-partidas",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack > a,b,c\na Text \"A\"\nb Text \"B\"\nc Text \"C\"\n```\n\n```pacai-ui-lang view=panel\na Text \"A\nnueva\"\n-b\nc Text\n\"C2\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b",
+          "c"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "B"
+         }
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C"
+         }
+        }
+       ],
+       "alt": "Pantalla: A · B · C"
+      },
+      "errors": [],
+      "repairs": []
+     },
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "c"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A nueva"
+         }
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C2"
+         }
+        }
+       ],
+       "remove": [
+        "b"
+       ]
+      },
+      "errors": [],
+      "repairs": [
+       "Línea 1 (a): iba partida en 2 líneas; se lee entera.",
+       "Línea 3 (c): iba partida en 2 líneas; se lee entera."
+      ]
+     }
+    ],
+    "peticion": null,
+    "aplicado": [],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "c"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "A nueva"
+         }
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "C2"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "linea-partida-por-trozos",
+   "tipo": "alta",
+   "texto": "root Stack\n  t Table columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=[\n    {\"n\":1},\n    {\"n\":2}\n  ]\n  z Text \"Z\"",
+   "trozos": [
+    "root Stack\n  t Table columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=[\n",
+    "    {\"n\":1},\n",
+    "    {\"n\":2}\n  ]\n  z Te",
+    "xt \"Z\""
+   ],
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "n",
+         "label": "N"
+        }
+       ],
+       "rows": [
+        {
+         "n": 1
+        },
+        {
+         "n": 2
+        }
+       ]
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Z"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "Línea 2 (t): iba partida en 4 líneas; se lee entera."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  t Table columns=[{\"key\":\"n\",\"label\":\"N\"}] rows=[\n",
+      "    {\"n\":1},\n",
+      "    {\"n\":2}\n",
+      "  ]\n",
+      "  z Text \"Z\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "n",
+            "label": "N"
+           }
+          ],
+          "rows": []
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "n",
+            "label": "N"
+           }
+          ],
+          "rows": [
+           {
+            "n": 1
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "n",
+            "label": "N"
+           }
+          ],
+          "rows": [
+           {
+            "n": 1
+           },
+           {
+            "n": 2
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "z"
+         ]
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Z"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t",
+        "z"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "n",
+          "label": "N"
+         }
+        ],
+        "rows": [
+         {
+          "n": 1
+         },
+         {
+          "n": 2
+         }
+        ]
+       }
+      },
+      {
+       "id": "z",
+       "component": "Text",
+       "props": {
+        "text": "Z"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  t",
+      " Table ",
+      "columns",
+      "=[{\"key",
+      "\":\"n\",\"",
+      "label\":",
+      "\"N\"}] r",
+      "ows=[\n ",
+      "   {\"n\"",
+      ":1},\n  ",
+      "  {\"n\":",
+      "2}\n  ]\n",
+      "  z Tex",
+      "t \"Z\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "n",
+            "label": "N"
+           }
+          ],
+          "rows": []
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "n",
+            "label": "N"
+           }
+          ],
+          "rows": [
+           {
+            "n": 1
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "t",
+         "component": "Table",
+         "props": {
+          "columns": [
+           {
+            "key": "n",
+            "label": "N"
+           }
+          ],
+          "rows": [
+           {
+            "n": 1
+           },
+           {
+            "n": 2
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "z"
+         ]
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Z"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "t",
+        "z"
+       ]
+      },
+      {
+       "id": "t",
+       "component": "Table",
+       "props": {
+        "columns": [
+         {
+          "key": "n",
+          "label": "N"
+         }
+        ],
+        "rows": [
+         {
+          "n": 1
+         },
+         {
+          "n": 2
+         }
+        ]
+       }
+      },
+      {
+       "id": "z",
+       "component": "Text",
+       "props": {
+        "text": "Z"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
    }
   }
  ]

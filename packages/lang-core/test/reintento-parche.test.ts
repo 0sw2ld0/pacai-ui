@@ -23,7 +23,7 @@ describe('recuperación 1.1 con un modelo fijo', () => {
   it.each([
     ['prop ausente', 'target Text', 'target Text "Status: available"'],
     ['componente desconocido', 'target UnknownWidget "Filter records"', 'target Button "Filter records"'],
-    ['línea partida', 'target Table columns=[\n    {"key":"name","label":"Name"}] rows=[]',
+    ['línea partida ilegible', 'target Table columns=[\n    {"key":"name" "label":"Name"}] rows=[]',
       'target Table columns=[{"key":"name","label":"Name"}] rows=[]'],
   ])('%s restaura la pantalla original y mide el coste del intercambio', async (caso, fallo, correccion) => {
     const body = heading + '    ' + fallo + footer;

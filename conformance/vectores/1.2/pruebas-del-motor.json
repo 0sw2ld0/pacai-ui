@@ -60,7 +60,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, filtros (parent: root, position: 1): Filters no está en el catálogo.\n  filtros Filters\n- Line 3, cifras (parent: root, position: 2): Grid no está en el catálogo.\n  cifras Grid columns=4 > c_subieron,c_bajaron\n- Line 4, c_subieron (parent: cifras, position: 1): Stat no está en el catálogo.\n  c_subieron Stat \"Subieron\" icon=subio query={\"tipo\":\"totales\",\"campo\":\"subieron\"}\n- Line 5, c_bajaron (parent: cifras, position: 2): Stat no está en el catálogo.\n  c_bajaron Stat \"Bajaron\" icon=bajo query={\"tipo\":\"totales\",\"campo\":\"bajaron\"}\n- Line 6, p_bajo (parent: root, position: 3): Panel no está en el catálogo.\n  p_bajo Panel \"Lo que más bajó\" > bajo_top\n- Line 7, bajo_top (parent: p_bajo, position: 1): PriceBars no está en el catálogo.\n  bajo_top PriceBars query={\"tipo\":\"productos\",\"orden\":\"baja\",\"limite\":6}",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, filtros (parent: root, position: 1): Filters no está en el catálogo.\n  filtros Filters\n- Line 3, cifras (parent: root, position: 2): Grid no está en el catálogo.\n  cifras Grid columns=4 > c_subieron,c_bajaron\n- Line 4, c_subieron (parent: cifras, position: 1): Stat no está en el catálogo.\n  c_subieron Stat \"Subieron\" icon=subio query={\"tipo\":\"totales\",\"campo\":\"subieron\"}\n- Line 5, c_bajaron (parent: cifras, position: 2): Stat no está en el catálogo.\n  c_bajaron Stat \"Bajaron\" icon=bajo query={\"tipo\":\"totales\",\"campo\":\"bajaron\"}\n- Line 6, p_bajo (parent: root, position: 3): Panel no está en el catálogo.\n  p_bajo Panel \"Lo que más bajó\" > bajo_top\n- Line 7, bajo_top (parent: p_bajo, position: 1): PriceBars no está en el catálogo.\n  bajo_top PriceBars query={\"tipo\":\"productos\",\"orden\":\"baja\",\"limite\":6}",
     "por_lineas": {
      "trozos": [
       "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo,fuente\n",
@@ -499,7 +499,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, s (parent: root, position: 1): Stat no está en el catálogo.\n  s Stat \"Hoy\" period=$periodo_b query={\"tipo\":\"totales\",\"campo\":\"iguales\"}",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, s (parent: root, position: 1): Stat no está en el catálogo.\n  s Stat \"Hoy\" period=$periodo_b query={\"tipo\":\"totales\",\"campo\":\"iguales\"}",
     "por_lineas": {
      "trozos": [
       "root Stack > s\n",
@@ -627,7 +627,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, p_bajo (parent: root, position: 4): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n  -p_bajo\n- fuente (parent: root, position: 1): Falta la línea de fuente (hijo de root).\n- cifras (parent: root, position: 2): Falta la línea de cifras (hijo de root).\n- filtros (parent: root, position: 3): Falta la línea de filtros (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, p_bajo (parent: root, position: 4): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n  -p_bajo\n- fuente (parent: root, position: 1): Falta la línea de fuente (hijo de root).\n- cifras (parent: root, position: 2): Falta la línea de cifras (hijo de root).\n- filtros (parent: root, position: 3): Falta la línea de filtros (hijo de root).",
     "por_lineas": {
      "trozos": [
       "root Stack direction=vertical gap=medium > fuente,cifras,filtros,p_bajo\n",
@@ -808,7 +808,7 @@
     "reparaciones": [
      "root va dos veces: vale la línea 4."
     ],
-    "peticion": "Return node lines with the same IDs.\n- p_bajo (parent: root, position: 1): Falta la línea de p_bajo (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- p_bajo (parent: root, position: 1): Falta la línea de p_bajo (hijo de root).",
     "por_lineas": {
      "trozos": [
       "```pacai-ui-lang view=tablero\n",
@@ -1133,7 +1133,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, t (parent: root, position: 1): Un texto suelto sólo va justo después del componente.\n  t Text $moneda \"otro\"",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, t (parent: root, position: 1): Un texto suelto sólo va justo después del componente.\n  t Text $moneda \"otro\"",
     "por_lineas": {
      "trozos": [
       "root Stack > t\n",
@@ -1247,7 +1247,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, s (parent: root, position: 1): Stat no está en el catálogo.\n  s Stat icon=subio",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, s (parent: root, position: 1): Stat no está en el catálogo.\n  s Stat icon=subio",
     "por_lineas": {
      "trozos": [
       "root Stack > s\n",
@@ -1351,7 +1351,7 @@
     "reparaciones": [
      "a va dos veces: vale la línea 4."
     ],
-    "peticion": "Return node lines with the same IDs.\n- b (parent: root, position: 2): Falta la línea de b (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- b (parent: root, position: 2): Falta la línea de b (hijo de root).",
     "por_lineas": {
      "trozos": [
       "root Stack > a,b\n",
@@ -1530,7 +1530,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- b (parent: root, position: 2): Falta la línea de b (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- b (parent: root, position: 2): Falta la línea de b (hijo de root).",
     "por_lineas": {
      "trozos": [
       "root Stack > a,b\n",
@@ -1690,7 +1690,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): Grid no está en el catálogo.\n  root Grid columns=2 inventada=1 > a,b",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 1, root (parent: none): Grid no está en el catálogo.\n  root Grid columns=2 inventada=1 > a,b",
     "por_lineas": {
      "trozos": [
       "root Grid columns=2 inventada=1 > a,b\n",
@@ -1774,7 +1774,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): JSON mal cerrado en «{\"tipo\": > a,b».\n  root Grid columns=2 query={\"tipo\": > a,b",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 1, root (parent: none): JSON mal cerrado en «{\"tipo\": > a,b».\n  root Grid columns=2 query={\"tipo\": > a,b",
     "por_lineas": {
      "trozos": [
       "root Grid columns=2 query={\"tipo\": > a,b\n",
@@ -1858,7 +1858,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 3, root (parent: none): Grid no está en el catálogo.\n  root Grid columns=2 inventada=1 > raiz",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 3, root (parent: none): Grid no está en el catálogo.\n  root Grid columns=2 inventada=1 > raiz",
     "por_lineas": {
      "trozos": [
       "raiz Stack > a\n",
@@ -2664,7 +2664,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- a (parent: root, position: 1): Falta la línea de a (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- a (parent: root, position: 1): Falta la línea de a (hijo de root).",
     "por_lineas": {
      "trozos": [
       "```text\n",
@@ -2786,7 +2786,7 @@
     "reparaciones": [
      "Línea 2: se descarta texto dentro del bloque."
     ],
-    "peticion": "Return node lines with the same IDs.\n- a (parent: root, position: 1): Falta la línea de a (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- a (parent: root, position: 1): Falta la línea de a (hijo de root).",
     "por_lineas": {
      "trozos": [
       "root Stack > a\n",
@@ -2894,7 +2894,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, fuente (parent: none): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n  - fuente\n- filtros (parent: root, position: 1): Falta la línea de filtros (hijo de root).\n- cifras (parent: root, position: 2): Falta la línea de cifras (hijo de root).\n- p_bajo (parent: root, position: 3): Falta la línea de p_bajo (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, fuente (parent: none): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n  - fuente\n- filtros (parent: root, position: 1): Falta la línea de filtros (hijo de root).\n- cifras (parent: root, position: 2): Falta la línea de cifras (hijo de root).\n- p_bajo (parent: root, position: 3): Falta la línea de p_bajo (hijo de root).",
     "por_lineas": {
      "trozos": [
       "root Stack > filtros,cifras,p_bajo\n",
@@ -3036,7 +3036,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, c_filtros (parent: none): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n  -c_filtros\n- cifras (parent: root, position: 1): Falta la línea de cifras (hijo de root).\n- p_bajo (parent: root, position: 2): Falta la línea de p_bajo (hijo de root).\n- fuente (parent: root, position: 3): Falta la línea de fuente (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, c_filtros (parent: none): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n  -c_filtros\n- cifras (parent: root, position: 1): Falta la línea de cifras (hijo de root).\n- p_bajo (parent: root, position: 2): Falta la línea de p_bajo (hijo de root).\n- fuente (parent: root, position: 3): Falta la línea de fuente (hijo de root).",
     "por_lineas": {
      "trozos": [
       "root Stack > cifras,p_bajo,fuente\n",
@@ -3512,7 +3512,7 @@
     "reparaciones": [
      "root va dos veces: vale la línea 4."
     ],
-    "peticion": "Return node lines with the same IDs.\n- u (parent: root, position: 1): Falta la línea de u (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- u (parent: root, position: 1): Falta la línea de u (hijo de root).",
     "por_lineas": {
      "trozos": [
       "```pacai-ui-lang view=a\n",
@@ -4381,7 +4381,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 1, root (parent: none): Un hijo repetido en la lista.\n  root Stack > prevision,previsión",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 1, root (parent: none): Un hijo repetido en la lista.\n  root Stack > prevision,previsión",
     "por_lineas": {
      "trozos": [
       "root Stack > prevision,previsión\n",
@@ -4516,7 +4516,7 @@
     "reparaciones": [
      "nota_más → nota_mas: los ids van en a-z, 0-9 y _."
     ],
-    "peticion": "Return node lines with the same IDs.\n- filtros (parent: root, position: 1): Falta la línea de filtros (hijo de root).\n- cifras (parent: root, position: 2): Falta la línea de cifras (hijo de root).\n- p_bajo (parent: root, position: 3): Falta la línea de p_bajo (hijo de root).\n- fuente (parent: root, position: 4): Falta la línea de fuente (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- filtros (parent: root, position: 1): Falta la línea de filtros (hijo de root).\n- cifras (parent: root, position: 2): Falta la línea de cifras (hijo de root).\n- p_bajo (parent: root, position: 3): Falta la línea de p_bajo (hijo de root).\n- fuente (parent: root, position: 4): Falta la línea de fuente (hijo de root).",
     "por_lineas": {
      "trozos": [
       "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo,fuente,nota_más\n",
@@ -5349,7 +5349,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, fuente (parent: none): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n  -fuente\n- filtros (parent: root, position: 1): Falta la línea de filtros (hijo de root).\n- cifras (parent: root, position: 2): Falta la línea de cifras (hijo de root).\n- p_bajo (parent: root, position: 3): Falta la línea de p_bajo (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, fuente (parent: none): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n  -fuente\n- filtros (parent: root, position: 1): Falta la línea de filtros (hijo de root).\n- cifras (parent: root, position: 2): Falta la línea de cifras (hijo de root).\n- p_bajo (parent: root, position: 3): Falta la línea de p_bajo (hijo de root).",
     "por_lineas": {
      "trozos": [
       "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo\n",
@@ -5530,7 +5530,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, fuente (parent: root, position: 4): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n  -fuente\n- filtros (parent: root, position: 1): Falta la línea de filtros (hijo de root).\n- cifras (parent: root, position: 2): Falta la línea de cifras (hijo de root).\n- p_bajo (parent: root, position: 3): Falta la línea de p_bajo (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, fuente (parent: root, position: 4): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n  -fuente\n- filtros (parent: root, position: 1): Falta la línea de filtros (hijo de root).\n- cifras (parent: root, position: 2): Falta la línea de cifras (hijo de root).\n- p_bajo (parent: root, position: 3): Falta la línea de p_bajo (hijo de root).",
     "por_lineas": {
      "trozos": [
       "root Stack direction=vertical gap=medium > filtros,cifras,p_bajo,fuente\n",
@@ -5704,7 +5704,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- Line 2, cifras (parent: root, position: 2): Grid no está en el catálogo.\n  cifras Grid columns=4 > c_subieron,c_bajaron,fuente\n- Line 3, p_bajo (parent: root, position: 3): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n  -p_bajo\n- filtros (parent: root, position: 1): Falta la línea de filtros (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, cifras (parent: root, position: 2): Grid no está en el catálogo.\n  cifras Grid columns=4 > c_subieron,c_bajaron,fuente\n- Line 3, p_bajo (parent: root, position: 3): En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).\n  -p_bajo\n- filtros (parent: root, position: 1): Falta la línea de filtros (hijo de root).",
     "por_lineas": {
      "trozos": [
       "root Stack > filtros,cifras,p_bajo\n",
@@ -5852,7 +5852,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- a (parent: y, position: 1): Falta la línea de a (hijo de y).\n- b (parent: root, position: 2): Falta la línea de b (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- a (parent: y, position: 1): Falta la línea de a (hijo de y).\n- b (parent: root, position: 2): Falta la línea de b (hijo de root).",
     "por_lineas": {
      "trozos": [
       "root Stack > y,b\n",
@@ -6026,7 +6026,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- a (parent: root, position: 1): Falta la línea de a (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- a (parent: root, position: 1): Falta la línea de a (hijo de root).",
     "por_lineas": {
      "trozos": [
       "root Stack > a\n",
@@ -6610,7 +6610,7 @@
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return node lines with the same IDs.\n- t (parent: root, position: 1): Falta la línea de t (hijo de root).",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- t (parent: root, position: 1): Falta la línea de t (hijo de root).",
     "por_lineas": {
      "trozos": [
       "pacai-ui-lang view=a\n",
