@@ -108,7 +108,7 @@ El ciclo de pantallas, en cuatro pasos:
 ```ts
 LANGUAGE_REMINDER: string
 screenHeader(view: string, rev: number | null): string
-screenContext(view: string, rev: number | null, lines: string): string
+screenContext(view: string, rev: number | null, lines: string, version?: LanguageVersion, compat?: ReaderCompatibility): string
 screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog): string
 actionMessage(texts: string[], data: ScreenActionData, currentRev: number | null, screen = ''): string
 type ScreenActionData = { view; rev; node; event; name; values; item? }   // pacai.ui.action/1
@@ -200,8 +200,9 @@ Las aperturas toleradas con prefijo `pacai-ui` requieren un primer nodo válido 
 llegar pegado a la apertura. Una línea de nodo partida en varias se une sin llamar al modelo. Las reparaciones de
 valla, líneas partidas, prosa y sangría quedan en `repairs`. En un cambio
 plano, `applyChange` entrega sus reparaciones en `notices`. En la 1.3 también queda ahí cada prop quitada, con su
-valor, y cada id repetido que se cambió. En un cambio, una línea sin lista de hijos conserva los que tenía el nodo. Las líneas de nodo inválidas conservan sus
-diagnósticos. Para una apertura reparada, la sintaxis 1.1 requiere el sufijo `-1.1` y herramientas en el catálogo.
+valor, y cada id repetido que se cambió. Si la prop quitada traía un texto, va a otra prop libre de la pieza o dentro de ella,
+como un `Text` (`ventas_subtitle`). En un cambio, una línea sin lista de hijos conserva los que tenía el nodo. Las líneas de
+nodo inválidas conservan sus diagnósticos. Para una apertura reparada, la sintaxis 1.1 requiere el sufijo `-1.1` y herramientas en el catálogo.
 
 ## Herramientas y vistas 1.1
 
@@ -218,7 +219,7 @@ diagnósticos. Para una apertura reparada, la sintaxis 1.1 requiere el sufijo `-
   aceptadas por el lector en su forma canónica.
 - `Screens.version(view)` devuelve `'1.0'`, `'1.1'` o `null`. Las revisiones 1.1 conservan
   `version` en las actualizaciones, snapshots y datos serializados.
-- `screenContext(view, rev, lines, version)` y `screenHeader(view, rev, version)` identifican las
+- `screenContext(view, rev, lines, version, compat)` y `screenHeader(view, rev, version)` identifican las
   vistas 1.1. `PacaiConversation` elige la versión de cada vista y adjunta el árbol declarativo.
   `systemPrompt` describe las herramientas si el catálogo las declara.
 - En React, monta `<PacaiScreen {...update} catalog={catalog} toolProvider={provider} />`.

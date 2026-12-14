@@ -141,5 +141,70 @@
   "tipo": "reintento_conversacion",
   "texto": "```pacai-ui-lang view=panel\nroot Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"\n```\n\n```pacai-ui-lang view=panel\nt Text \"Título\" size=$x > n1\nn1 Text \"Uno\"\n```",
   "reintento": "```pacai-ui-lang view=panel\nt Text \"Título\"\n```"
+ },
+ {
+  "nombre": "cifra-de-una-tarjeta-va-a-un-hueco-libre",
+  "tipo": "alta",
+  "texto": "root Stack\n  v Card \"Vehículos\" value=\"86\" detail=\"En todas las salidas\"\n  n Card \"Pasajeros\" value=412"
+ },
+ {
+  "nombre": "texto-de-una-prop-de-mas-sin-hueco-va-dentro",
+  "tipo": "alta",
+  "texto": "root Stack\n  c Card \"Ventas\" subtitle=\"Hoy\" detail=\"Todas\" meta=\"10:30\" value=\"1,284\" color=azul\n    x Text \"X\""
+ },
+ {
+  "nombre": "texto-de-una-prop-de-mas-en-un-contenedor",
+  "tipo": "alta",
+  "texto": "root Stack\n  f Form \"Enviar\" subtitle=\"Te llamamos hoy\" @submit={\"send\":\"ok\",\"with\":[\"a\"]}\n    a Input \"A\" name=a\n  z Text \"Fin\""
+ },
+ {
+  "nombre": "titulo-y-etiquetas-de-un-contenedor",
+  "tipo": "alta",
+  "texto": "root Stack title=\"Panel de hoy\"\n  g Stack tags=[\"uno\",\"dos\"] gap=small\n    x Text \"X\""
+ },
+ {
+  "nombre": "texto-de-mas-que-ya-se-ve-no-se-repite",
+  "tipo": "alta",
+  "texto": "root Stack\n  c Card \"Ventas\" label=\"Ventas\"\n  b Button \"Ir\" subtitle=\"Sin sitio\" @press={\"send\":\"ir\"}"
+ },
+ {
+  "nombre": "id-del-texto-de-mas-ocupado",
+  "tipo": "alta",
+  "texto": "root Stack\n  f Form \"Enviar\" subtitle=\"Uno\" @submit={\"send\":\"ok\"}\n    f_subtitle Text \"Otro\""
+ },
+ {
+  "nombre": "texto-de-mas-en-el-contenedor-que-pasa-a-root",
+  "tipo": "alta",
+  "texto": "f Form \"Enviar\" note=\"Responde hoy\" @submit={\"send\":\"ok\"}\n  a Input \"A\" name=a"
+ },
+ {
+  "nombre": "cambio-con-texto-de-mas-en-una-tarjeta",
+  "tipo": "cambio",
+  "base": "root Stack > f,z\nf Form \"Enviar\" @submit={\"send\":\"ok\",\"with\":[\"a\"]} > f_subtitle,a\nf_subtitle Text \"Te llamamos hoy\" style=caption\na Input \"A\" name=a\nz Text \"Fin\"",
+  "texto": "z Card \"Total\" value=\"86\" detail=\"Hoy\""
+ },
+ {
+  "nombre": "cambio-con-texto-de-mas-cambia-el-que-ya-iba-dentro",
+  "tipo": "cambio",
+  "base": "root Stack > f,z\nf Form \"Enviar\" @submit={\"send\":\"ok\",\"with\":[\"a\"]} > f_subtitle,a\nf_subtitle Text \"Te llamamos hoy\" style=caption\na Input \"A\" name=a\nz Text \"Fin\"",
+  "texto": "f Form \"Enviar\" subtitle=\"Te escribimos hoy\" @submit={\"send\":\"ok\",\"with\":[\"a\"]}"
+ },
+ {
+  "nombre": "cambio-con-texto-de-mas-y-lista-sin-el",
+  "tipo": "cambio",
+  "base": "root Stack > f,z\nf Form \"Enviar\" @submit={\"send\":\"ok\",\"with\":[\"a\"]} > f_subtitle,a\nf_subtitle Text \"Te llamamos hoy\" style=caption\na Input \"A\" name=a\nz Text \"Fin\"",
+  "texto": "f Form \"Enviar\" subtitle=\"Te escribimos hoy\" @submit={\"send\":\"ok\",\"with\":[\"a\"]} > a"
+ },
+ {
+  "nombre": "cambio-con-lista-sin-el-texto-lo-quita",
+  "tipo": "cambio",
+  "base": "root Stack > f,z\nf Form \"Enviar\" @submit={\"send\":\"ok\",\"with\":[\"a\"]} > f_subtitle,a\nf_subtitle Text \"Te llamamos hoy\" style=caption\na Input \"A\" name=a\nz Text \"Fin\"",
+  "texto": "f Form \"Enviar\" @submit={\"send\":\"ok\",\"with\":[\"a\"]} > a"
+ },
+ {
+  "nombre": "linea-corregida-con-texto-de-mas",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  f Form \"Enviar\" subtitle=\"Hoy\" @press={\"send\":\"ok\"}\n    a Input \"A\" name=a\n```",
+  "reintento": "```pacai-ui-lang view=panel\nf Form \"Enviar\" subtitle=\"Hoy\" @submit={\"send\":\"ok\"}\n```"
  }
 ]

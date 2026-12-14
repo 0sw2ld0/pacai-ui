@@ -16,6 +16,22 @@ Un nodo que no pasa el catálogo se conserva si vale sin las props que fallan:
 - Una prop opcional con un valor que no vale se quita. El componente usa su valor por defecto.
 - `repairs` (o `notices` en `applyChange`) indica el nodo, la prop y el valor quitado. No se pide corrección.
 
+### El texto de una prop que sobra
+
+Si la prop que el componente no tiene lleva algo que se lee, el texto no se pierde. Es así cuando su nombre es, o acaba en
+`_` y, uno de estos: `title`, `subtitle`, `heading`, `header`, `label`, `text`, `description`, `detail`, `details`, `meta`,
+`note`, `caption`, `body`, `content`, `message`, `summary`, `footer`, `value`, `amount`, `total`, `count` o `tags`. Vale un texto, un
+número o una lista de textos, que se une con ` · `. El resto (`color`, `size`, `icon`…) es aspecto y sólo se quita.
+
+1. Va a la primera prop libre que el componente admita, de `subtitle`, `detail`, `meta`, `description`, `caption` y `note`.
+   Para `title`, `heading`, `header` y `label` se prueba antes `title`.
+2. Si no hay ninguna y el componente lleva hijos, va dentro, delante de ellos, como un `Text` con id `nodo_prop`
+   (`ventas_subtitle`), o `nodo_prop_2` si ese id ya es de otra pieza. Su `style` es `subtitle` si era un título, ninguno
+   si era una cifra y `caption` en el resto. En un cambio, si la pieza ya llevaba ese `Text`, se cambia en su sitio.
+3. Si tampoco, o si la pieza ya muestra el mismo texto, la prop se quita.
+
+`repairs` dice qué ha pasado con el texto.
+
 Quitar algunas props dejaría una pantalla que engaña. Estos casos siguen rechazando la línea y se piden al modelo:
 
 - Falta una prop obligatoria o su valor no vale.
@@ -52,7 +68,10 @@ En un cambio sobre una vista existente, un id repetido sigue siendo la misma lí
   padre, con un aviso. Si alguno ya existía, la línea se rechaza.
 - Al corregir un cambio, la línea del padre también vale para un nodo que colgaba de una línea que no puede llevarlo.
 
-## Manual para el modelo
+## Instrucciones para el modelo
 
-`systemPrompt` añade que el texto de un `Form` es el de su botón de enviar. Con `compat: '1.2'` o `'1.0'` sale el
-manual que tenían esos paquetes.
+- `systemPrompt` añade que el texto de un `Form` es el de su botón de enviar.
+- `screenContext`, que acompaña a la pantalla en cada cambio, añade que en una línea que se reescribe sólo cambia lo que
+  pide el mensaje: los demás textos siguen en su idioma, aunque el mensaje venga en otro, y las acciones son las mismas.
+
+Con `compat: '1.2'` o `'1.0'` salen los textos que tenían esos paquetes.

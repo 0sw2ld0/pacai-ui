@@ -518,7 +518,9 @@ export function estadoDeSi(nodos: Map<string, any>, estado: Record<string, any>)
   return salida;
 }
 
-export interface OpcionesNodo { ficha?: Ficha; reparaciones?: string[] | null; avisos?: string[] | null; tolerar?: boolean }
+export interface OpcionesNodo { ficha?: Ficha; reparaciones?: string[] | null; avisos?: string[] | null; tolerar?: boolean;
+  /** 1.3: aquí quedan los textos de props que sobran y que la pieza lleva dentro, como un Text. */
+  textos?: TextoSuelto[] }
 
 /** `nodo_de`: el nodo `pacai.ui/1` de una línea de alta, ya validado contra el catálogo. `ErrorDeLinea` si no vale. */
 export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Ficha>, op: OpcionesNodo = {}): UINode {
@@ -615,7 +617,7 @@ export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Fich
     const repair = repairFormCall(nodo, catalogo.tools);
     if (repair) anotar(repair);
   }
-  if (op.tolerar) for (const nota of quitarProps(nodo, ficha, catalogo)) anotar(nota);
+  if (op.tolerar) for (const nota of quitarProps(nodo, ficha, catalogo, tabla.has('Text') ? op.textos : undefined)) anotar(nota);
   validar(nodo, catalogo, linea.ident);
   return nodo;
 }
@@ -633,9 +635,43 @@ function actua(v: any): boolean {
   return Object.entries(v as Record<string, any>).some(([k, x]) => ['$', 'tool', 'call', 'send', 'set', 'open_url'].includes(k) || actua(x));
 }
 
-/** Lectura 1.3: las props que sobran o traen un valor que no vale se quitan si el nodo vale sin ellas. Devuelve las notas;
- * si no hay forma de que valga, el nodo queda como estaba. */
-function quitarProps(nodo: UINode, ficha: Ficha, catalogo: Catalogo): string[] {
+/** El texto de una prop que el componente no tiene y que se dibuja dentro de él. */
+export interface TextoSuelto { prop: string; texto: string }
+
+/** Props con las que un modelo escribe algo que se lee, aunque el componente no las tenga (`value`, `mant_meta`…). El resto
+ * (`color`, `size`, `icon`…) es aspecto. */
+const PROPS_DE_TEXTO = /(?:^|_)(?:title|subtitle|heading|header|label|text|description|details?|meta|note|caption|body|content|message|summary|footer|value|amount|total|count|tags)$/;
+const PROPS_DE_TITULO = /(?:^|_)(?:title|heading|header|label)$/;
+const PROPS_DE_CIFRA = /(?:^|_)(?:value|amount|total|count)$/;
+/** Los huecos de texto de una pieza, por orden, para el texto de una prop que no tiene. */
+const HUECOS_DE_TEXTO = ['subtitle', 'detail', 'meta', 'description', 'caption', 'note'];
+
+/** Lo que se leería de una prop que sobra, o '' si no es un texto. */
+function textoVisible(prop: string, valor: any): string {
+  if (!PROPS_DE_TEXTO.test(prop)) return '';
+  if (typeof valor === 'number') return dumps(valor);
+  if (typeof valor === 'string') return strip(valor);
+  return Array.isArray(valor) && valor.every((v) => typeof v === 'string') ? valor.map((v) => strip(v)).filter(Boolean).join(' · ') : '';
+}
+
+/** El Text con que se dibuja un texto suelto dentro de su pieza. */
+function nodoDeTexto(id: string, { prop, texto }: TextoSuelto): UINode {
+  const style = PROPS_DE_TITULO.test(prop) ? 'subtitle' : PROPS_DE_CIFRA.test(prop) ? null : 'caption';
+  return { id, component: 'Text', props: style ? { text: texto, style } : { text: texto } };
+}
+
+/** `panel_subtitle`, o `panel_subtitle_2` si ese id ya es de otra pieza. */
+function idDeTexto(id: string, prop: string, ocupado: (id: string) => boolean): string {
+  const base = `${id}_${asciiDe(prop)}`;
+  let ident = base;
+  for (let n = 2; ocupado(ident); n++) ident = `${base}_${n}`;
+  return ident;
+}
+
+/** Lectura 1.3: las props que sobran o traen un valor que no vale se quitan si el nodo vale sin ellas. El texto de una que
+ * sobra no se pierde: va a un hueco libre de la pieza o, si lleva hijos, a `textos`. Devuelve las notas; si no hay forma de
+ * que valga, el nodo queda como estaba. */
+function quitarProps(nodo: UINode, ficha: Ficha, catalogo: Catalogo, textos?: TextoSuelto[]): string[] {
   if (!nodo.props || !catalogo.erroresDelNodo(nodo).length) return [];
   const originales: Record<string, any> = nodo.props;
   const con = (claves: string[]): UINode => {
@@ -654,7 +690,22 @@ function quitarProps(nodo: UINode, ficha: Ficha, catalogo: Catalogo): string[] {
     || (sobra(k) ? PROPS_QUE_ACTUAN.test(k) : PROPS_DE_CONDUCTA.has(k)));
   if (errores(fijas).length) return [];
   const quedan = [...fijas];
+  const anadidas: Record<string, any> = {};
   const notas: string[] = [];
+  const recolocar = (k: string): string => {
+    const texto = sobra(k) ? textoVisible(k, originales[k]) : '';
+    if (!texto || Object.entries({ ...originales, ...anadidas }).some(([x, v]) => x !== k && v === texto)) return '';
+    for (const hueco of PROPS_DE_TITULO.test(k) ? ['title', ...HUECOS_DE_TEXTO] : HUECOS_DE_TEXTO) {
+      if (tiene(originales, hueco) || tiene(anadidas, hueco)) continue;
+      const prueba: UINode = { ...nodo, props: { ...con(quedan).props, ...anadidas, [hueco]: texto } };
+      if (catalogo.erroresDelNodo(prueba).length) continue;
+      anadidas[hueco] = texto;
+      return ` y su texto va en ${hueco}`;
+    }
+    if (!textos || !ficha.hijos) return '';
+    textos.push({ prop: k, texto });
+    return ' y su texto va dentro';
+  };
   for (const k of todas) {
     if (fijas.includes(k)) continue;
     if (!errores([...quedan, k]).length) {
@@ -662,11 +713,12 @@ function quitarProps(nodo: UINode, ficha: Ficha, catalogo: Catalogo): string[] {
       continue;
     }
     const valor = cpSlice(dumps(originales[k], { ensureAscii: false }), 0, 80);
-    notas.push(sobra(k) ? `${nodo.id}: ${nodo.component} no tiene ${k}; se quita ${k}=${valor}.`
+    notas.push(sobra(k) ? `${nodo.id}: ${nodo.component} no tiene ${k}; se quita ${k}=${valor}${recolocar(k)}.`
       : `${nodo.id}: ${k}=${valor} no vale en ${nodo.component}; se quita.`);
   }
   const final = con(todas.filter((k) => quedan.includes(k)));
-  if (final.props) nodo.props = final.props;
+  const props = { ...final.props, ...anadidas };
+  if (Object.keys(props).length) nodo.props = props;
   else delete nodo.props;
   return notas;
 }
@@ -828,7 +880,7 @@ function lineasCorregidas(lineas: string[]): LineaCorregida[] {
 }
 
 /** Las reglas que añade la lectura 1.3. */
-const tolera = (compat: ReaderCompatibility): boolean => compat !== '1.0' && compat !== '1.2';
+export const tolera = (compat: ReaderCompatibility): boolean => compat !== '1.0' && compat !== '1.2';
 
 /** `Flujo`: un alta completa que llega por trozos. `alimentar` devuelve las publicaciones nuevas; `cerrar` da el árbol
  * final y lo que hay que pedirle al modelo. */
@@ -865,6 +917,7 @@ export class Flujo {
   private recolocados = new Map<string, { id: string; relativa: number; admite: boolean }>();
   private readonly ensamblador: Ensamblador;
   private readonly tolera: boolean;
+  private textosSueltos = new Map<string, TextoSuelto[]>();   // 1.3: los textos que cada pieza dibuja dentro, delante de sus hijos
   private vuelveAEmpezar = false;               // root va dos veces: el modelo reescribe la pantalla y vale lo último
   private deshacer: (() => void) | null = null;  // vuelve a antes de la última línea, si la siguiente la completa
 
@@ -1026,7 +1079,8 @@ export class Flujo {
       if (!implicitos.has(extra[0])) implicitos.set(extra[0], []);
       implicitos.get(extra[0])!.push(extra[1]);
     }
-    if (![...implicitos.values()].some((h) => h.length)) return nodos;
+    const conTexto = [...nodos.keys()].some((id) => this.textosSueltos.get(id)?.length);
+    if (!conTexto && ![...implicitos.values()].some((h) => h.length)) return nodos;
     const nombrados = new Set<string>();
     for (const nodo of nodos.values()) for (const h of hijosDe(nodo)) nombrados.add(h);
     const salida = new Map<string, UINode>();
@@ -1036,7 +1090,10 @@ export class Flujo {
         && (!paraPublicar || !this.huecosDeSintaxis.has(h) || nodos.has(h))
         && (!this.al_margen.has(h) || this.con_sangria)
         && (this.compat === '1.0' || this.tabla.get(nodo.component)?.hijos !== false));
-      salida.set(ident, mas.length ? conHijos(nodo, [...propios, ...mas]) : nodo);
+      const textos = (this.textosSueltos.get(ident) ?? []).map((texto) =>
+        nodoDeTexto(idDeTexto(ident, texto.prop, (id) => nodos.has(id) || salida.has(id)), texto));
+      salida.set(ident, mas.length || textos.length ? conHijos(nodo, [...textos.map((x) => x.id), ...propios, ...mas]) : nodo);
+      for (const texto of textos) salida.set(texto.id, texto);
     }
     return salida;
   }
@@ -1182,7 +1239,9 @@ export class Flujo {
         }
       }
       titulo = this.tituloEncima(leida, padre, alMargen);
-      nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: this.reparaciones, tolerar: this.tolera });
+      const textos: TextoSuelto[] = [];
+      nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: this.reparaciones, tolerar: this.tolera, textos });
+      this.textosSueltos.set(nodo.id, textos);
       if (this.compat !== '1.0') this.anotarSangria(relativa, nodo.id, padre, sangriaReparada);
       if (this.compat !== '1.0' || this.catalogo.version === '1.1') this.lineasDeNodos.set(nodo.id, this.n);
       if (this.nodos.has(leida.ident)) {
@@ -1560,8 +1619,11 @@ export class Flujo {
       let fallo: ErrorDeLinea | null = null;
       for (const hijos of opciones) {
         const notas: string[] = [];
+        const textos: TextoSuelto[] = [];
         try {
-          const nodo = nodoDe({ ...linea, hijos, operador: hijos.length ? '>' : null }, this.catalogo, this.tabla, { reparaciones: notas, tolerar: this.tolera });
+          const nodo = nodoDe({ ...linea, hijos, operador: hijos.length ? '>' : null }, this.catalogo, this.tabla,
+            { reparaciones: notas, tolerar: this.tolera, textos });
+          this.textosSueltos.set(id, textos);
           for (const nota of notas) if (!this.reparaciones.includes(nota)) this.reparaciones.push(nota);
           recuperados.set(id, nodo);
           this.nodos.set(id, nodo);
@@ -2028,6 +2090,7 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
   const ultimo = new Map<string, [number, UINode | null]>();   // id → (línea, nodo; null si la última fue una baja)
   const alias = new Alias(nodos.keys());
   const sinLista = new Set<string>();           // 1.3: líneas de alta que no dicen nada de sus hijos
+  const textosDe = new Map<string, TextoSuelto[]>();   // 1.3: los textos de props que sobran, para dibujarlos dentro
   const detras = new Map<string, string[]>();   // 1.3: nodo sin hijos → los nuevos que colgaba de él, que van detrás
   const filas: Array<[number, string]> = [];
   for (const textoLinea of splitlines(texto)) {
@@ -2059,7 +2122,9 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
           linea = { ...linea, operador: null, hijos: [] };
         }
       }
-      nodo = linea.tipo === 'baja' ? null : nodoDe(linea, catalogo, tabla, { avisos, tolerar: tolera(compat) });
+      const textos: TextoSuelto[] = [];
+      nodo = linea.tipo === 'baja' ? null : nodoDe(linea, catalogo, tabla, { avisos, tolerar: tolera(compat), textos });
+      textosDe.set(linea.ident, textos);
     } catch (exc) {
       if (!(exc instanceof ErrorDeLinea)) throw exc;
       if (compat !== '1.0' && looksLikeProse(textoLinea, tabla)) {
@@ -2084,6 +2149,17 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
     else bajas.push([k, i]);
   }
   if (sinLista.size) conservarHijos(nodos, escritos, sinLista, new Set(bajas.map(([, i]) => i)), tabla, avisos);
+  for (const [ident, textos] of textosDe) {
+    for (const texto of textos) {
+      const nodo = escritos.get(ident);
+      if (nodo === undefined) break;
+      // Si la pieza ya llevaba ese texto dentro, se cambia en su sitio.
+      const suyo = (id: string) => nodos.get(id)?.component === 'Text' && hijosDe(nodos.get(ident)).includes(id);
+      const id = idDeTexto(ident, texto.prop, (x) => escritos.has(x) || (nodos.has(x) && !suyo(x)));
+      escritos.set(id, nodoDeTexto(id, texto));
+      if (!hijosDe(nodo).includes(id)) escritos.set(ident, conHijos(nodo, [id, ...hijosDe(nodo)]));
+    }
+  }
   const nuevos = deepCopy(nodos);
   const tocados = new Set<string>();
   const borrados: string[] = [];

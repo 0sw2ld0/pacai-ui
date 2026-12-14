@@ -307,4 +307,42 @@ describe('reintento por parche al azar', () => {
       });
     }
   });
+
+  it('el texto de una prop que sobra se ve, en pantallas nuevas y en cambios, y entero o a trozos da lo mismo', () => {
+    let dentro = 0;
+    for (let semilla = 1; semilla <= CASOS; semilla++) {
+      const z = azar(semilla + 700_000);
+      const raiz = arbol(z);
+      const textos: string[] = [];
+      const de = (linea: string) => {
+        const texto = `Suelto ${textos.length}`;
+        textos.push(texto);
+        return `${linea} ${z.uno(['value', 'caption', 'mant_note', 'body'])}="${texto}"`;
+      };
+      const lineas = conSangria(raiz).map((l) => (/^\s*\w+ (?:Card|Stack)/.test(l) && z.r() < 0.5 ? de(l) : l));
+      conFallo(semilla, () => ({ lineas }), () => {
+        const conv = new PacaiConversation({ catalog, model: async () => '' });
+        const [r] = conv.receiveAssistant(bloque(lineas));
+        expect(r.errors).toEqual([]);
+        const propio = aplanar(raiz).find((n) => n.hijos && n !== raiz);
+        if (propio) expect(conv.receiveAssistant(bloque([de(propio.linea)]))[0].errors).toEqual([]);
+        const visto = JSON.stringify(pantalla(conv));
+        const ultimo = textos.at(-1);
+        for (const n of aplanar(raiz)) expect(visto).toContain(`"${n.id}"`);
+        for (const texto of textos) if (texto === ultimo || !propio) expect(visto).toContain(`"${texto}"`);
+        if (visto.includes('_value"')) dentro++;
+        const lector = new StreamParser(catalog);
+        const entero = lineas.join('\n') + '\n';
+        for (let i = 0; i < entero.length;) {
+          const k = 1 + z.n(12);
+          lector.push(entero.slice(i, i + k));
+          i += k;
+        }
+        const final = lector.close().nodes;
+        expect(final).toEqual(parse(entero, catalog).nodes);
+        for (const texto of textos.slice(0, propio ? -1 : undefined)) expect(JSON.stringify(final)).toContain(`"${texto}"`);
+      });
+    }
+    expect(dentro).toBeGreaterThan(100);
+  });
 });

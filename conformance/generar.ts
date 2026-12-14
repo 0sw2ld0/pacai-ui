@@ -172,7 +172,7 @@ function generar(caso: Caso, compat: ReaderCompatibility) {
     case 'piezas_conversacion': return {
       linea_idioma: LANGUAGE_REMINDER,
       cabecera: screenHeader(caso.vista, caso.rev),
-      pantalla: screenContext(caso.vista, caso.rev, caso.lineas),
+      pantalla: screenContext(caso.vista, caso.rev, caso.lineas, '1.0', compat),
       acciones: caso.acciones.map((a) => actionMessage(a.textos ?? [], a.data, a.rev_actual ?? null, a.pantalla ?? '')),
     };
     default: throw new Error(`tipo de caso desconocido: ${JSON.stringify(caso)}`);

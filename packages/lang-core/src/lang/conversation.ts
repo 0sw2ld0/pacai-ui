@@ -12,7 +12,7 @@ import { NOMBRE, partir, partirConEstado } from './session.ts';
 import { fenceRepairs } from './fence-repair.ts';
 import type { Attrs, ReintentoDeVista, Trozo } from './session.ts';
 import { FENCE_11 } from './tools.ts';
-import { VALLA_LANG, aLang, fichas, textoDe } from './ui-lang.ts';
+import { VALLA_LANG, aLang, fichas, textoDe, tolera } from './ui-lang.ts';
 
 // -- las piezas -----------------------------------------------------------------------------------------------------
 
@@ -24,14 +24,22 @@ export function screenHeader(view: string, rev: number | null, version: Language
   return `Current screen (view=${view}, ${version === '1.1' ? 'PACAI UI Lang 1.1, ' : ''}rev ${rev === null ? 'None' : rev}), what you sent:`;
 }
 
+/** 1.3: junto a la pantalla y no en el manual, donde no servía. Sin esto, al reescribir una tabla entera el modelo traducía
+ * sus títulos al idioma del mensaje o le ponía una acción que no tenía. */
+const LO_DEMAS_IGUAL = '- In a line you write, change only what the message asks for and copy the rest from the screen above: its '
+  + 'texts in the language they have, even if the message is in another one, and the same @events. If the line has no @event there, '
+  + 'it has none here.\n';
+
 /** `pantalla_para_el_modelo`: lo que lee el modelo antes del mensaje del usuario cuando la pantalla cambió desde la
- * última vez que la vio: la pantalla entera, plana (con `> hijos`, ver `screenLines`), y cómo se cambia. */
-export function screenContext(view: string, rev: number | null, lines: string, version: LanguageVersion = '1.0'): string {
+ * última vez que la vio: la pantalla entera, plana (con `> hijos`, ver `screenLines`), y cómo se cambia. `compat`: con
+ * `1.0` o `1.2` sale el texto que tenían esos paquetes. */
+export function screenContext(view: string, rev: number | null, lines: string, version: LanguageVersion = '1.0',
+  compat: ReaderCompatibility = '1.3'): string {
   return screenHeader(view, rev, version) + '\n' + lines + '\n\n'
     + `How to write a change to it: the same \`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} view=${view} block. In a change the lines are `
     + 'flat, with no indentation, and the children go after > as in the screen above: id Comp … > child,child\n'
     + '- Write only the lines of the nodes that change and of the new ones, each one whole. Everything you do '
-    + 'not write stays as it is.\n'
+    + 'not write stays as it is.\n' + (tolera(compat) ? LO_DEMAS_IGUAL : '')
     + '- To add, remove, move or reorder children, write the whole line of their parent with its complete list '
     + 'of children in the final order. A child you leave out of that list is deleted with everything under it, '
     + 'unless another list in the block has it.\n'
@@ -311,7 +319,7 @@ export class PacaiConversation {
     const version = this.screens.version(nombre) ?? '1.0';
     const cabecera = screenHeader(nombre, rev, version);
     if (this.messages.some((m) => m.role === 'user' && m.content.includes(cabecera))) return '';
-    return screenContext(nombre, rev, this.screens.lines(nombre), version);
+    return screenContext(nombre, rev, this.screens.lines(nombre), version, this.screens.compat);
   }
 
   private turno(texto: string, vista: string | null): ChatMessage[] {
