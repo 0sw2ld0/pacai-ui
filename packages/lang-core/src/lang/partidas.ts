@@ -9,6 +9,7 @@ import type { Catalogo } from './catalog.ts';
 import { splitWs, splitlines, strip } from './py.ts';
 import { ErrorDeLinea, cerrarCola, leerLinea, nodoDe, normalizarId } from './ui-lang.ts';
 import type { Ficha } from './ui-lang.ts';
+import { clasificar, seLee } from './parcial.ts';
 
 /** Una línea de nodo con las líneas escritas que ocupa. */
 export interface LineaLogica {
@@ -52,7 +53,9 @@ export class Ensamblador {
   private previa: LineaLogica | null = null;
   private espera: Espera | null = null;
 
-  constructor(private readonly catalogo: Catalogo, private readonly tabla: Map<string, Ficha>, private readonly conBajas = false) {}
+  /** `conocido`: los ids de la pantalla, si se leen las líneas parciales de un cambio (1.4). */
+  constructor(private readonly catalogo: Catalogo, private readonly tabla: Map<string, Ficha>, private readonly conBajas = false,
+    private readonly conocido?: (id: string) => boolean) {}
 
   /** La línea que todavía no se ha cerrado, con lo que lleva. */
   get abierta(): string | null {
@@ -121,6 +124,7 @@ export class Ensamblador {
   }
 
   private lee(raw: string, conCatalogo: boolean): boolean {
+    if (this.conocido && clasificar(raw, this.conocido)) return seLee(raw, this.conocido, this.catalogo);
     try {
       const linea = leerLinea(raw);
       if (conCatalogo) nodoDe(linea, this.catalogo, this.tabla, { reparaciones: [] });
@@ -139,6 +143,10 @@ export class Ensamblador {
   private empieza(linea: string): boolean {
     const texto = strip(linea);
     if (/^(?:~[a-z]|root(?:\s+[A-Z]|$))/.test(texto) || (this.conBajas && BAJAS.test(texto))) return true;
+    if (this.conocido) {
+      const parcial = clasificar(texto, this.conocido);
+      if (parcial?.tipo === 'fila' || parcial?.tipo === 'undo' || (parcial?.tipo === 'nodo' && parcial.resto)) return true;
+    }
     const [id, componente = ''] = splitWs(texto);
     const resto = texto.slice(id.length).trimStart();
     if (this.tabla.has(id) && /^["$]/.test(resto)) return true;         // un componente sin id
@@ -161,8 +169,9 @@ export function notaDeUnion(linea: LineaLogica, numero: number): string {
 }
 
 /** Las líneas de un texto entero, ya unidas. */
-export function unirLineas(texto: string, catalogo: Catalogo, tabla: Map<string, Ficha>, conBajas = false): { lineas: string[]; notas: string[] } {
-  const ensamblador = new Ensamblador(catalogo, tabla, conBajas);
+export function unirLineas(texto: string, catalogo: Catalogo, tabla: Map<string, Ficha>, conBajas = false,
+  conocido?: (id: string) => boolean): { lineas: string[]; notas: string[] } {
+  const ensamblador = new Ensamblador(catalogo, tabla, conBajas, conocido);
   const logicas: LineaLogica[] = [];
   const guardar = (nuevas: LineaLogica[]) => {
     for (const linea of nuevas) {

@@ -37,7 +37,7 @@ function enIngles(texto: string): string {
 }
 
 /** `Catalogo.manual()`: la parte del prompt de sistema que explica al modelo cómo dibujar en este cliente. */
-export function manual(catalogo: Catalogo, compat: ReaderCompatibility = '1.3'): string {
+export function manual(catalogo: Catalogo, compat: ReaderCompatibility = '1.4'): string {
   const tabla = fichas(catalogo);
   const metric = Object.prototype.hasOwnProperty.call(catalogo.propios, 'Metric');
   const nodos: UINode[] = catalogo.ejemplos().map((n) => (n.id === 'fila' ? EJEMPLO_REJILLA : n));

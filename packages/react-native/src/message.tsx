@@ -12,16 +12,18 @@ export type { RenderedMessagePart as MessagePart } from '@pacai-ui/lang-core';
 export interface PacaiMessageProps extends Omit<PacaiScreenProps, 'nodes' | 'view' | 'rev' | 'state' | 'version' | 'catalog' | 'partial' | 'defaultState'> {
   /** El mensaje entero del modelo. */
   text: string;
+  /** El id del mensaje en la conversación. Sin él, dos mensajes con el mismo texto (por ejemplo, dos `undo`) se aplican como uno. */
+  messageId?: string | number;
   /** Las pantallas de la conversación (`new Screens(catalog)`, una por conversación). */
   screens: Screens;
 }
 
 /**
- * Un mensaje del modelo dibujado: su texto y sus pantallas, cada una con su estado. Cada texto se aplica a `screens`
+ * Un mensaje del modelo dibujado: su texto y sus pantallas, cada una con su estado. Cada mensaje se aplica a `screens`
  * una sola vez, en el orden en que se dibujan los mensajes.
  */
-export function PacaiMessage({ text, screens, ...screenProps }: PacaiMessageProps) {
-  const parts = useMessageParts(text, screens);
+export function PacaiMessage({ text, messageId, screens, ...screenProps }: PacaiMessageProps) {
+  const parts = useMessageParts(text, screens, messageId);
   const scheme = useColorScheme();
   const colors = (screenProps.theme === 'dark' || (screenProps.theme !== 'light' && scheme === 'dark')
     ? darkTheme : lightTheme).colors;

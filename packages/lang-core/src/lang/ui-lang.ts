@@ -15,6 +15,7 @@ import type { Diagnostic, LanguageVersion, ReaderCompatibility, UINode } from '.
 import { CANONICAL_QUERY_NOTE, isToolQuery, normalizeToolQueries, queryProp, querySelectErrors, renameQueryReference,
   repairFormCall } from './tools.ts';
 import { Ensamblador, notaDeUnion, unirLineas } from './partidas.ts';
+import { correccionParcial, hayParciales, parciales, resolverParciales } from './parcial.ts';
 import type { LineaLogica } from './partidas.ts';
 import { BASE, CON_HIJOS, Catalogo, EVENTOS, asciiDe, eventosEnAscii, plano } from './catalog.ts';
 import {
@@ -922,7 +923,7 @@ export class Flujo {
   private vuelveAEmpezar = false;               // root va dos veces: el modelo reescribe la pantalla y vale lo último
   private deshacer: (() => void) | null = null;  // vuelve a antes de la última línea, si la siguiente la completa
 
-  constructor(readonly catalogo: Catalogo, readonly compat: ReaderCompatibility = '1.3') {
+  constructor(readonly catalogo: Catalogo, readonly compat: ReaderCompatibility = '1.4') {
     this.tabla = fichas(catalogo);
     this.ensamblador = new Ensamblador(catalogo, this.tabla);
     this.tolera = tolera(compat);
@@ -1716,7 +1717,11 @@ export class Flujo {
 export function reintentoDeCambio(nodos: Map<string, UINode>, texto: string, diagnosticos: Diagnostic[], catalogo: Catalogo,
   compat: ReaderCompatibility) {
   const tabla = fichas(catalogo);
-  const { lineas } = unirLineas(texto, catalogo, tabla, true);
+  const conocido = (id: string) => nodos.has(id);
+  const unir = (x: string) => unirLineas(x, catalogo, tabla, true, parciales(compat) ? conocido : undefined).lineas;
+  const lineas = unir(texto);
+  const parcial = parciales(compat) ? correccionParcial(lineas, diagnosticos, conocido, unir) : null;
+  if (parcial && hayParciales(lineas, conocido, catalogo, true)) return parcial;
   const estructura = new Map(nodos);
   const posiciones = new Map<string, number>();
   const hijosEscritos = new Map<string, string[]>();
@@ -1756,6 +1761,8 @@ export function reintentoDeCambio(nodos: Map<string, UINode>, texto: string, dia
   return {
     request: patchRequest(pendientes),
     completar(respuesta: string): string {
+      // Un bloque de líneas enteras que se corrige con líneas parciales.
+      if (parcial && hayParciales(unir(respuesta), conocido, catalogo)) return parcial.completar(respuesta);
       const porId = new Map<string, RetryLine[]>();
       for (const linea of pendientes) {
         const slots = porId.get(linea.id);
@@ -1763,7 +1770,7 @@ export function reintentoDeCambio(nodos: Map<string, UINode>, texto: string, dia
         else porId.set(linea.id, [linea]);
       }
       const completas = [...lineas];
-      const correccion = lineasCorregidas(unirLineas(respuesta, catalogo, tabla, true).lineas);
+      const correccion = lineasCorregidas(unir(respuesta));
       const esNuevo = (id: string) => !nodos.has(id) && !posiciones.has(id);
       const pedidos = new Set(porId.keys());
       const aceptadas = new Map<string, number>();   // id → su línea en `completas`
@@ -1857,12 +1864,16 @@ export function sangria(linea: string): number {
 }
 
 /** `lectura_de_cambio`: `plano`, `pantalla` (la pantalla entera desde root con sangría) o `ambiguo`. */
-export function lecturaDeCambio(lineas: Iterable<string>, catalogo: Catalogo, compat: ReaderCompatibility):
+export function lecturaDeCambio(lineas: Iterable<string>, catalogo: Catalogo, compat: ReaderCompatibility, nodos?: Map<string, UINode>):
   { tipo: 'plano' } | { tipo: 'pantalla'; rota?: boolean } | { tipo: 'ambiguo'; line: number; id: string | null } {
   const tabla = compat !== '1.0' ? fichas(catalogo) : null;
   const filas: Array<{ nivel: number; leida: Linea | null; line: number; id: string | null }> = [];
   let line = 0;
-  for (const linea of tabla ? unirLineas([...lineas].join('\n'), catalogo, tabla, true).lineas : lineas) {
+  const conocido = parciales(compat) && nodos ? (id: string) => nodos.has(id) : undefined;
+  const unidas = tabla ? unirLineas([...lineas].join('\n'), catalogo, tabla, true, conocido).lineas : [...lineas];
+  // Con líneas parciales la sangría sólo dice de quién cuelga una pieza nueva, salvo en una pantalla escrita desde root.
+  if (conocido && !/^\s*root\s+[A-Z]/.test(unidas[0] ?? '') && hayParciales(unidas, conocido, catalogo)) return { tipo: 'plano' };
+  for (const linea of unidas) {
     if (!strip(linea)) continue;
     line++;
     let leida: Linea | null;
@@ -2041,7 +2052,17 @@ export function unSoloPadre(antes: Map<string, UINode>, nodos: Map<string, UINod
 
 /** `aplicar_cambio`: un bloque de cambios; una línea con sólo un id se tolera si da igual ignorarla que borrarlo. */
 export function aplicarCambio(nodos: Map<string, UINode>, texto: string, catalogo: Catalogo,
-  compat: ReaderCompatibility): [Cambio | null, Diagnostic[]] {
+  compat: ReaderCompatibility, repetido = false): [Cambio | null, Diagnostic[]] {
+  if (parciales(compat)) {
+    const conocido = (id: string) => nodos.has(id);
+    const { lineas, notas } = unirLineas(texto, catalogo, fichas(catalogo), true, conocido);
+    if (!hayParciales(lineas, conocido, catalogo)) {
+      const resultado = aplicarCambioUnido(lineas, nodos, catalogo, compat);
+      resultado[0]?.avisos.unshift(...notas);
+      if (resultado[0] !== null || !hayParciales(lineas, conocido, catalogo, true)) return resultado;
+    }
+    return aplicarParciales(lineas, notas, nodos, catalogo, compat, repetido);
+  }
   if (compat !== '1.0') {
     const { lineas, notas } = unirLineas(texto, catalogo, fichas(catalogo), true);
     const resultado = aplicarCambioUnido(lineas, nodos, catalogo, compat);
@@ -2049,6 +2070,26 @@ export function aplicarCambio(nodos: Map<string, UINode>, texto: string, catalog
     return resultado;
   }
   return aplicarCambioUnido(splitlines(texto), nodos, catalogo, compat);
+}
+
+/** Un cambio con líneas parciales: se resuelve a líneas enteras y pasa por la lectura de siempre. */
+function aplicarParciales(lineas: string[], notas: string[], nodos: Map<string, UINode>, catalogo: Catalogo,
+  compat: ReaderCompatibility, repetido: boolean): [Cambio | null, Diagnostic[]] {
+  const { texto, ids, lineaDe, avisos, diagnosticos } = resolverParciales(lineas, nodos, catalogo, fichas(catalogo), repetido);
+  const [cambio, otros] = aplicarCambioInterno(texto, nodos, catalogo, compat);
+  const suyos = otros.map(({ line, id, message }): Diagnostic => {
+    const ident = id ?? (line === null ? null : ids[line - 1]);
+    return { line: (ident !== null ? lineaDe.get(ident) : undefined) ?? null, id: ident, message };
+  });
+  if (diagnosticos.length) {
+    // Lo que no se lee por sí mismo se pide de una vez. El resto puede ser consecuencia de las líneas que faltan.
+    const malas = new Set(diagnosticos.map((d) => d.line));
+    const propios = suyos.filter((d, i) => otros[i].line !== null && !malas.has(d.line));
+    return [null, [...diagnosticos, ...propios].sort((a, b) => (a.line ?? 0) - (b.line ?? 0))];
+  }
+  if (cambio === null) return [null, suyos];
+  cambio.avisos.unshift(...notas, ...avisos);
+  return [cambio, []];
 }
 
 function aplicarCambioUnido(lineas: string[], nodos: Map<string, UINode>, catalogo: Catalogo,
@@ -2223,7 +2264,7 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
     if (alcanza.has(ident)) continue;
     if (escritos.has(ident) && !nodos.has(ident)) {
       diagnosticos.push(diag(null, ident, `${ident} no cuelga de ningún nodo: ponlo en los hijos de `
-        + 'su padre (reescribe la línea del padre).'));
+        + 'su padre (reescribe la línea del padre)' + (parciales(compat) ? ', o di su sitio con after=, before= o in=.' : '.')));
     } else {
       nuevos.delete(ident);                    // dejó de colgar de la pantalla
       borrados.push(ident);
@@ -2327,7 +2368,7 @@ const BOTON_DE_FORM = 'The text of a Form is the label of its submit button: it 
   + 'it you rewrite the line of the Form. ';
 
 /** `prompt_sangria`: las instrucciones para crear una pantalla con sangría, generadas del catálogo. */
-export function promptSangria(catalogo: Catalogo, tablaDada?: Map<string, Ficha>, ancho = 150, compat: ReaderCompatibility = '1.3'): string {
+export function promptSangria(catalogo: Catalogo, tablaDada?: Map<string, Ficha>, ancho = 150, compat: ReaderCompatibility = '1.4'): string {
   const tabla = tablaDada ?? fichas(catalogo);
   const lineas = [
     IDIOMA,

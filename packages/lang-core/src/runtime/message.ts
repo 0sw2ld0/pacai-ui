@@ -1,5 +1,5 @@
-import { splitMessage } from '../lang/api.ts';
-import type { Screens } from '../lang/api.ts';
+import { splitMessage, vistasDe } from '../lang/api.ts';
+import type { MessagePart, Screens } from '../lang/api.ts';
 import type { LanguageVersion, ScreenState, UINode } from '../types.ts';
 
 export type RenderedMessagePart =
@@ -25,7 +25,11 @@ export type RenderedMessagePart =
  */
 export function parseMessage(text: string, screens: Screens): RenderedMessagePart[] {
   const parts: RenderedMessagePart[] = [];
-  for (const part of splitMessage(text, screens.catalog, { version: screens.language, compat: screens.compat })) {
+  vistasDe(screens).empezarRespuesta();
+  const suelto = vistasDe(screens).cambioSuelto(text);
+  const trozos: MessagePart[] = suelto ? [{ type: 'ui', ...suelto }]
+    : splitMessage(text, screens.catalog, { version: screens.language, compat: screens.compat });
+  for (const part of trozos) {
     if (part.type === 'text') {
       if (part.text.trim()) parts.push({ type: 'text', text: part.text });
       continue;

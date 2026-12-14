@@ -3,10 +3,12 @@
  */
 import type { CatalogDeclaration, Diagnostic, LanguageVersion, ReaderCompatibility, ReaderOptions, ScreenState, UINode } from '../types.ts';
 import { Catalogo, erroresDe } from './catalog.ts';
+import { pyEq } from './py.ts';
+import { parciales } from './parcial.ts';
 import { CANONICAL_QUERY_NOTE, FENCE_11, FENCE_ALIAS_11, queryProp, toolPrompt } from './tools.ts';
 import { manual } from './prompt.ts';
 import { Vistas, partir } from './session.ts';
-import type { Attrs, ScreenUpdate, Trozo } from './session.ts';
+import type { Attrs, ScreenUpdate, Trozo, Vista } from './session.ts';
 import { Flujo, aLangSangria, aplicarCambio, fichas } from './ui-lang.ts';
 
 export type { ScreenUpdate };
@@ -43,8 +45,8 @@ export function toolDestinationErrors(component: string, value: unknown): string
 export interface ParseResult { nodes: UINode[]; diagnostics: Diagnostic[] }
 
 function readerOptions(input?: LanguageVersion | ReaderOptions, fallback: LanguageVersion = '1.0'): Required<ReaderOptions> {
-  if (typeof input === 'string') return { version: input, compat: '1.3' };
-  return { version: input?.version ?? fallback, compat: input?.compat ?? '1.3' };
+  if (typeof input === 'string') return { version: input, compat: '1.4' };
+  return { version: input?.version ?? fallback, compat: input?.compat ?? '1.4' };
 }
 
 /** `ui_lang.Flujo`: un alta que llega por trozos. */
@@ -181,8 +183,33 @@ export interface ScreenSnapshot { version?: LanguageVersion; nodes: Record<strin
 
 /** Las pantallas de una sesión, para guardarlas (`Screens.toJSON`) y recuperarlas (`Screens.fromJSON`). */
 export interface ScreensJSON {
-  views: Array<{ version?: LanguageVersion; view: string; rev: number; nodes: UINode[]; state: ScreenState }>;
+  views: Array<{ version?: LanguageVersion; view: string; rev: number; nodes: UINode[]; state: ScreenState; history?: ScreenHistoryJSON }>;
   last: string | null;
+}
+
+/** Lo que hace falta para deshacer los últimos cambios de una vista, del más viejo al más nuevo: los ids que tenía, en su
+ * orden, y sólo los nodos que no son iguales en el paso siguiente. */
+export type ScreenHistoryJSON = Array<{ ids: string[]; nodes: UINode[] }>;
+
+function historialAJSON(vista: Vista): ScreenHistoryJSON {
+  return vista.historial.map((nodos, k) => {
+    const despues = vista.historial[k + 1] ?? vista.nodos;
+    return { ids: [...nodos.keys()], nodes: [...nodos.values()].filter((nodo) => !pyEq(despues.get(nodo.id) ?? null, nodo)) };
+  });
+}
+
+function historialDeJSON(json: ScreenHistoryJSON, nodos: Map<string, UINode>): Vista['historial'] {
+  const salida: Vista['historial'] = [];
+  let despues = nodos;
+  for (const { ids, nodes } of [...json].reverse()) {
+    const suyos = new Map(nodes.map((nodo) => [nodo.id, nodo]));
+    despues = new Map(ids.flatMap((id): Array<[string, UINode]> => {
+      const nodo = suyos.get(id) ?? despues.get(id);
+      return nodo ? [[id, nodo]] : [];
+    }));
+    salida.unshift(despues);
+  }
+  return salida;
 }
 
 // Las `Vistas` de cada `Screens`, para `PacaiConversation` (no forma parte de la API pública).
@@ -252,7 +279,8 @@ export class Screens {
   /** Las vistas (nodos, revisión y estado) y la última que cambió, como JSON. */
   toJSON(): ScreensJSON {
     return copia({
-      views: [...this.vistas.vistas].map(([view, v]) => ({ view, rev: v.rev, nodes: [...v.nodos.values()], state: v.estado, ...(v.version && { version: v.version }) })),
+      views: [...this.vistas.vistas].map(([view, v]) => ({ view, rev: v.rev, nodes: [...v.nodos.values()], state: v.estado, ...(v.version && { version: v.version }),
+        ...(v.historial.length && { history: historialAJSON(v) }) })),
       last: this.vistas.ultima,
     });
   }
@@ -262,7 +290,9 @@ export class Screens {
     const screens = new Screens(catalog, options);
     const vistas = screens.vistas;
     for (const v of copia(json.views)) {
-      vistas.vistas.set(v.view, { rev: v.rev, nodos: new Map(v.nodes.map((n) => [n.id, n])), estado: v.state ?? {}, ...(v.version && { version: v.version }) });
+      const nodos = new Map(v.nodes.map((n) => [n.id, n]));
+      vistas.vistas.set(v.view, { rev: v.rev, nodos, estado: v.state ?? {}, turno: null, ...(v.version && { version: v.version }),
+        historial: parciales(screens.compat) && v.history ? historialDeJSON(v.history, nodos) : [] });
     }
     vistas.ultima = json.last ?? null;
     return screens;
@@ -271,6 +301,16 @@ export class Screens {
   /** `aplicar_lang`: el `data` del bloque (null si no quedó nada válido), los errores y las reparaciones. */
   apply(attrs: Attrs, lines: string[]): { data: ScreenUpdate | null; errors: string[]; repairs: string[] } {
     return aplicarBloque(this, attrs, lines);
+  }
+
+  /** Si `undo` tiene algo que deshacer en esa vista (por defecto, la última que cambió). */
+  canUndo(view: string | null = this.last): boolean {
+    return view !== null && (this.vistas.get(view)?.historial.length ?? 0) > 0;
+  }
+
+  /** Deja la vista como estaba antes de su último cambio, con una revisión más. Null si no hay nada que deshacer. */
+  undo(view: string | null = this.last): ScreenUpdate | null {
+    return view === null ? null : this.vistas.deshacer(view);
   }
 
   get(view: string): ScreenSnapshot | undefined {

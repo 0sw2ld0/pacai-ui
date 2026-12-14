@@ -2,20 +2,20 @@
 
 Es la referencia de lo que exporta `src/index.ts`. El paquete no depende de nada: funciona con cualquier arnés de agente
 y cualquier modelo. La referencia normativa es [`spec/`](../../spec) junto con los
-[vectores 1.3](../../conformance/vectores/1.3). La prueba de compatibilidad reproduce byte por byte los
+[vectores 1.4](../../conformance/vectores/1.4). La prueba de compatibilidad reproduce byte por byte los
 [vectores históricos 1.0 y 1.1](../../conformance/vectores).
 
 ## Sintaxis y compatibilidad
 
 ```ts
 type LanguageVersion = '1.0' | '1.1'
-type ReaderCompatibility = '1.0' | '1.2' | '1.3'
+type ReaderCompatibility = '1.0' | '1.2' | '1.3' | '1.4'
 interface ReaderOptions { version?: LanguageVersion; compat?: ReaderCompatibility }
 ```
 
-`version` elige la sintaxis. `compat` elige las reglas de lectura. La [revisión 1.3](../../spec/ui-lang-1.3.md)
-es predeterminada para ambas sintaxis. Pasa `{ compat: '1.2' }` para usar la lectura de 1.2.x o `{ compat: '1.0' }`
-para la de 1.1.0.
+`version` elige la sintaxis. `compat` elige las reglas de lectura. La [revisión 1.4](../../spec/ui-lang-1.4.md)
+es predeterminada para ambas sintaxis. Pasa `{ compat: '1.3' }` o `{ compat: '1.2' }` para usar la lectura de esos paquetes, o
+`{ compat: '1.0' }` para la de 1.1.0.
 Donde antes se aceptaba una cadena de versión, sigue eligiendo la sintaxis. También puedes pasar
 `{ version: '1.1', compat: '1.0' }` para indicar las dos opciones.
 
@@ -45,6 +45,9 @@ systemPrompt(catalog: Catalog, options?: SystemPromptOptions): string
 ```
 
 `Diagnostic` es `{line, id, message}`. En el vector es `[linea, ident, motivo]`.
+
+`applyChange` lee los [cambios parciales](../../spec/ui-lang-1.4.md) y las líneas enteras. No guarda historial: `undo` sólo lo
+resuelven `Screens` y `PacaiConversation`.
 
 ### Personalizar el prompt
 
@@ -84,12 +87,17 @@ class Screens {
   views(): string[]                                              // los nombres, en el orden en que se crearon
   rev(view: string): number | null
   lines(view: string): string                                    // lanza si la vista no existe
-  toJSON(): ScreensJSON                                          // {views: [{view, rev, nodes, state}], last}
+  canUndo(view?: string): boolean                                // por defecto, la última vista que cambió
+  undo(view?: string): ScreenUpdate | null                       // deshace su último cambio, con una revisión más
+  toJSON(): ScreensJSON                                          // {views: [{view, rev, nodes, state, history?}], last}
   static fromJSON(catalog: Catalog, json: ScreensJSON, options?: LanguageVersion | ReaderOptions): Screens
 }
 type ScreenUpdate = { view: string; op: 'replace' | 'patch'; rev: number; nodes: UINode[]; remove?: string[];
                       state?: ScreenState; alt?: string }
 ```
+
+Cada vista recuerda sus 20 últimos cambios. `undo` sirve para un botón «Deshacer» de la app y hace lo mismo que la línea `undo`
+del modelo. En `toJSON`, `history` guarda de cada paso sólo los nodos que cambian después.
 
 ## La conversación (`src/lang/conversation.ts`), para cualquier arnés
 
@@ -108,11 +116,15 @@ El ciclo de pantallas, en cuatro pasos:
 ```ts
 LANGUAGE_REMINDER: string
 screenHeader(view: string, rev: number | null): string
-screenContext(view: string, rev: number | null, lines: string, version?: LanguageVersion, compat?: ReaderCompatibility): string
+screenContext(view: string, rev: number | null, lines: string, version?: LanguageVersion, compat?: ReaderCompatibility,
+              options?: { brief?: boolean }): string
 screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog): string
 actionMessage(texts: string[], data: ScreenActionData, currentRev: number | null, screen = ''): string
 type ScreenActionData = { view; rev; node; event; name; values; item? }   // pacai.ui.action/1
 ```
+
+`screenContext` explica cómo se escribe un cambio. Con `{ brief: true }` sólo lo recuerda: úsalo si el modelo ya tiene la
+explicación entera en otro mensaje del historial. `PacaiConversation` lo decide sola.
 
 `PacaiConversation` lo hace entero. El arnés sólo da `model`:
 
@@ -199,7 +211,7 @@ Los renderizadores también comparten estas piezas sin React:
 Las aperturas toleradas con prefijo `pacai-ui` requieren un primer nodo válido del catálogo. Ese nodo puede
 llegar pegado a la apertura. Una línea de nodo partida en varias se une sin llamar al modelo. Las reparaciones de
 valla, líneas partidas, prosa y sangría quedan en `repairs`. En un cambio
-plano, `applyChange` entrega sus reparaciones en `notices`. En la 1.3 también queda ahí cada prop quitada, con su
+plano, `applyChange` entrega sus reparaciones en `notices`. Desde la 1.3 también queda ahí cada prop quitada, con su
 valor, y cada id repetido que se cambió. Si la prop quitada traía un texto, va a otra prop libre de la pieza o dentro de ella,
 como un `Text` (`ventas_subtitle`). En un cambio, una línea sin lista de hijos conserva los que tenía el nodo. Las líneas de
 nodo inválidas conservan sus diagnósticos. Para una apertura reparada, la sintaxis 1.1 requiere el sufijo `-1.1` y herramientas en el catálogo.

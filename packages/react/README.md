@@ -25,7 +25,7 @@ import { PacaiScreen, englishStrings } from '@pacai-ui/react';
 - `open_url` abre enlaces HTTPS en otra pestaña por defecto. Puedes gestionar la apertura con `onOpenUrl`.
 - Para mostrar fragmentos, pasa cada uno a `usePacaiStream(catalog, { fenced: true }).push` y llama a `close` al
   terminar. Dibuja sus `nodes` con `PacaiScreen`. Para mensajes completos, usa `PacaiMessage` con un
-  `Screens` por conversación, o `parseMessage` si quieres controlar el dibujo.
+  `Screens` por conversación y el id de cada mensaje en `messageId`, o `parseMessage` si quieres controlar el dibujo.
 
 `react` y `react-dom` son dependencias *peer* desde la versión 18. El comportamiento de la pantalla y los hooks
 se comparten con React Native. Consulta [la referencia del renderer nativo](../react-native/README.md) para más

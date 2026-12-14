@@ -11,6 +11,7 @@ import { dumps, hasKey, isObj, rstrip, strip } from './py.ts';
 import { NOMBRE, partir, partirConEstado } from './session.ts';
 import { fenceRepairs } from './fence-repair.ts';
 import type { Attrs, ReintentoDeVista, Trozo } from './session.ts';
+import { parciales } from './parcial.ts';
 import { FENCE_11 } from './tools.ts';
 import { VALLA_LANG, aLang, fichas, textoDe, tolera } from './ui-lang.ts';
 
@@ -30,11 +31,45 @@ const LO_DEMAS_IGUAL = '- In a line you write, change only what the message asks
   + 'texts in the language they have, even if the message is in another one, and the same @events. If the line has no @event there, '
   + 'it has none here.\n';
 
+/** 1.4: cómo se escribe un cambio parcial. Va entero la primera vez; mientras siga en el historial basta el recordatorio. */
+const COMO_SE_CAMBIA = 'How to change it: ';
+
+function cambiosParciales(view: string, valla: string): string {
+  return COMO_SE_CAMBIA + `the same \`\`\`${valla} view=${view} block, with only what changes, one thing per line. Never write again a line `
+    + 'of the screen above: start with its id, without its component, and give only the new values. Everything else of that node '
+    + 'stays (texts, rows, children, @events).\n'
+    + '- Props: id key=value … Its main text goes in quotes, without a key. key=null removes a prop. Example: save "Send now" variant=primary\n'
+    + '- One row of a Table, List or Select: id["row"] column="value", where "row" is the value of its first column (the id in a List, '
+    + 'the value in a Select). Only the columns that change. Example: visits["C-12"] status="Done"\n'
+    + '- Remove a row: id["row"] remove. Example: visits["C-12"] remove\n'
+    + '- Add a row: id[+] column="value" …, at the end; with after="row" or before="row", next to that row.\n'
+    + '- New node: its whole line and its place. after=id or before=id puts it next to that node, in the same parent: use them when the '
+    + 'message says where. To be the first one inside a Form, Card or Stack: before= its first child. in=id puts it inside that Card, '
+    + 'Form or Stack, as the last one, also if it is empty now. Examples: phone Input "Phone" name=phone before=email  /  '
+    + 'note Text "Done" style=caption in=card\n'
+    + '- Move: id after=id, id before=id or id in=id. Example: totals after=title. To swap two nodes, move one of them to the other side, '
+    + 'or both if there is something between them.\n'
+    + '- Remove a node with all it has inside: -id\n'
+    + '- Undo the last change: a block with only the word undo. The app goes back to the screen as it was; do not rebuild it yourself.\n'
+    + 'Use it only if the next message asks to change this screen.';
+}
+
+function recordatorio(view: string, valla: string): string {
+  return `To change it, write a \`\`\`${valla} view=${view} block with only what changes, as explained before: id key=value, `
+    + 'id["row"] column="value", id["row"] remove, id[+] column="value", a new node with after=, before= or in=, id after=id to move, '
+    + '-id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen.';
+}
+
 /** `pantalla_para_el_modelo`: lo que lee el modelo antes del mensaje del usuario cuando la pantalla cambió desde la
  * última vez que la vio: la pantalla entera, plana (con `> hijos`, ver `screenLines`), y cómo se cambia. `compat`: con
- * `1.0` o `1.2` sale el texto que tenían esos paquetes. */
+ * `1.0`, `1.2` o `1.3` sale el texto que tenían esos paquetes. `brief`: sólo el recordatorio, si el modelo ya leyó la
+ * explicación en otro contexto de la misma conversación (1.4). */
 export function screenContext(view: string, rev: number | null, lines: string, version: LanguageVersion = '1.0',
-  compat: ReaderCompatibility = '1.3'): string {
+  compat: ReaderCompatibility = '1.4', options: { brief?: boolean } = {}): string {
+  if (parciales(compat)) {
+    const valla = version === '1.1' ? FENCE_11 : VALLA_LANG;
+    return screenHeader(view, rev, version) + '\n' + lines + '\n\n' + (options.brief ? recordatorio : cambiosParciales)(view, valla);
+  }
   return screenHeader(view, rev, version) + '\n' + lines + '\n\n'
     + `How to write a change to it: the same \`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} view=${view} block. In a change the lines are `
     + 'flat, with no indentation, and the children go after > as in the screen above: id Comp … > child,child\n'
@@ -211,12 +246,25 @@ class Lector {
       this.leido = partirConEstado(this.completo, true, this.screens.language === '1.1', false, this.screens.catalog, this.screens.compat);
     }
     const aMedias = this.texto.slice(fin);
+    if (this.puedeSerCambio(aMedias)) return;
     this.prosa(prosa(this.leido.trozos) + (this.leido.abierto || this.leido.pendiente ? '' : principioSeguro(aMedias)));
     this.pantalla(aMedias);
   }
 
+  /** 1.4: un cambio sin valla no es prosa. Mientras pueda serlo, espera; la primera línea que no lo es lo suelta. */
+  private puedeSerCambio(aMedias: string): boolean {
+    const vistas = vistasDe(this.screens);
+    const ids = [...(this.screens.last === null ? [] : vistas.get(this.screens.last)!.nodos.keys()), 'undo'];
+    if (this.screens.last === null || !parciales(this.screens.compat) || this.enviado) return false;
+    if (strip(this.completo)) return vistas.cambioSuelto(this.completo) !== null;
+    const primera = strip(aMedias).replace(/^[-~]/, '');
+    const id = /^[a-z0-9_]*/.exec(primera)![0];
+    return id === primera ? ids.some((otro) => otro.startsWith(id)) : ids.includes(id) && /^[\s[]/.test(primera.slice(id.length));
+  }
+
   /** El final: la prosa que faltaba, con el texto entero. */
   close(): void {
+    if (vistasDe(this.screens).cambioSuelto(this.texto)) return;
     this.prosa(prosa(partir(this.texto, true, this.screens.language === '1.1', this.screens.catalog, this.screens.compat)));
   }
 
@@ -319,7 +367,9 @@ export class PacaiConversation {
     const version = this.screens.version(nombre) ?? '1.0';
     const cabecera = screenHeader(nombre, rev, version);
     if (this.messages.some((m) => m.role === 'user' && m.content.includes(cabecera))) return '';
-    return screenContext(nombre, rev, this.screens.lines(nombre), version, this.screens.compat);
+    const valla = `${COMO_SE_CAMBIA}the same \`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} view=`;
+    const brief = this.messages.some((m) => m.role === 'user' && m.content.startsWith('Current screen (') && m.content.includes(valla));
+    return screenContext(nombre, rev, this.screens.lines(nombre), version, this.screens.compat, { brief });
   }
 
   private turno(texto: string, vista: string | null): ChatMessage[] {
@@ -353,7 +403,10 @@ export class PacaiConversation {
     this.messages.push({ role: 'assistant', content: text });
     this.reintento = null;
     const aplicados: AppliedBlock[] = [];
-    for (const trozo of splitMessageLang(text, this.screens)) {
+    const vistas = vistasDe(this.screens);
+    vistas.empezarRespuesta();
+    const suelto = vistas.cambioSuelto(text);
+    for (const trozo of suelto ? [suelto] : splitMessageLang(text, this.screens)) {
       const vista = typeof trozo.attrs.view === 'string' ? trozo.attrs.view : null;
       const alta = vista !== null && !Object.keys(this.screens.get(vista)?.nodes ?? {}).length;
       // Otro bloque de la misma vista deja sin sentido la corrección del anterior: ya no es la misma revisión.

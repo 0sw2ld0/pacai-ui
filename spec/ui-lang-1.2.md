@@ -1,6 +1,6 @@
 # PACAI UI Lang 1.2 · Lectura y recuperación
 
-La 1.2 es una revisión de lectura y recuperación. La [1.3](ui-lang-1.3.md), predeterminada, aplica estas mismas reglas
+La 1.2 es una revisión de lectura y recuperación. La [1.3](ui-lang-1.3.md) aplica estas mismas reglas
 y añade otras. `compat: '1.2'` selecciona sólo las de este documento. Conserva la sintaxis de [1.0](ui-lang-1.0.md)
 y [1.1](ui-lang-1.1.md), incluidas sus vallas, catálogos, esquemas JSON y acciones. `pacai-ui-lang` indica
 sintaxis 1.0 y `pacai-ui-lang-1.1` indica sintaxis 1.1. `Screens.version(view)` sigue indicando esa sintaxis.

@@ -54,7 +54,7 @@ export function isFenceNode(line: string, version: LanguageVersion, catalog?: Ca
   }
 }
 
-export function fenceRepairs(attrs: FenceAttrs | null | undefined, compat: ReaderCompatibility = '1.3'): string[] {
+export function fenceRepairs(attrs: FenceAttrs | null | undefined, compat: ReaderCompatibility = '1.4'): string[] {
   const notes: string[] = [];
   if (attrs?.alias11 === true && attrs.lang11 === true) notes.push(FENCE_REPAIR_11);
   if (compat === '1.0') return notes;

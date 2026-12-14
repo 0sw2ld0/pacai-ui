@@ -1,7 +1,7 @@
 # pacai-ui
 
 PACAI UI Lang es un formato de texto compacto con el que un modelo de lenguaje escribe pantallas, una línea por nodo.
-Este repositorio contiene la sintaxis 1.0 y 1.1, las revisiones de lectura 1.2 y 1.3, el núcleo en TypeScript, los
+Este repositorio contiene la sintaxis 1.0 y 1.1, las revisiones de lectura 1.2, 1.3 y 1.4, el núcleo en TypeScript, los
 renderizadores para React y React Native y las apps de ejemplo.
 
 ````text
@@ -20,7 +20,7 @@ La app los dibuja y devuelve las acciones del usuario.
 
 | Carpeta | Qué es |
 |---|---|
-| [`spec/`](spec) | La sintaxis [1.0](spec/ui-lang-1.0.md) y [1.1](spec/ui-lang-1.1.md), la lectura [1.2](spec/ui-lang-1.2.md) y [1.3](spec/ui-lang-1.3.md), sus esquemas JSON y el catálogo de ejemplo con `Metric`. |
+| [`spec/`](spec) | La sintaxis [1.0](spec/ui-lang-1.0.md) y [1.1](spec/ui-lang-1.1.md), la lectura [1.2](spec/ui-lang-1.2.md), [1.3](spec/ui-lang-1.3.md) y [1.4](spec/ui-lang-1.4.md), sus esquemas JSON y el catálogo de ejemplo con `Metric`. |
 | [`conformance/`](conformance) | Los casos, los vectores normativos y su generador TypeScript. |
 | [`packages/lang-core`](packages/lang-core) | `@pacai-ui/lang-core`: lector en streaming, validador, cambios, sesión de pantallas, prompt de sistema, el ciclo de la conversación para cualquier arnés y estado en tiempo de ejecución. Sin dependencias. |
 | [`packages/react-native`](packages/react-native) | `@pacai-ui/react-native`: `<PacaiScreen>` y `usePacaiStream` para dibujar las pantallas en React Native. |
@@ -74,7 +74,24 @@ En React Native, [`@pacai-ui/react-native`](packages/react-native) dibuja las pa
 `usePacaiStream`. Puedes añadir un preámbulo, reglas y ejemplos de pantallas validados contra el catálogo.
 La referencia completa está en [`packages/lang-core/API.md`](packages/lang-core/API.md).
 
-## Lectura y recuperación 1.3
+## Cambios parciales
+
+Desde la [1.4](spec/ui-lang-1.4.md), el modelo cambia una pantalla escribiendo sólo lo que cambia, sin repetir la línea de
+cada nodo ni la tabla entera:
+
+````
+```pacai-ui-lang view=visits
+save "Send now" variant=primary
+visits["C-12"] status="Done"
+note Text "Updated" style=caption after=title
+-old_card
+```
+````
+
+Un bloque con sólo `undo` deshace el último cambio. La app puede hacerlo con `conv.screens.undo()`. `PacaiConversation` explica
+estas líneas al modelo junto a la pantalla, entera la primera vez y como recordatorio después.
+
+## Lectura y recuperación
 
 El lector acepta vallas `pacai-ui` no canónicas cuando el primer contenido útil es un nodo válido. Registra en
 `repairs` esa recuperación, la prosa descartada dentro del bloque, las líneas partidas que une y las decisiones
@@ -88,7 +105,7 @@ pidiendo al modelo.
 en la posición original de cada nodo. Pasa `retry: false` para limitar el turno a una llamada al modelo.
 
 Las aperturas de escritura siguen siendo `pacai-ui-lang` y `pacai-ui-lang-1.1`. Para reproducir la lectura de
-la versión 1.1.0 en cualquiera de las dos sintaxis, pasa `compat: '1.0'` en las opciones del lector. `compat: '1.2'` conserva la de los paquetes 1.2.x.
+la versión 1.1.0 en cualquiera de las dos sintaxis, pasa `compat: '1.0'` en las opciones del lector. `compat: '1.3'` y `'1.2'` conservan la de los paquetes 1.3.x y 1.2.x.
 
 ## Consultas y mutaciones (1.1)
 
@@ -119,20 +136,20 @@ después de compilar `@pacai-ui/lang-core`.
 
 ## Conformidad
 
-La referencia normativa es [`spec/`](spec) junto con [los vectores 1.3](conformance/vectores/1.3). Ante una
+La referencia normativa es [`spec/`](spec) junto con [los vectores 1.4](conformance/vectores/1.4). Ante una
 discrepancia gana el vector. El generador toma las entradas de [`conformance/casos/`](conformance/casos).
-La CI reproduce byte por byte los diez grupos históricos y los de 1.2, y comprueba todos los casos con el lector 1.3.
+La CI reproduce byte por byte los diez grupos históricos, los de 1.2 y los de 1.3, y comprueba todos los casos con el lector 1.4.
 
 ```bash
 historico=$(mktemp -d)
 normativo=$(mktemp -d)
 npm run conformance:generar -- --compat 1.0 --salida "$historico"
-npm run conformance:generar -- --compat 1.3 --salida "$normativo"
+npm run conformance:generar -- --compat 1.4 --salida "$normativo"
 for archivo in "$historico"/*.json; do
   cmp "conformance/vectores/${archivo##*/}" "$archivo" || exit 1
 done
 for archivo in "$normativo"/*.json; do
-  cmp "conformance/vectores/1.3/${archivo##*/}" "$archivo" || exit 1
+  cmp "conformance/vectores/1.4/${archivo##*/}" "$archivo" || exit 1
 done
 ```
 

@@ -87,8 +87,10 @@ cambia esa pantalla.
 
 ```tsx
 const screens = useMemo(() => new Screens(catalog), []);
-<PacaiMessage text={respuestaDelModelo} screens={screens} onAction={send} />
+<PacaiMessage messageId={mensaje.id} text={mensaje.texto} screens={screens} onAction={send} />
 ```
+
+Cada mensaje se aplica una sola vez. Pasa `messageId` para que dos mensajes con el mismo texto, como dos `undo`, cuenten como dos.
 
 ## Tema y textos
 

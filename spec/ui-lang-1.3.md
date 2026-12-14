@@ -1,12 +1,13 @@
 # PACAI UI Lang 1.3 · Lectura tolerante
 
-La 1.3 es la lectura predeterminada. Aplica todas las reglas de la [1.2](ui-lang-1.2.md) y añade las de este
+La 1.3 se usa con `compat: '1.3'`. La predeterminada es la [1.4](ui-lang-1.4.md), que la incluye.
+
+Aplica todas las reglas de la [1.2](ui-lang-1.2.md) y añade las de este
 documento. La sintaxis, las vallas, los catálogos y los esquemas JSON de [1.0](ui-lang-1.0.md) y
 [1.1](ui-lang-1.1.md) no cambian.
 
 `compat: '1.2'` conserva la lectura de los paquetes 1.2.x y `compat: '1.0'` la de 1.1.0. Los
-[vectores 1.3](../conformance/vectores/1.3) son normativos para la lectura predeterminada. Los de 1.2, 1.1 y 1.0
-fijan la compatibilidad.
+[vectores 1.3](../conformance/vectores/1.3) la fijan, como los de 1.2, 1.1 y 1.0 fijan las suyas.
 
 ## Props que no valen
 

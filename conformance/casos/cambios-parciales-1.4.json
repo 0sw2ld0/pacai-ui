@@ -1,0 +1,282 @@
+[
+ {
+  "nombre": "props y texto sin componente",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "save \"Send now\" variant=primary\ncard subtitle=null"
+ },
+ {
+  "nombre": "evento que cambia y evento que se quita",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "visits @row_press={\"send\":\"see\"}\nsave @press=null"
+ },
+ {
+  "nombre": "valor que ya estaba",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "save variant=secondary"
+ },
+ {
+  "nombre": "valor que no vale y borraría el anterior",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "save variant=purple\ntitle \"Other\""
+ },
+ {
+  "nombre": "id que no está en la pantalla",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "note \"Hi\""
+ },
+ {
+  "nombre": "línea que sólo trae el id",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "save"
+ },
+ {
+  "nombre": "celdas de una fila",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "visits[\"C-12\"] status=\"Done\" fee=\"25.5\"\ntasks[\"t2\"] title=\"Order masks\"\nroom[\"b\"] label=\"Room 2\""
+ },
+ {
+  "nombre": "fila por otra columna y columna por su etiqueta",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "visits[\"Luis\"] Status=\"Done\""
+ },
+ {
+  "nombre": "fila que no está",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "visits[\"C-99\"] status=\"Done\""
+ },
+ {
+  "nombre": "fila que no es una sola",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "visits[\"Waiting\"] fee=1"
+ },
+ {
+  "nombre": "columna que no existe",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "visits[\"C-11\"] color=\"red\""
+ },
+ {
+  "nombre": "línea de fila sin cambios",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "visits[\"C-11\"]"
+ },
+ {
+  "nombre": "filas que se quitan",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "visits[\"C-12\"] remove\n-tasks[\"t1\"]"
+ },
+ {
+  "nombre": "filas nuevas",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "visits[+] id=\"C-14\" patient=\"Leo\"\nvisits[+] id=\"X1\" after=\"C-11\"\nvisits[+] id=\"X2\" after=\"C-11\"\ntasks[+] title=\"New\"\nroom[+] label=\"Room C\""
+ },
+ {
+  "nombre": "fila que se mueve",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "visits[\"C-12\"] before=\"C-11\""
+ },
+ {
+  "nombre": "nodos nuevos con su sitio",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "phone Input \"Phone\" name=phone before=email\nnote Text \"Done\" style=caption in=card\na Text \"a\" after=title\nb Text \"b\" after=title"
+ },
+ {
+  "nombre": "nodo nuevo sin sitio",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "note Text \"Done\"\nsave variant=primary"
+ },
+ {
+  "nombre": "nodo nuevo con hijos por sangría",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "extra Card \"Extra\" after=card\n  e1 Text \"One\"\n  e2 Text \"Two\""
+ },
+ {
+  "nombre": "nodos que se mueven",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "save before=visits\nfirst after=second\ntitle in=card"
+ },
+ {
+  "nombre": "nodo que ya está en su sitio",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "second after=first"
+ },
+ {
+  "nombre": "intercambio con una línea de sobra",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "second before=first\nfirst after=second"
+ },
+ {
+  "nombre": "nodo dentro de sí mismo",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "card in=first"
+ },
+ {
+  "nombre": "in sobre un componente sin hijos y sitios de root",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "n Text \"n\" in=title\nfin Text \"f\" after=root\nini Text \"i\" before=root"
+ },
+ {
+  "nombre": "sustitución de un nodo",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "-card\nnotes Text \"n\" after=card"
+ },
+ {
+  "nombre": "línea entera y parcial en el mismo bloque",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "card Card \"Other\" > second,x\nx Text \"x\"\nsave variant=primary\n-title"
+ },
+ {
+  "nombre": "json partido en una línea parcial",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "room options=[\n  {\"value\":\"a\",\"label\":\"One\"},\n  {\"value\":\"c\",\"label\":\"Three\"}\n]\nsave variant=primary"
+ },
+ {
+  "nombre": "undo fuera de la primera línea",
+  "tipo": "cambio",
+  "base": "root Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}",
+  "texto": "save variant=primary\nundo"
+ },
+ {
+  "nombre": "deshacer en una sesión",
+  "tipo": "sesion",
+  "turnos": [
+   "```pacai-ui-lang view=clinic\nroot Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}\n```",
+   "```pacai-ui-lang view=clinic\nsave variant=primary\n```",
+   "```pacai-ui-lang view=clinic\n-card\nvisits[\"C-11\"] remove\n```",
+   "```pacai-ui-lang view=clinic\nundo\n```",
+   "```pacai-ui-lang view=clinic\nundo\ntitle \"Other\"\n```",
+   "```pacai-ui-lang view=clinic\nundo\n```",
+   "```pacai-ui-lang view=clinic\nundo\n```"
+  ]
+ },
+ {
+  "nombre": "vista que se deduce de los ids",
+  "tipo": "sesion",
+  "turnos": [
+   "```pacai-ui-lang view=clinic\nroot Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}\n```",
+   "```pacai-ui-lang view=second\nroot Stack\n  other Text \"Other\"\n```",
+   "```pacai-ui-lang\nvisits[\"C-11\"] status=\"Done\"\n```",
+   "```pacai-ui-lang\nother \"x\"\n```",
+   "```pacai-ui-lang\nundo\n```"
+  ]
+ },
+ {
+  "nombre": "instrucciones una vez, corrección y cambio sin valla",
+  "tipo": "conversacion",
+  "eventos": [
+   {
+    "tipo": "usuario",
+    "texto": "Show the clinic."
+   },
+   {
+    "tipo": "modelo",
+    "texto": "```pacai-ui-lang view=clinic\nroot Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}\n```"
+   },
+   {
+    "tipo": "usuario",
+    "texto": "C-12 is done and the button is primary."
+   },
+   {
+    "tipo": "modelo",
+    "texto": "```pacai-ui-lang view=clinic\nvisits[\"C-21\"] status=\"Done\"\nsave variant=primary\n```"
+   },
+   {
+    "tipo": "correccion",
+    "texto": "```pacai-ui-lang view=clinic\nvisits[\"C-12\"] status=\"Done\"\n```"
+   },
+   {
+    "tipo": "usuario",
+    "texto": "Add a note to the card."
+   },
+   {
+    "tipo": "modelo",
+    "texto": "```pacai-ui-lang view=clinic\nnote Text \"Note\"\n```"
+   },
+   {
+    "tipo": "correccion",
+    "texto": "```pacai-ui-lang view=clinic\nnote in=card\n```"
+   },
+   {
+    "tipo": "usuario",
+    "texto": "Remove the first task."
+   },
+   {
+    "tipo": "modelo",
+    "texto": "tasks[\"t1\"] remove"
+   },
+   {
+    "tipo": "usuario",
+    "texto": "Undo that."
+   },
+   {
+    "tipo": "modelo",
+    "texto": "undo"
+   },
+   {
+    "tipo": "usuario",
+    "texto": "What is the title?"
+   },
+   {
+    "tipo": "modelo",
+    "texto": "title is \"Clinic\"."
+   }
+  ]
+ },
+ {
+  "nombre": "cambio parcial en una vista 1.1",
+  "tipo": "conversacion",
+  "catalogo": "herramientas",
+  "version": "1.1",
+  "eventos": [
+   {
+    "tipo": "usuario",
+    "texto": "Show the notes."
+   },
+   {
+    "tipo": "modelo",
+    "texto": "```pacai-ui-lang-1.1 view=notes\nroot Stack\n  title Text \"Notes\"\n  save Button \"Save\" @press={\"send\":\"save\"}\n```"
+   },
+   {
+    "tipo": "usuario",
+    "texto": "Rename it."
+   },
+   {
+    "tipo": "modelo",
+    "texto": "```pacai-ui-lang-1.1 view=notes\ntitle \"All notes\"\nsave before=title\n```"
+   },
+   {
+    "tipo": "usuario",
+    "texto": "Undo."
+   },
+   {
+    "tipo": "modelo",
+    "texto": "```pacai-ui-lang-1.1 view=notes\nundo\n```"
+   }
+  ]
+ }
+]

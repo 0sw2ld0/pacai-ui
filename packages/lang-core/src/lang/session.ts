@@ -12,7 +12,9 @@ import type { RepairedFence } from './fence-repair.ts';
 import {
   ErrorDeLinea, Flujo, aLang, aplicarCambio, estadoDeSi, fichas, lecturaDeCambio, leerLinea, looksLikeProse, reintentoDeCambio, textoDe,
 } from './ui-lang.ts';
+import type { Cambio } from './ui-lang.ts';
 import { unirLineas } from './partidas.ts';
+import { clasificar, deshaceres, esParcial, parciales, seLee } from './parcial.ts';
 
 const VALLA = 'pacai-ui';
 export const NOMBRE = /^[a-z][a-z0-9_]*(?=\n?$)/;
@@ -57,13 +59,13 @@ function cierra(linea: string, marca: string): boolean {
 
 /** `ui.partir`: trozos del texto del modelo, `text` o `ui` (atributos y líneas). Una valla sin cerrar llega al
  * final. Con `lang`, una valla ```pacai-ui-lang lleva `lang: true` en sus atributos. */
-export function partir(texto: string, lang = true, v11 = true, catalogo?: Catalogo, compat: ReaderCompatibility = '1.3'): Trozo[] {
+export function partir(texto: string, lang = true, v11 = true, catalogo?: Catalogo, compat: ReaderCompatibility = '1.4'): Trozo[] {
   return partirConEstado(texto, lang, v11, true, catalogo, compat).trozos;
 }
 
 /** `partir` y si el último trozo `ui` sigue abierto (su valla no se cerró): lo que necesita quien lee la respuesta
  * mientras llega. Mismo recorrido que `partir`, línea a línea y sin mirar adelante. */
-export function partirConEstado(texto: string, lang = true, v11 = true, final = false, catalogo?: Catalogo, compat: ReaderCompatibility = '1.3'):
+export function partirConEstado(texto: string, lang = true, v11 = true, final = false, catalogo?: Catalogo, compat: ReaderCompatibility = '1.4'):
   { trozos: Trozo[]; abierto: boolean; pendiente: boolean } {
   const trozos: Trozo[] = [];
   let textoActual: string[] = [];
@@ -194,7 +196,14 @@ export interface Vista {
   rev: number;
   nodos: Map<string, UINode>;
   estado: ScreenState;
+  /** 1.4: cómo estaba la vista antes de cada uno de sus últimos cambios, del más viejo al más nuevo. */
+  historial: Array<Map<string, UINode>>;
+  /** La última respuesta del modelo que la cambió. */
+  turno: number | null;
 }
+
+/** Cuántos cambios recuerda cada vista. */
+const MAX_HISTORIAL = 20;
 
 export interface ReintentoDeVista {
   view: string;
@@ -208,8 +217,15 @@ export class Vistas {
   ultima: string | null = null;              // la última vista que cambió
   reparaciones: string[] = [];               // lo que el motor arregló en el último bloque
   reintento: ReintentoDeVista | null = null;
+  /** La respuesta del modelo que se está aplicando: sus bloques cuentan como un solo cambio. Null: cada bloque es uno. */
+  turno: number | null = null;
 
   constructor(readonly catalogo: Catalogo, readonly compat: ReaderCompatibility) {}
+
+  /** Empieza otra respuesta del modelo: sus bloques se deshacen juntos. */
+  empezarRespuesta(): void {
+    this.turno = (this.turno ?? 0) + 1;
+  }
 
   rev(nombre: string): number | null {
     return this.vistas.get(nombre)?.rev ?? null;
@@ -225,10 +241,26 @@ export class Vistas {
     return nombre;
   }
 
+  /** 1.4: la vista de un cambio parcial, por los ids que nombra. Undefined si el bloque no es uno. */
+  private sinNombreParcial(lineas: string[], vivas: string[]): string | null | undefined {
+    if (!parciales(this.compat) || !vivas.length) return undefined;
+    const ultima = this.ultima !== null && vivas.includes(this.ultima) ? this.ultima : null;
+    if (deshaceres(lineas, () => false)) return ultima;
+    const conocido = (id: string) => vivas.some((v) => this.vistas.get(v)!.nodos.has(id));
+    const leidas = lineas.map((raw) => [raw, clasificar(raw, conocido)] as const);
+    if (!leidas.every(([raw, l]) => l !== null && (l.tipo === 'baja' || esParcial(raw, conocido, this.catalogo)))) return undefined;
+    const nuevos = new Set(leidas.filter(([, l]) => l!.tipo === 'entera').map(([, l]) => l!.id));
+    const ids = leidas.map(([, l]) => l!.id).filter((id) => !nuevos.has(id));
+    const casan = ids.length ? vivas.filter((v) => ids.every((id) => this.vistas.get(v)!.nodos.has(id))) : vivas;
+    return casan.length === 1 ? casan[0] : ultima !== null && casan.includes(ultima) ? ultima : undefined;
+  }
+
   /** La vista de un bloque con valla pero sin `view=`, o null si hay más de una lectura. */
   private sinNombre(lineas: string[]): string | null {
     const vivas = [...this.vistas].filter(([, v]) => v.nodos.size).map(([n]) => n);
     if (!vivas.length) return this.nombreNuevo();
+    const parcial = this.sinNombreParcial(lineas, vivas);
+    if (parcial !== undefined) return parcial;
     if (vivas.length > 1) return null;
     const escritos = new Set<string>();
     const hijos = new Set<string>();
@@ -283,16 +315,23 @@ export class Vistas {
         + (vivas.length ? ' Ya hay: ' + vivas.slice(-5).join(', ') + '.' : '')]];
     }
     if (hasKey(attrs, 'rev')) this.reparaciones.push(`rev=${String(attrs.rev)} ignorado: la revisión la pone el motor.`);
-    if (attrs.sin_valla) this.reparaciones.push(`Pantalla sin valla: se lee como PACAI UI Lang (view=${nombre}).`);
+    if (attrs.sin_valla) this.reparaciones.push(`${parciales(this.compat) ? 'Cambio' : 'Pantalla'} sin valla: se lee como PACAI UI Lang (view=${nombre}).`);
     if (attrs.reabierto) this.reparaciones.push(`El bloque de ${nombre} se volvió a abrir sin cerrarse: vale el último.`);
-    const texto = lineas.join('\n');
     const version: LanguageVersion = attrs.lang11 === true ? '1.1' : '1.0';
     const catalogo = this.catalogo.forVersion(version);
     const vista = this.vistas.get(nombre);
     if (vista && (vista.version ?? '1.0') !== version) {
       return [null, [`La vista ${nombre} conserva su versión de PACAI UI Lang.`]];
     }
-    const forma = vista?.nodos.size ? lecturaDeCambio(lineas, catalogo, this.compat) : { tipo: 'plano' as const };
+    const deshechos = vista && parciales(this.compat) ? deshaceres(lineas, (id) => vista.nodos.has(id)) : 0;
+    if (vista && deshechos) {
+      if (deshechos > vista.historial.length) return [null, [`No hay ningún cambio que deshacer en ${nombre}.`]];
+      lineas = lineas.slice(deshechos);
+      if (!lineas.length) return [this.deshacer(nombre, deshechos), []];
+    }
+    const texto = lineas.join('\n');
+    const base = vista && deshechos ? vista.historial[vista.historial.length - deshechos] : vista?.nodos;
+    const forma = base?.size ? lecturaDeCambio(lineas, catalogo, this.compat, base) : { tipo: 'plano' as const };
     if (forma.tipo === 'ambiguo') {
       const lugar = this.compat !== '1.0' ? `Línea ${forma.line}${forma.id ? ` (${forma.id})` : ''}: ` : '';
       if (lugar) this.reparaciones.push(lugar + 'sangría ambigua en el cambio.');
@@ -302,22 +341,24 @@ export class Vistas {
     }
     if (forma.tipo === 'pantalla' && forma.rota) return this.pantallaRota(nombre, texto, catalogo, version, prepararReintento);
     if (forma.tipo === 'pantalla') this.reparaciones.push(`${nombre} se escribió entera desde root con sangría: sustituye a la anterior.`);
-    if (vista !== undefined && vista.nodos.size && forma.tipo === 'plano') {
-      const [cambio, diagnosticos] = aplicarCambio(vista.nodos, texto, catalogo, this.compat);
+    if (vista !== undefined && base?.size && forma.tipo === 'plano') {
+      const publicar = (cambio: Cambio) => (deshechos ? this.publicarDeshecho(nombre, vista, cambio.nodos, deshechos,
+        cambio.actualizados.length || cambio.borrados.length ? base : undefined)
+        : this.publicarParche(nombre, vista, cambio.nodos, cambio.actualizados, cambio.borrados));
+      const [cambio, diagnosticos] = aplicarCambio(base, texto, catalogo, this.compat);
       if (cambio === null) {
         if (prepararReintento && this.compat !== '1.0') {
-          const { request, completar } = reintentoDeCambio(vista.nodos, texto, diagnosticos, catalogo, this.compat);
+          const { request, completar } = reintentoDeCambio(base, texto, diagnosticos, catalogo, this.compat);
           this.prepararReintento(nombre, request, (respuesta) => {
-            const [corregido, errores] = aplicarCambio(vista.nodos, completar(respuesta), catalogo, this.compat);
+            const [corregido, errores] = aplicarCambio(base, completar(respuesta), catalogo, this.compat, true);
             if (!corregido) return { data: null, errors: errores.map(textoDe), repairs: [] };
-            const data = this.publicarParche(nombre, vista, corregido.nodos, corregido.actualizados, corregido.borrados);
-            return { data, errors: [], repairs: corregido.avisos };
+            return { data: publicar(corregido), errors: [], repairs: corregido.avisos };
           });
         }
         return [null, diagnosticos.map(textoDe)];
       }
       this.reparaciones.push(...cambio.avisos);   // la última línea de un id ganó: no es un error
-      return [this.publicarParche(nombre, vista, cambio.nodos, cambio.actualizados, cambio.borrados), []];
+      return [publicar(cambio), []];
     }
     const flujo = new Flujo(catalogo, this.compat);
     flujo.alimentar(texto + '\n');
@@ -332,7 +373,7 @@ export class Vistas {
         const nodes = recuperados.filter((nodo) => !pyEq(actual?.nodos.get(nodo.id) ?? null, nodo));
         const data = !nodes.length ? null : actual === undefined ? this.reemplazar(nombre, recuperados, version)
           : this.publicarParche(nombre, actual, new Map(recuperados.map((nodo) => [nodo.id, nodo])), nodes,
-            [...actual.nodos.keys()].filter((id) => !recuperados.some((nodo) => nodo.id === id)));
+            [...actual.nodos.keys()].filter((id) => !recuperados.some((nodo) => nodo.id === id)), false);
         return { data, errors: errores.map(textoDe), repairs: flujo.reparaciones.slice(reparadas) };
       });
     }
@@ -345,8 +386,10 @@ export class Vistas {
     prepararReintento: boolean): [ScreenUpdate | null, string[]] {
     const flujo = new Flujo(catalogo, this.compat);
     flujo.alimentar(texto + '\n');
-    const [, diagnosticos] = flujo.cerrar();
+    const [leidos, diagnosticos] = flujo.cerrar();
     this.reparaciones.push(...flujo.reparaciones);
+    // 1.4: si el lector arregló lo que no se leía, no hay nada que pedir y la pantalla vale.
+    if (parciales(this.compat) && leidos.length && !diagnosticos.length) return [this.reemplazar(nombre, leidos, version), []];
     const reparadas = flujo.reparaciones.length;
     if (prepararReintento) {
       this.prepararReintento(nombre, flujo.peticion(diagnosticos), (respuesta) => {
@@ -365,7 +408,33 @@ export class Vistas {
       : { data: null, errors: [`La vista ${view} cambió mientras se esperaba el reintento.`], repairs: [] } };
   }
 
-  private publicarParche(nombre: string, vista: Vista, nodos: Map<string, UINode>, actualizados: UINode[], borrados: string[]): ScreenUpdate {
+  /** Guarda cómo está la vista antes de cambiarla, una vez por respuesta del modelo. */
+  private recordar(vista: Vista): void {
+    const suya = this.turno !== null && vista.turno === this.turno;
+    vista.turno = this.turno;
+    if (parciales(this.compat) && vista.nodos.size && !suya) vista.historial = [...vista.historial, vista.nodos].slice(-MAX_HISTORIAL);
+  }
+
+  /** Vuelve a como estaba la vista hace `n` cambios. Null si no los hay. */
+  deshacer(nombre: string, n = 1): ScreenUpdate | null {
+    const vista = this.vistas.get(nombre);
+    const antes = vista?.historial[vista.historial.length - n];
+    return vista && antes ? this.publicarDeshecho(nombre, vista, antes, n) : null;
+  }
+
+  /** `base`: lo que quedó al deshacer, si el bloque trae además un cambio sobre ello. */
+  private publicarDeshecho(nombre: string, vista: Vista, nodos: Map<string, UINode>, n: number, base?: Map<string, UINode>): ScreenUpdate {
+    const actualizados = [...nodos.values()].filter((nodo) => !pyEq(vista.nodos.get(nodo.id) ?? null, nodo));
+    const borrados = [...vista.nodos.keys()].filter((id) => !nodos.has(id));
+    vista.historial = vista.historial.slice(0, -n);
+    if (base) vista.historial.push(base);
+    vista.turno = base ? this.turno : null;      // tras un undo solo, lo que venga es otro cambio
+    return this.publicarParche(nombre, vista, nodos, actualizados, borrados, false);
+  }
+
+  private publicarParche(nombre: string, vista: Vista, nodos: Map<string, UINode>, actualizados: UINode[], borrados: string[],
+    recordar = true): ScreenUpdate {
+    if (recordar && (actualizados.length || borrados.length)) this.recordar(vista);
     vista.nodos = nodos;
     vista.rev += 1;
     const data: ScreenUpdate = { view: nombre, op: 'patch', rev: vista.rev, nodes: actualizados,
@@ -384,9 +453,10 @@ export class Vistas {
   reemplazar(nombre: string, nodos: UINode[], version: LanguageVersion = '1.0'): ScreenUpdate {
     let vista = this.vistas.get(nombre);
     if (vista === undefined) {
-      vista = { rev: 0, nodos: new Map(), estado: {}, ...(version === '1.1' && { version }) };
+      vista = { rev: 0, nodos: new Map(), estado: {}, historial: [], turno: this.turno, ...(version === '1.1' && { version }) };
       this.vistas.set(nombre, vista);
     }
+    this.recordar(vista);
     vista.nodos = new Map(nodos.map((n) => [n.id, n]));
     vista.rev += 1;
     this.ultima = nombre;
@@ -397,6 +467,22 @@ export class Vistas {
       data.state = estado;
     }
     return data;
+  }
+
+  /** 1.4: un texto sin valla que es un cambio de la última vista: todas sus líneas lo son y se leen. */
+  cambioSuelto(texto: string): { attrs: Attrs; lines: string[] } | null {
+    const vista = this.ultima === null ? undefined : this.vistas.get(this.ultima);
+    if (!parciales(this.compat) || !vista?.nodos.size || /```|~~~/.test(texto)) return null;
+    const conocido = (id: string) => vista.nodos.has(id);
+    const lines = splitlines(texto).filter((l) => strip(l)).map((l) => rstrip(l));
+    const vale = (raw: string) => {
+      const linea = clasificar(raw, conocido);
+      if (linea?.tipo === 'baja') return conocido(linea.id) && !/^-\s/.test(strip(raw));   // `- algo` puede ser una lista
+      return linea !== null && esParcial(raw, conocido, this.catalogo) && seLee(raw, conocido, this.catalogo)
+        && (linea.tipo === 'undo' || linea.tipo === 'entera' || conocido(linea.id));
+    };
+    if (!lines.length || !lines.every(vale)) return null;
+    return { attrs: { lang: true, view: this.ultima!, sin_valla: true, ...(vista.version === '1.1' && { lang11: true }) }, lines };
   }
 
   get(nombre: string): Vista | undefined {

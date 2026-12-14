@@ -42,7 +42,7 @@ export class FenceSplitter {
   private otherCode = false;
 
   constructor(private readonly allow11 = false, private readonly catalog?: Catalogo,
-    private readonly compat: ReaderCompatibility = '1.3') {}
+    private readonly compat: ReaderCompatibility = '1.4') {}
 
   push(chunk: string): FenceEvent[] {
     const events: FenceEvent[] = [];

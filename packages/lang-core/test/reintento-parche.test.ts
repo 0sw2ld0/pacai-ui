@@ -119,7 +119,7 @@ describe('lector 1.2 por defecto con y sin herramientas', () => {
     const result = await conv.say('Show the tickets.', { onEvent: (event) => events.push(event) });
 
     expect(responses).toEqual([]);
-    expect(conv.screens.compat).toBe('1.3');
+    expect(conv.screens.compat).toBe('1.4');
     expect(conv.screens.version('panel')).toBe(version);
     expect(Object.values(conv.screens.get('panel')!.nodes)).toEqual(parse(caso.original!, catalog, { version }).nodes);
     if (caso.reintento === undefined) {
