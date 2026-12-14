@@ -206,5 +206,10 @@
   "tipo": "reintento_conversacion",
   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  f Form \"Enviar\" subtitle=\"Hoy\" @press={\"send\":\"ok\"}\n    a Input \"A\" name=a\n```",
   "reintento": "```pacai-ui-lang view=panel\nf Form \"Enviar\" subtitle=\"Hoy\" @submit={\"send\":\"ok\"}\n```"
+ },
+ {
+  "nombre": "cifra-de-mas-nunca-va-al-detalle-de-una-tarjeta",
+  "tipo": "alta",
+  "texto": "root Stack\n  a Card \"Vehículos\" subtitle=\"Hoy\" value=\"86\"\n  b Card \"Pasajeros\" subtitle=\"Hoy\" meta=\"Puerto\" value=412"
  }
 ]

@@ -23,8 +23,9 @@ Si la prop que el componente no tiene lleva algo que se lee, el texto no se pier
 `note`, `caption`, `body`, `content`, `message`, `summary`, `footer`, `value`, `amount`, `total`, `count` o `tags`. Vale un texto, un
 número o una lista de textos, que se une con ` · `. El resto (`color`, `size`, `icon`…) es aspecto y sólo se quita.
 
-1. Va a la primera prop libre que el componente admita, de `subtitle`, `detail`, `meta`, `description`, `caption` y `note`.
-   Para `title`, `heading`, `header` y `label` se prueba antes `title`.
+1. Va a la primera prop libre que el componente admita, de `subtitle`, `meta`, `description`, `caption`, `note` y `detail`.
+   Para `title`, `heading`, `header` y `label` se prueba antes `title`. `detail` no se usa si el componente lleva hijos,
+   porque una tarjeta lo esconde hasta que se despliega.
 2. Si no hay ninguna y el componente lleva hijos, va dentro, delante de ellos, como un `Text` con id `nodo_prop`
    (`ventas_subtitle`), o `nodo_prop_2` si ese id ya es de otra pieza. Su `style` es `subtitle` si era un título, ninguno
    si era una cifra y `caption` en el resto. En un cambio, si la pieza ya llevaba ese `Text`, se cambia en su sitio.

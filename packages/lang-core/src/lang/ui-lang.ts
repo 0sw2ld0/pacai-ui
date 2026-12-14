@@ -643,8 +643,9 @@ export interface TextoSuelto { prop: string; texto: string }
 const PROPS_DE_TEXTO = /(?:^|_)(?:title|subtitle|heading|header|label|text|description|details?|meta|note|caption|body|content|message|summary|footer|value|amount|total|count|tags)$/;
 const PROPS_DE_TITULO = /(?:^|_)(?:title|heading|header|label)$/;
 const PROPS_DE_CIFRA = /(?:^|_)(?:value|amount|total|count)$/;
-/** Los huecos de texto de una pieza, por orden, para el texto de una prop que no tiene. */
-const HUECOS_DE_TEXTO = ['subtitle', 'detail', 'meta', 'description', 'caption', 'note'];
+/** Los huecos de texto de una pieza, por orden, para el texto de una prop que no tiene. `detail` va el último porque una
+ * tarjeta lo esconde tras «Ver más»: si la pieza puede llevar el texto dentro, no se usa. */
+const HUECOS_DE_TEXTO = ['subtitle', 'meta', 'description', 'caption', 'note', 'detail'];
 
 /** Lo que se leería de una prop que sobra, o '' si no es un texto. */
 function textoVisible(prop: string, valor: any): string {
@@ -696,7 +697,7 @@ function quitarProps(nodo: UINode, ficha: Ficha, catalogo: Catalogo, textos?: Te
     const texto = sobra(k) ? textoVisible(k, originales[k]) : '';
     if (!texto || Object.entries({ ...originales, ...anadidas }).some(([x, v]) => x !== k && v === texto)) return '';
     for (const hueco of PROPS_DE_TITULO.test(k) ? ['title', ...HUECOS_DE_TEXTO] : HUECOS_DE_TEXTO) {
-      if (tiene(originales, hueco) || tiene(anadidas, hueco)) continue;
+      if (tiene(originales, hueco) || tiene(anadidas, hueco) || (hueco === 'detail' && textos && ficha.hijos)) continue;
       const prueba: UINode = { ...nodo, props: { ...con(quedan).props, ...anadidas, [hueco]: texto } };
       if (catalogo.erroresDelNodo(prueba).length) continue;
       anadidas[hueco] = texto;

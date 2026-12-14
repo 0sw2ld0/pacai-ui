@@ -7336,6 +7336,351 @@
      "last": "panel"
     }
    }
+  },
+  {
+   "nombre": "cifra-de-mas-nunca-va-al-detalle-de-una-tarjeta",
+   "tipo": "alta",
+   "texto": "root Stack\n  a Card \"Vehículos\" subtitle=\"Hoy\" value=\"86\"\n  b Card \"Pasajeros\" subtitle=\"Hoy\" meta=\"Puerto\" value=412",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Card",
+      "props": {
+       "title": "Vehículos",
+       "subtitle": "Hoy",
+       "meta": "86"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Card",
+      "props": {
+       "title": "Pasajeros",
+       "subtitle": "Hoy",
+       "meta": "Puerto"
+      },
+      "children": [
+       "b_value"
+      ]
+     },
+     {
+      "id": "b_value",
+      "component": "Text",
+      "props": {
+       "text": "412"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "a: Card no tiene value; se quita value=\"86\" y su texto va en meta.",
+     "b: Card no tiene value; se quita value=412 y su texto va dentro."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  a Card \"Vehículos\" subtitle=\"Hoy\" value=\"86\"\n",
+      "  b Card \"Pasajeros\" subtitle=\"Hoy\" meta=\"Puerto\" value=412\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Card",
+         "props": {
+          "title": "Vehículos",
+          "subtitle": "Hoy",
+          "meta": "86"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Card",
+         "props": {
+          "title": "Pasajeros",
+          "subtitle": "Hoy",
+          "meta": "Puerto"
+         },
+         "children": [
+          "b_value"
+         ]
+        },
+        {
+         "id": "b_value",
+         "component": "Text",
+         "props": {
+          "text": "412"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Card",
+       "props": {
+        "title": "Vehículos",
+        "subtitle": "Hoy",
+        "meta": "86"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Card",
+       "props": {
+        "title": "Pasajeros",
+        "subtitle": "Hoy",
+        "meta": "Puerto"
+       },
+       "children": [
+        "b_value"
+       ]
+      },
+      {
+       "id": "b_value",
+       "component": "Text",
+       "props": {
+        "text": "412"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      " Card \"",
+      "Vehícul",
+      "os\" sub",
+      "title=\"",
+      "Hoy\" va",
+      "lue=\"86",
+      "\"\n  b C",
+      "ard \"Pa",
+      "sajeros",
+      "\" subti",
+      "tle=\"Ho",
+      "y\" meta",
+      "=\"Puert",
+      "o\" valu",
+      "e=412"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Card",
+         "props": {
+          "title": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Card",
+         "props": {
+          "title": "Vehícul"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Card",
+         "props": {
+          "title": "Vehículos",
+          "subtitle": ""
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Card",
+         "props": {
+          "title": "Vehículos",
+          "subtitle": "Hoy",
+          "meta": "86"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Card",
+         "props": {
+          "title": "Pa"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "b",
+         "component": "Card",
+         "props": {
+          "title": "Pasajeros"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "b",
+         "component": "Card",
+         "props": {
+          "title": "Pasajeros",
+          "subtitle": "Ho"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "b",
+         "component": "Card",
+         "props": {
+          "title": "Pasajeros",
+          "subtitle": "Hoy",
+          "meta": "Puert"
+         }
+        }
+       ]
+      ],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Card",
+       "props": {
+        "title": "Vehículos",
+        "subtitle": "Hoy",
+        "meta": "86"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Card",
+       "props": {
+        "title": "Pasajeros",
+        "subtitle": "Hoy",
+        "meta": "Puerto"
+       },
+       "children": [
+        "b_value"
+       ]
+      },
+      {
+       "id": "b_value",
+       "component": "Text",
+       "props": {
+        "text": "412"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
   }
  ]
 }
