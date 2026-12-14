@@ -35,7 +35,8 @@ son normativos para el comportamiento predeterminado. Los vectores de 1.0 y 1.1 
   tras una línea en blanco. `repairs` indica la línea y cuántas ocupaba. Si no se puede leer, toda la línea partida es
   una sola línea rechazada. Mientras llega, se dibuja con lo que lleva.
 - Un componente que no admite hijos nunca los recibe por sangría. Esos nodos pasan detrás de él, en el primer
-  ascendiente que los admite, con una reparación.
+  ascendiente que los admite, con una reparación. Si el que pasa detrás puede llevar hijos, las líneas siguientes con
+  menos sangría que él, pero más que el componente sin hijos, van dentro de él. Con su misma sangría son sus hermanas.
 - En un cambio, `-b, -c` son dos bajas y queda un aviso.
 - Una sangría fuera de los niveles esperados, un cambio de padre por repetir un id en otro nivel, o una
   discrepancia entre la sangría y una lista de hijos dejan una nota con línea, id y padre. La lista explícita

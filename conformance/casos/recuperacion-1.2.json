@@ -316,5 +316,21 @@
    "    {\"n\":2}\n  ]\n  z Te",
    "xt \"Z\""
   ]
+ },
+ {
+  "nombre": "contenedor-con-sangria-de-mas-conserva-sus-hijos",
+  "tipo": "alta",
+  "texto": "root Stack\n  titulo Text \"Perfil\"\n      formulario Form \"Guardar\"\n    nombre Input \"Nombre\" name=nombre\n    correo Input \"Correo\" name=correo\n  z Text \"Fin\""
+ },
+ {
+  "nombre": "hermanos-con-la-misma-sangria-de-mas",
+  "tipo": "alta",
+  "texto": "root Stack\n  titulo Text \"Perfil\"\n      f Card \"A\"\n      g Card \"B\"\n  z Text \"Fin\""
+ },
+ {
+  "nombre": "contenedor-con-sangria-de-mas-rechazado",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  titulo Text \"Perfil\"\n      formulario Form \"Guardar\" nope=1\n    nombre Input \"Nombre\" name=nombre\n    correo Input \"Correo\" name=correo\n  z Text \"Fin\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nformulario Form \"Guardar\"\n```"
  }
 ]

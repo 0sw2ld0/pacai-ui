@@ -228,4 +228,27 @@ describe('reintento por parche al azar', () => {
     }
     expect(rotas).toBeGreaterThan(200);
   });
+
+  it('un contenedor con sangría de más detrás de una hoja conserva a sus hijos', () => {
+    let movidos = 0;
+    for (let semilla = 1; semilla <= CASOS; semilla++) {
+      const z = azar(semilla + 400_000);
+      const raiz = arbol(z);
+      const originales = conSangria(raiz);
+      const { nodes } = parse(originales.join('\n'), catalog);
+      const cajas = aplanar(raiz).flatMap((n) => (n.hijos ?? []).filter((h, i) => h.hijos && i > 0 && !n.hijos![i - 1].hijos).map((h) => h.id));
+      if (!cajas.length) continue;
+      movidos++;
+      const texto = originales.map((l) => (cajas.includes(idDe(l)) && z.r() < 0.8 ? ' '.repeat(3 + z.n(6)) + l : l));
+      conFallo(semilla, () => ({ originales, texto }), () => {
+        const lector = new StreamParser(catalog);
+        const entero = texto.join('\n');
+        for (let i = 0; i < entero.length; i += 5) lector.push(entero.slice(i, i + 5));
+        const final = lector.close();
+        expect(final.diagnostics).toEqual([]);
+        expect(porId(final.nodes)).toEqual(porId(nodes));
+      });
+    }
+    expect(movidos).toBeGreaterThan(500);
+  });
 });

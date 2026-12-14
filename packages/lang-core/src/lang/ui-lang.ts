@@ -804,6 +804,8 @@ export class Flujo {
   con_sangria = false;
   hay_root = false;
   provisional_padre: string | null = null;
+  // Nodo sin hijos → lo último que se escribió dentro de él y va detrás, con su sangría y si puede llevar hijos.
+  private recolocados = new Map<string, { id: string; relativa: number; admite: boolean }>();
   private readonly ensamblador: Ensamblador;
   private deshacer: (() => void) | null = null;  // vuelve a antes de la última línea, si la siguiente la completa
 
@@ -817,6 +819,7 @@ export class Flujo {
     this.base = null;
     this.pila = [];
     this.implicitos = new Map();
+    this.recolocados = new Map();
     this.al_margen = new Set();
     this.con_sangria = false;
     this.hay_root = false;
@@ -838,6 +841,7 @@ export class Flujo {
   private apilar(relativa: number, ident: string | null): void {
     while (this.pila.length && this.pila[this.pila.length - 1][0] >= relativa) this.pila.pop();
     this.pila.push([relativa, ident]);
+    if (ident !== null) this.recolocados.delete(ident);
     this.con_sangria = this.con_sangria || relativa > 0;
     this.hay_root = this.hay_root || ident === 'root';
   }
@@ -866,6 +870,33 @@ export class Flujo {
       throw new ErrorDeLinea(`${hijo} va más adentro que ${padre}, pero ` + errores.slice(0, 2).join('; ').replace(/\.+$/, '')
         + ': sácalo de su sangría o ponlo dentro de un contenedor.', hijo);
     }
+  }
+
+  /** El contenedor que iba demasiado adentro de `padre` y ya se puso detrás, si por su sangría `hijo` es suyo: menos que el
+   * contenedor y más que `padre`. Con la misma sangría que el contenedor es su hermano. */
+  private contenedorRecolocado(padre: string | null, relativa: number, hijo: string): string | null {
+    const caja = padre === null ? undefined : this.recolocados.get(padre);
+    if (!caja?.admite || relativa >= caja.relativa || caja.id === hijo) return null;
+    try {
+      this.puedeColgar(caja.id, hijo);
+      return caja.id;
+    } catch (exc) {
+      if (exc instanceof ErrorDeLinea) return null;
+      throw exc;
+    }
+  }
+
+  /** `contenedorRecolocado`, que desde ahora ocupa en la pila el nivel de `padre`: lo siguiente también va dentro. */
+  private entrarEnRecolocado(padre: string | null, relativa: number, hijo: string): string | null {
+    const caja = this.contenedorRecolocado(padre, relativa, hijo);
+    if (caja === null) return null;
+    this.pila = this.pila.map(([nivel, id]) => [nivel, id === padre ? caja : id]);
+    this.reparaciones.push(`Línea ${this.n} (${hijo}): va dentro de ${caja}, que tenía sangría de más.`);
+    return caja;
+  }
+
+  private recolocar(padre: string, id: string, relativa: number, componente: string | null): void {
+    if (this.compat === '1.2') this.recolocados.set(padre, { id, relativa, admite: this.tabla.get(componente ?? '')?.hijos !== false });
   }
 
   /** De quién cuelga `hijo`, que por la sangría va dentro de `padre`, y la nota si cambia. */
@@ -999,9 +1030,11 @@ export class Flujo {
     const pila = [...this.pila];
     const implicitos = new Map([...this.implicitos].map(([id, hijos]) => [id, [...hijos]]));
     const al_margen = new Set(this.al_margen);
+    const recolocados = new Map(this.recolocados);
     return () => {
       Object.assign(this, { n, base, con_sangria, hay_root, root_rechazado, primero, nodos, diagnosticos, lineasDeNodos, rechazos,
-        huecosDeSintaxis, padresPorSangria, hijos_rechazados, titulos, pila, implicitos, al_margen });
+        huecosDeSintaxis, padresPorSangria, hijos_rechazados, titulos, pila, implicitos, al_margen,
+        recolocados });
       this.alias.formas = formas;
       this.reparaciones.length = reparaciones;
     };
@@ -1020,6 +1053,7 @@ export class Flujo {
       if (this.catalogo.version === '1.1' && prop && isToolQuery(nodo.props?.[prop])) return new Map();
       let [, padre, alMargen] = this.situar(sangria(cruda), leida.ident);
       if (alMargen && !this.con_sangria) padre = null;
+      padre = this.contenedorRecolocado(padre, sangria(cruda) - (this.base ?? 0), leida.ident) ?? padre;
       if (padre !== null) [padre] = this.padreQueAdmite(padre, leida.ident);
       this.provisional_padre = padre;          // la sangría llega antes que el resto: ya se sabe dónde va
       return new Map([[leida.ident, nodo]]);
@@ -1067,8 +1101,12 @@ export class Flujo {
       }
       if (padre !== null && padre !== leida.ident && !alMargen) {
         let nota: string | null;
-        [padre, nota] = this.padreQueAdmite(padre, leida.ident);
+        const caja = this.entrarEnRecolocado(padre, relativa, leida.ident);
+        if (caja !== null) sangriaReparada = true;
+        const escrito: string = caja ?? padre;
+        [padre, nota] = this.padreQueAdmite(escrito, leida.ident);
         if (nota) {
+          this.recolocar(escrito, leida.ident, relativa, leida.componente);
           sangriaReparada = true;
           const reparacion = this.compat === '1.2' ? `Línea ${this.n} (${leida.ident}): ${nota}` : nota;
           if (!this.reparaciones.includes(reparacion)) this.reparaciones.push(reparacion);
@@ -1118,8 +1156,10 @@ export class Flujo {
         if (ident !== null && padre !== null && padre !== ident && !alMargen) {
           // Su hueco queda donde iría la línea corregida: nunca dentro de un nodo que no admite hijos.
           try {
-            const [sitio, nota] = this.padreQueAdmite(padre, ident);
+            const escrito: string = this.entrarEnRecolocado(padre, relativa, ident) ?? padre;
+            const [sitio, nota] = this.padreQueAdmite(escrito, ident);
             padre = sitio;
+            if (nota) this.recolocar(escrito, ident, relativa, leida?.componente ?? splitWs(linea)[1] ?? '');
             if (nota) this.reparaciones.push(`Línea ${this.n} (${ident}): ${nota}`);
           } catch (otro) {
             if (!(otro instanceof ErrorDeLinea)) throw otro;

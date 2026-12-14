@@ -6684,6 +6684,1039 @@
      "diagnosticos": []
     }
    }
+  },
+  {
+   "nombre": "contenedor-con-sangria-de-mas-conserva-sus-hijos",
+   "tipo": "alta",
+   "texto": "root Stack\n  titulo Text \"Perfil\"\n      formulario Form \"Guardar\"\n    nombre Input \"Nombre\" name=nombre\n    correo Input \"Correo\" name=correo\n  z Text \"Fin\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "titulo",
+       "formulario",
+       "z"
+      ]
+     },
+     {
+      "id": "titulo",
+      "component": "Text",
+      "props": {
+       "text": "Perfil"
+      }
+     },
+     {
+      "id": "formulario",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "nombre",
+       "correo"
+      ]
+     },
+     {
+      "id": "nombre",
+      "component": "Input",
+      "props": {
+       "label": "Nombre",
+       "name": "nombre"
+      }
+     },
+     {
+      "id": "correo",
+      "component": "Input",
+      "props": {
+       "label": "Correo",
+       "name": "correo"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "Línea 3 (formulario): formulario iba dentro de titulo, que no admite hijos: va detrás, en root.",
+     "Línea 4 (nombre): va dentro de formulario, que tenía sangría de más."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  titulo Text \"Perfil\"\n",
+      "      formulario Form \"Guardar\"\n",
+      "    nombre Input \"Nombre\" name=nombre\n",
+      "    correo Input \"Correo\" name=correo\n",
+      "  z Text \"Fin\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Perfil"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "formulario"
+         ]
+        },
+        {
+         "id": "formulario",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "formulario",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         },
+         "children": [
+          "nombre"
+         ]
+        },
+        {
+         "id": "nombre",
+         "component": "Input",
+         "props": {
+          "label": "Nombre",
+          "name": "nombre"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "formulario",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         },
+         "children": [
+          "nombre",
+          "correo"
+         ]
+        },
+        {
+         "id": "correo",
+         "component": "Input",
+         "props": {
+          "label": "Correo",
+          "name": "correo"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "formulario",
+          "z"
+         ]
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "titulo",
+        "formulario",
+        "z"
+       ]
+      },
+      {
+       "id": "titulo",
+       "component": "Text",
+       "props": {
+        "text": "Perfil"
+       }
+      },
+      {
+       "id": "formulario",
+       "component": "Form",
+       "props": {
+        "submit_label": "Guardar"
+       },
+       "children": [
+        "nombre",
+        "correo"
+       ]
+      },
+      {
+       "id": "nombre",
+       "component": "Input",
+       "props": {
+        "label": "Nombre",
+        "name": "nombre"
+       }
+      },
+      {
+       "id": "correo",
+       "component": "Input",
+       "props": {
+        "label": "Correo",
+        "name": "correo"
+       }
+      },
+      {
+       "id": "z",
+       "component": "Text",
+       "props": {
+        "text": "Fin"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  t",
+      "itulo T",
+      "ext \"Pe",
+      "rfil\"\n ",
+      "     fo",
+      "rmulari",
+      "o Form ",
+      "\"Guarda",
+      "r\"\n    ",
+      "nombre ",
+      "Input \"",
+      "Nombre\"",
+      " name=n",
+      "ombre\n ",
+      "   corr",
+      "eo Inpu",
+      "t \"Corr",
+      "eo\" nam",
+      "e=corre",
+      "o\n  z T",
+      "ext \"Fi",
+      "n\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Pe"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Perfil"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "formulario"
+         ]
+        },
+        {
+         "id": "formulario",
+         "component": "Form"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "formulario",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guarda"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "formulario",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "formulario",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         },
+         "children": [
+          "nombre"
+         ]
+        },
+        {
+         "id": "nombre",
+         "component": "Input",
+         "props": {
+          "label": "Nombre",
+          "name": "n"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "nombre",
+         "component": "Input",
+         "props": {
+          "label": "Nombre",
+          "name": "nombre"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "formulario",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         },
+         "children": [
+          "nombre",
+          "correo"
+         ]
+        },
+        {
+         "id": "correo",
+         "component": "Input",
+         "props": {
+          "label": "Correo",
+          "name": "corre"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "correo",
+         "component": "Input",
+         "props": {
+          "label": "Correo",
+          "name": "correo"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "formulario",
+          "z"
+         ]
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fi"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "titulo",
+        "formulario",
+        "z"
+       ]
+      },
+      {
+       "id": "titulo",
+       "component": "Text",
+       "props": {
+        "text": "Perfil"
+       }
+      },
+      {
+       "id": "formulario",
+       "component": "Form",
+       "props": {
+        "submit_label": "Guardar"
+       },
+       "children": [
+        "nombre",
+        "correo"
+       ]
+      },
+      {
+       "id": "nombre",
+       "component": "Input",
+       "props": {
+        "label": "Nombre",
+        "name": "nombre"
+       }
+      },
+      {
+       "id": "correo",
+       "component": "Input",
+       "props": {
+        "label": "Correo",
+        "name": "correo"
+       }
+      },
+      {
+       "id": "z",
+       "component": "Text",
+       "props": {
+        "text": "Fin"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "hermanos-con-la-misma-sangria-de-mas",
+   "tipo": "alta",
+   "texto": "root Stack\n  titulo Text \"Perfil\"\n      f Card \"A\"\n      g Card \"B\"\n  z Text \"Fin\"",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "titulo",
+       "f",
+       "g",
+       "z"
+      ]
+     },
+     {
+      "id": "titulo",
+      "component": "Text",
+      "props": {
+       "text": "Perfil"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Card",
+      "props": {
+       "title": "A"
+      }
+     },
+     {
+      "id": "g",
+      "component": "Card",
+      "props": {
+       "title": "B"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "Línea 3 (f): f iba dentro de titulo, que no admite hijos: va detrás, en root.",
+     "Línea 4 (g): g iba dentro de titulo, que no admite hijos: va detrás, en root."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  titulo Text \"Perfil\"\n",
+      "      f Card \"A\"\n",
+      "      g Card \"B\"\n",
+      "  z Text \"Fin\"\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Perfil"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "f"
+         ]
+        },
+        {
+         "id": "f",
+         "component": "Card",
+         "props": {
+          "title": "A"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "f",
+          "g"
+         ]
+        },
+        {
+         "id": "g",
+         "component": "Card",
+         "props": {
+          "title": "B"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "f",
+          "g",
+          "z"
+         ]
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "titulo",
+        "f",
+        "g",
+        "z"
+       ]
+      },
+      {
+       "id": "titulo",
+       "component": "Text",
+       "props": {
+        "text": "Perfil"
+       }
+      },
+      {
+       "id": "f",
+       "component": "Card",
+       "props": {
+        "title": "A"
+       }
+      },
+      {
+       "id": "g",
+       "component": "Card",
+       "props": {
+        "title": "B"
+       }
+      },
+      {
+       "id": "z",
+       "component": "Text",
+       "props": {
+        "text": "Fin"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  t",
+      "itulo T",
+      "ext \"Pe",
+      "rfil\"\n ",
+      "     f ",
+      "Card \"A",
+      "\"\n     ",
+      " g Card",
+      " \"B\"\n  ",
+      "z Text ",
+      "\"Fin\""
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Pe"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Perfil"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "f"
+         ]
+        },
+        {
+         "id": "f",
+         "component": "Card",
+         "props": {
+          "title": "A"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "f",
+          "g"
+         ]
+        },
+        {
+         "id": "g",
+         "component": "Card"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "g",
+         "component": "Card",
+         "props": {
+          "title": "B"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "f",
+          "g",
+          "z"
+         ]
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "titulo",
+        "f",
+        "g",
+        "z"
+       ]
+      },
+      {
+       "id": "titulo",
+       "component": "Text",
+       "props": {
+        "text": "Perfil"
+       }
+      },
+      {
+       "id": "f",
+       "component": "Card",
+       "props": {
+        "title": "A"
+       }
+      },
+      {
+       "id": "g",
+       "component": "Card",
+       "props": {
+        "title": "B"
+       }
+      },
+      {
+       "id": "z",
+       "component": "Text",
+       "props": {
+        "text": "Fin"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "contenedor-con-sangria-de-mas-rechazado",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  titulo Text \"Perfil\"\n      formulario Form \"Guardar\" nope=1\n    nombre Input \"Nombre\" name=nombre\n    correo Input \"Correo\" name=correo\n  z Text \"Fin\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nformulario Form \"Guardar\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "z"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Perfil"
+         }
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        }
+       ],
+       "alt": "Pantalla: Perfil · Fin"
+      },
+      "errors": [
+       "línea 3 (formulario): Additional properties are not allowed ('nope' was unexpected)",
+       "(nombre): nombre no cuelga de root.",
+       "(correo): correo no cuelga de root."
+      ],
+      "repairs": [
+       "Línea 3 (formulario): formulario iba dentro de titulo, que no admite hijos: va detrás, en root.",
+       "Línea 4 (nombre): va dentro de formulario, que tenía sangría de más."
+      ]
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 3, formulario (parent: root, position: 2): Additional properties are not allowed ('nope' was unexpected)\n  formulario Form \"Guardar\" nope=1",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "formulario",
+          "z"
+         ]
+        },
+        {
+         "id": "formulario",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         },
+         "children": [
+          "nombre",
+          "correo"
+         ]
+        },
+        {
+         "id": "nombre",
+         "component": "Input",
+         "props": {
+          "label": "Nombre",
+          "name": "nombre"
+         }
+        },
+        {
+         "id": "correo",
+         "component": "Input",
+         "props": {
+          "label": "Correo",
+          "name": "correo"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "titulo",
+          "formulario",
+          "z"
+         ]
+        },
+        {
+         "id": "titulo",
+         "component": "Text",
+         "props": {
+          "text": "Perfil"
+         }
+        },
+        {
+         "id": "formulario",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         },
+         "children": [
+          "nombre",
+          "correo"
+         ]
+        },
+        {
+         "id": "nombre",
+         "component": "Input",
+         "props": {
+          "label": "Nombre",
+          "name": "nombre"
+         }
+        },
+        {
+         "id": "correo",
+         "component": "Input",
+         "props": {
+          "label": "Correo",
+          "name": "correo"
+         }
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
   }
  ]
 }
