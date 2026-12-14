@@ -291,7 +291,7 @@ export class PacaiConversation {
 
   /** El mensaje de sistema: `system` (si se dio), una línea en blanco y `systemPrompt(catalog, promptOptions)`. */
   get systemMessage(): ChatMessage {
-    const formato = systemPrompt(this.catalog, this.promptOptions);
+    const formato = systemPrompt(this.catalog, { compat: this.screens.compat, ...this.promptOptions });
     // El manual base empieza con un salto de línea: detrás de `system` se quita para dejar una línea en blanco.
     return { role: 'system', content: this.system ? this.system.trimEnd() + '\n\n' + formato.trimStart() : formato };
   }

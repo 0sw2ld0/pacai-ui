@@ -2,7 +2,7 @@
  * Genera el manual de PACAI UI Lang que recibe el modelo, con ejemplos escritos con el catálogo.
  * Los vectores de prompts fijan el texto exacto de la 1.0.
  */
-import type { UINode } from '../types.ts';
+import type { ReaderCompatibility, UINode } from '../types.ts';
 import { Catalogo, EJEMPLO_REJILLA } from './catalog.ts';
 import { sorted } from './py.ts';
 import { aLangSangria, fichas, promptSangria } from './ui-lang.ts';
@@ -37,7 +37,7 @@ function enIngles(texto: string): string {
 }
 
 /** `Catalogo.manual()`: la parte del prompt de sistema que explica al modelo cómo dibujar en este cliente. */
-export function manual(catalogo: Catalogo): string {
+export function manual(catalogo: Catalogo, compat: ReaderCompatibility = '1.3'): string {
   const tabla = fichas(catalogo);
   const metric = Object.prototype.hasOwnProperty.call(catalogo.propios, 'Metric');
   const nodos: UINode[] = catalogo.ejemplos().map((n) => (n.id === 'fila' ? EJEMPLO_REJILLA : n));
@@ -63,7 +63,7 @@ export function manual(catalogo: Catalogo): string {
   return '\nScreens in the chat (ui profile): the client draws screens inside the conversation. Answer with a screen when the\n'
     + 'answer is a list, a table, something to choose or fill in, a chart, or something you are asked to show here; for a short\n'
     + 'answer write plain text. Do not create files to show something in the chat.\n'
-    + promptSangria(catalogo, tabla) + '\n' + bloque
+    + promptSangria(catalogo, tabla, undefined, compat) + '\n' + bloque
     + `Actions: ${sorted(acciones).join(', ')}; at most one send per event. Input and Select `
     + 'store their value in name by themselves: do not give them @change (it only accepts set, written '
     + '{"set":{"key":value}}). with names fields (the name of an Input or Select), never values: to '

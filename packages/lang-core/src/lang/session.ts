@@ -306,7 +306,7 @@ export class Vistas {
       const [cambio, diagnosticos] = aplicarCambio(vista.nodos, texto, catalogo, this.compat);
       if (cambio === null) {
         if (prepararReintento && this.compat !== '1.0') {
-          const { request, completar } = reintentoDeCambio(vista.nodos, texto, diagnosticos, catalogo);
+          const { request, completar } = reintentoDeCambio(vista.nodos, texto, diagnosticos, catalogo, this.compat);
           this.prepararReintento(nombre, request, (respuesta) => {
             const [corregido, errores] = aplicarCambio(vista.nodos, completar(respuesta), catalogo, this.compat);
             if (!corregido) return { data: null, errors: errores.map(textoDe), repairs: [] };

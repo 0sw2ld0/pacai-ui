@@ -2837,6 +2837,1705 @@
     ],
     "diagnosticos": []
    }
+  },
+  {
+   "nombre": "cambio-sin-lista-conserva-los-hijos",
+   "tipo": "cambio",
+   "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+   "texto": "f Form \"Enviar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]}",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "a",
+       "b"
+      ],
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Enviar"
+      },
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Enviar"
+      },
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      },
+      "children": [
+       "a",
+       "b"
+      ]
+     }
+    ],
+    "borrados": [],
+    "avisos": [
+     "f: la línea no trae sus hijos; se quedan a, b."
+    ],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "cambio-de-root-sin-lista",
+   "tipo": "cambio",
+   "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+   "texto": "root Stack gap=small",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "a",
+       "b"
+      ],
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "gap": "small"
+      },
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "a",
+       "b"
+      ],
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "props": {
+       "gap": "small"
+      },
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     }
+    ],
+    "borrados": [],
+    "avisos": [
+     "root: la línea no trae sus hijos; se quedan t, f, z."
+    ],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "cambio-con-lista-vacia-quita-los-hijos",
+   "tipo": "cambio",
+   "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+   "texto": "f Form \"Enviar\" >",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "a",
+       "b"
+      ],
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Enviar"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Enviar"
+      }
+     }
+    ],
+    "borrados": [
+     "a",
+     "b"
+    ],
+    "avisos": [],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "cambio-con-lista-corta-quita-el-que-falta",
+   "tipo": "cambio",
+   "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+   "texto": "f Form \"Enviar\" > a",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "a",
+       "b"
+      ],
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Enviar"
+      },
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Enviar"
+      },
+      "children": [
+       "a"
+      ]
+     }
+    ],
+    "borrados": [
+     "b"
+    ],
+    "avisos": [],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "cambio-sin-lista-y-una-baja",
+   "tipo": "cambio",
+   "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+   "texto": "f Form \"Enviar\"\n-b",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "a",
+       "b"
+      ],
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Enviar"
+      },
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Enviar"
+      },
+      "children": [
+       "a"
+      ]
+     }
+    ],
+    "borrados": [
+     "b"
+    ],
+    "avisos": [
+     "f: la línea no trae sus hijos; se quedan a."
+    ],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "cambio-sin-lista-y-un-hijo-que-se-muda",
+   "tipo": "cambio",
+   "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+   "texto": "f Form \"Enviar\"\nroot Stack > t,f,b,z",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "a",
+       "b"
+      ],
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "b",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Enviar"
+      },
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "b",
+       "z"
+      ]
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Enviar"
+      },
+      "children": [
+       "a"
+      ]
+     }
+    ],
+    "borrados": [],
+    "avisos": [
+     "f: la línea no trae sus hijos; se quedan a."
+    ],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "pieza-nueva-colgada-de-un-texto-va-detras",
+   "tipo": "cambio",
+   "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+   "texto": "t Text \"Título\" style=title > n1,n2\nn1 Text \"Uno\"\nn2 Text \"Dos\"",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "a",
+       "b"
+      ],
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "n1",
+       "n2",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "a",
+       "b"
+      ],
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     },
+     {
+      "id": "n1",
+      "component": "Text",
+      "props": {
+       "text": "Uno"
+      }
+     },
+     {
+      "id": "n2",
+      "component": "Text",
+      "props": {
+       "text": "Dos"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "n1",
+       "n2",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "n1",
+      "component": "Text",
+      "props": {
+       "text": "Uno"
+      }
+     },
+     {
+      "id": "n2",
+      "component": "Text",
+      "props": {
+       "text": "Dos"
+      }
+     }
+    ],
+    "borrados": [],
+    "avisos": [
+     "n1, n2: iba dentro de t, que no admite hijos; va detrás, en root."
+    ],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "pieza-nueva-colgada-de-un-texto-y-en-la-lista",
+   "tipo": "cambio",
+   "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+   "texto": "root Stack > t,f,n1,z\nt Text \"Título\" > n1\nn1 Text \"Uno\"",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "a",
+       "b"
+      ],
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "n1",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "a",
+       "b"
+      ],
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     },
+     {
+      "id": "n1",
+      "component": "Text",
+      "props": {
+       "text": "Uno"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "n1",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título"
+      }
+     },
+     {
+      "id": "n1",
+      "component": "Text",
+      "props": {
+       "text": "Uno"
+      }
+     }
+    ],
+    "borrados": [],
+    "avisos": [],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "un-nodo-que-ya-existe-no-cuelga-de-un-texto",
+   "tipo": "cambio",
+   "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+   "texto": "t Text \"Título\" > z",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "t",
+       "f",
+       "z"
+      ]
+     },
+     {
+      "id": "t",
+      "component": "Text",
+      "props": {
+       "text": "Título",
+       "style": "title"
+      }
+     },
+     {
+      "id": "f",
+      "component": "Form",
+      "props": {
+       "submit_label": "Guardar"
+      },
+      "children": [
+       "a",
+       "b"
+      ],
+      "events": {
+       "submit": {
+        "send": "guardar",
+        "with": [
+         "a",
+         "b"
+        ]
+       }
+      }
+     },
+     {
+      "id": "a",
+      "component": "Input",
+      "props": {
+       "label": "A",
+       "name": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Input",
+      "props": {
+       "label": "B",
+       "name": "b"
+      }
+     },
+     {
+      "id": "z",
+      "component": "Text",
+      "props": {
+       "text": "Fin"
+      }
+     }
+    ],
+    "ok": false,
+    "diagnosticos": [
+     [
+      1,
+      "t",
+      "Text no admite hijos."
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "correccion-con-la-linea-del-padre",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"\n```\n\n```pacai-ui-lang view=panel\nt Text \"Título\" size=$x > n1\nn1 Text \"Uno\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nroot Stack > t,n1,f,z\nt Text \"Título\"\nn1 Text \"Uno\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "f",
+          "z"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Título",
+          "style": "title"
+         }
+        },
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         },
+         "children": [
+          "a",
+          "b"
+         ],
+         "events": {
+          "submit": {
+           "send": "guardar",
+           "with": [
+            "a",
+            "b"
+           ]
+          }
+         }
+        },
+        {
+         "id": "a",
+         "component": "Input",
+         "props": {
+          "label": "A",
+          "name": "a"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Input",
+         "props": {
+          "label": "B",
+          "name": "b"
+         }
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        }
+       ],
+       "alt": "Pantalla: Título · A · B · Fin"
+      },
+      "errors": [],
+      "repairs": []
+     },
+     {
+      "view": "panel",
+      "data": null,
+      "errors": [
+       "línea 1 (t): Additional properties are not allowed ('size' was unexpected)"
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 1, t (parent: root, position: 1): Additional properties are not allowed ('size' was unexpected)\n  t Text \"Título\" size=$x > n1",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "n1",
+          "f",
+          "z"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Título"
+         }
+        },
+        {
+         "id": "n1",
+         "component": "Text",
+         "props": {
+          "text": "Uno"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "n1",
+          "f",
+          "z"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Título"
+         }
+        },
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         },
+         "children": [
+          "a",
+          "b"
+         ],
+         "events": {
+          "submit": {
+           "send": "guardar",
+           "with": [
+            "a",
+            "b"
+           ]
+          }
+         }
+        },
+        {
+         "id": "a",
+         "component": "Input",
+         "props": {
+          "label": "A",
+          "name": "a"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Input",
+         "props": {
+          "label": "B",
+          "name": "b"
+         }
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        },
+        {
+         "id": "n1",
+         "component": "Text",
+         "props": {
+          "text": "Uno"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "correccion-sin-la-linea-del-padre",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"\n```\n\n```pacai-ui-lang view=panel\nt Text \"Título\" size=$x > n1\nn1 Text \"Uno\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nt Text \"Título\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "f",
+          "z"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Título",
+          "style": "title"
+         }
+        },
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         },
+         "children": [
+          "a",
+          "b"
+         ],
+         "events": {
+          "submit": {
+           "send": "guardar",
+           "with": [
+            "a",
+            "b"
+           ]
+          }
+         }
+        },
+        {
+         "id": "a",
+         "component": "Input",
+         "props": {
+          "label": "A",
+          "name": "a"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Input",
+         "props": {
+          "label": "B",
+          "name": "b"
+         }
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        }
+       ],
+       "alt": "Pantalla: Título · A · B · Fin"
+      },
+      "errors": [],
+      "repairs": []
+     },
+     {
+      "view": "panel",
+      "data": null,
+      "errors": [
+       "línea 1 (t): Additional properties are not allowed ('size' was unexpected)"
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 1, t (parent: root, position: 1): Additional properties are not allowed ('size' was unexpected)\n  t Text \"Título\" size=$x > n1",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "n1",
+          "f",
+          "z"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Título"
+         }
+        },
+        {
+         "id": "n1",
+         "component": "Text",
+         "props": {
+          "text": "Uno"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": [
+       "n1: iba dentro de t, que no admite hijos; va detrás, en root."
+      ]
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "t",
+          "n1",
+          "f",
+          "z"
+         ]
+        },
+        {
+         "id": "t",
+         "component": "Text",
+         "props": {
+          "text": "Título"
+         }
+        },
+        {
+         "id": "f",
+         "component": "Form",
+         "props": {
+          "submit_label": "Guardar"
+         },
+         "children": [
+          "a",
+          "b"
+         ],
+         "events": {
+          "submit": {
+           "send": "guardar",
+           "with": [
+            "a",
+            "b"
+           ]
+          }
+         }
+        },
+        {
+         "id": "a",
+         "component": "Input",
+         "props": {
+          "label": "A",
+          "name": "a"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Input",
+         "props": {
+          "label": "B",
+          "name": "b"
+         }
+        },
+        {
+         "id": "z",
+         "component": "Text",
+         "props": {
+          "text": "Fin"
+         }
+        },
+        {
+         "id": "n1",
+         "component": "Text",
+         "props": {
+          "text": "Uno"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
   }
  ]
 }

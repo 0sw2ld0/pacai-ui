@@ -121,6 +121,8 @@ export interface SystemPromptOptions {
   rules?: readonly string[];
   /** Pantallas completas en PACAI UI Lang. Se omiten si dan diagnósticos o requieren reparaciones. */
   examples?: readonly string[];
+  /** La revisión de lectura: con `1.0` o `1.2` sale el manual que tenían esos paquetes. `PacaiConversation` pasa la suya. */
+  compat?: ReaderCompatibility;
 }
 
 /** `Catalogo.manual()` con PACAI UI Lang y las instrucciones opcionales de la app. */
@@ -129,7 +131,7 @@ export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): 
     ? `\nPACAI UI Lang 1.1 with tools: open the block exactly with \`\`\`${FENCE_11} view=name. `
       + `Do not use ${FENCE_ALIAS_11} or pacai-ui. Keep each view on its original version.\n`
     : '';
-  const base = fenceRule + manual(catalog) + toolPrompt(catalog.tools);
+  const base = fenceRule + manual(catalog, options?.compat) + toolPrompt(catalog.tools);
   if (!options) return base;
 
   const preamble = options.preamble?.trim();

@@ -135,7 +135,7 @@ function generar(caso: Caso, compat: ReaderCompatibility) {
     case 'alta': return alta(caso, cat, compat);
     case 'cambio': return cambio(caso, cat, compat);
     case 'sesion': return sesion(caso, cat, compat);
-    case 'prompt': return { prompt: systemPrompt(cat, caso.ejemplos ? { examples: caso.ejemplos } : undefined) };
+    case 'prompt': return { prompt: systemPrompt(cat, { compat, ...(caso.ejemplos && { examples: caso.ejemplos }) }) };
     case 'conversacion': return conversacion(caso, cat, compat);
     case 'reintento_conversacion': {
       const conv = new PacaiConversation({ catalog: cat, version: caso.version, compat, model: async () => '' });

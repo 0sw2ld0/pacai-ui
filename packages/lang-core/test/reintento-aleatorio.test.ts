@@ -287,4 +287,24 @@ describe('reintento por parche al azar', () => {
     }
     expect(repetidos).toBeGreaterThan(1000);
   });
+
+  it('un cambio que olvida las listas de hijos no borra nada', () => {
+    for (let semilla = 1; semilla <= CASOS; semilla++) {
+      const z = azar(semilla + 600_000);
+      const raiz = arbol(z);
+      const todos = aplanar(raiz);
+      const elegidos = z.mezcla(todos).slice(0, 1 + z.n(3));
+      const texto = elegidos.map((n) => {
+        n.linea = n === raiz ? 'root Stack gap=small' : n.hijos ? `${n.id} Card "Cambiada"` : `${n.id} Text "Cambiado"`;
+        return z.r() < 0.7 ? n.linea : plana(n);
+      });
+      const base = arbol(azar(semilla + 600_000));
+      conFallo(semilla, () => ({ base: conSangria(base), texto }), () => {
+        const conv = new PacaiConversation({ catalog, model: async () => '' });
+        conv.receiveAssistant(bloque(conSangria(base)));
+        expect(conv.receiveAssistant(bloque(texto))[0].errors).toEqual([]);
+        expect(pantalla(conv)).toEqual(porId(parse(conSangria(raiz).join('\n'), catalog).nodes));
+      });
+    }
+  });
 });

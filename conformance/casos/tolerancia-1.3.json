@@ -75,5 +75,71 @@
   "tipo": "cambio",
   "base": "root Stack > a,b\na Text \"A\"\nb Text \"B\"",
   "texto": "a Text \"Uno\"\na Text \"Dos\""
+ },
+ {
+  "nombre": "cambio-sin-lista-conserva-los-hijos",
+  "tipo": "cambio",
+  "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+  "texto": "f Form \"Enviar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]}"
+ },
+ {
+  "nombre": "cambio-de-root-sin-lista",
+  "tipo": "cambio",
+  "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+  "texto": "root Stack gap=small"
+ },
+ {
+  "nombre": "cambio-con-lista-vacia-quita-los-hijos",
+  "tipo": "cambio",
+  "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+  "texto": "f Form \"Enviar\" >"
+ },
+ {
+  "nombre": "cambio-con-lista-corta-quita-el-que-falta",
+  "tipo": "cambio",
+  "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+  "texto": "f Form \"Enviar\" > a"
+ },
+ {
+  "nombre": "cambio-sin-lista-y-una-baja",
+  "tipo": "cambio",
+  "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+  "texto": "f Form \"Enviar\"\n-b"
+ },
+ {
+  "nombre": "cambio-sin-lista-y-un-hijo-que-se-muda",
+  "tipo": "cambio",
+  "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+  "texto": "f Form \"Enviar\"\nroot Stack > t,f,b,z"
+ },
+ {
+  "nombre": "pieza-nueva-colgada-de-un-texto-va-detras",
+  "tipo": "cambio",
+  "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+  "texto": "t Text \"Título\" style=title > n1,n2\nn1 Text \"Uno\"\nn2 Text \"Dos\""
+ },
+ {
+  "nombre": "pieza-nueva-colgada-de-un-texto-y-en-la-lista",
+  "tipo": "cambio",
+  "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+  "texto": "root Stack > t,f,n1,z\nt Text \"Título\" > n1\nn1 Text \"Uno\""
+ },
+ {
+  "nombre": "un-nodo-que-ya-existe-no-cuelga-de-un-texto",
+  "tipo": "cambio",
+  "base": "root Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"",
+  "texto": "t Text \"Título\" > z"
+ },
+ {
+  "nombre": "correccion-con-la-linea-del-padre",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"\n```\n\n```pacai-ui-lang view=panel\nt Text \"Título\" size=$x > n1\nn1 Text \"Uno\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nroot Stack > t,n1,f,z\nt Text \"Título\"\nn1 Text \"Uno\"\n```"
+ },
+ {
+  "nombre": "correccion-sin-la-linea-del-padre",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack > t,f,z\nt Text \"Título\" style=title\nf Form \"Guardar\" @submit={\"send\":\"guardar\",\"with\":[\"a\",\"b\"]} > a,b\na Input \"A\" name=a\nb Input \"B\" name=b\nz Text \"Fin\"\n```\n\n```pacai-ui-lang view=panel\nt Text \"Título\" size=$x > n1\nn1 Text \"Uno\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nt Text \"Título\"\n```"
  }
 ]

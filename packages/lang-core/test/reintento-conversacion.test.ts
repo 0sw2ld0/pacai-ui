@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PacaiConversation, PacaiStream, StreamParser, createCatalog } from '../src/index.ts';
+import { PacaiConversation, PacaiStream, StreamParser, createCatalog, systemPrompt } from '../src/index.ts';
 import type { ChatMessage, ConversationEvent } from '../src/index.ts';
 
 const catalog = createCatalog();
@@ -162,5 +162,26 @@ describe('lectura 1.3', () => {
     const antes = conversacion([], { compat: '1.2' }).conv;
     antes.receiveAssistant(texto);
     expect(Object.keys(antes.screens.get('panel')!.nodes).sort()).toEqual(['f', 'hora', 'root']);
+  });
+
+  it('reescribir un formulario sin su lista no le quita los campos', () => {
+    const base = bloque('root Stack\n  f Form "Guardar"\n    a Input "A" name=a\n    b Input "B" name=b');
+    const { conv } = conversacion([]);
+    conv.receiveAssistant(base);
+    const [r] = conv.receiveAssistant(bloque('f Form "Enviar"'));
+    expect(r).toMatchObject({ errors: [], repairs: ['f: la línea no trae sus hijos; se quedan a, b.'], data: { nodes: [{ id: 'f' }] } });
+    expect(conv.screens.get('panel')!.nodes.f).toMatchObject({ props: { submit_label: 'Enviar' }, children: ['a', 'b'] });
+    const antes = conversacion([], { compat: '1.2' }).conv;
+    antes.receiveAssistant(base);
+    antes.receiveAssistant(bloque('f Form "Enviar"'));
+    expect(Object.keys(antes.screens.get('panel')!.nodes)).toEqual(['root', 'f']);
+  });
+
+  it('el manual sigue la revisión de la conversación', () => {
+    const frase = 'The text of a Form is the label of its submit button';
+    expect(conversacion([]).conv.systemMessage.content).toContain(frase);
+    expect(conversacion([], { compat: '1.2' }).conv.systemMessage.content).not.toContain(frase);
+    expect(systemPrompt(catalog, { compat: '1.2' })).not.toContain(frase);
+    expect(systemPrompt(createCatalog({ catalog: 'none', components: {} }))).not.toContain(frase);
   });
 });

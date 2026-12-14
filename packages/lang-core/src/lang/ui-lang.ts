@@ -164,6 +164,7 @@ export interface Linea {
   props: Record<string, any>;
   eventos: Record<string, any>;
   operador: string | null;                      // null | '>' | '+>'
+  lista_vacia: boolean;                         // acaba en `>` sin nada detrás: sin hijos, dicho a propósito
   hijos: string[];
   escritos: Map<string, string>;                // id normalizado → como lo escribió el modelo
   flotantes: Set<string>;                       // props cuyo valor era un `float` de Python (`7.0`), para escribirlo igual
@@ -171,7 +172,7 @@ export interface Linea {
 
 function nuevaLinea(tipo: Linea['tipo'], ident: string): Linea {
   return { tipo, ident, componente: null, sobrante: null, posicional: null, hay_posicional: false, props: {}, eventos: {},
-    operador: null, hijos: [], escritos: new Map(), flotantes: new Set() };
+    operador: null, lista_vacia: false, hijos: [], escritos: new Map(), flotantes: new Set() };
 }
 
 /** El valor que empieza en `texto[i]`, dónde acaba y si es un `float` de Python. */
@@ -295,6 +296,7 @@ export function leerLinea(linea: string): Linea {
         const resto = strip(texto.slice(i + salida.operador.length));
         if (!resto && salida.operador === '>') {
           salida.operador = null;               // `>` sin nada detrás: sin hijos, como si no estuviera
+          salida.lista_vacia = true;
           break;
         }
         const hijos = resto ? resto.split(',').map((h) => leerId(strip(h), salida)) : [];
@@ -1648,7 +1650,8 @@ export class Flujo {
 }
 
 /** Un cambio rechazado conserva sus líneas aceptadas y sólo sustituye las señaladas por el lector. */
-export function reintentoDeCambio(nodos: Map<string, UINode>, texto: string, diagnosticos: Diagnostic[], catalogo: Catalogo) {
+export function reintentoDeCambio(nodos: Map<string, UINode>, texto: string, diagnosticos: Diagnostic[], catalogo: Catalogo,
+  compat: ReaderCompatibility) {
   const tabla = fichas(catalogo);
   const { lineas } = unirLineas(texto, catalogo, tabla, true);
   const estructura = new Map(nodos);
@@ -1711,7 +1714,8 @@ export function reintentoDeCambio(nodos: Map<string, UINode>, texto: string, dia
       };
       const conLista = (raw: string, leida: Linea, hijos: string[]): string => {
         const corte = leida.operador ? raw.lastIndexOf(leida.operador) : strip(raw).endsWith('>') ? raw.lastIndexOf('>') : raw.length;
-        const admite = tabla.get(leida.componente ?? '')?.hijos !== false;
+        // En la 1.3, `aplicarCambio` pone detrás los nodos nuevos que cuelgan de un componente sin hijos.
+        const admite = tabla.get(leida.componente ?? '')?.hijos !== false || (tolera(compat) && hijos.every((h) => !nodos.has(h)));
         return strip(raw.slice(0, corte)) + (hijos.length && admite ? ' > ' + hijos.join(',') : '');
       };
       const porSangria = (id: string) => correccion.filter((l) => l.padre === id && esNuevo(l.id)).map((l) => l.id);
@@ -1741,7 +1745,13 @@ export function reintentoDeCambio(nodos: Map<string, UINode>, texto: string, dia
         }
       }
       // La línea del padre que la petición manda reescribir para colgar un nodo suelto: sólo cuenta su lista de hijos.
-      const sueltos = new Set(pendientes.filter((l) => l.parent === null && !nodos.has(l.id)).map((l) => l.id));
+      // También el que colgaba de una línea que, ya corregida, no lo puede llevar.
+      const colgados = new Set(completas.flatMap((raw) => leer(raw)?.hijos ?? []));
+      const sueltos = new Set([...pendientes.map((l) => l.id), ...posiciones.keys()].filter((id) => !nodos.has(id)
+        && (!colgados.has(id) || completas.some((raw) => {
+          const padre = leer(raw);
+          return padre?.hijos.includes(id) && tabla.get(padre.componente ?? '')?.hijos === false;
+        }))));
       for (const { id, raw } of correccion) {
         if (pedidos.has(id) || esNuevo(id) || aceptadas.has(id)) continue;
         const leida = leer(raw);
@@ -1995,6 +2005,21 @@ function aplicarCambioUnido(lineas: string[], nodos: Map<string, UINode>, catalo
   return aplicarCambioInterno(lineas.join('\n'), nodos, catalogo, compat);
 }
 
+/** Lectura 1.3: una línea que no dice nada de sus hijos no los borra. Siguen los que tenía, menos los que el mismo cambio
+ * borra o pone en otro sitio. Para vaciar un contenedor, la línea acaba en `>` o se borran con `-id`. */
+function conservarHijos(nodos: Map<string, UINode>, escritos: Map<string, UINode>, sinLista: Set<string>, bajas: Set<string>,
+  tabla: Map<string, Ficha>, avisos: string[]): void {
+  const colocados = new Set([...escritos.values()].flatMap(hijosDe));
+  for (const ident of sinLista) {
+    const nodo = escritos.get(ident);
+    if (nodo === undefined || tabla.get(nodo.component)?.hijos === false) continue;
+    const quedan = hijosDe(nodos.get(ident)).filter((h) => !colocados.has(h) && !bajas.has(h));
+    if (!quedan.length) continue;
+    escritos.set(ident, conHijos(nodo, quedan));
+    avisos.push(`${ident}: la línea no trae sus hijos; se quedan ${quedan.join(', ')}.`);
+  }
+}
+
 function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalogo: Catalogo,
   compat: ReaderCompatibility): [Cambio | null, Diagnostic[]] {
   const tabla = fichas(catalogo);
@@ -2002,6 +2027,8 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
   const avisos: string[] = [];
   const ultimo = new Map<string, [number, UINode | null]>();   // id → (línea, nodo; null si la última fue una baja)
   const alias = new Alias(nodos.keys());
+  const sinLista = new Set<string>();           // 1.3: líneas de alta que no dicen nada de sus hijos
+  const detras = new Map<string, string[]>();   // 1.3: nodo sin hijos → los nuevos que colgaba de él, que van detrás
   const filas: Array<[number, string]> = [];
   for (const textoLinea of splitlines(texto)) {
     if (!strip(textoLinea)) continue;
@@ -2022,6 +2049,15 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
       if (linea.tipo === 'cambio') {
         throw new ErrorDeLinea('Un cambio es la línea entera del nodo («id Comp …», con todos sus hijos tras >), '
           + 'sin ~ ni +>.', linea.ident);
+      }
+      sinLista.delete(linea.ident);
+      detras.delete(linea.ident);
+      if (tolera(compat) && linea.tipo === 'alta') {
+        if (!linea.operador && !linea.lista_vacia) sinLista.add(linea.ident);
+        if (linea.operador === '>' && tabla.get(linea.componente ?? '')?.hijos === false && linea.hijos.every((h) => !nodos.has(h))) {
+          detras.set(linea.ident, linea.hijos);
+          linea = { ...linea, operador: null, hijos: [] };
+        }
       }
       nodo = linea.tipo === 'baja' ? null : nodoDe(linea, catalogo, tabla, { avisos, tolerar: tolera(compat) });
     } catch (exc) {
@@ -2047,6 +2083,7 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
     if (nodo !== null) escritos.set(i, nodo);
     else bajas.push([k, i]);
   }
+  if (sinLista.size) conservarHijos(nodos, escritos, sinLista, new Set(bajas.map(([, i]) => i)), tabla, avisos);
   const nuevos = deepCopy(nodos);
   const tocados = new Set<string>();
   const borrados: string[] = [];
@@ -2080,6 +2117,18 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
         }
       }
     }
+  }
+  for (const [ident, hijos] of detras) {
+    // `titulo Text "…" > nota`: un componente sin hijos no puede llevarla; la pieza nueva va justo detrás.
+    const padre = [...nuevos.values()].find((n) => hijosDe(n).includes(ident));
+    const cuelgan = new Set([...nuevos.values()].flatMap(hijosDe));
+    const suyos = hijos.filter((h) => escritos.has(h) && !cuelgan.has(h));
+    if (!padre || !suyos.length) continue;      // sin sitio: queda el diagnóstico de que no cuelga de nadie
+    const lista = [...hijosDe(padre)];
+    lista.splice(lista.indexOf(ident) + 1, 0, ...suyos);
+    nuevos.set(padre.id, conHijos(padre, lista));
+    tocados.add(padre.id);
+    avisos.push(`${suyos.join(', ')}: iba dentro de ${ident}, que no admite hijos; va detrás, en ${padre.id}.`);
   }
   const [movidos, fallos] = unSoloPadre(nodos, nuevos, escritos.keys());
   for (const [ident, motivo] of fallos) diagnosticos.push(diag(null, ident, motivo));
@@ -2196,8 +2245,12 @@ const IDIOMA = 'Language: every text people see on the screen (titles, labels, v
   + 'in English, it is in English: proxima Card "Next donation", not proxima Card "Próxima donación". Ids, view, '
   + 'action names and keys stay in ASCII.';
 
+/** Sin esto, al pedirle que cambie un botón, el modelo no reconoce el de un formulario y deja el cambio a medias. */
+const BOTON_DE_FORM = 'The text of a Form is the label of its submit button: it counts as a button of the screen, and to change '
+  + 'it you rewrite the line of the Form. ';
+
 /** `prompt_sangria`: las instrucciones para crear una pantalla con sangría, generadas del catálogo. */
-export function promptSangria(catalogo: Catalogo, tablaDada?: Map<string, Ficha>, ancho = 150): string {
+export function promptSangria(catalogo: Catalogo, tablaDada?: Map<string, Ficha>, ancho = 150, compat: ReaderCompatibility = '1.3'): string {
   const tabla = tablaDada ?? fichas(catalogo);
   const lineas = [
     IDIOMA,
@@ -2208,7 +2261,8 @@ export function promptSangria(catalogo: Catalogo, tablaDada?: Map<string, Ficha>
     + 'JSON; @event={"send":"x","with":["k"]}.',
     'IDs are literal [a-z][a-z0-9_]*, each one once; no prose or comments inside the block.',
     'Tree: a line further in is a child of the closest less indented line above it, and only the components marked '
-    + '(takes children) accept them. Everything goes inside root, including the fields of a Form. The id of a field '
+    + '(takes children) accept them. Everything goes inside root, including the fields of a Form. '
+    + (tolera(compat) && tabla.has('Form') ? BOTON_DE_FORM : '') + 'The id of a field '
     + 'does not repeat the id of a section or of another field: f_email Input "Email" name=email.',
   ];
   const herencia = new Map<string, [string, string, string[]]>();

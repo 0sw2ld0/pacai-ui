@@ -42,3 +42,17 @@ Es la misma línea reescrita, y vale la última, en estos casos:
 - El id está en una lista de hijos explícita, porque la lista no dice a cuál de las dos se refiere.
 
 En un cambio sobre una vista existente, un id repetido sigue siendo la misma línea.
+
+## Hijos en un cambio
+
+- Una línea que no trae lista de hijos no dice nada de ellos: el nodo conserva los que tenía, menos los que el mismo
+  cambio borra o pone en otro sitio. Un aviso dice cuáles se quedan. Para vaciar un contenedor, la línea acaba en `>`
+  sin nada detrás, o se borra cada hijo con `-id`. Una lista escrita sigue siendo la lista completa.
+- Si un componente sin hijos trae una lista y todos los de la lista son nodos nuevos, van justo detrás de él, en su
+  padre, con un aviso. Si alguno ya existía, la línea se rechaza.
+- Al corregir un cambio, la línea del padre también vale para un nodo que colgaba de una línea que no puede llevarlo.
+
+## Manual para el modelo
+
+`systemPrompt` añade que el texto de un `Form` es el de su botón de enviar. Con `compat: '1.2'` o `'1.0'` sale el
+manual que tenían esos paquetes.
