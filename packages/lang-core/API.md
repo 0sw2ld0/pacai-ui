@@ -277,6 +277,8 @@ createCatalog({ tools, components: { Balance: {
 - El catálogo lanza un error si `queries` repite un nombre o nombra algo que no está en `props.properties`.
 - `{"tool":"account","args":{"id":"$account"},"field":"available"}` entrega a la prop un campo propio del resultado. `field` vale
   también en `Table.rows`, `List.items` y `Chart.series`. Sin él, la prop recibe el resultado entero.
+- Describe los campos en el `outputSchema` de la herramienta (`type: 'object'` con `properties`). Así el lector completa el `field`
+  que falta cuando sólo encaja uno y pide corregir el que no existe. Sin esa descripción, el error sale al hacer la consulta.
 - El resultado pasa el `outputSchema`, y lo que recibe cada prop, su esquema. El componente sólo se dibuja con los valores ya
   comprobados. Mientras tanto se ve el estado de la consulta.
 - Las consultas de una pieza comparten una llamada: tienen que usar la misma herramienta con los mismos argumentos.
