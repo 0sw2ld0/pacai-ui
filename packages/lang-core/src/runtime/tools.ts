@@ -1,6 +1,7 @@
 import { toolDestinationErrors } from '../lang/api.ts';
-import { callArgs, callErrors, isToolQuery, queryArgs, queryProp, toolValueErrors } from '../lang/tools.ts';
-import type { Json, ScreenState, ToolCall, ToolSpec, UINode } from '../types.ts';
+import { hasKey } from '../lang/py.ts';
+import { callArgs, callErrors, canonical, nodeQueries, queryArgs, queryProp, sharedQueryError, toolValueErrors } from '../lang/tools.ts';
+import type { Json, ScreenState, ToolCall, ToolQuery, ToolSpec, UINode } from '../types.ts';
 
 export interface ToolRequest {
   name: string;
@@ -28,6 +29,13 @@ export class ToolTransportError extends Error {
   }
 }
 
+/** Lo que el controlador lee del catálogo: qué props admiten una consulta y qué valores. Sin él, sólo las de los componentes base. */
+export interface QueryCatalog {
+  queryProps(component: string): readonly string[];
+  queryErrors(component: string, prop: string, value: unknown): string[];
+}
+
+/** `value` es el resultado entero de la herramienta. Lo que recibe cada prop lo da `queryValues`. */
 export type QueryStatus = { status: 'waiting' | 'loading' }
   | { status: 'ready'; value: Json }
   | { status: 'error'; message: string };
@@ -43,6 +51,10 @@ interface Query {
   node: UINode;
   name: string;
   key: string;
+  /** Qué prop recibe qué campo. Si cambia, el resultado se vuelve a comprobar. */
+  targets: string;
+  queries: [string, ToolQuery][];
+  values?: Record<string, Json>;
   spec?: ToolSpec;
   hasProvider: boolean;
   args: Record<string, Json>;
@@ -73,12 +85,19 @@ function transportFailed(error: unknown): boolean {
       /^(failed to fetch|fetch failed|load failed|network request failed|networkerror when attempting to fetch)/i.test(message(error)));
 }
 function message(error: unknown) { return error instanceof Error ? error.message : String(error); }
-function canonical(value: Json): Json {
-  if (Array.isArray(value)) return value.map(canonical);
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonical(value[key])]));
-  }
-  return value;
+const BASE: QueryCatalog = {
+  queryProps(component) {
+    const prop = queryProp(component);
+    return prop ? [prop] : [];
+  },
+  queryErrors: (component, _, value) => toolDestinationErrors(component, value),
+};
+/** Si alguna prop del nodo lleva una consulta. */
+export function hasQuery(node: UINode, catalog: QueryCatalog = BASE): boolean {
+  return nodeQueries(node, catalog.queryProps(node.component)).length > 0;
+}
+function targetsOf(component: string, queries: readonly [string, ToolQuery][]): string {
+  return JSON.stringify([component, ...queries.map(([prop, { field }]) => [prop, field ?? null])]);
 }
 function setting(value: number | undefined, fallback: number): number {
   return value !== undefined && Number.isFinite(value) && value >= 0 ? Math.floor(value) : fallback;
@@ -102,15 +121,17 @@ export class ToolRuntime {
   private pending: string | null = null;
 
   constructor(private tools: Readonly<Record<string, ToolSpec>>, private provider?: ToolProvider,
-    options: ToolCacheOptions = {}, private readonly clock = CLOCK) {
+    options: ToolCacheOptions = {}, private readonly clock = CLOCK, private catalog: QueryCatalog = BASE) {
     this.ttlMs = setting(options.ttlMs, 30_000);
     this.maxEntries = setting(options.maxEntries, 64);
     this.debounceMs = setting(options.debounceMs, 300);
   }
 
   /** Actualiza la configuración sin cambiar la sesión ni las operaciones en curso. */
-  configure(tools: Readonly<Record<string, ToolSpec>>, provider: ToolProvider | undefined, options: ToolCacheOptions): void {
+  configure(tools: Readonly<Record<string, ToolSpec>>, provider: ToolProvider | undefined, options: ToolCacheOptions,
+    catalog: QueryCatalog = BASE): void {
     this.tools = tools;
+    this.catalog = catalog;
     this.provider = provider;
     this.ttlMs = setting(options.ttlMs, 30_000);
     this.maxEntries = setting(options.maxEntries, 64);
@@ -160,23 +181,25 @@ export class ToolRuntime {
     const selects = new Map(nodes.flatMap((node) => node.component === 'Select' && typeof node.props?.name === 'string'
       ? [[node.props.name, node.props.multiple === true] as const] : []));
     for (const node of nodes) {
-      const prop = queryProp(node.component);
-      const value = prop ? node.props?.[prop] : undefined;
-      if (!isToolQuery(value)) continue;
+      const queries = nodeQueries(node, this.catalog.queryProps(node.component));
+      if (!queries.length) continue;
+      const [[, value]] = queries;
+      const targets = targetsOf(node.component, queries);
       const spec = this.tool(value.tool);
       const { args, missing, keys } = queryArgs(value, state, spec?.inputSchema, selects);
       const key = JSON.stringify([value.tool, missing, canonical(args)]);
       const before = this.queries.get(node.id);
       const hasProvider = this.provider !== undefined;
-      if (before?.key === key && before.node.component === node.component && before.hasProvider === hasProvider
+      if (before?.key === key && before.targets === targets && before.hasProvider === hasProvider
         && before.spec === spec) {
         plan.set(node.id, before);
         continue;
       }
       const error = !this.provider ? 'Falta el proveedor de herramientas.'
         : spec?.kind !== 'query' ? `Consulta desconocida: ${value.tool}.`
-          : !missing ? toolValueErrors(spec.inputSchema, args)[0] : undefined;
-      const query: Query = { node, name: value.tool, key, args, spec, hasProvider,
+          : sharedQueryError(node.component, queries)
+            ?? (!missing ? toolValueErrors(spec.inputSchema, args)[0] : undefined);
+      const query: Query = { node, name: value.tool, key, targets, queries, args, spec, hasProvider,
         status: error ? { status: 'error', message: error } : { status: missing ? 'waiting' : 'loading' } };
       plan.set(node.id, query);
       if (query.status.status === 'loading') newQueries.push({ query, delay: edited && keys.includes(editedTextKey!) });
@@ -235,8 +258,26 @@ export class ToolRuntime {
   }
 
   private result(q: Query, value: Json): QueryStatus {
-    const error = toolDestinationErrors(q.node.component, value)[0];
-    return error ? { status: 'error', message: error } : { status: 'ready', value };
+    const values: [string, Json][] = [];
+    for (const [prop, { field }] of q.queries) {
+      if (field !== undefined && !hasKey(value, field)) {
+        return { status: 'error', message: `El resultado de «${q.name}» no trae el campo «${field}».` };
+      }
+      const part = field === undefined ? value : (value as Record<string, Json>)[field];
+      const error = this.catalog.queryErrors(q.node.component, prop, part)[0];
+      if (error) return { status: 'error', message: error };
+      values.push([prop, part]);
+    }
+    q.values = Object.fromEntries(values);
+    return { status: 'ready', value };
+  }
+
+  /** Lo que reciben las props con consulta de un nodo, por nombre, o undefined si su resultado no está. */
+  queryValues(node: UINode): Readonly<Record<string, Json>> | undefined {
+    const q = this.queries.get(node.id);
+    // El nodo puede haber cambiado desde el último `update`: los valores de antes no son para sus props de ahora.
+    return q?.status.status === 'ready' && q.targets === targetsOf(node.component, nodeQueries(node, this.catalog.queryProps(node.component)))
+      ? q.values : undefined;
   }
 
   private async fetch(q: Query, request: ToolRequest, flight: Flight, provider: ToolProvider) {
@@ -273,7 +314,7 @@ export class ToolRuntime {
 
   retry(node: string): void {
     const q = this.queries.get(node);
-    if (!q || q.status.status !== 'error' || !this.provider || q.spec?.kind !== 'query'
+    if (!q || q.status.status !== 'error' || !this.provider || q.spec?.kind !== 'query' || sharedQueryError(q.node.component, q.queries)
       || toolValueErrors(q.spec.inputSchema, q.args).length) return;
     this.cache.delete(q.key);
     const consumers = [...this.queries.values()].filter((consumer) => consumer.key === q.key);
@@ -289,7 +330,7 @@ export class ToolRuntime {
   private invalidate(names: readonly string[]) {
     for (const [key, entry] of this.cache) if (names.includes(entry.name)) this.cache.delete(key);
     const active = [...this.queries.values()].filter((q) => names.includes(q.name) &&
-      q.status.status !== 'waiting' && !toolValueErrors(q.spec!.inputSchema, q.args).length);
+      q.status.status !== 'waiting' && !sharedQueryError(q.node.component, q.queries) && !toolValueErrors(q.spec!.inputSchema, q.args).length);
     for (const q of active) this.detach(q);
     for (const q of active) {
       q.status = { status: 'loading' };

@@ -259,12 +259,36 @@ Una prop que el esquema de un componente propio no declara llega al componente y
   invalidadas. Si el proveedor responde con un rechazo, lanza un error normal. La mutación no se
   reintenta automáticamente.
 
+Un componente propio declara en `queries` las props que admiten una consulta (lectura 1.5):
+
+```ts
+createCatalog({ tools, components: { Balance: {
+  positional: 'label',
+  queries: ['value', 'detail'],
+  props: { type: 'object', properties: { label: { type: 'string' }, value: { type: 'number' }, detail: { type: 'string' } } },
+} } })
+```
+
+- El catálogo lanza un error si `queries` repite un nombre o nombra algo que no está en `props.properties`.
+- `{"tool":"account","args":{"id":"$account"},"field":"available"}` entrega a la prop un campo propio del resultado. `field` vale
+  también en `Table.rows`, `List.items` y `Chart.series`. Sin él, la prop recibe el resultado entero.
+- El resultado pasa el `outputSchema`, y lo que recibe cada prop, su esquema. El componente sólo se dibuja con los valores ya
+  comprobados. Mientras tanto se ve el estado de la consulta.
+- Las consultas de una pieza comparten una llamada: tienen que usar la misma herramienta con los mismos argumentos.
+- Pasa al renderizador el catálogo entero. Con sólo `{ tools }` no conoce las `queries` de los componentes propios.
+- Para enseñar al modelo una pantalla con estas consultas, usa `examples` de `systemPrompt`. El `example` de un componente se
+  comprueba sin herramientas.
+- `catalog.queryProps(component)` da las props que admiten una consulta, y `catalog.queryErrors(component, prop, value)`, los errores de
+  un valor. En un componente, `screen.tools.queryOf(node)` da el estado de la consulta de un nodo y sus valores.
+
 `ToolRuntime` permite usar el mismo controlador sin React. `update(nodesActivos, state, context, editedTextKey)`
 recibe los nodos visibles y aplicados. `call(node, event, spec, state, item)` toma la fila o el elemento completo
 para `fromItem`. En `with`, una lista usa el mismo nombre para argumento y clave de estado. Un objeto
 como `{assignee: 'asignado_a'}` mapea argumento a clave de estado. Usa `subscribe` y `getSnapshot` para observar consultas y mutaciones, `retry(id)` para repetir una
 consulta fallida y `dispose()` cuando se cierre la instancia. El [ejemplo sin React](../../examples/harness/tools.ts)
-lee una vista 1.1 con `PacaiConversation`, cierra una fila y observa la consulta refrescada.
+lee una vista 1.1 con `PacaiConversation`, cierra una fila y observa la consulta refrescada. Para las consultas de componentes
+propios, pasa el catálogo como último argumento de `new ToolRuntime(tools, provider, options, clock, catalog)` o de `configure`, y lee
+con `queryValues(node)` lo que recibe cada prop: en `getSnapshot`, `value` es el resultado entero.
 
 Para una referencia directa de consulta, una cadena vacía o un Select sin selección omite un argumento
 opcional y deja uno obligatorio en espera. El lector comprueba el tipo y enum de los valores de cada

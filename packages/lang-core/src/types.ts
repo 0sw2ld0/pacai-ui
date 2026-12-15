@@ -18,7 +18,8 @@ export type ToolSpec = { description: string; inputSchema: Record<string, unknow
   | { kind: 'mutation'; invalidates?: readonly string[] }
 );
 export type ToolCall = { call: string; with?: string[] | Record<string, string>; fromItem?: Record<string, string> };
-export type ToolQuery = { tool: string; args: Record<string, Json> };
+/** `field` (1.5): el campo del resultado que recibe la prop, si el resultado es un objeto. */
+export type ToolQuery = { tool: string; args: Record<string, Json>; field?: string };
 
 export type Action =
   | { send: string; with?: string[] }
@@ -60,5 +61,7 @@ export interface ComponentSpec {
   children?: boolean;
   events?: string[];
   inherit?: Record<string, string>;
+  /** 1.5: las props de `props.properties` que pueden recibir el resultado de una consulta. */
+  queries?: readonly string[];
   example?: UINode[];
 }

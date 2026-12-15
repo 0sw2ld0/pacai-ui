@@ -382,6 +382,13 @@ export function resolverParciales(lineas: string[], nodos: Map<string, UINode>, 
     const props: Record<string, any> = { ...nodo.props };
     const antes = nodo.props ?? {};
     const valia = motivo(nodo) === null;
+    // Las consultas de una pieza comparten su llamada: las que cambian en la misma línea se prueban juntas.
+    const consultas = catalogo.queryProps(nodo.component).filter((k) => hasKey(cambios, k));
+    const juntas: Record<string, any> = { ...antes };
+    for (const k of consultas) {
+      if (cambios[k] === null) delete juntas[k];
+      else setKey(juntas, k, cambios[k]);
+    }
     for (const [k, v] of Object.entries(cambios)) {
       if (v === null ? !hasKey(props, k) : pyEq(props[k] ?? null, v)) {
         avisar(`${id}: ${k} ya estaba así.`);
@@ -392,7 +399,7 @@ export function resolverParciales(lineas: string[], nodos: Map<string, UINode>, 
         continue;
       }
       if (valia && hasKey(antes, k)) {
-        const error = motivo({ ...nodo, props: { ...antes, [k]: v } });
+        const error = motivo({ ...nodo, props: { ...(consultas.includes(k) ? juntas : antes), [k]: v } });
         if (error !== null && !repetido) throw new ErrorDeLinea(error, id);
         if (error !== null) {
           avisar(`${id}: ${k}=${dumps(v, { ensureAscii: false }).slice(0, 80)} no vale en ${nodo.component}; se queda como estaba.`);

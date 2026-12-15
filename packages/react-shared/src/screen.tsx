@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { actionsOf, initialState, isVisible, resolveProps, visibleRows, MAX_DEPTH, prepareScreenAction, isSafeUrl } from '@pacai-ui/lang-core';
-import type { Catalog, Json, LanguageVersion, ScreenState, ToolCacheOptions, ToolProvider, UINode } from '@pacai-ui/lang-core';
+import type { Catalog, Json, QueryCatalog, LanguageVersion, ScreenState, ToolCacheOptions, ToolProvider, UINode } from '@pacai-ui/lang-core';
 import { createTheme, darkTheme, defaultStrings, lightTheme } from './theme.ts';
 import type { PacaiStrings, PacaiTheme, PacaiThemeOverride } from './theme.ts';
 import type { PacaiAction, PacaiComponents, PacaiScreenApi } from './types.ts';
 
-import { toolQueryOf, useScreenTools } from './tools.ts';
+import { useScreenTools } from './tools.ts';
 import type { ToolStatusProps } from './tools.ts';
 
 export const CONTAINERS: ReadonlySet<string> = new Set(['Stack', 'Card', 'Form']);
@@ -16,7 +16,8 @@ export interface SharedScreenProps {
   version?: LanguageVersion;
   /** Una revisión parcial puede dibujarse, pero todavía no tiene efectos. */
   partial?: boolean;
-  catalog?: Pick<Catalog, 'tools'>;
+  /** El catálogo con el que se leyó la pantalla. Sus `queries` dicen qué componentes propios admiten consultas. */
+  catalog?: Pick<Catalog, 'tools'> | (Pick<Catalog, 'tools'> & QueryCatalog);
   toolProvider?: ToolProvider;
   /** Cambia esta identidad al cambiar la sesión del proveedor. */
   toolSession?: string | number;
@@ -79,7 +80,7 @@ export function useScreenApi(props: SharedScreenProps, theme: PacaiTheme, openUr
   // Un Select del que depende un `si` empieza en su primera opción (ui_lang.estado_de_si); sin pisar lo que hay.
   const state = useMemo(() => ({ ...initialState(list, base), ...base }), [list, base]);
   const textKey = useRef<string | undefined>(undefined);
-  const { runtime, status, active } = useScreenTools(props, map, state, textKey);
+  const { runtime, status, active, queryOf } = useScreenTools(props, map, state, textKey);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -152,14 +153,12 @@ export function useScreenApi(props: SharedScreenProps, theme: PacaiTheme, openUr
     emit: (node, event, item, fromItem) => run(node, event, item, undefined, fromItem),
     isVisible: (node) => isVisible(node, state),
     visibleRows: (node) => {
-      const tool = props.version === '1.1' && toolQueryOf(node);
-      if (!tool) return visibleRows(node, state, map);
-      const result = status.queries[node.id];
-      return result?.status === 'ready'
-        ? visibleRows({ ...node, props: { ...node.props, [tool.prop]: result.value } }, state, map) : [];
+      const query = queryOf(node);
+      if (!query) return visibleRows(node, state, map);
+      return query.values ? visibleRows({ ...node, props: { ...node.props, ...query.values } }, state, map) : [];
     },
-    ...(props.version === '1.1' && { tools: { ...status, partial: props.partial, retry: (node: string) => runtime.retry(node) } }),
-  }), [state, map, theme, strings, pending, remoteImages, run, props.version, props.partial, runtime, status]);
+    ...(props.version === '1.1' && { tools: { ...status, partial: props.partial, queryOf, retry: (node: string) => runtime.retry(node) } }),
+  }), [state, map, theme, strings, pending, remoteImages, run, props.version, props.partial, runtime, status, queryOf]);
 
   return api;
 }
@@ -192,14 +191,13 @@ export function useScreenTree(api: PacaiScreenApi, baseComponents: PacaiComponen
         }
       }
     }
-    const tool = api.tools && toolQueryOf(node);
-    const query = tool ? api.tools?.queries[node.id] ?? { status: 'waiting' as const } : undefined;
+    const tool = api.tools?.queryOf(node);
+    const query = tool?.status;
     const mutation = api.tools?.mutations[node.id];
     const statusView = query && query.status !== 'ready' || mutation
       ? renderToolStatus?.({ query, mutation, retry: () => api.tools?.retry(node.id) }) : null;
-    if (tool && query?.status !== 'ready') return statusView ?? null;
-    const props = resolveProps(node, state);
-    if (tool && query?.status === 'ready') props[tool.prop] = query.value;
+    if (tool && !tool.values) return statusView ?? null;
+    const props = { ...resolveProps(node, state), ...tool?.values };
     const partialCall = api.tools?.partial && Object.values(node.events ?? {}).some(
       (action) => action && !Array.isArray(action) && 'call' in action);
     const content = <Component node={node} props={props} screen={partialCall ? { ...api, pending: '' } : api}>{children}</Component>;

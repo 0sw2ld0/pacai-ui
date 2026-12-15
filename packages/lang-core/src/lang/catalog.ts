@@ -6,8 +6,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { CatalogDeclaration, LanguageVersion, ToolSpec, UINode } from '../types.ts';
 import esquemaUi from './pacai-ui-1.schema.json' with { type: 'json' };
-import { asciiDe, floatRepr, isObj, pyIter, sorted, strip, truthy } from './py.ts';
-import { toolDeclarations, toolNode } from './tools.ts';
+import { asciiDe, floatRepr, hasKey, isObj, pyIter, sorted, strip, truthy } from './py.ts';
+import { SIN_RESULTADO, queryProp, toolDeclarations, toolNode } from './tools.ts';
 import { Validador } from './schema.ts';
 
 export const MAX_NODOS = 300;
@@ -109,6 +109,25 @@ export function erroresDe(definicion: string, dato: any): string[] {
   return v.errores(dato);
 }
 
+/** Los errores de un resultado en el destino de un componente base: `rows`, `items` o `series`. */
+export function erroresDeDestino(componente: string, valor: unknown): string[] {
+  const prop = queryProp(componente);
+  if (!prop || !Array.isArray(valor)) return ['La consulta debe devolver una lista para este componente.'];
+  return erroresDe(`base_props/${componente}/properties/${prop}`, valor);
+}
+
+/** `queries` de un componente propio: nombres únicos de props de su esquema. `si` es del lenguaje. */
+function comprobarConsultas(nombre: string, spec: any): void {
+  if (!isObj(spec) || spec.queries === undefined) return;
+  const fallo = (motivo: string): never => { throw new Error(`Componente «${nombre}»: ${motivo}`); };
+  const { queries } = spec;
+  if (!Array.isArray(queries) || new Set(queries).size !== queries.length) fallo('queries debe ser una lista de nombres únicos de props.');
+  const propiedades = isObj(spec.props) && isObj(spec.props.properties) ? spec.props.properties : {};
+  for (const prop of queries) {
+    if (typeof prop !== 'string' || prop === 'si' || !hasKey(propiedades, prop)) fallo(`queries nombra «${String(prop)}», que no es una prop de su esquema.`);
+  }
+}
+
 function acciones(spec: any): any[] {
   return Array.isArray(spec) ? spec : [spec];
 }
@@ -124,32 +143,67 @@ export class Catalogo {
   readonly tools: Readonly<Record<string, ToolSpec>>;
   private readonly validadores = new Map<string, Validador>();
 
-  /** `Catalogo.de(declaracion, entorno={})`: lang encendido, sin piezas. */
+  /** `Catalogo.de(declaracion, entorno={})`: lang encendido, sin piezas. `ampliado`: con las consultas de la lectura 1.5. */
   constructor(private readonly declaracion?: CatalogDeclaration | null, readonly version: LanguageVersion = '1.0',
-    tools?: Readonly<Record<string, ToolSpec>>) {
+    tools?: Readonly<Record<string, ToolSpec>>, readonly ampliado = true) {
     const d: any = declaracion ?? {};
     this.tools = tools ?? toolDeclarations(d.tools);
     const limites = truthy(d.limits) ? d.limits : {};
     this.base = ('catalog' in d ? d.catalog : 'base') === 'base';
     this.propios = { ...(d.components ?? {}) };
+    if (!tools) for (const [nombre, spec] of Object.entries(this.propios)) comprobarConsultas(nombre, spec);
     this.acciones = new Set('actions' in d ? d.actions : ['send', 'set', 'open_url']);
     this.max_nodos = 'max_nodes' in limites ? limites.max_nodes : MAX_NODOS;
     this.max_profundidad = 'max_depth' in limites ? limites.max_depth : MAX_PROFUNDIDAD;
   }
 
-  forVersion(version: LanguageVersion): Catalogo {
-    return version === this.version ? this : new Catalogo(this.declaracion, version, this.tools);
+  /** El catálogo con el que se lee una vista de esa versión. `ampliado` sólo cuenta en la 1.1, que es la que tiene consultas. */
+  forVersion(version: LanguageVersion, ampliado = this.ampliado): Catalogo {
+    return version === this.version && (version === '1.0' || ampliado === this.ampliado) ? this
+      : new Catalogo(this.declaracion, version, this.tools, ampliado);
+  }
+
+  /** Las props que un componente propio declara en `queries`. */
+  private consultasPropias(nombre: string): readonly string[] {
+    return (this.ampliado && hasKey(this.propios, nombre) && this.propios[nombre]?.queries) || [];
+  }
+
+  /** Los componentes propios que declaran `queries`, con sus props. */
+  consultasDeclaradas(): Record<string, readonly string[]> {
+    return Object.fromEntries(Object.keys(this.propios).flatMap((nombre): Array<[string, readonly string[]]> => {
+      const props = this.consultasPropias(nombre);
+      return props.length ? [[nombre, props]] : [];
+    }));
+  }
+
+  /** Las props de un componente que admiten una consulta: las de `queries` o, en los base, `rows`, `items` y `series`. */
+  queryProps(nombre: string): readonly string[] {
+    const propias = this.consultasPropias(nombre);
+    const base = queryProp(nombre);
+    return propias.length || !base ? propias : [base];
+  }
+
+  /** Por qué no vale en esa prop el valor que trae una consulta. */
+  queryErrors(nombre: string, prop: string, valor: unknown): string[] {
+    if (!this.consultasPropias(nombre).includes(prop)) return erroresDeDestino(nombre, valor);
+    try {
+      return this.validadorDe(nombre).errores(valor, this.propios[nombre].props.properties[prop]);
+    } catch {
+      return [`El esquema de ${nombre}.${prop} no pudo evaluar el valor.`];
+    }
   }
 
   componentes(): string[] {
     return [...(this.base ? BASE : []), ...Object.keys(this.propios)];
   }
 
-  private validadorDe(nombre: string): Validador {
-    let v = this.validadores.get(nombre);
+  /** `conConsulta`: el valor de las props con consulta no se sabe hasta que llega, así que no se comprueba. */
+  private validadorDe(nombre: string, conConsulta = false): Validador {
+    const clave = conConsulta ? nombre + ' con consulta' : nombre;
+    let v = this.validadores.get(clave);
     if (!v) {
-      v = new Validador(this.propios[nombre].props);
-      this.validadores.set(nombre, v);
+      v = new Validador(this.propios[nombre].props, conConsulta ? (valor) => valor === SIN_RESULTADO : undefined);
+      this.validadores.set(clave, v);
     }
     return v;
   }
@@ -164,7 +218,7 @@ export class Catalogo {
   erroresDelNodo(nodo: any, siEnEsquema = false): string[] {
     const originales = nodo?.events;
     if (this.version === '1.1' && isObj(nodo)) {
-      const checked = toolNode(nodo as unknown as UINode, this.tools);
+      const checked = toolNode(nodo as unknown as UINode, this.tools, this.queryProps(nodo.component), this.ampliado);
       if (checked.errors.length) return checked.errors;
       nodo = checked.node;
     }
@@ -176,7 +230,7 @@ export class Catalogo {
     if (Object.prototype.hasOwnProperty.call(this.propios, nombre)) {
       const spec = this.propios[nombre];
       const props = { ...(nodo.props ?? {}) };
-      const validador = this.validadorDe(nombre);
+      const validador = this.validadorDe(nombre, this.consultasPropias(nombre).some((prop) => props[prop] === SIN_RESULTADO));
       if (!siEnEsquema && 'si' in props && !this.declaraSi(nombre)) {
         // Mal escrita, un esquema abierto la deja pasar y el lector la quita. Uno cerrado la rechaza, con el motivo de verdad.
         const fallos = erroresDe('si', props.si);

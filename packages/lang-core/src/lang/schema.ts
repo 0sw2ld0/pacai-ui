@@ -117,8 +117,8 @@ export class Validador {
   private readonly repr = (valor: unknown): string => (this.mudo ? '' : pyRepr(valor));
 
   /** Los mensajes de error de `dato`, en el orden de `iter_errors`. */
-  errores(dato: any): string[] {
-    return Array.from(this.iterar(this.raiz, dato));
+  errores(dato: any, esquema: Esquema = this.raiz): string[] {
+    return Array.from(this.iterar(esquema, dato));
   }
 
   valido(dato: any, esquema: Esquema = this.raiz): boolean {

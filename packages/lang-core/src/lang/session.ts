@@ -14,7 +14,7 @@ import {
 } from './ui-lang.ts';
 import type { Cambio } from './ui-lang.ts';
 import { unirLineas } from './partidas.ts';
-import { clasificar, deshaceres, esParcial, parciales, seLee } from './parcial.ts';
+import { ampliada, clasificar, deshaceres, esParcial, parciales, seLee } from './parcial.ts';
 
 const VALLA = 'pacai-ui';
 export const NOMBRE = /^[a-z][a-z0-9_]*(?=\n?$)/;
@@ -345,7 +345,7 @@ export class Vistas {
     if (attrs.sin_valla) this.reparaciones.push(`${parciales(this.compat) ? 'Cambio' : 'Pantalla'} sin valla: se lee como PACAI UI Lang (view=${nombre}).`);
     if (attrs.reabierto) this.reparaciones.push(`El bloque de ${nombre} se volvió a abrir sin cerrarse: vale el último.`);
     const version: LanguageVersion = attrs.lang11 === true ? '1.1' : '1.0';
-    const catalogo = this.catalogo.forVersion(version);
+    const catalogo = this.catalogo.forVersion(version, ampliada(this.compat));
     const vista = this.vistas.get(nombre);
     if (vista && (vista.version ?? '1.0') !== version) {
       return [null, [`La vista ${nombre} conserva su versión de PACAI UI Lang.`]];

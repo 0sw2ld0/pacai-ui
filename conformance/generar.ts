@@ -37,7 +37,8 @@ const METRIC = JSON.parse(readFileSync(new URL('../spec/catalogos/metric.json', 
 type ConversacionEvento = { tipo: 'usuario' | 'modelo' | 'correccion'; texto: string }
   | { tipo: 'accion'; data: ScreenActionData; textos?: string[] };
 
-type Caso = { nombre: string; catalogo?: string; version?: LanguageVersion; tools?: Record<string, ToolSpec> } & (
+type Caso = { nombre: string; catalogo?: string; version?: LanguageVersion; tools?: Record<string, ToolSpec>;
+  components?: CatalogDeclaration['components'] } & (
   | { tipo: 'alta'; texto: string; reintento?: string | null }
   | { tipo: 'cambio'; texto: string; base: string }
   | { tipo: 'sesion'; turnos: string[] }
@@ -58,7 +59,8 @@ export function ficherosJson(carpeta: string): string[] {
 
 const HERRAMIENTAS: Record<string, ToolSpec> = JSON.parse(readFileSync(new URL('./catalogos/herramientas.json', import.meta.url), 'utf8'));
 
-function catalogo(nombre = 'base+metric', tools?: Record<string, ToolSpec>): Catalog {
+function catalogo({ catalogo: nombre = 'base+metric', tools, components }: Caso): Catalog {
+  if (components) return createCatalog({ components, tools });
   if (nombre === 'base') return createCatalog({ tools });
   if (nombre === 'base+metric') return createCatalog({ components: METRIC, tools });
   if (nombre === 'herramientas') return createCatalog({ tools: HERRAMIENTAS });
@@ -137,10 +139,10 @@ function conversacion(caso: Extract<Caso, { tipo: 'conversacion' }>, cat: Catalo
 
 function generar(caso: Caso, compat: ReaderCompatibility) {
   if (caso.tipo === 'catalogo_herramientas') {
-    try { return { tools: catalogo(caso.catalogo, caso.tools).tools }; }
+    try { return { tools: catalogo(caso).tools }; }
     catch (error) { return { error: error instanceof Error ? error.message : String(error) }; }
   }
-  const cat = catalogo(caso.catalogo, caso.tools);
+  const cat = catalogo(caso);
   switch (caso.tipo) {
     case 'alta': return alta(caso, cat, compat);
     case 'cambio': return cambio(caso, cat, compat);

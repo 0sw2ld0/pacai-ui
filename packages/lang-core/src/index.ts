@@ -19,5 +19,5 @@ export * from './runtime/stream.ts';
 export * from './runtime/message.ts';
 
 export { callArgs, callErrors, isToolQuery, queryArgs, queryProp, toolValueErrors } from './lang/tools.ts';
-export { ToolRuntime, ToolTransportError } from './runtime/tools.ts';
-export type { MutationStatus, QueryStatus, ToolCacheOptions, ToolClock, ToolProvider, ToolRequest, ToolSnapshot } from './runtime/tools.ts';
+export { ToolRuntime, ToolTransportError, hasQuery } from './runtime/tools.ts';
+export type { MutationStatus, QueryCatalog, QueryStatus, ToolCacheOptions, ToolClock, ToolProvider, ToolRequest, ToolSnapshot } from './runtime/tools.ts';

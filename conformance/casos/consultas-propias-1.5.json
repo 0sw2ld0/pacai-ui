@@ -1,0 +1,2931 @@
+[
+ {
+  "nombre": "una prop de un componente estricto con field",
+  "tipo": "alta",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "texto": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"}\n"
+ },
+ {
+  "nombre": "el resultado entero va a una prop numérica",
+  "tipo": "alta",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "texto": "root Stack\n  balance Balance \"Available\" value={\"tool\":\"total\",\"args\":{}}\n"
+ },
+ {
+  "nombre": "dos props con la misma llamada escrita de dos formas",
+  "tipo": "alta",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "texto": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"args\":{\"id\":{\"$\":\"account\"}},\"tool\":\"account\",\"field\":\"currency\"}\n"
+ },
+ {
+  "nombre": "field en los items de una List",
+  "tipo": "alta",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "texto": "root Stack\n  moves List items={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"movements\"}\n"
+ },
+ {
+  "nombre": "herramientas distintas en la misma pieza",
+  "tipo": "alta",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "texto": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"total\",\"args\":{}} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}\n",
+  "reintento": "balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}"
+ },
+ {
+  "nombre": "argumentos distintos en la misma pieza",
+  "tipo": "alta",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "texto": "root Stack\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"a2\"},\"field\":\"currency\"}\n"
+ },
+ {
+  "nombre": "una prop que no está en queries",
+  "tipo": "alta",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "texto": "root Stack\n  balance Balance \"Available\" value=5 note={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"}\n"
+ },
+ {
+  "nombre": "un componente sin queries",
+  "tipo": "alta",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "texto": "root Stack\n  a Aviso \"Hi\" value={\"tool\":\"total\",\"args\":{}}\n"
+ },
+ {
+  "nombre": "field vacío, numérico o con otra clave al lado",
+  "tipo": "alta",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "texto": "root Stack\n  b1 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"\"}\n  b2 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":3}\n  b3 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"available\",\"path\":\"x\"}\n"
+ },
+ {
+  "nombre": "una consulta no disculpa lo demás: falta una prop obligatoria y sobra otra",
+  "tipo": "alta",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "texto": "root Stack\n  b1 Balance detail={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"} value=5\n  b2 Balance \"B\" detail={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"}\n  b3 Balance \"Available\" value={\"tool\":\"total\",\"args\":{}} color=red\n"
+ },
+ {
+  "nombre": "las opciones del Select se comprueban contra los argumentos",
+  "tipo": "alta",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "texto": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"zz\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"}\n"
+ },
+ {
+  "nombre": "un cambio parcial conserva la consulta",
+  "tipo": "cambio",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "base": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}\n",
+  "texto": "balance \"Saldo\""
+ },
+ {
+  "nombre": "un cambio parcial de las dos consultas a la vez",
+  "tipo": "cambio",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "base": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}\n",
+  "texto": "balance value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"}"
+ },
+ {
+  "nombre": "un cambio parcial que sólo cambia una de las dos llamadas",
+  "tipo": "cambio",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "base": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}\n",
+  "texto": "balance value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"available\"}"
+ },
+ {
+  "nombre": "un cambio parcial quita una consulta y cambia la otra",
+  "tipo": "cambio",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "base": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}\n",
+  "texto": "balance detail=null value={\"tool\":\"total\",\"args\":{}}"
+ },
+ {
+  "nombre": "una conversación con field conserva el descriptor en el contexto",
+  "tipo": "sesion",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "turnos": [
+   "```pacai-ui-lang-1.1 view=saldo\nroot Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"}\n```",
+   "```pacai-ui-lang-1.1 view=saldo\nbalance value={\"tool\":\"total\",\"args\":{}}\n```"
+  ]
+ },
+ {
+  "nombre": "queries con una prop que no existe",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "saldo"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ {
+  "nombre": "queries con un nombre repetido",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "value"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ {
+  "nombre": "queries con si",
+  "tipo": "catalogo_herramientas",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "si"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  }
+ },
+ {
+  "nombre": "el manual nombra los destinos propios",
+  "tipo": "prompt",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "ejemplos": [
+   "root Stack\n  balance Balance \"Available\" value={\"tool\":\"total\",\"args\":{}}\n"
+  ]
+ },
+ {
+  "nombre": "una llamada para dos props y dos piezas, y otra al cambiar el argumento",
+  "tipo": "runtime_herramientas",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "valores": true,
+  "texto": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}\n  otro Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"}\n",
+  "pasos": [
+   {
+    "tipo": "update",
+    "state": {}
+   },
+   {
+    "tipo": "update",
+    "state": {
+     "account": "a1"
+    }
+   },
+   {
+    "tipo": "resolve",
+    "request": 1,
+    "value": {
+     "available": 10.5,
+     "currency": "PEN"
+    }
+   },
+   {
+    "tipo": "update",
+    "state": {
+     "account": "a2"
+    }
+   },
+   {
+    "tipo": "resolve",
+    "request": 2,
+    "value": {
+     "available": 7
+    }
+   },
+   {
+    "tipo": "update",
+    "state": {
+     "account": "a1"
+    }
+   },
+   {
+    "tipo": "dispose"
+   }
+  ]
+ },
+ {
+  "nombre": "un valor que no cumple el esquema de la prop o de la herramienta",
+  "tipo": "runtime_herramientas",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "valores": true,
+  "texto": "root Stack\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"}\n",
+  "pasos": [
+   {
+    "tipo": "update",
+    "state": {
+     "account": "a1"
+    }
+   },
+   {
+    "tipo": "resolve",
+    "request": 1,
+    "value": {
+     "available": 1,
+     "currency": "PEN"
+    }
+   },
+   {
+    "tipo": "retry",
+    "node": "balance"
+   },
+   {
+    "tipo": "resolve",
+    "request": 2,
+    "value": {
+     "currency": "PEN"
+    }
+   },
+   {
+    "tipo": "dispose"
+   }
+  ]
+ },
+ {
+  "nombre": "field de un resultado que no es un objeto o con un nombre heredado",
+  "tipo": "runtime_herramientas",
+  "version": "1.1",
+  "tools": {
+   "account": {
+    "kind": "query",
+    "description": "One account",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "enum": [
+        "a1",
+        "a2"
+       ]
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "available": {
+       "type": "number"
+      },
+      "currency": {
+       "type": "string"
+      },
+      "movements": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "available"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "total": {
+    "kind": "query",
+    "description": "Total balance",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "number"
+    }
+   }
+  },
+  "components": {
+   "Balance": {
+    "positional": "label",
+    "queries": [
+     "value",
+     "detail"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      },
+      "detail": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Aviso": {
+    "positional": "text",
+    "props": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "valores": true,
+  "texto": "root Stack\n  b1 Balance \"Available\" value={\"tool\":\"total\",\"args\":{},\"field\":\"available\"}\n  b2 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"__proto__\"}\n  b3 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"constructor\"}\n",
+  "pasos": [
+   {
+    "tipo": "update",
+    "state": {
+     "account": "a1"
+    }
+   },
+   {
+    "tipo": "resolve",
+    "request": 1,
+    "value": 4
+   },
+   {
+    "tipo": "resolve",
+    "request": 2,
+    "value": {
+     "available": 1
+    }
+   },
+   {
+    "tipo": "dispose"
+   }
+  ]
+ }
+]

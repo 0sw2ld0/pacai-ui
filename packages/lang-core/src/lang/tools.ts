@@ -14,9 +14,39 @@ export function queryProp(component: string): string | undefined {
   return hasKey(TARGETS, component) ? TARGETS[component as keyof typeof TARGETS] : undefined;
 }
 
-export function isToolQuery(value: unknown): value is ToolQuery {
-  return isObj(value) && hasKey(value, 'tool') && typeof value.tool === 'string' &&
-    hasKey(value, 'args') && isObj(value.args) && Object.keys(value).length === 2;
+/** Lo que hay en el sitio de una prop con consulta al validar el nodo: su valor todavía no se sabe. */
+export const SIN_RESULTADO = Object.freeze({ $: '_datos' });
+
+/** Si es el descriptor de una consulta. `conField`: desde la 1.5 puede llevar también `field`. */
+export function isToolQuery(value: unknown, conField = true): value is ToolQuery {
+  if (!isObj(value) || !hasKey(value, 'tool') || typeof value.tool !== 'string' || !hasKey(value, 'args') || !isObj(value.args)) return false;
+  const claves = Object.keys(value).length;
+  return claves === 2 || (conField && claves === 3 && hasKey(value, 'field') && typeof value.field === 'string' && value.field !== '');
+}
+
+/** Las props del nodo que llevan una consulta, entre las que la admiten (`destinos`). */
+export function nodeQueries(node: UINode, destinos: readonly string[], conField = true): [string, ToolQuery][] {
+  return destinos.flatMap((prop): [string, ToolQuery][] => {
+    const value = node.props && hasKey(node.props, prop) ? node.props[prop] : undefined;
+    return isToolQuery(value, conField) ? [[prop, value]] : [];
+  });
+}
+
+/** El mismo JSON con las claves de cada objeto ordenadas. */
+export function canonical(value: Json): Json {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonical(value[key])]));
+  }
+  return value;
+}
+
+/** Las consultas de una pieza comparten una llamada: el error si no son la misma herramienta con los mismos argumentos. */
+export function sharedQueryError(component: string, queries: readonly [string, ToolQuery][]): string | undefined {
+  const llamadas = new Set(queries.map(([, { tool, args }]) => JSON.stringify([tool, canonical(normalizeArgs(args))])));
+  return llamadas.size > 1
+    ? `Las consultas de ${component} (${queries.map(([prop]) => prop).join(', ')}) comparten una llamada: usa en todas la misma tool con los mismos args.`
+    : undefined;
 }
 
 function isRef(value: unknown): value is { $: string } {
@@ -172,26 +202,31 @@ function normalizeArg(value: Json): Json {
   return mapArgs(value, normalizeArg);
 }
 
-export function normalizeToolQueries(node: UINode): boolean {
-  const prop = queryProp(node.component);
-  const value = prop ? node.props?.[prop] : undefined;
-  if (!prop || !isToolQuery(value)) return false;
-  const args = Object.fromEntries(Object.entries(value.args).map(([k, v]) => [k, normalizeArg(v)]));
-  if (JSON.stringify(args) === JSON.stringify(value.args)) return false;
-  node.props![prop] = { tool: value.tool, args };
-  return true;
+function normalizeArgs(args: Record<string, Json>): Record<string, Json> {
+  return Object.fromEntries(Object.entries(args).map(([k, v]) => [k, normalizeArg(v)]));
 }
 
+export function normalizeToolQueries(node: UINode, destinos: readonly string[], conField: boolean): boolean {
+  let cambio = false;
+  for (const [prop, value] of nodeQueries(node, destinos, conField)) {
+    const args = normalizeArgs(value.args);
+    if (JSON.stringify(args) === JSON.stringify(value.args)) continue;
+    node.props![prop] = { ...value, args };
+    cambio = true;
+  }
+  return cambio;
+}
+
+/** El nodo ya se validó: sus consultas sólo están en props que las admiten. */
 export function renameQueryReference(node: UINode, from: string, to: string): void {
-  const prop = queryProp(node.component);
-  const value = prop ? node.props?.[prop] : undefined;
-  if (!prop || !isToolQuery(value)) return;
   function rename(value: Json): Json {
     return isRef(value) && value.$ === from ? { $: to } : mapArgs(value, rename);
   }
-  node.props![prop] = { tool: value.tool, args: Object.fromEntries(
-    Object.entries(value.args).map(([key, argument]) => [key, rename(argument)]),
-  ) };
+  for (const [prop, value] of nodeQueries(node, Object.keys(node.props ?? {}))) {
+    node.props![prop] = { ...value, args: Object.fromEntries(
+      Object.entries(value.args).map(([key, argument]) => [key, rename(argument)]),
+    ) };
+  }
 }
 
 function requiredArg(root: ToolSchema, key: string): boolean {
@@ -254,14 +289,15 @@ export function queryArgs(query: ToolQuery, state: ScreenState, inputSchema?: To
 }
 
 /** Los Select se comprueban contra el árbol completo, una vez normalizados sus nombres y los descriptores. */
-export function querySelectErrors(nodes: Iterable<UINode>, tools: Readonly<Record<string, ToolSpec>>) {
+export function querySelectErrors(nodes: Iterable<UINode>, tools: Readonly<Record<string, ToolSpec>>,
+  destinos: (component: string) => readonly string[]) {
   const all = [...nodes];
   const selects = all.filter((n) => n.component === 'Select' && Array.isArray(n.props?.options));
   const errors: { select: string; query: string; message: string }[] = [];
   for (const node of all) {
-    const prop = queryProp(node.component);
-    const query = prop ? node.props?.[prop] : undefined;
-    if (!isToolQuery(query) || !hasKey(tools, query.tool)) continue;
+    // Las consultas de una pieza son la misma llamada: basta con mirar una.
+    const query = nodeQueries(node, destinos(node.component))[0]?.[1];
+    if (!query || !hasKey(tools, query.tool)) continue;
     const schema = tools[query.tool].inputSchema;
     const refs = new Set(queryArgs(query, {}).keys);
     for (const select of selects) {
@@ -381,26 +417,30 @@ function validateArguments(schema: ToolSchema, args: Record<string, Json>): stri
   }
 }
 
-/** Valida extensiones y prepara una copia equivalente para comprobar el resto del nodo con las reglas comunes. */
-export function toolNode(node: UINode, tools: Readonly<Record<string, ToolSpec>>) {
+/** Valida extensiones y prepara una copia equivalente para comprobar el resto del nodo con las reglas comunes.
+ * `destinos`: las props que admiten una consulta. */
+export function toolNode(node: UINode, tools: Readonly<Record<string, ToolSpec>>, destinos: readonly string[], conField: boolean) {
   const errors: string[] = [];
   const props = { ...node.props };
   const events = { ...node.events };
-  const target = queryProp(node.component);
+  const distintas = sharedQueryError(node.component, nodeQueries(node, destinos, conField));
   for (const [prop, value] of Object.entries(props)) {
     if (!isObj(value) || !hasKey(value, 'tool')) continue;
-    if (prop !== target || !isToolQuery(value)) {
+    if (!destinos.includes(prop) || !isToolQuery(value, conField)) {
       errors.push(`Consulta inválida en ${node.component}.${prop}.`);
       continue;
     }
     const spec = hasKey(tools, value.tool) ? tools[value.tool] : undefined;
-    if (spec?.kind !== 'query') errors.push(`Consulta desconocida: ${value.tool}.`);
-    else {
+    if (spec?.kind !== 'query') {
+      const error = `Consulta desconocida: ${value.tool}.`;
+      if (!errors.includes(error)) errors.push(error);
+    } else {
       const args = Object.fromEntries(Object.entries(value.args).map(([k, v]) => [k, literalArg(v)]));
-      errors.push(...validateArguments(spec.inputSchema, args));
+      errors.push(...validateArguments(spec.inputSchema, args).filter((error) => !errors.includes(error)));
     }
-    props[prop] = { $: '_datos' };
+    props[prop] = SIN_RESULTADO;
   }
+  if (distintas) errors.push(distintas);
   for (const [event, action] of Object.entries(events)) {
     if (Array.isArray(action)) {
       if (action.some((a) => isObj(a) && hasKey(a, 'call'))) errors.push('call debe ser la única acción del evento.');
@@ -413,13 +453,23 @@ export function toolNode(node: UINode, tools: Readonly<Record<string, ToolSpec>>
   return { errors, node: { ...node, ...(isObj(node.props) && { props }), ...(isObj(node.events) && { events }) } };
 }
 
-export function toolPrompt(tools: Readonly<Record<string, ToolSpec>>): string {
+/** Lo que añade la 1.5: `field` y las props de componentes propios que admiten una consulta. */
+function ownQueryPrompt(propias: Readonly<Record<string, readonly string[]>>): string {
+  const destinos = Object.entries(propias).flatMap(([component, props]) => props.map((prop) => `${component}.${prop}`));
+  return 'If a query returns an object, add "field" to pass one of its fields: {"tool":"query_name","args":{},"field":"name"} (a name, not a path).\n'
+    + (destinos.length ? `These props also accept a query: ${destinos.join(', ')}.`
+      + (Object.values(propias).some((props) => props.length > 1) ? ' Queries in one node must use the same tool and args.' : '') + '\n' : '');
+}
+
+/** `propias`: los destinos de consulta de los componentes propios, o undefined hasta la 1.4. */
+export function toolPrompt(tools: Readonly<Record<string, ToolSpec>>, propias?: Readonly<Record<string, readonly string[]>>): string {
   if (!Object.keys(tools).length) return '';
   return '\n\nPACAI UI Lang 1.1 tools:\n'
     + 'Use only component names declared in this catalog.\n'
     + 'Table.rows, List.items and Chart.series accept {"tool":"query_name","args":{"field":{"$":"state_key"}}}. '
     + 'A query replaces the whole prop. Put the descriptor directly in rows, items or series. Never put a descriptor inside a row or inside a series values field. '
     + 'Use {"$":"state_key"} for a reference or "$$state_key" for literal "$state_key". Queries update on argument changes.\n'
+    + (propias ? ownQueryPrompt(propias) : '')
     + 'Put values the user fixes in the request directly in query args as literals. For example, "open, high-priority tickets" uses args={"status":"open","priority":"high"}. '
     + 'Add a bound Select or Input only if the user asks to choose, filter or search. Give the field a name and reference it in query args. Never combine remote args and local filter= or search= using the same state key. '
     + 'Select options must match the argument type and enum. For a direct reference, an empty string or an unselected Select omits an optional argument (no filter) and leaves a required argument waiting. '

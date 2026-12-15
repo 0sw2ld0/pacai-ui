@@ -70,6 +70,14 @@
                   "$ref": "#/$defs/name"
                 }
               },
+              "queries": {
+                "description": "1.5: las props de este componente que admiten una consulta.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
               "example": {
                 "description": "Uno o varios nodos pacai.ui/1 que enseñan al modelo a usar el componente.",
                 "type": "array",
@@ -1031,6 +1039,11 @@
         },
         "args": {
           "type": "object"
+        },
+        "field": {
+          "description": "1.5: el campo del resultado que recibe la prop.",
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [

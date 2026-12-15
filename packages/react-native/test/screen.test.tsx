@@ -3,7 +3,7 @@ import TestRenderer from 'react-test-renderer';
 import type { ReactTestInstance, ReactTestRenderer } from 'react-test-renderer';
 import { describe, expect, it, vi } from 'vitest';
 import { createCatalog, parse } from '@pacai-ui/lang-core';
-import type { ToolProvider, UINode } from '@pacai-ui/lang-core';
+import type { Json, ToolProvider, UINode } from '@pacai-ui/lang-core';
 import { PacaiScreen } from '../src/PacaiScreen';
 import type { PacaiScreenProps } from '../src/PacaiScreen';
 import { opened } from './mocks/react-native';
@@ -115,6 +115,36 @@ describe('PacaiScreen', () => {
     await act(async () => { pressable(r, 'Ticket: T-1').props.onPress(); });
     expect(provider).toHaveBeenCalledTimes(1);
     expect(provider.mock.calls[0][0]).toMatchObject({ name: 'assign', args: { id: 'T-1', assignee: 'ana' } });
+    act(() => r.unmount());
+  });
+
+  it('un componente propio con dos consultas: carga, valor, cambio del Select y error', async () => {
+    const str = { type: 'string' };
+    const catalog = createCatalog({
+      components: { Balance: { positional: 'label', queries: ['value', 'detail'], props: { type: 'object',
+        properties: { label: str, value: { type: 'number' }, detail: str }, required: ['label', 'value'], additionalProperties: false } } },
+      tools: { account: { kind: 'query', description: 'Cuenta', outputSchema: { type: 'object' },
+        inputSchema: { type: 'object', properties: { id: str }, required: ['id'], additionalProperties: false } } },
+    });
+    const { nodes, diagnostics } = parse([
+      'root Stack',
+      '  acc Select "Cuenta" name=account options=[{"value":"a1","label":"Principal"},{"value":"a2","label":"Ahorros"}]',
+      '  b Balance "Saldo" value={"tool":"account","args":{"id":"$account"},"field":"available"} detail={"tool":"account","args":{"id":"$account"},"field":"currency"}',
+    ].join('\n'), catalog, '1.1');
+    expect(diagnostics).toEqual([]);
+    const Balance = ({ props }: PacaiComponentProps) => <>{React.createElement('Text', null, `${(props.value as number).toFixed(2)} ${String(props.detail)}`)}</>;
+    let responder!: (value: Json) => void;
+    const provider = vi.fn<ToolProvider>(() => new Promise((ok) => { responder = ok; }));
+    const r = render({ nodes, catalog, version: '1.1', toolProvider: provider, components: { Balance }, defaultState: { account: 'a1' } });
+    expect(texts(r)).toContain('Cargando…');
+    await act(async () => { responder({ available: 10, currency: 'PEN' }); });
+    expect(texts(r)).toContain('10.00 PEN');
+    press(r, 'Ahorros');
+    expect(texts(r)).toContain('Cargando…');
+    expect(texts(r)).not.toContain('10.00 PEN');
+    await act(async () => { responder({ available: 7 }); });
+    expect(texts(r)).toContain('El resultado de «account» no trae el campo «currency».');
+    expect(provider.mock.calls.map(([request]) => request.args)).toEqual([{ id: 'a1' }, { id: 'a2' }]);
     act(() => r.unmount());
   });
 

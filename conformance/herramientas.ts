@@ -15,6 +15,8 @@ export interface ToolRuntimeCase {
   proveedor?: boolean;
   cache?: ToolCacheOptions;
   pasos: RuntimeStep[];
+  /** Añade a cada paso lo que recibe cada prop con consulta. */
+  valores?: boolean;
 }
 
 export async function runtimeVector(caso: ToolRuntimeCase, catalog: Catalog, compat: ReaderCompatibility) {
@@ -41,7 +43,7 @@ export async function runtimeVector(caso: ToolRuntimeCase, catalog: Catalog, com
     signal.addEventListener('abort', () => events.push({ tipo: 'abort', id }));
     requests.push({ resolve, reject });
   });
-  const runtime = new ToolRuntime(catalog.tools, caso.proveedor === false ? undefined : provider, caso.cache, clock);
+  const runtime = new ToolRuntime(catalog.tools, caso.proveedor === false ? undefined : provider, caso.cache, clock, catalog);
   const snapshots = [];
   for (const step of caso.pasos) {
     switch (step.tipo) {
@@ -74,7 +76,12 @@ export async function runtimeVector(caso: ToolRuntimeCase, catalog: Catalog, com
       case 'dispose': runtime.dispose(); break;
     }
     await Promise.resolve();
-    snapshots.push({ at: time, events, ...runtime.getSnapshot() });
+    snapshots.push({ at: time, events, ...runtime.getSnapshot(), ...(caso.valores && {
+      valores: Object.fromEntries(nodes.flatMap((node) => {
+        const values = runtime.queryValues(node);
+        return values ? [[node.id, values]] : [];
+      })),
+    }) });
     events = [];
   }
   return { snapshots };

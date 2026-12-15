@@ -12,7 +12,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Diagnostic, LanguageVersion, ReaderCompatibility, UINode } from '../types.ts';
-import { CANONICAL_QUERY_NOTE, isToolQuery, normalizeToolQueries, queryProp, querySelectErrors, renameQueryReference,
+import { CANONICAL_QUERY_NOTE, nodeQueries, normalizeToolQueries, querySelectErrors, renameQueryReference,
   repairFormCall } from './tools.ts';
 import { Ensamblador, notaDeUnion, unirLineas } from './partidas.ts';
 import { correccionParcial, hayParciales, parciales, resolverParciales } from './parcial.ts';
@@ -622,7 +622,7 @@ export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Fich
     }
   }
   if (catalogo.version === '1.1') {
-    if (normalizeToolQueries(nodo)) anotar(`${linea.ident}: ${CANONICAL_QUERY_NOTE}`);
+    if (normalizeToolQueries(nodo, catalogo.queryProps(nodo.component), catalogo.ampliado)) anotar(`${linea.ident}: ${CANONICAL_QUERY_NOTE}`);
     const repair = repairFormCall(nodo, catalogo.tools);
     if (repair) anotar(repair);
   }
@@ -1227,8 +1227,10 @@ export class Flujo {
       if (leida.tipo !== 'alta' || this.nodos.has(leida.ident)) return new Map();   // nunca pisa una línea entera
       // Sin tolerancia: `style=ti` es un valor a medias, no uno que no vale.
       const nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: [], siEnEsquema: !parciales(this.compat) });
-      const prop = queryProp(nodo.component);
-      if (this.catalogo.version === '1.1' && prop && isToolQuery(nodo.props?.[prop])) return new Map();
+      if (this.catalogo.version === '1.1' && nodeQueries(nodo, this.catalogo.queryProps(nodo.component)).length) {
+        // Una consulta no se enseña hasta que llega su línea entera. Una pieza propia puede verse ya sin ella: no se quita.
+        return this.catalogo.ampliado ? this.ultimaBuena(texto) : new Map();
+      }
       let [, padre, alMargen] = this.situar(sangria(cruda), leida.ident);
       if (alMargen && !this.con_sangria) padre = null;
       padre = this.contenedorRecolocado(padre, sangria(cruda) - (this.base ?? 0), leida.ident) ?? padre;
@@ -1237,13 +1239,17 @@ export class Flujo {
       return new Map([[leida.ident, nodo]]);
     } catch (exc) {
       if (!(exc instanceof ErrorDeLinea)) throw exc;
-      // A medias de una palabra no se lee: se queda la última lectura buena de esta línea.
-      const salida = new Map<string, UINode>();
-      for (const [i, n] of this.provisional) {
-        if (new RegExp(`^${reEscape(i)}(?:[${ESP}]|$)`, 'u').test(texto)) salida.set(i, n);
-      }
-      return salida;
+      return this.ultimaBuena(texto);
     }
+  }
+
+  /** A medias de una palabra no se lee: se queda la última lectura buena de esta línea. */
+  private ultimaBuena(texto: string): Map<string, UINode> {
+    const salida = new Map<string, UINode>();
+    for (const [i, n] of this.provisional) {
+      if (new RegExp(`^${reEscape(i)}(?:[${ESP}]|$)`, 'u').test(texto)) salida.set(i, n);
+    }
+    return salida;
   }
 
   private linea(linea: string): UINode[] {
@@ -1703,7 +1709,7 @@ export class Flujo {
     const notas = [...filtrosQueCasan(salida, this.catalogo.version), ...siQueVale(salida)];
     for (const nota of notas) if (!this.reparaciones.includes(nota)) this.reparaciones.push(nota);
     if (this.catalogo.version === '1.1') {
-      for (const { select, message } of querySelectErrors(salida.values(), this.catalogo.tools)) {
+      for (const { select, message } of querySelectErrors(salida.values(), this.catalogo.tools, (c) => this.catalogo.queryProps(c))) {
         diagnosticos.push(diag(this.lineasDeNodos.get(select) ?? null, select, message));
       }
     }
@@ -2472,7 +2478,7 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
   }
   if (nuevos.size > catalogo.max_nodos) diagnosticos.push(diag(null, null, `La pantalla pasaría de ${catalogo.max_nodos} nodos.`));
   if (catalogo.version === '1.1' && !diagnosticos.length) {
-    for (const { select, query, message } of querySelectErrors(nuevos.values(), catalogo.tools)) {
+    for (const { select, query, message } of querySelectErrors(nuevos.values(), catalogo.tools, (c) => catalogo.queryProps(c))) {
       if (!tocados.has(select) && !tocados.has(query)) continue;
       const id = escritos.has(select) ? select : query;
       diagnosticos.push(diag(ultimo.get(id)?.[0] ?? null, id, message));

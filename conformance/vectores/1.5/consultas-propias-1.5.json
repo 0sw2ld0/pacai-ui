@@ -1,0 +1,6720 @@
+{
+ "referencia": "PACAI UI Lang 1.5 · @pacai-ui/lang-core",
+ "vectores": [
+  {
+   "nombre": "una prop de un componente estricto con field",
+   "tipo": "alta",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "texto": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "acc",
+       "balance"
+      ]
+     },
+     {
+      "id": "acc",
+      "component": "Select",
+      "props": {
+       "label": "Account",
+       "name": "account",
+       "options": [
+        {
+         "value": "a1",
+         "label": "Main"
+        },
+        {
+         "value": "a2",
+         "label": "Savings"
+        }
+       ]
+      }
+     },
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Available",
+       "value": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "available"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "balance: referencias de consulta en forma canónica."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n",
+      "  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc"
+         ]
+        },
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "a2",
+            "label": "Savings"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc",
+          "balance"
+         ]
+        },
+        {
+         "id": "balance",
+         "component": "Balance",
+         "props": {
+          "label": "Available",
+          "value": {
+           "tool": "account",
+           "args": {
+            "id": {
+             "$": "account"
+            }
+           },
+           "field": "available"
+          }
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "acc",
+        "balance"
+       ]
+      },
+      {
+       "id": "acc",
+       "component": "Select",
+       "props": {
+        "label": "Account",
+        "name": "account",
+        "options": [
+         {
+          "value": "a1",
+          "label": "Main"
+         },
+         {
+          "value": "a2",
+          "label": "Savings"
+         }
+        ]
+       }
+      },
+      {
+       "id": "balance",
+       "component": "Balance",
+       "props": {
+        "label": "Available",
+        "value": {
+         "tool": "account",
+         "args": {
+          "id": {
+           "$": "account"
+          }
+         },
+         "field": "available"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      "cc Sele",
+      "ct \"Acc",
+      "ount\" n",
+      "ame=acc",
+      "ount op",
+      "tions=[",
+      "{\"value",
+      "\":\"a1\",",
+      "\"label\"",
+      ":\"Main\"",
+      "},{\"val",
+      "ue\":\"a2",
+      "\",\"labe",
+      "l\":\"Sav",
+      "ings\"}]",
+      "\n  bala",
+      "nce Bal",
+      "ance \"A",
+      "vailabl",
+      "e\" valu",
+      "e={\"too",
+      "l\":\"acc",
+      "ount\",\"",
+      "args\":{",
+      "\"id\":\"$",
+      "account",
+      "\"},\"fie",
+      "ld\":\"av",
+      "ailable",
+      "\"}\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc"
+         ]
+        },
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "a2"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "a2",
+            "label": "Sav"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "a2",
+            "label": "Savings"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc",
+          "balance"
+         ]
+        },
+        {
+         "id": "balance",
+         "component": "Balance",
+         "props": {
+          "label": "Available",
+          "value": {
+           "tool": "account",
+           "args": {
+            "id": {
+             "$": "account"
+            }
+           },
+           "field": "available"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "acc",
+        "balance"
+       ]
+      },
+      {
+       "id": "acc",
+       "component": "Select",
+       "props": {
+        "label": "Account",
+        "name": "account",
+        "options": [
+         {
+          "value": "a1",
+          "label": "Main"
+         },
+         {
+          "value": "a2",
+          "label": "Savings"
+         }
+        ]
+       }
+      },
+      {
+       "id": "balance",
+       "component": "Balance",
+       "props": {
+        "label": "Available",
+        "value": {
+         "tool": "account",
+         "args": {
+          "id": {
+           "$": "account"
+          }
+         },
+         "field": "available"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "lang": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":{\"$\":\"account\"}},\"field\":\"available\"}"
+   }
+  },
+  {
+   "nombre": "el resultado entero va a una prop numérica",
+   "tipo": "alta",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "texto": "root Stack\n  balance Balance \"Available\" value={\"tool\":\"total\",\"args\":{}}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "balance"
+      ]
+     },
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Available",
+       "value": {
+        "tool": "total",
+        "args": {}
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  balance Balance \"Available\" value={\"tool\":\"total\",\"args\":{}}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "balance"
+         ]
+        },
+        {
+         "id": "balance",
+         "component": "Balance",
+         "props": {
+          "label": "Available",
+          "value": {
+           "tool": "total",
+           "args": {}
+          }
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "balance"
+       ]
+      },
+      {
+       "id": "balance",
+       "component": "Balance",
+       "props": {
+        "label": "Available",
+        "value": {
+         "tool": "total",
+         "args": {}
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  b",
+      "alance ",
+      "Balance",
+      " \"Avail",
+      "able\" v",
+      "alue={\"",
+      "tool\":\"",
+      "total\",",
+      "\"args\":",
+      "{}}\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "balance"
+         ]
+        },
+        {
+         "id": "balance",
+         "component": "Balance",
+         "props": {
+          "label": "Available",
+          "value": {
+           "tool": "total",
+           "args": {}
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "balance"
+       ]
+      },
+      {
+       "id": "balance",
+       "component": "Balance",
+       "props": {
+        "label": "Available",
+        "value": {
+         "tool": "total",
+         "args": {}
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "lang": "root Stack\n  balance Balance \"Available\" value={\"tool\":\"total\",\"args\":{}}"
+   }
+  },
+  {
+   "nombre": "dos props con la misma llamada escrita de dos formas",
+   "tipo": "alta",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "texto": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"args\":{\"id\":{\"$\":\"account\"}},\"tool\":\"account\",\"field\":\"currency\"}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "acc",
+       "balance"
+      ]
+     },
+     {
+      "id": "acc",
+      "component": "Select",
+      "props": {
+       "label": "Account",
+       "name": "account",
+       "options": [
+        {
+         "value": "a1",
+         "label": "Main"
+        },
+        {
+         "value": "a2",
+         "label": "Savings"
+        }
+       ]
+      }
+     },
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Available",
+       "value": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "available"
+       },
+       "detail": {
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "tool": "account",
+        "field": "currency"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "balance: referencias de consulta en forma canónica."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n",
+      "  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"args\":{\"id\":{\"$\":\"account\"}},\"tool\":\"account\",\"field\":\"currency\"}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc"
+         ]
+        },
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "a2",
+            "label": "Savings"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc",
+          "balance"
+         ]
+        },
+        {
+         "id": "balance",
+         "component": "Balance",
+         "props": {
+          "label": "Available",
+          "value": {
+           "tool": "account",
+           "args": {
+            "id": {
+             "$": "account"
+            }
+           },
+           "field": "available"
+          },
+          "detail": {
+           "args": {
+            "id": {
+             "$": "account"
+            }
+           },
+           "tool": "account",
+           "field": "currency"
+          }
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "acc",
+        "balance"
+       ]
+      },
+      {
+       "id": "acc",
+       "component": "Select",
+       "props": {
+        "label": "Account",
+        "name": "account",
+        "options": [
+         {
+          "value": "a1",
+          "label": "Main"
+         },
+         {
+          "value": "a2",
+          "label": "Savings"
+         }
+        ]
+       }
+      },
+      {
+       "id": "balance",
+       "component": "Balance",
+       "props": {
+        "label": "Available",
+        "value": {
+         "tool": "account",
+         "args": {
+          "id": {
+           "$": "account"
+          }
+         },
+         "field": "available"
+        },
+        "detail": {
+         "args": {
+          "id": {
+           "$": "account"
+          }
+         },
+         "tool": "account",
+         "field": "currency"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      "cc Sele",
+      "ct \"Acc",
+      "ount\" n",
+      "ame=acc",
+      "ount op",
+      "tions=[",
+      "{\"value",
+      "\":\"a1\",",
+      "\"label\"",
+      ":\"Main\"",
+      "},{\"val",
+      "ue\":\"a2",
+      "\",\"labe",
+      "l\":\"Sav",
+      "ings\"}]",
+      "\n  bala",
+      "nce Bal",
+      "ance \"A",
+      "vailabl",
+      "e\" valu",
+      "e={\"too",
+      "l\":\"acc",
+      "ount\",\"",
+      "args\":{",
+      "\"id\":\"$",
+      "account",
+      "\"},\"fie",
+      "ld\":\"av",
+      "ailable",
+      "\"} deta",
+      "il={\"ar",
+      "gs\":{\"i",
+      "d\":{\"$\"",
+      ":\"accou",
+      "nt\"}},\"",
+      "tool\":\"",
+      "account",
+      "\",\"fiel",
+      "d\":\"cur",
+      "rency\"}",
+      "\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc"
+         ]
+        },
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "a2"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "a2",
+            "label": "Sav"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "a2",
+            "label": "Savings"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc",
+          "balance"
+         ]
+        },
+        {
+         "id": "balance",
+         "component": "Balance",
+         "props": {
+          "label": "Available",
+          "value": {
+           "tool": "account",
+           "args": {
+            "id": {
+             "$": "account"
+            }
+           },
+           "field": "available"
+          },
+          "detail": {
+           "args": {
+            "id": {
+             "$": "account"
+            }
+           },
+           "tool": "account",
+           "field": "currency"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "acc",
+        "balance"
+       ]
+      },
+      {
+       "id": "acc",
+       "component": "Select",
+       "props": {
+        "label": "Account",
+        "name": "account",
+        "options": [
+         {
+          "value": "a1",
+          "label": "Main"
+         },
+         {
+          "value": "a2",
+          "label": "Savings"
+         }
+        ]
+       }
+      },
+      {
+       "id": "balance",
+       "component": "Balance",
+       "props": {
+        "label": "Available",
+        "value": {
+         "tool": "account",
+         "args": {
+          "id": {
+           "$": "account"
+          }
+         },
+         "field": "available"
+        },
+        "detail": {
+         "args": {
+          "id": {
+           "$": "account"
+          }
+         },
+         "tool": "account",
+         "field": "currency"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "lang": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":{\"$\":\"account\"}},\"field\":\"available\"} detail={\"args\":{\"id\":{\"$\":\"account\"}},\"tool\":\"account\",\"field\":\"currency\"}"
+   }
+  },
+  {
+   "nombre": "field en los items de una List",
+   "tipo": "alta",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "texto": "root Stack\n  moves List items={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"movements\"}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "moves"
+      ]
+     },
+     {
+      "id": "moves",
+      "component": "List",
+      "props": {
+       "items": {
+        "tool": "account",
+        "args": {
+         "id": "a1"
+        },
+        "field": "movements"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  moves List items={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"movements\"}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "moves"
+         ]
+        },
+        {
+         "id": "moves",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "account",
+           "args": {
+            "id": "a1"
+           },
+           "field": "movements"
+          }
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "moves"
+       ]
+      },
+      {
+       "id": "moves",
+       "component": "List",
+       "props": {
+        "items": {
+         "tool": "account",
+         "args": {
+          "id": "a1"
+         },
+         "field": "movements"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  m",
+      "oves Li",
+      "st item",
+      "s={\"too",
+      "l\":\"acc",
+      "ount\",\"",
+      "args\":{",
+      "\"id\":\"a",
+      "1\"},\"fi",
+      "eld\":\"m",
+      "ovement",
+      "s\"}\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "moves"
+         ]
+        },
+        {
+         "id": "moves",
+         "component": "List",
+         "props": {
+          "items": {
+           "tool": "account",
+           "args": {
+            "id": "a1"
+           },
+           "field": "movements"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "moves"
+       ]
+      },
+      {
+       "id": "moves",
+       "component": "List",
+       "props": {
+        "items": {
+         "tool": "account",
+         "args": {
+          "id": "a1"
+         },
+         "field": "movements"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "lang": "root Stack\n  moves List items={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"movements\"}"
+   }
+  },
+  {
+   "nombre": "herramientas distintas en la misma pieza",
+   "tipo": "alta",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "texto": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"total\",\"args\":{}} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}\n",
+   "reintento": "balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "acc"
+      ]
+     },
+     {
+      "id": "acc",
+      "component": "Select",
+      "props": {
+       "label": "Account",
+       "name": "account",
+       "options": [
+        {
+         "value": "a1",
+         "label": "Main"
+        },
+        {
+         "value": "a2",
+         "label": "Savings"
+        }
+       ]
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      3,
+      "balance",
+      "Las consultas de Balance (value, detail) comparten una llamada: usa en todas la misma tool con los mismos args."
+     ]
+    ],
+    "reparaciones": [
+     "balance: referencias de consulta en forma canónica."
+    ],
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 3, balance (parent: root, position: 2): Las consultas de Balance (value, detail) comparten una llamada: usa en todas la misma tool con los mismos args.\n  balance Balance \"Available\" value={\"tool\":\"total\",\"args\":{}} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n",
+      "  balance Balance \"Available\" value={\"tool\":\"total\",\"args\":{}} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc"
+         ]
+        },
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "a2",
+            "label": "Savings"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "acc"
+       ]
+      },
+      {
+       "id": "acc",
+       "component": "Select",
+       "props": {
+        "label": "Account",
+        "name": "account",
+        "options": [
+         {
+          "value": "a1",
+          "label": "Main"
+         },
+         {
+          "value": "a2",
+          "label": "Savings"
+         }
+        ]
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       3,
+       "balance",
+       "Las consultas de Balance (value, detail) comparten una llamada: usa en todas la misma tool con los mismos args."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      "cc Sele",
+      "ct \"Acc",
+      "ount\" n",
+      "ame=acc",
+      "ount op",
+      "tions=[",
+      "{\"value",
+      "\":\"a1\",",
+      "\"label\"",
+      ":\"Main\"",
+      "},{\"val",
+      "ue\":\"a2",
+      "\",\"labe",
+      "l\":\"Sav",
+      "ings\"}]",
+      "\n  bala",
+      "nce Bal",
+      "ance \"A",
+      "vailabl",
+      "e\" valu",
+      "e={\"too",
+      "l\":\"tot",
+      "al\",\"ar",
+      "gs\":{}}",
+      " detail",
+      "={\"tool",
+      "\":\"acco",
+      "unt\",\"a",
+      "rgs\":{\"",
+      "id\":\"$a",
+      "ccount\"",
+      "},\"fiel",
+      "d\":\"cur",
+      "rency\"}",
+      "\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc"
+         ]
+        },
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "a2"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "a2",
+            "label": "Sav"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "a2",
+            "label": "Savings"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "acc"
+       ]
+      },
+      {
+       "id": "acc",
+       "component": "Select",
+       "props": {
+        "label": "Account",
+        "name": "account",
+        "options": [
+         {
+          "value": "a1",
+          "label": "Main"
+         },
+         {
+          "value": "a2",
+          "label": "Savings"
+         }
+        ]
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       3,
+       "balance",
+       "Las consultas de Balance (value, detail) comparten una llamada: usa en todas la misma tool con los mismos args."
+      ]
+     ]
+    },
+    "lang": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]",
+    "reintento": {
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "acc",
+        "balance"
+       ]
+      },
+      {
+       "id": "acc",
+       "component": "Select",
+       "props": {
+        "label": "Account",
+        "name": "account",
+        "options": [
+         {
+          "value": "a1",
+          "label": "Main"
+         },
+         {
+          "value": "a2",
+          "label": "Savings"
+         }
+        ]
+       }
+      },
+      {
+       "id": "balance",
+       "component": "Balance",
+       "props": {
+        "label": "Available",
+        "value": {
+         "tool": "account",
+         "args": {
+          "id": {
+           "$": "account"
+          }
+         },
+         "field": "available"
+        },
+        "detail": {
+         "tool": "account",
+         "args": {
+          "id": {
+           "$": "account"
+          }
+         },
+         "field": "currency"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "argumentos distintos en la misma pieza",
+   "tipo": "alta",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "texto": "root Stack\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"a2\"},\"field\":\"currency\"}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "balance",
+      "Las consultas de Balance (value, detail) comparten una llamada: usa en todas la misma tool con los mismos args."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, balance (parent: root, position: 1): Las consultas de Balance (value, detail) comparten una llamada: usa en todas la misma tool con los mismos args.\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"a2\"},\"field\":\"currency\"}",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"a2\"},\"field\":\"currency\"}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "balance",
+       "Las consultas de Balance (value, detail) comparten una llamada: usa en todas la misma tool con los mismos args."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  b",
+      "alance ",
+      "Balance",
+      " \"Avail",
+      "able\" v",
+      "alue={\"",
+      "tool\":\"",
+      "account",
+      "\",\"args",
+      "\":{\"id\"",
+      ":\"a1\"},",
+      "\"field\"",
+      ":\"avail",
+      "able\"} ",
+      "detail=",
+      "{\"tool\"",
+      ":\"accou",
+      "nt\",\"ar",
+      "gs\":{\"i",
+      "d\":\"a2\"",
+      "},\"fiel",
+      "d\":\"cur",
+      "rency\"}",
+      "\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "balance",
+       "Las consultas de Balance (value, detail) comparten una llamada: usa en todas la misma tool con los mismos args."
+      ]
+     ]
+    },
+    "lang": "root Stack"
+   }
+  },
+  {
+   "nombre": "una prop que no está en queries",
+   "tipo": "alta",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "texto": "root Stack\n  balance Balance \"Available\" value=5 note={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "balance",
+      "Consulta inválida en Balance.note."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, balance (parent: root, position: 1): Consulta inválida en Balance.note.\n  balance Balance \"Available\" value=5 note={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"}",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  balance Balance \"Available\" value=5 note={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "balance",
+       "Consulta inválida en Balance.note."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  b",
+      "alance ",
+      "Balance",
+      " \"Avail",
+      "able\" v",
+      "alue=5 ",
+      "note={\"",
+      "tool\":\"",
+      "account",
+      "\",\"args",
+      "\":{\"id\"",
+      ":\"a1\"},",
+      "\"field\"",
+      ":\"curre",
+      "ncy\"}\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "balance"
+         ]
+        },
+        {
+         "id": "balance",
+         "component": "Balance",
+         "props": {
+          "label": "Available",
+          "value": 5
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "balance",
+       "Consulta inválida en Balance.note."
+      ]
+     ]
+    },
+    "lang": "root Stack"
+   }
+  },
+  {
+   "nombre": "un componente sin queries",
+   "tipo": "alta",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "texto": "root Stack\n  a Aviso \"Hi\" value={\"tool\":\"total\",\"args\":{}}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "a",
+      "Consulta inválida en Aviso.value."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, a (parent: root, position: 1): Consulta inválida en Aviso.value.\n  a Aviso \"Hi\" value={\"tool\":\"total\",\"args\":{}}",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  a Aviso \"Hi\" value={\"tool\":\"total\",\"args\":{}}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "a",
+       "Consulta inválida en Aviso.value."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      " Aviso ",
+      "\"Hi\" va",
+      "lue={\"t",
+      "ool\":\"t",
+      "otal\",\"",
+      "args\":{",
+      "}}\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "a",
+       "Consulta inválida en Aviso.value."
+      ]
+     ]
+    },
+    "lang": "root Stack"
+   }
+  },
+  {
+   "nombre": "field vacío, numérico o con otra clave al lado",
+   "tipo": "alta",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "texto": "root Stack\n  b1 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"\"}\n  b2 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":3}\n  b3 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"available\",\"path\":\"x\"}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "b1",
+      "Consulta inválida en Balance.value."
+     ],
+     [
+      3,
+      "b2",
+      "Consulta inválida en Balance.value."
+     ],
+     [
+      4,
+      "b3",
+      "Consulta inválida en Balance.value."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, b1 (parent: root, position: 1): Consulta inválida en Balance.value.\n  b1 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"\"}\n- Line 3, b2 (parent: root, position: 2): Consulta inválida en Balance.value.\n  b2 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":3}\n- Line 4, b3 (parent: root, position: 3): Consulta inválida en Balance.value.\n  b3 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"available\",\"path\":\"x\"}",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  b1 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"\"}\n",
+      "  b2 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":3}\n",
+      "  b3 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"available\",\"path\":\"x\"}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "b1",
+       "Consulta inválida en Balance.value."
+      ],
+      [
+       3,
+       "b2",
+       "Consulta inválida en Balance.value."
+      ],
+      [
+       4,
+       "b3",
+       "Consulta inválida en Balance.value."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  b",
+      "1 Balan",
+      "ce \"Ava",
+      "ilable\"",
+      " value=",
+      "{\"tool\"",
+      ":\"accou",
+      "nt\",\"ar",
+      "gs\":{\"i",
+      "d\":\"a1\"",
+      "},\"fiel",
+      "d\":\"\"}\n",
+      "  b2 Ba",
+      "lance \"",
+      "Availab",
+      "le\" val",
+      "ue={\"to",
+      "ol\":\"ac",
+      "count\",",
+      "\"args\":",
+      "{\"id\":\"",
+      "a1\"},\"f",
+      "ield\":3",
+      "}\n  b3 ",
+      "Balance",
+      " \"Avail",
+      "able\" v",
+      "alue={\"",
+      "tool\":\"",
+      "account",
+      "\",\"args",
+      "\":{\"id\"",
+      ":\"a1\"},",
+      "\"field\"",
+      ":\"avail",
+      "able\",\"",
+      "path\":\"",
+      "x\"}\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "b1",
+       "Consulta inválida en Balance.value."
+      ],
+      [
+       3,
+       "b2",
+       "Consulta inválida en Balance.value."
+      ],
+      [
+       4,
+       "b3",
+       "Consulta inválida en Balance.value."
+      ]
+     ]
+    },
+    "lang": "root Stack"
+   }
+  },
+  {
+   "nombre": "una consulta no disculpa lo demás: falta una prop obligatoria y sobra otra",
+   "tipo": "alta",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "texto": "root Stack\n  b1 Balance detail={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"} value=5\n  b2 Balance \"B\" detail={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"}\n  b3 Balance \"Available\" value={\"tool\":\"total\",\"args\":{}} color=red\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "b3"
+      ]
+     },
+     {
+      "id": "b3",
+      "component": "Balance",
+      "props": {
+       "label": "Available",
+       "value": {
+        "tool": "total",
+        "args": {}
+       }
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "b1",
+      "'label' is a required property"
+     ],
+     [
+      3,
+      "b2",
+      "'value' is a required property"
+     ]
+    ],
+    "reparaciones": [
+     "b3: Balance no tiene color; se quita color=\"red\"."
+    ],
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, b1 (parent: root, position: 1): 'label' is a required property\n  b1 Balance detail={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"} value=5\n- Line 3, b2 (parent: root, position: 2): 'value' is a required property\n  b2 Balance \"B\" detail={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"}",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  b1 Balance detail={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"} value=5\n",
+      "  b2 Balance \"B\" detail={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"}\n",
+      "  b3 Balance \"Available\" value={\"tool\":\"total\",\"args\":{}} color=red\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "b3"
+       ]
+      },
+      {
+       "id": "b3",
+       "component": "Balance",
+       "props": {
+        "label": "Available",
+        "value": {
+         "tool": "total",
+         "args": {}
+        }
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "b1",
+       "'label' is a required property"
+      ],
+      [
+       3,
+       "b2",
+       "'value' is a required property"
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  b",
+      "1 Balan",
+      "ce deta",
+      "il={\"to",
+      "ol\":\"ac",
+      "count\",",
+      "\"args\":",
+      "{\"id\":\"",
+      "a1\"},\"f",
+      "ield\":\"",
+      "currenc",
+      "y\"} val",
+      "ue=5\n  ",
+      "b2 Bala",
+      "nce \"B\"",
+      " detail",
+      "={\"tool",
+      "\":\"acco",
+      "unt\",\"a",
+      "rgs\":{\"",
+      "id\":\"a1",
+      "\"},\"fie",
+      "ld\":\"cu",
+      "rrency\"",
+      "}\n  b3 ",
+      "Balance",
+      " \"Avail",
+      "able\" v",
+      "alue={\"",
+      "tool\":\"",
+      "total\",",
+      "\"args\":",
+      "{}} col",
+      "or=red\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "b3"
+       ]
+      },
+      {
+       "id": "b3",
+       "component": "Balance",
+       "props": {
+        "label": "Available",
+        "value": {
+         "tool": "total",
+         "args": {}
+        }
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "b1",
+       "'label' is a required property"
+      ],
+      [
+       3,
+       "b2",
+       "'value' is a required property"
+      ]
+     ]
+    },
+    "lang": "root Stack\n  b3 Balance \"Available\" value={\"tool\":\"total\",\"args\":{}}"
+   }
+  },
+  {
+   "nombre": "las opciones del Select se comprueban contra los argumentos",
+   "tipo": "alta",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "texto": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"zz\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "acc",
+       "balance"
+      ]
+     },
+     {
+      "id": "acc",
+      "component": "Select",
+      "props": {
+       "label": "Account",
+       "name": "account",
+       "options": [
+        {
+         "value": "a1",
+         "label": "Main"
+        },
+        {
+         "value": "zz",
+         "label": "Savings"
+        }
+       ]
+      }
+     },
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Available",
+       "value": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "available"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "acc",
+      "La opción \"zz\" del Select «acc» no cumple el tipo o enum de los argumentos de «account» en «balance»."
+     ]
+    ],
+    "reparaciones": [
+     "balance: referencias de consulta en forma canónica."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"zz\",\"label\":\"Savings\"}]\n",
+      "  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc"
+         ]
+        },
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "zz",
+            "label": "Savings"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc",
+          "balance"
+         ]
+        },
+        {
+         "id": "balance",
+         "component": "Balance",
+         "props": {
+          "label": "Available",
+          "value": {
+           "tool": "account",
+           "args": {
+            "id": {
+             "$": "account"
+            }
+           },
+           "field": "available"
+          }
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "acc",
+        "balance"
+       ]
+      },
+      {
+       "id": "acc",
+       "component": "Select",
+       "props": {
+        "label": "Account",
+        "name": "account",
+        "options": [
+         {
+          "value": "a1",
+          "label": "Main"
+         },
+         {
+          "value": "zz",
+          "label": "Savings"
+         }
+        ]
+       }
+      },
+      {
+       "id": "balance",
+       "component": "Balance",
+       "props": {
+        "label": "Available",
+        "value": {
+         "tool": "account",
+         "args": {
+          "id": {
+           "$": "account"
+          }
+         },
+         "field": "available"
+        }
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "acc",
+       "La opción \"zz\" del Select «acc» no cumple el tipo o enum de los argumentos de «account» en «balance»."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      "cc Sele",
+      "ct \"Acc",
+      "ount\" n",
+      "ame=acc",
+      "ount op",
+      "tions=[",
+      "{\"value",
+      "\":\"a1\",",
+      "\"label\"",
+      ":\"Main\"",
+      "},{\"val",
+      "ue\":\"zz",
+      "\",\"labe",
+      "l\":\"Sav",
+      "ings\"}]",
+      "\n  bala",
+      "nce Bal",
+      "ance \"A",
+      "vailabl",
+      "e\" valu",
+      "e={\"too",
+      "l\":\"acc",
+      "ount\",\"",
+      "args\":{",
+      "\"id\":\"$",
+      "account",
+      "\"},\"fie",
+      "ld\":\"av",
+      "ailable",
+      "\"}\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc"
+         ]
+        },
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "zz"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "zz",
+            "label": "Sav"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "acc",
+         "component": "Select",
+         "props": {
+          "label": "Account",
+          "name": "account",
+          "options": [
+           {
+            "value": "a1",
+            "label": "Main"
+           },
+           {
+            "value": "zz",
+            "label": "Savings"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "acc",
+          "balance"
+         ]
+        },
+        {
+         "id": "balance",
+         "component": "Balance",
+         "props": {
+          "label": "Available",
+          "value": {
+           "tool": "account",
+           "args": {
+            "id": {
+             "$": "account"
+            }
+           },
+           "field": "available"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "acc",
+        "balance"
+       ]
+      },
+      {
+       "id": "acc",
+       "component": "Select",
+       "props": {
+        "label": "Account",
+        "name": "account",
+        "options": [
+         {
+          "value": "a1",
+          "label": "Main"
+         },
+         {
+          "value": "zz",
+          "label": "Savings"
+         }
+        ]
+       }
+      },
+      {
+       "id": "balance",
+       "component": "Balance",
+       "props": {
+        "label": "Available",
+        "value": {
+         "tool": "account",
+         "args": {
+          "id": {
+           "$": "account"
+          }
+         },
+         "field": "available"
+        }
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "acc",
+       "La opción \"zz\" del Select «acc» no cumple el tipo o enum de los argumentos de «account» en «balance»."
+      ]
+     ]
+    },
+    "lang": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"zz\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":{\"$\":\"account\"}},\"field\":\"available\"}"
+   }
+  },
+  {
+   "nombre": "un cambio parcial conserva la consulta",
+   "tipo": "cambio",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "base": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}\n",
+   "texto": "balance \"Saldo\"",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "acc",
+       "balance"
+      ]
+     },
+     {
+      "id": "acc",
+      "component": "Select",
+      "props": {
+       "label": "Account",
+       "name": "account",
+       "options": [
+        {
+         "value": "a1",
+         "label": "Main"
+        },
+        {
+         "value": "a2",
+         "label": "Savings"
+        }
+       ]
+      }
+     },
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Available",
+       "value": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "available"
+       },
+       "detail": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "currency"
+       }
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "acc",
+       "balance"
+      ]
+     },
+     {
+      "id": "acc",
+      "component": "Select",
+      "props": {
+       "label": "Account",
+       "name": "account",
+       "options": [
+        {
+         "value": "a1",
+         "label": "Main"
+        },
+        {
+         "value": "a2",
+         "label": "Savings"
+        }
+       ]
+      }
+     },
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Saldo",
+       "value": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "available"
+       },
+       "detail": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "currency"
+       }
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Saldo",
+       "value": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "available"
+       },
+       "detail": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "currency"
+       }
+      }
+     }
+    ],
+    "borrados": [],
+    "avisos": [],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "un cambio parcial de las dos consultas a la vez",
+   "tipo": "cambio",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "base": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}\n",
+   "texto": "balance value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"}",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "acc",
+       "balance"
+      ]
+     },
+     {
+      "id": "acc",
+      "component": "Select",
+      "props": {
+       "label": "Account",
+       "name": "account",
+       "options": [
+        {
+         "value": "a1",
+         "label": "Main"
+        },
+        {
+         "value": "a2",
+         "label": "Savings"
+        }
+       ]
+      }
+     },
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Available",
+       "value": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "available"
+       },
+       "detail": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "currency"
+       }
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "acc",
+       "balance"
+      ]
+     },
+     {
+      "id": "acc",
+      "component": "Select",
+      "props": {
+       "label": "Account",
+       "name": "account",
+       "options": [
+        {
+         "value": "a1",
+         "label": "Main"
+        },
+        {
+         "value": "a2",
+         "label": "Savings"
+        }
+       ]
+      }
+     },
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Available",
+       "value": {
+        "tool": "account",
+        "args": {
+         "id": "a1"
+        },
+        "field": "available"
+       },
+       "detail": {
+        "tool": "account",
+        "args": {
+         "id": "a1"
+        },
+        "field": "currency"
+       }
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Available",
+       "value": {
+        "tool": "account",
+        "args": {
+         "id": "a1"
+        },
+        "field": "available"
+       },
+       "detail": {
+        "tool": "account",
+        "args": {
+         "id": "a1"
+        },
+        "field": "currency"
+       }
+      }
+     }
+    ],
+    "borrados": [],
+    "avisos": [],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "un cambio parcial que sólo cambia una de las dos llamadas",
+   "tipo": "cambio",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "base": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}\n",
+   "texto": "balance value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"available\"}",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "acc",
+       "balance"
+      ]
+     },
+     {
+      "id": "acc",
+      "component": "Select",
+      "props": {
+       "label": "Account",
+       "name": "account",
+       "options": [
+        {
+         "value": "a1",
+         "label": "Main"
+        },
+        {
+         "value": "a2",
+         "label": "Savings"
+        }
+       ]
+      }
+     },
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Available",
+       "value": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "available"
+       },
+       "detail": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "currency"
+       }
+      }
+     }
+    ],
+    "ok": false,
+    "diagnosticos": [
+     [
+      1,
+      "balance",
+      "Las consultas de Balance (value, detail) comparten una llamada: usa en todas la misma tool con los mismos args."
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "un cambio parcial quita una consulta y cambia la otra",
+   "tipo": "cambio",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "base": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}\n",
+   "texto": "balance detail=null value={\"tool\":\"total\",\"args\":{}}",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "acc",
+       "balance"
+      ]
+     },
+     {
+      "id": "acc",
+      "component": "Select",
+      "props": {
+       "label": "Account",
+       "name": "account",
+       "options": [
+        {
+         "value": "a1",
+         "label": "Main"
+        },
+        {
+         "value": "a2",
+         "label": "Savings"
+        }
+       ]
+      }
+     },
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Available",
+       "value": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "available"
+       },
+       "detail": {
+        "tool": "account",
+        "args": {
+         "id": {
+          "$": "account"
+         }
+        },
+        "field": "currency"
+       }
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "acc",
+       "balance"
+      ]
+     },
+     {
+      "id": "acc",
+      "component": "Select",
+      "props": {
+       "label": "Account",
+       "name": "account",
+       "options": [
+        {
+         "value": "a1",
+         "label": "Main"
+        },
+        {
+         "value": "a2",
+         "label": "Savings"
+        }
+       ]
+      }
+     },
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Available",
+       "value": {
+        "tool": "total",
+        "args": {}
+       }
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "balance",
+      "component": "Balance",
+      "props": {
+       "label": "Available",
+       "value": {
+        "tool": "total",
+        "args": {}
+       }
+      }
+     }
+    ],
+    "borrados": [],
+    "avisos": [],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "una conversación con field conserva el descriptor en el contexto",
+   "tipo": "sesion",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "turnos": [
+    "```pacai-ui-lang-1.1 view=saldo\nroot Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"}\n```",
+    "```pacai-ui-lang-1.1 view=saldo\nbalance value={\"tool\":\"total\",\"args\":{}}\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "saldo",
+        "lang": true,
+        "lang11": true
+       },
+       "lineas": [
+        "root Stack",
+        "  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]",
+        "  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"}"
+       ],
+       "data": {
+        "view": "saldo",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "acc",
+           "balance"
+          ]
+         },
+         {
+          "id": "acc",
+          "component": "Select",
+          "props": {
+           "label": "Account",
+           "name": "account",
+           "options": [
+            {
+             "value": "a1",
+             "label": "Main"
+            },
+            {
+             "value": "a2",
+             "label": "Savings"
+            }
+           ]
+          }
+         },
+         {
+          "id": "balance",
+          "component": "Balance",
+          "props": {
+           "label": "Available",
+           "value": {
+            "tool": "account",
+            "args": {
+             "id": {
+              "$": "account"
+             }
+            },
+            "field": "available"
+           }
+          }
+         }
+        ],
+        "alt": "Pantalla: Account · Available",
+        "version": "1.1"
+       },
+       "errores": [],
+       "reparaciones": [
+        "balance: referencias de consulta en forma canónica."
+       ]
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "saldo",
+        "lang": true,
+        "lang11": true
+       },
+       "lineas": [
+        "balance value={\"tool\":\"total\",\"args\":{}}"
+       ],
+       "data": {
+        "view": "saldo",
+        "op": "patch",
+        "rev": 2,
+        "nodes": [
+         {
+          "id": "balance",
+          "component": "Balance",
+          "props": {
+           "label": "Available",
+           "value": {
+            "tool": "total",
+            "args": {}
+           }
+          }
+         }
+        ],
+        "version": "1.1"
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "queries con una prop que no existe",
+   "tipo": "catalogo_herramientas",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "saldo"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "esperado": {
+    "error": "Componente «Balance»: queries nombra «saldo», que no es una prop de su esquema."
+   }
+  },
+  {
+   "nombre": "queries con un nombre repetido",
+   "tipo": "catalogo_herramientas",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "value"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "esperado": {
+    "error": "Componente «Balance»: queries debe ser una lista de nombres únicos de props."
+   }
+  },
+  {
+   "nombre": "queries con si",
+   "tipo": "catalogo_herramientas",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "si"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "esperado": {
+    "error": "Componente «Balance»: queries nombra «si», que no es una prop de su esquema."
+   }
+  },
+  {
+   "nombre": "el manual nombra los destinos propios",
+   "tipo": "prompt",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "ejemplos": [
+    "root Stack\n  balance Balance \"Available\" value={\"tool\":\"total\",\"args\":{}}\n"
+   ],
+   "esperado": {
+    "prompt": "\nPACAI UI Lang 1.1 with tools: open the block exactly with ```pacai-ui-lang-1.1 view=name. Do not use pacai-ui-1.1 or pacai-ui. Keep each view on its original version.\n\nScreens in the chat (ui profile): the client draws screens inside the conversation. Answer with a screen when the\nanswer is a list, a table, something to choose or fill in, a chart, or something you are asked to show here; for a short\nanswer write plain text. Do not create files to show something in the chat.\nLanguage: every text people see on the screen (titles, labels, values, notes, options) goes in the language of the user's message, even though these instructions are in English. If the user writes in Spanish, the screen is in Spanish: proxima Card \"Próxima donación\", not proxima Card \"Next donation\". If the user writes in English, it is in English: proxima Card \"Next donation\", not proxima Card \"Próxima donación\". Ids, view, action names and keys stay in ASCII.\nNew screen: a ```pacai-ui-lang view=name block with one line per node, id Comp [\"pos\"] key=value …. The root is called root and goes first: it is the only line without indentation. Each child goes below its parent, two spaces further in; the children of root take two. Do not write lists of children.\nValues: \"text\", numbers, true/false, enums without quotes, $key reads the state; objects and lists in compact JSON; @event={\"send\":\"x\",\"with\":[\"k\"]}.\nIDs are literal [a-z][a-z0-9_]*, each one once; no prose or comments inside the block.\nTree: a line further in is a child of the closest less indented line above it, and only the components marked (takes children) accept them. Everything goes inside root, including the fields of a Form. The text of a Form is the label of its submit button: it counts as a button of the screen, and to change it you rewrite the line of the Form. The id of a field does not repeat the id of a section or of another field: f_email Input \"Email\" name=email.\nStack direction=vertical|horizontal|grid gap=none|small|medium|large (takes children)\nCard \"title\" subtitle=\"…\" meta=\"…\" tags=[…] detail=\"…\" image=\"https://…\" @press={…} (takes children)\nText \"text\" style=body|title|subtitle|caption|muted\nTable columns=[{\"key\":…,\"label\":…}] rows=[…] filter={\"$\":\"key\",\"key\":\"column\"} search=$key @row_press={…}\nList items=[{\"id\":…,\"title\":…,\"subtitle\":…}] search=$key @item_press={…}; Button \"label\" variant=primary|secondary|danger disabled=true @press={…}\nForm \"submit_label\" @submit={…} (takes children); Input \"label\" name=… kind=text|number|multiline|email|date placeholder=\"…\" required=true @change={…}\nSelect \"label\" name=… options=[{\"value\":…,\"label\":…}] multiple=true required=true @change={…}\nChart kind=bar|line|pie labels=[…] series=[{\"name\":…,\"values\":[…]}]; Image src=\"https://…\" alt=\"…\"; Code \"code\" language=…\nBalance \"label\" value=… detail=… note=…; Aviso \"text\" value=…\nExample of a screen, one line per node (copy the form; the ids and texts are yours):\nroot Stack direction=vertical gap=medium\n  tarjetas Stack direction=grid gap=small\n    palta Card \"Avocado\" meta=\"today · fruit\" tags=[\"fruit\"] detail=\"Up 3% this week.\" @press={\"send\":\"abrir_producto\"}\n  nota Text \"Prices per kilo\" style=caption\n  eleccion Text text=$moneda\n  tickets Table columns=[{\"key\":\"id\",\"label\":\"Id\"},{\"key\":\"titulo\",\"label\":\"Title\"}] rows=[{\"id\":\"T-1\",\"titulo\":\"Login fails\"}] @row_press={\"send\":\"abrir_ticket\"}\n  tareas List items=[{\"id\":\"t1\",\"title\":\"Buy avocado\",\"subtitle\":\"today\"}] @item_press={\"send\":\"ver_tarea\"}\n  guardar Button \"Save\" variant=primary @press={\"send\":\"guardar\",\"with\":[\"nombre\"]}\n  abrir_nota Button \"Open source\" @press={\"open_url\":\"https://example.pe/nota\"}\n  contacto Form \"Send\" @submit={\"send\":\"contacto\",\"with\":[\"correo\",\"mensaje\"]}\n    correo Input \"Email\" name=correo kind=email required=true\n    mensaje Input \"Message\" name=mensaje kind=multiline\n  cantidad Input \"Quantity\" name=cantidad kind=number placeholder=\"e.g. 20\"\n  fecha Input \"Date\" name=fecha kind=date\n  moneda Select \"Currency\" name=moneda required=true options=[{\"value\":\"pen\",\"label\":\"Soles\"},{\"value\":\"usd\",\"label\":\"Dollars\"}]\n  ventas Chart kind=line labels=[\"Jan\",\"Feb\"] series=[{\"name\":\"Avocado\",\"values\":[6.2,6.4]}]\n  foto Image src=\"https://example.pe/palta.png\" alt=Palta\n  codigo Code \"print(\\\"hello\\\")\" language=python\nActions: call, open_url, send, set; at most one send per event. Input and Select store their value in name by themselves: do not give them @change (it only accepts set, written {\"set\":{\"key\":value}}). with names fields (the name of an Input or Select), never values: to say which item, give each button its own action (ver_t104) or use a List or Table, which sends the item. open_url opens only https:// links (never tel: or mailto:): write a phone number or an email as text, not as a button. options, labels and series are never empty. Plain text, no HTML or markdown in the nodes. At most 300 nodes.\nFilters: a Table shows only the rows whose column equals what a Select stores with filter={\"$\":\"prio\",\"key\":\"priority\"}; give that Select a first option {\"value\":\"\",\"label\":\"All\"}, which shows every row. A Table or List shows only the rows that contain the text of an Input with search=$q. These local filters apply to data already loaded. For remote results, wire the field to the query args.\nViews: si={\"$\":\"key\",\"es\":\"value\"} on any node shows it, with its children, only while that Select stores value. For a month, quarter, period or region selector, give each option its own Stack with si and that option's figures, so choosing it changes what is shown.\nContent: show each fact once (not the same figure or status in a Card and again in a Text). Make the figures agree: a total is the sum of its parts, a percentage matches its numbers, and a count matches the rows listed (or say \"5 of 128 shown\"). The values of a filter Select are the exact values of that column. Never link to example.com or a made-up address: leave that button out.\n\n\nPACAI UI Lang 1.1 tools:\nUse only component names declared in this catalog.\nTable.rows, List.items and Chart.series accept {\"tool\":\"query_name\",\"args\":{\"field\":{\"$\":\"state_key\"}}}. A query replaces the whole prop. Put the descriptor directly in rows, items or series. Never put a descriptor inside a row or inside a series values field. Use {\"$\":\"state_key\"} for a reference or \"$$state_key\" for literal \"$state_key\". Queries update on argument changes.\nIf a query returns an object, add \"field\" to pass one of its fields: {\"tool\":\"query_name\",\"args\":{},\"field\":\"name\"} (a name, not a path).\nThese props also accept a query: Balance.value, Balance.detail. Queries in one node must use the same tool and args.\nPut values the user fixes in the request directly in query args as literals. For example, \"open, high-priority tickets\" uses args={\"status\":\"open\",\"priority\":\"high\"}. Add a bound Select or Input only if the user asks to choose, filter or search. Give the field a name and reference it in query args. Never combine remote args and local filter= or search= using the same state key. Select options must match the argument type and enum. For a direct reference, an empty string or an unselected Select omits an optional argument (no filter) and leaves a required argument waiting. Offer an empty \"All\" option for an optional argument only.\nUse a single call on press or submit; with is required (use [] if there are no arguments). Use \"with\":[\"key\"] when the state key and the mutation argument name match, or \"with\":{\"argument\":\"state_key\"} to map different names. On Table row_press and List item_press use \"fromItem\":{\"argument\":\"field\"}, with optional additional arguments from state in with. Give each argument one source. Use the argument names from the mutation input schema. Mutations only run on user interaction. Data may still be loading.\nExamples of the syntax (tool names are illustrative; use the tools declared below).\nThe user asks to choose a status and an assignee. The optional status argument follows the Select:\n```pacai-ui-lang-1.1 view=tickets\nroot Stack\n  status Select name=estado label=\"Status\" options=[{\"value\":\"\",\"label\":\"All\"},{\"value\":\"open\",\"label\":\"Open\"},{\"value\":\"closed\",\"label\":\"Closed\"}]\n  assigned Select name=asignado_a label=\"Assignee\" options=[{\"value\":\"ana\",\"label\":\"Ana\"},{\"value\":\"luis\",\"label\":\"Luis\"}] required=true\n  tickets Table columns=[{\"key\":\"title\",\"label\":\"Ticket\"}] rows={\"tool\":\"list_tickets\",\"args\":{\"status\":{\"$\":\"estado\"}}} @row_press={\"call\":\"assign_ticket\",\"fromItem\":{\"id\":\"ticket_id\"},\"with\":{\"assignee\":\"asignado_a\"}}\n  close Form \"Close ticket\" @submit={\"call\":\"cerrar_ticket\",\"with\":{\"id\":\"ticket_id\"}}\n    ticket Input \"Ticket ID\" name=ticket_id required=true\n```\nThe user asks for support inbox labels and ticket volume for ISO week 2026-W49. The inbox and week are fixed literals, so both queries can run as soon as the screen is ready:\n```pacai-ui-lang-1.1 view=support_week\nroot Stack\n  tags List items={\"tool\":\"list_tags\",\"args\":{\"inbox\":\"support\"}}\n  volume Chart kind=bar labels=[\"Mon\",\"Tue\",\"Wed\",\"Thu\",\"Fri\",\"Sat\",\"Sun\"] series={\"tool\":\"weekly_volume\",\"args\":{\"week\":\"2026-W49\"}}\n```\nweekly_volume returns the entire series array. Use with as an object for the form because the mutation expects id and the Input stores ticket_id. A list works only when the names match.\n{\n  \"account\": {\n    \"kind\": \"query\",\n    \"description\": \"One account\",\n    \"inputSchema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"id\": {\n          \"enum\": [\n            \"a1\",\n            \"a2\"\n          ]\n        }\n      },\n      \"required\": [\n        \"id\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"outputSchema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"available\": {\n          \"type\": \"number\"\n        },\n        \"currency\": {\n          \"type\": \"string\"\n        },\n        \"movements\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"id\": {\n                \"type\": \"string\"\n              },\n              \"title\": {\n                \"type\": \"string\"\n              }\n            },\n            \"required\": [\n              \"id\",\n              \"title\"\n            ],\n            \"additionalProperties\": false\n          }\n        }\n      },\n      \"required\": [\n        \"available\"\n      ],\n      \"additionalProperties\": false\n    }\n  },\n  \"total\": {\n    \"kind\": \"query\",\n    \"description\": \"Total balance\",\n    \"inputSchema\": {\n      \"type\": \"object\",\n      \"properties\": {},\n      \"required\": [],\n      \"additionalProperties\": false\n    },\n    \"outputSchema\": {\n      \"type\": \"number\"\n    }\n  }\n}\n\nApplication screen examples:\n```pacai-ui-lang-1.1 view=example\nroot Stack\n  balance Balance \"Available\" value={\"tool\":\"total\",\"args\":{}}\n```\n"
+   }
+  },
+  {
+   "nombre": "una llamada para dos props y dos piezas, y otra al cambiar el argumento",
+   "tipo": "runtime_herramientas",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "valores": true,
+   "texto": "root Stack\n  acc Select \"Account\" name=account options=[{\"value\":\"a1\",\"label\":\"Main\"},{\"value\":\"a2\",\"label\":\"Savings\"}]\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"} detail={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"currency\"}\n  otro Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"$account\"},\"field\":\"available\"}\n",
+   "pasos": [
+    {
+     "tipo": "update",
+     "state": {}
+    },
+    {
+     "tipo": "update",
+     "state": {
+      "account": "a1"
+     }
+    },
+    {
+     "tipo": "resolve",
+     "request": 1,
+     "value": {
+      "available": 10.5,
+      "currency": "PEN"
+     }
+    },
+    {
+     "tipo": "update",
+     "state": {
+      "account": "a2"
+     }
+    },
+    {
+     "tipo": "resolve",
+     "request": 2,
+     "value": {
+      "available": 7
+     }
+    },
+    {
+     "tipo": "update",
+     "state": {
+      "account": "a1"
+     }
+    },
+    {
+     "tipo": "dispose"
+    }
+   ],
+   "esperado": {
+    "snapshots": [
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "balance": {
+        "status": "waiting"
+       },
+       "otro": {
+        "status": "waiting"
+       }
+      },
+      "mutations": {},
+      "pending": null,
+      "valores": {}
+     },
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 1,
+        "name": "account",
+        "kind": "query",
+        "args": {
+         "id": "a1"
+        },
+        "node": "balance",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "balance": {
+        "status": "loading"
+       },
+       "otro": {
+        "status": "loading"
+       }
+      },
+      "mutations": {},
+      "pending": null,
+      "valores": {}
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "balance": {
+        "status": "ready",
+        "value": {
+         "available": 10.5,
+         "currency": "PEN"
+        }
+       },
+       "otro": {
+        "status": "ready",
+        "value": {
+         "available": 10.5,
+         "currency": "PEN"
+        }
+       }
+      },
+      "mutations": {},
+      "pending": null,
+      "valores": {
+       "balance": {
+        "value": 10.5,
+        "detail": "PEN"
+       },
+       "otro": {
+        "value": 10.5
+       }
+      }
+     },
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 2,
+        "name": "account",
+        "kind": "query",
+        "args": {
+         "id": "a2"
+        },
+        "node": "balance",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "balance": {
+        "status": "loading"
+       },
+       "otro": {
+        "status": "loading"
+       }
+      },
+      "mutations": {},
+      "pending": null,
+      "valores": {}
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "balance": {
+        "status": "error",
+        "message": "El resultado de «account» no trae el campo «currency»."
+       },
+       "otro": {
+        "status": "ready",
+        "value": {
+         "available": 7
+        }
+       }
+      },
+      "mutations": {},
+      "pending": null,
+      "valores": {
+       "otro": {
+        "value": 7
+       }
+      }
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "balance": {
+        "status": "ready",
+        "value": {
+         "available": 10.5,
+         "currency": "PEN"
+        }
+       },
+       "otro": {
+        "status": "ready",
+        "value": {
+         "available": 10.5,
+         "currency": "PEN"
+        }
+       }
+      },
+      "mutations": {},
+      "pending": null,
+      "valores": {
+       "balance": {
+        "value": 10.5,
+        "detail": "PEN"
+       },
+       "otro": {
+        "value": 10.5
+       }
+      }
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {},
+      "mutations": {},
+      "pending": null,
+      "valores": {}
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "un valor que no cumple el esquema de la prop o de la herramienta",
+   "tipo": "runtime_herramientas",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "valores": true,
+   "texto": "root Stack\n  balance Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"currency\"}\n",
+   "pasos": [
+    {
+     "tipo": "update",
+     "state": {
+      "account": "a1"
+     }
+    },
+    {
+     "tipo": "resolve",
+     "request": 1,
+     "value": {
+      "available": 1,
+      "currency": "PEN"
+     }
+    },
+    {
+     "tipo": "retry",
+     "node": "balance"
+    },
+    {
+     "tipo": "resolve",
+     "request": 2,
+     "value": {
+      "currency": "PEN"
+     }
+    },
+    {
+     "tipo": "dispose"
+    }
+   ],
+   "esperado": {
+    "snapshots": [
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 1,
+        "name": "account",
+        "kind": "query",
+        "args": {
+         "id": "a1"
+        },
+        "node": "balance",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "balance": {
+        "status": "loading"
+       }
+      },
+      "mutations": {},
+      "pending": null,
+      "valores": {}
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "balance": {
+        "status": "error",
+        "message": "'PEN' is not of type 'number'"
+       }
+      },
+      "mutations": {},
+      "pending": null,
+      "valores": {}
+     },
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 2,
+        "name": "account",
+        "kind": "query",
+        "args": {
+         "id": "a1"
+        },
+        "node": "balance",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "balance": {
+        "status": "loading"
+       }
+      },
+      "mutations": {},
+      "pending": null,
+      "valores": {}
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "balance": {
+        "status": "error",
+        "message": "'available' is a required property"
+       }
+      },
+      "mutations": {},
+      "pending": null,
+      "valores": {}
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {},
+      "mutations": {},
+      "pending": null,
+      "valores": {}
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "field de un resultado que no es un objeto o con un nombre heredado",
+   "tipo": "runtime_herramientas",
+   "version": "1.1",
+   "tools": {
+    "account": {
+     "kind": "query",
+     "description": "One account",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "enum": [
+         "a1",
+         "a2"
+        ]
+       }
+      },
+      "required": [
+       "id"
+      ],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "available": {
+        "type": "number"
+       },
+       "currency": {
+        "type": "string"
+       },
+       "movements": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "total": {
+     "kind": "query",
+     "description": "Total balance",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "number"
+     }
+    }
+   },
+   "components": {
+    "Balance": {
+     "positional": "label",
+     "queries": [
+      "value",
+      "detail"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "detail": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label",
+       "value"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Aviso": {
+     "positional": "text",
+     "props": {
+      "type": "object",
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "valores": true,
+   "texto": "root Stack\n  b1 Balance \"Available\" value={\"tool\":\"total\",\"args\":{},\"field\":\"available\"}\n  b2 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"__proto__\"}\n  b3 Balance \"Available\" value={\"tool\":\"account\",\"args\":{\"id\":\"a1\"},\"field\":\"constructor\"}\n",
+   "pasos": [
+    {
+     "tipo": "update",
+     "state": {
+      "account": "a1"
+     }
+    },
+    {
+     "tipo": "resolve",
+     "request": 1,
+     "value": 4
+    },
+    {
+     "tipo": "resolve",
+     "request": 2,
+     "value": {
+      "available": 1
+     }
+    },
+    {
+     "tipo": "dispose"
+    }
+   ],
+   "esperado": {
+    "snapshots": [
+     {
+      "at": 0,
+      "events": [
+       {
+        "tipo": "request",
+        "id": 1,
+        "name": "total",
+        "kind": "query",
+        "args": {},
+        "node": "b1",
+        "view": "demo",
+        "rev": 1
+       },
+       {
+        "tipo": "request",
+        "id": 2,
+        "name": "account",
+        "kind": "query",
+        "args": {
+         "id": "a1"
+        },
+        "node": "b2",
+        "view": "demo",
+        "rev": 1
+       }
+      ],
+      "queries": {
+       "b1": {
+        "status": "loading"
+       },
+       "b2": {
+        "status": "loading"
+       },
+       "b3": {
+        "status": "loading"
+       }
+      },
+      "mutations": {},
+      "pending": null,
+      "valores": {}
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "b1": {
+        "status": "error",
+        "message": "El resultado de «total» no trae el campo «available»."
+       },
+       "b2": {
+        "status": "loading"
+       },
+       "b3": {
+        "status": "loading"
+       }
+      },
+      "mutations": {},
+      "pending": null,
+      "valores": {}
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {
+       "b1": {
+        "status": "error",
+        "message": "El resultado de «total» no trae el campo «available»."
+       },
+       "b2": {
+        "status": "error",
+        "message": "El resultado de «account» no trae el campo «__proto__»."
+       },
+       "b3": {
+        "status": "error",
+        "message": "El resultado de «account» no trae el campo «constructor»."
+       }
+      },
+      "mutations": {},
+      "pending": null,
+      "valores": {}
+     },
+     {
+      "at": 0,
+      "events": [],
+      "queries": {},
+      "mutations": {},
+      "pending": null,
+      "valores": {}
+     }
+    ]
+   }
+  }
+ ]
+}

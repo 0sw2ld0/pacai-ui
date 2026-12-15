@@ -2,10 +2,10 @@
  * API pública de PACAI UI Lang sobre el catálogo, el lector, el generador de prompt y la sesión. Véase API.md.
  */
 import type { CatalogDeclaration, Diagnostic, LanguageVersion, ReaderCompatibility, ReaderOptions, ScreenState, UINode } from '../types.ts';
-import { Catalogo, erroresDe } from './catalog.ts';
+import { Catalogo, erroresDeDestino } from './catalog.ts';
 import { pyEq } from './py.ts';
-import { parciales } from './parcial.ts';
-import { CANONICAL_QUERY_NOTE, FENCE_11, FENCE_ALIAS_11, queryProp, toolPrompt } from './tools.ts';
+import { ampliada, parciales } from './parcial.ts';
+import { CANONICAL_QUERY_NOTE, FENCE_11, FENCE_ALIAS_11, toolPrompt } from './tools.ts';
 import { manual } from './prompt.ts';
 import { Vistas, partir } from './session.ts';
 import type { Attrs, ScreenUpdate, Trozo, Vista } from './session.ts';
@@ -35,11 +35,9 @@ export function createCatalog(declaration?: CatalogDeclaration): Catalog {
   return new Catalog(declaration);
 }
 
-/** Comprueba que el resultado JSON se pueda dibujar en el destino de una consulta. */
+/** Comprueba que el resultado JSON se pueda dibujar en el destino de una consulta de un componente base. */
 export function toolDestinationErrors(component: string, value: unknown): string[] {
-  const prop = queryProp(component);
-  if (!prop || !Array.isArray(value)) return ['La consulta debe devolver una lista para este componente.'];
-  return erroresDe(`base_props/${component}/properties/${prop}`, value);
+  return erroresDeDestino(component, value);
 }
 
 export interface ParseResult { nodes: UINode[]; diagnostics: Diagnostic[] }
@@ -55,7 +53,7 @@ export class StreamParser {
 
   constructor(catalog: Catalogo, options?: LanguageVersion | ReaderOptions) {
     const { version, compat } = readerOptions(options);
-    this.flujo = new Flujo(catalog.forVersion(version), compat);
+    this.flujo = new Flujo(catalog.forVersion(version, ampliada(compat)), compat);
   }
 
   /** Las publicaciones nuevas que deja este trozo: cada una, la lista de nodos de un `patch`. */
@@ -87,10 +85,14 @@ export class StreamParser {
 
 /** `traducir`: un alta completa de una vez. */
 export function parse(text: string, catalog: Catalogo, options?: LanguageVersion | ReaderOptions): ParseResult & { repairs: string[] } {
-  const parser = new StreamParser(catalog, options);
-  parser.push(text.endsWith('\n') ? text : text + '\n');
-  const { nodes, diagnostics } = parser.close();
-  return { nodes, diagnostics, repairs: [...parser.repairs] };
+  const { version, compat } = readerOptions(options);
+  return leerEntero(text, new Flujo(catalog.forVersion(version, ampliada(compat)), compat));
+}
+
+function leerEntero(text: string, flujo: Flujo): ParseResult & { repairs: string[] } {
+  flujo.alimentar(text.endsWith('\n') ? text : text + '\n');
+  const [nodes, diagnostics] = flujo.cerrar();
+  return { nodes, diagnostics, repairs: [...flujo.reparaciones] };
 }
 
 export type ChangeResult =
@@ -105,7 +107,7 @@ function comoMapa(screen: Record<string, UINode> | Map<string, UINode>): Map<str
 export function applyChange(screen: Record<string, UINode> | Map<string, UINode>, text: string, catalog: Catalogo,
   options?: LanguageVersion | ReaderOptions): ChangeResult {
   const { version, compat } = readerOptions(options);
-  const [cambio, diagnostics] = aplicarCambio(comoMapa(screen), text, catalog.forVersion(version), compat);
+  const [cambio, diagnostics] = aplicarCambio(comoMapa(screen), text, catalog.forVersion(version, ampliada(compat)), compat);
   if (cambio === null) return { ok: false, diagnostics };
   return { ok: true, nodes: [...cambio.nodos.values()], updated: cambio.actualizados, removed: cambio.borrados,
     notices: cambio.avisos, diagnostics };
@@ -133,7 +135,8 @@ export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): 
     ? `\nPACAI UI Lang 1.1 with tools: open the block exactly with \`\`\`${FENCE_11} view=name. `
       + `Do not use ${FENCE_ALIAS_11} or pacai-ui. Keep each view on its original version.\n`
     : '';
-  const base = fenceRule + manual(catalog, options?.compat) + toolPrompt(catalog.tools);
+  const conConsultas = ampliada(options?.compat ?? '1.5');
+  const base = fenceRule + manual(catalog, options?.compat) + toolPrompt(catalog.tools, conConsultas ? catalog.consultasDeclaradas() : undefined);
   if (!options) return base;
 
   const preamble = options.preamble?.trim();
@@ -146,7 +149,8 @@ export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): 
     if (fenced && (!block.attrs.lang || block.attrs.alias11 === true || parts.some((part) => part !== block &&
       (part.type === 'ui' || part.text.trim())))) continue;
     const version = fenced ? block.attrs.lang11 === true ? '1.1' : '1.0' : languageVersion(catalog);
-    const { nodes, diagnostics, repairs } = parse(fenced ? block.lines.join('\n') : example, catalog, { version, compat: '1.0' });
+    const { nodes, diagnostics, repairs } = leerEntero(fenced ? block.lines.join('\n') : example,
+      new Flujo(catalog.forVersion(version, conConsultas), '1.0'));
     const invalidRepair = repairs.some((repair) => !repair.endsWith(`: ${CANONICAL_QUERY_NOTE}`));
     if (!nodes.length || diagnostics.length || invalidRepair) continue;
     const written = toLang(nodes, catalog);

@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { Json, MutationStatus, QueryStatus, ScreenState, UINode } from '@pacai-ui/lang-core';
+import type { NodeQuery } from './tools.ts';
 import type { PacaiStrings, PacaiTheme } from './theme.ts';
 
 import type { PacaiAction } from '@pacai-ui/lang-core';
@@ -24,6 +25,8 @@ export interface PacaiScreenApi {
     pendingPreviousRevision?: true;
     queries: Readonly<Record<string, QueryStatus>>;
     mutations: Readonly<Record<string, MutationStatus>>;
+    /** La consulta de un nodo: su estado y, si está lista, lo que recibe cada prop. Undefined si no lleva ninguna. */
+    queryOf(node: UINode): NodeQuery | undefined;
     retry(node: string): void;
   };
   /** Si el nodo se ve con el estado de ahora (`si`). */

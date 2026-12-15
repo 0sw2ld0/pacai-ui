@@ -118,6 +118,13 @@ Una vista `pacai-ui-lang-1.1` puede cargar `Table.rows`, `List.items` o `Chart.s
 Una mutación `call` desde una fila puede usar `fromItem: { id: "ticket_id" }` para entregar al proveedor
 el argumento `id` con el valor de esa columna. `with` añade argumentos del estado con su propio nombre.
 
+Desde la [1.5](spec/ui-lang-1.5.md), un componente propio también recibe datos de una consulta en las props que nombra en
+`queries: ['value', 'detail']`. `"field"` toma un campo del resultado:
+
+```text
+balance Balance "Available" value={"tool":"account","args":{"id":"$account"},"field":"available"}
+```
+
 Prueba **Tickets con herramientas 1.1** en los demos web y Expo. Cambia de estado, pulsa el id de un
 ticket abierto y vuelve a buscarlo en **Cerrados**. **Simular error de consulta** permite comprobar
 el mensaje de error y el reintento. También puedes ejecutar `npm run tools -w @pacai-ui/harness-examples`
