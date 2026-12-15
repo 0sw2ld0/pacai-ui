@@ -174,14 +174,10 @@ test('la pantalla entera vuelve a ser el punto de partida del orden', () => {
   expect(corto(conv)).not.toContain('The order now');
 });
 
-test('in=root pone una pieza al final de la pantalla, y las instrucciones de la 1.5 lo dicen', () => {
+test('in=root pone una pieza al final de la pantalla', () => {
   const conv = nueva();
-  expect(conv.prepareUser('Change it.')[0]!.content).toContain('in=root puts it at the end of the screen');
   conv.receiveAssistant(cambio('hours after=title'));
-  expect(corto(conv)).toContain('(in=root: at the end of the screen)');
   expect(conv.receiveAssistant(cambio('end Text "End" in=root'))[0]!.errors).toEqual([]);
   expect(conv.receiveAssistant(cambio('title in=root'))[0]!.errors).toEqual([]);
   expect(conv.screens.get('clinic')!.nodes.root!.children).toEqual(['hours', 'save', 'note', 'end', 'title']);
-  const antes = nueva({ compat: '1.4' });
-  expect(antes.prepareUser('Change it.')[0]!.content).not.toContain('in=root');
 });

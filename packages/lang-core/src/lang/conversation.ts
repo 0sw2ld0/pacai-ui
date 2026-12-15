@@ -35,7 +35,7 @@ const LO_DEMAS_IGUAL = '- In a line you write, change only what the message asks
 /** 1.4: cómo se escribe un cambio parcial. Va entero la primera vez; mientras siga en el historial basta el recordatorio. */
 const COMO_SE_CAMBIA = 'How to change it: ';
 
-function cambiosParciales(view: string, valla: string, ampliado: boolean): string {
+function cambiosParciales(view: string, valla: string): string {
   return COMO_SE_CAMBIA + `the same \`\`\`${valla} view=${view} block, with only what changes, one thing per line. Never write again a line `
     + 'of the screen above: start with its id, without its component, and give only the new values. Everything else of that node '
     + 'stays (texts, rows, children, @events).\n'
@@ -46,7 +46,7 @@ function cambiosParciales(view: string, valla: string, ampliado: boolean): strin
     + '- Add a row: id[+] column="value" …, at the end; with after="row" or before="row", next to that row.\n'
     + '- New node: its whole line and its place. after=id or before=id puts it next to that node, in the same parent: use them when the '
     + 'message says where. To be the first one inside a Form, Card or Stack: before= its first child. in=id puts it inside that Card, '
-    + 'Form or Stack, as the last one, also if it is empty now' + (ampliado ? '; in=root puts it at the end of the screen' : '') + '. Examples: phone Input "Phone" name=phone before=email  /  '
+    + 'Form or Stack, as the last one, also if it is empty now. Examples: phone Input "Phone" name=phone before=email  /  '
     + 'note Text "Done" style=caption in=card\n'
     + '- Move: id after=id, id before=id or id in=id. Example: totals after=title. To swap two nodes, move one of them to the other side, '
     + 'or both if there is something between them.\n'
@@ -55,10 +55,9 @@ function cambiosParciales(view: string, valla: string, ampliado: boolean): strin
     + 'Use it only if the next message asks to change this screen.';
 }
 
-function recordatorio(view: string, valla: string, ampliado: boolean): string {
+function recordatorio(view: string, valla: string): string {
   return `To change it, write a \`\`\`${valla} view=${view} block with only what changes, as explained before: id key=value, `
-    + 'id["row"] column="value", id["row"] remove, id[+] column="value", a new node with after=, before= or in='
-    + (ampliado ? ' (in=root: at the end of the screen)' : '') + ', id after=id to move, '
+    + 'id["row"] column="value", id["row"] remove, id[+] column="value", a new node with after=, before= or in=, id after=id to move, '
     + '-id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen.';
 }
 
@@ -70,7 +69,7 @@ export function screenContext(view: string, rev: number | null, lines: string, v
   compat: ReaderCompatibility = '1.5', options: { brief?: boolean } = {}): string {
   if (parciales(compat)) {
     const valla = version === '1.1' ? FENCE_11 : VALLA_LANG;
-    return screenHeader(view, rev, version) + '\n' + lines + '\n\n' + (options.brief ? recordatorio : cambiosParciales)(view, valla, ampliada(compat));
+    return screenHeader(view, rev, version) + '\n' + lines + '\n\n' + (options.brief ? recordatorio : cambiosParciales)(view, valla);
   }
   return screenHeader(view, rev, version) + '\n' + lines + '\n\n'
     + `How to write a change to it: the same \`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} view=${view} block. In a change the lines are `
@@ -102,7 +101,7 @@ export function shortScreenContext(view: string, rev: number, version: LanguageV
   const listas = Object.entries(order).filter(([, hijos]) => hijos.length).map(([id, hijos]) => `${id} > ${hijos.join(',')}`);
   return `${cabeceraCorta(view, rev)} the one above with the changes you wrote since then, all applied.`
     + (listas.length ? `\nThe order now:\n${listas.join('\n')}` : '') + '\n\n'
-    + recordatorio(view, version === '1.1' ? FENCE_11 : VALLA_LANG, true);
+    + recordatorio(view, version === '1.1' ? FENCE_11 : VALLA_LANG);
 }
 
 /** Cuántos contextos cortos seguidos se mandan antes de repetir la pantalla entera. */

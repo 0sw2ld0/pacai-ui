@@ -86,4 +86,4 @@ contenedor tiene otros hijos o en otro orden, añade su lista: `root > title,deb
 
 `fullContext: true` la manda entera siempre, para un arnés que da al modelo menos historial que el de la conversación.
 
-`in=root` pone una pieza al final de la pantalla, sin saber cuál es la última. Las instrucciones de cambio lo dicen.
+`in=root` pone una pieza al final de la pantalla. Las instrucciones de cambio no lo dicen: con el orden escrito basta.
