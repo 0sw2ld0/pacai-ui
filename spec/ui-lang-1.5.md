@@ -59,6 +59,7 @@ reparaciones ni errores, manda sólo su cabecera y dice que es la que ya tiene c
 - si el último cambio se reparó, se corrigió o se rechazó en parte;
 - si la app deshizo un cambio, restauró la conversación o cambió la pantalla por su cuenta;
 - si la última vez que se mandó entera era otra vista;
+- si la pantalla entera ocupa menos que el contexto corto;
 - si esa pantalla o la explicación de los cambios ya no están en el historial.
 
 `fullContext: true` la manda entera siempre, para un arnés que da al modelo menos historial que el de la conversación.

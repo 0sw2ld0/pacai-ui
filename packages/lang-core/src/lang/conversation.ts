@@ -417,16 +417,18 @@ export class PacaiConversation {
     const { vista: vistaLeida } = this;
     const valla = `${COMO_SE_CAMBIA}the same \`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} view=`;
     const brief = this.messages.some((m) => m.role === 'user' && m.content.startsWith('Current screen (') && m.content.includes(valla));
+    const entero = screenContext(nombre, rev, this.screens.lines(nombre), version, this.screens.compat, { brief });
     if (!this.fullContext && brief && rev !== null && vistaLeida !== null && vistaLeida.de === this.screens && vistaLeida.nombre === nombre
       && vistaLeida.rev === rev && leido(vistaLeida.cabecera)) {
       if (leido(cabeceraCorta(nombre, rev))) return '';
-      if (vistaLeida.cortos < CORTOS_SEGUIDOS) {
+      const corto = shortScreenContext(nombre, rev, version);
+      if (vistaLeida.cortos < CORTOS_SEGUIDOS && corto.length < entero.length) {   // una pantalla mínima ocupa menos entera
         vistaLeida.cortos++;
-        return shortScreenContext(nombre, rev, version);
+        return corto;
       }
     }
     this.vista = rev === null ? null : { de: this.screens, nombre, cabecera, rev, cortos: 0 };
-    return screenContext(nombre, rev, this.screens.lines(nombre), version, this.screens.compat, { brief });
+    return entero;
   }
 
   private turno(texto: string, vista: string | null): ChatMessage[] {

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { PacaiConversation, Screens, createCatalog } from '../src/index.ts';
 import type { ConversationOptions } from '../src/index.ts';
 
-const ALTA = '```pacai-ui-lang view=clinic\nroot Stack\n  title Text "Clinic"\n  save Button "Save" @press={"send":"save"}\n  note Text "One"\n```';
+const ALTA = '```pacai-ui-lang view=clinic\nroot Stack\n  title Text "Clinic"\n  save Button "Save" @press={"send":"save"}\n  note Text "One"\n  hours Text "Open from Monday to Friday, from nine to six, and on Saturday mornings."\n```';
 const cambio = (linea: string) => '```pacai-ui-lang view=clinic\n' + linea + '\n```';
 
 function nueva(options: Partial<ConversationOptions> = {}): PacaiConversation {
@@ -107,6 +107,14 @@ test('una acción sobre otra vista manda esa vista entera', () => {
   conv.receiveAssistant('```pacai-ui-lang view=other\nroot Stack\n  a Text "A"\n```');
   const [primero] = conv.prepareAction({ view: 'clinic', rev: 1, node: 'save', event: 'press', name: 'save', values: {} });
   expect(primero!.content).not.toContain('view=other');
+});
+
+test('una pantalla que ocupa menos que el contexto corto va entera', () => {
+  const conv = new PacaiConversation({ catalog: createCatalog(), model: async () => '' });
+  conv.receiveAssistant('```pacai-ui-lang view=clinic\nroot Stack\n  note Text "One"\n```');
+  contexto(conv);
+  conv.receiveAssistant(cambio('note "Two"'));
+  expect(contexto(conv)).toBe('entero');
 });
 
 test('fullContext y la lectura 1.4 mandan siempre la pantalla entera', () => {
