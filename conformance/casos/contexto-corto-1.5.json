@@ -1,0 +1,92 @@
+[
+  {
+    "nombre": "contextos cortos, el cuarto entero, undo y línea rechazada",
+    "tipo": "conversacion",
+    "eventos": [
+      {
+        "tipo": "usuario",
+        "texto": "Show the clinic."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=clinic\nroot Stack gap=medium\n  title Text \"Clinic\" style=title\n  visits Table columns=[{\"key\":\"id\",\"label\":\"Visit\"},{\"key\":\"patient\",\"label\":\"Patient\"},{\"key\":\"status\",\"label\":\"Status\"},{\"key\":\"fee\",\"label\":\"Fee\"}] rows=[{\"id\":\"C-11\",\"patient\":\"Ana\",\"status\":\"Waiting\",\"fee\":10},{\"id\":\"C-12\",\"patient\":\"Luis\",\"status\":\"Waiting\",\"fee\":20}] @row_press={\"send\":\"open_visit\"}\n  tasks List items=[{\"id\":\"t1\",\"title\":\"Call Ana\",\"subtitle\":\"today\"},{\"id\":\"t2\",\"title\":\"Order gloves\"}]\n  card Card \"Notes\" subtitle=\"Today\"\n    first Text \"One\"\n    second Text \"Two\"\n  form Form \"Save\" @submit={\"send\":\"save\",\"with\":[\"email\",\"room\"]}\n    email Input \"Email\" name=email\n    room Select \"Room\" name=room options=[{\"value\":\"a\",\"label\":\"Room A\"},{\"value\":\"b\",\"label\":\"Room B\"}]\n  save Button \"Close day\" variant=secondary @press={\"send\":\"close_day\"}\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Make the button primary."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=clinic\nsave variant=primary\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "C-12 is done."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=clinic\nvisits[\"C-12\"] status=\"Done\"\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Which view is this?"
+      },
+      {
+        "tipo": "modelo",
+        "texto": "The clinic."
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Remove the first task."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=clinic\ntasks[\"t1\"] remove\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Rename the card."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=clinic\ncard \"Remarks\"\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "And the title."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=clinic\ntitle \"Our clinic\"\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Hide the second note."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=clinic\n-second\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Undo that."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=clinic\nundo\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Shorter title."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=clinic\ntitle \"Clinic\"\nnowhere variant=primary\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Thanks."
+      }
+    ]
+  }
+]

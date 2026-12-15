@@ -268,7 +268,7 @@
       "mensajes": [
        {
         "role": "user",
-        "content": "Current screen (view=tickets, rev 2), what you sent:\nroot Stack direction=vertical gap=medium > titulo,lista\ntitulo Text \"Ticket T-1\" style=title\nlista Table columns=[{\"key\":\"id\",\"label\":\"Id\"},{\"key\":\"title\",\"label\":\"Title\"}] rows=[{\"id\":\"T-1\",\"title\":\"Login fails\"}] @row_press={\"send\":\"abrir_ticket\"}\n\nTo change it, write a ```pacai-ui-lang view=tickets block with only what changes, as explained before: id key=value, id[\"row\"] column=\"value\", id[\"row\"] remove, id[+] column=\"value\", a new node with after=, before= or in=, id after=id to move, -id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen."
+        "content": "Current screen (view=tickets, rev 2): the one above with the changes you wrote since then, all applied.\n\nTo change it, write a ```pacai-ui-lang view=tickets block with only what changes, as explained before: id key=value, id[\"row\"] column=\"value\", id[\"row\"] remove, id[+] column=\"value\", a new node with after=, before= or in=, id after=id to move, -id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen."
        },
        {
         "role": "user",

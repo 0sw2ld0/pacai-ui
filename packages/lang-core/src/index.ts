@@ -5,7 +5,7 @@ export {
 } from './lang/api.ts';
 export type { ChangeResult, MessagePart, ParseResult, ScreenHistoryJSON, ScreenSnapshot, ScreenUpdate, ScreensJSON, SplitMessageOptions, SystemPromptOptions } from './lang/api.ts';
 export {
-  LANGUAGE_REMINDER, PacaiConversation, actionMessage, screenContext, screenHeader, screenLines,
+  LANGUAGE_REMINDER, PacaiConversation, actionMessage, screenContext, screenHeader, screenLines, shortScreenContext,
 } from './lang/conversation.ts';
 export type {
   AppliedBlock, ChatMessage, ConversationEvent, ConversationJSON, ConversationOptions, ModelFunction, ScreenAction,

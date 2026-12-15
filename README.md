@@ -89,7 +89,8 @@ note Text "Updated" style=caption after=title
 ````
 
 Un bloque con sólo `undo` deshace el último cambio. La app puede hacerlo con `conv.screens.undo()`. `PacaiConversation` explica
-estas líneas al modelo junto a la pantalla, entera la primera vez y como recordatorio después.
+estas líneas al modelo junto a la pantalla, entera la primera vez y como recordatorio después. Desde la
+[1.5](spec/ui-lang-1.5.md), tras un cambio limpio tampoco repite la pantalla: sólo dice que es la que el modelo ya leyó, con sus cambios.
 
 ## Lectura y recuperación
 

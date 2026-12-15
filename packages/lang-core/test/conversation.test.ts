@@ -116,7 +116,7 @@ describe('PacaiConversation', () => {
 
     await conv.act(accion);                       // rev 1 cuando ya va por la 2
     const tercera = llamadas[2].slice(-3);
-    expect(tercera[0].content.startsWith(screenHeader('tickets', 2))).toBe(true);
+    expect(tercera[0].content.startsWith('Current screen (view=tickets, rev 2): the one above')).toBe(true);
     expect(tercera[1].content).toContain('Ojo: el usuario tenía delante la revisión 1 de la pantalla y ya va por la 2');
 
     await conv.say('Thanks');                     // la rev 2 ya está en el historial

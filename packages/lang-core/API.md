@@ -118,13 +118,17 @@ LANGUAGE_REMINDER: string
 screenHeader(view: string, rev: number | null): string
 screenContext(view: string, rev: number | null, lines: string, version?: LanguageVersion, compat?: ReaderCompatibility,
               options?: { brief?: boolean }): string
+shortScreenContext(view: string, rev: number, version?: LanguageVersion): string
 screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog): string
 actionMessage(texts: string[], data: ScreenActionData, currentRev: number | null, screen = ''): string
 type ScreenActionData = { view; rev; node; event; name; values; item? }   // pacai.ui.action/1
 ```
 
 `screenContext` explica cómo se escribe un cambio. Con `{ brief: true }` sólo lo recuerda: úsalo si el modelo ya tiene la
-explicación entera en otro mensaje del historial. `PacaiConversation` lo decide sola.
+explicación entera en otro mensaje del historial. `shortScreenContext` (1.5) no repite la pantalla: dice que es la que el modelo
+ya leyó con los cambios que él escribió. `PacaiConversation` decide sola cuál toca: manda la pantalla entera después de crearla, tras
+tres contextos cortos seguidos y siempre que el último cambio no se aplicó tal como se escribió, o que lo hizo la app. Con
+`fullContext: true` la manda siempre entera; úsalo si tu `model` recibe menos historial que `messages`.
 
 `PacaiConversation` lo hace entero. El arnés sólo da `model`:
 
@@ -134,7 +138,8 @@ type ModelFunction = (messages: ChatMessage[], options: { signal?: AbortSignal }
 
 class PacaiConversation {
   constructor(options: ReaderOptions & { catalog: Catalog; model: ModelFunction; system?: string;
-                                         promptOptions?: SystemPromptOptions; retry?: boolean })
+                                         promptOptions?: SystemPromptOptions; retry?: boolean;
+                                         fullContext?: boolean })
   messages: ChatMessage[]                  // el historial, SIN el mensaje de sistema
   screens: Screens
   readonly systemMessage: ChatMessage      // system (si se dio) + manual con promptOptions

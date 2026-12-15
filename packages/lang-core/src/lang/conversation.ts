@@ -11,7 +11,7 @@ import { dumps, hasKey, isObj, rstrip, strip } from './py.ts';
 import { NOMBRE, partir, partirConEstado } from './session.ts';
 import { fenceRepairs } from './fence-repair.ts';
 import type { Attrs, ReintentoDeVista, Trozo } from './session.ts';
-import { parciales } from './parcial.ts';
+import { ampliada, deshaceres, parciales } from './parcial.ts';
 import { BLOQUE_PERDIDO, COPIA_PERDIDA, apartarPerdidos, puedeAbrir } from './perdidos.ts';
 import { FENCE_11 } from './tools.ts';
 import { VALLA_LANG, aLang, fichas, textoDe, tolera } from './ui-lang.ts';
@@ -90,6 +90,17 @@ export function screenLines(nodes: UINode[] | Record<string, UINode> | Map<strin
   const lista = Array.isArray(nodes) ? nodes : nodes instanceof Map ? [...nodes.values()] : Object.values(nodes);
   return aLang(lista, fichas(catalog));
 }
+
+const cabeceraCorta = (view: string, rev: number): string => `Current screen (view=${view}, rev ${rev}):`;
+
+/** 1.5: el contexto de una pantalla que el modelo ya leyó entera y que sólo tiene de nuevo lo que él mismo cambió. */
+export function shortScreenContext(view: string, rev: number, version: LanguageVersion = '1.0'): string {
+  return `${cabeceraCorta(view, rev)} the one above with the changes you wrote since then, all applied.\n\n`
+    + recordatorio(view, version === '1.1' ? FENCE_11 : VALLA_LANG);
+}
+
+/** Cuántos contextos cortos seguidos se mandan antes de repetir la pantalla entera. */
+const CORTOS_SEGUIDOS = 3;
 
 /** Una acción de pantalla, `pacai.ui.action/1`: lo que devuelve la app cuando el usuario pulsa o envía algo. */
 export interface ScreenActionData {
@@ -188,6 +199,9 @@ export interface ConversationOptions extends ReaderOptions {
   promptOptions?: SystemPromptOptions;
   /** Pedir al modelo, una vez, que corrija las líneas rechazadas. Activo por defecto en la revisión 1.2. */
   retry?: boolean;
+  /** Mandar la pantalla entera tras cada cambio, en vez del contexto corto de la 1.5. Hace falta si el arnés le da al
+   * modelo menos historial que el de `messages`. */
+  fullContext?: boolean;
 }
 
 export interface ConversationJSON {
@@ -362,7 +376,10 @@ export class PacaiConversation {
   readonly retry: boolean;
   messages: ChatMessage[] = [];
   screens: Screens;
+  readonly fullContext: boolean;
   private reintento: Reintento | null = null;
+  /** La pantalla que el modelo leyó entera por última vez y la revisión a la que llegan sus cambios desde entonces. */
+  private vista: { de: Screens; nombre: string; cabecera: string; rev: number; cortos: number } | null = null;
 
   constructor(options: ConversationOptions) {
     this.catalog = options.catalog;
@@ -371,6 +388,7 @@ export class PacaiConversation {
     this.promptOptions = options.promptOptions;
     this.screens = new Screens(options.catalog, options);
     this.retry = options.retry ?? (this.screens.compat !== '1.0');
+    this.fullContext = options.fullContext ?? !ampliada(this.screens.compat);
   }
 
   /** El mensaje de sistema: `system` (si se dio), una línea en blanco y `systemPrompt(catalog, promptOptions)`. */
@@ -394,9 +412,20 @@ export class PacaiConversation {
     const rev = this.screens.rev(nombre);
     const version = this.screens.version(nombre) ?? '1.0';
     const cabecera = screenHeader(nombre, rev, version);
-    if (this.messages.some((m) => m.role === 'user' && m.content.includes(cabecera))) return '';
+    const leido = (texto: string): boolean => this.messages.some((m) => m.role === 'user' && m.content.includes(texto));
+    if (leido(cabecera)) return '';
+    const { vista: vistaLeida } = this;
     const valla = `${COMO_SE_CAMBIA}the same \`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} view=`;
     const brief = this.messages.some((m) => m.role === 'user' && m.content.startsWith('Current screen (') && m.content.includes(valla));
+    if (!this.fullContext && brief && rev !== null && vistaLeida !== null && vistaLeida.de === this.screens && vistaLeida.nombre === nombre
+      && vistaLeida.rev === rev && leido(vistaLeida.cabecera)) {
+      if (leido(cabeceraCorta(nombre, rev))) return '';
+      if (vistaLeida.cortos < CORTOS_SEGUIDOS) {
+        vistaLeida.cortos++;
+        return shortScreenContext(nombre, rev, version);
+      }
+    }
+    this.vista = rev === null ? null : { de: this.screens, nombre, cabecera, rev, cortos: 0 };
     return screenContext(nombre, rev, this.screens.lines(nombre), version, this.screens.compat, { brief });
   }
 
@@ -434,7 +463,11 @@ export class PacaiConversation {
     const vistas = vistasDe(this.screens);
     vistas.empezarRespuesta();
     const suelto = vistas.cambioSuelto(text);
-    for (const trozo of suelto ? [suelto] : splitMessageLang(text, this.screens)) {
+    const bloques = suelto ? [suelto] : splitMessageLang(text, this.screens);
+    const { vista: leida } = this;
+    const alDia = leida !== null && leida.de === this.screens && this.screens.rev(leida.nombre) === leida.rev;
+    const deshace = leida !== null && bloques.some((b) => deshaceres(b.lines, (id) => hasKey(this.screens.get(leida.nombre)?.nodes ?? {}, id)) > 0);
+    for (const trozo of bloques) {
       const vista = typeof trozo.attrs.view === 'string' ? trozo.attrs.view : null;
       const alta = vista !== null && !Object.keys(this.screens.get(vista)?.nodes ?? {}).length;
       // Otro bloque de la misma vista deja sin sentido la corrección del anterior: ya no es la misma revisión.
@@ -453,7 +486,15 @@ export class PacaiConversation {
         } else this.reintento = this.prepararReintento10(vista, alta, trozo.lines, r.errors, version);
       }
     }
+    // El contexto corto sólo vale si la pantalla es la que el modelo leyó más un cambio suyo, tal como lo escribió.
+    if (leida !== null && bloques.length) {
+      const [unico] = aplicados;
+      if (alDia && !deshace && aplicados.length === 1 && unico!.data?.op === 'patch' && unico!.data.view === leida.nombre
+        && !unico!.errors.length && !unico!.repairs.length) leida.rev = unico!.data.rev;
+      else this.vista = null;
+    }
     if (!suelto && hayPerdidos(text, this.screens)) {
+      this.vista = null;
       const aplicado = aplicados.filter((a) => a.data !== null).pop();
       if (aplicado) {
         aplicado.repairs.push(COPIA_PERDIDA);
@@ -499,6 +540,7 @@ export class PacaiConversation {
    * como una respuesta más. No se pide otra vez. */
   receiveRetry(text: string): AppliedBlock[] {
     const reintento = this.reintento;
+    this.vista = null;
     if (reintento === null) throw new Error('No hay ningún reintento pendiente.');
     if ('apply' in reintento) {
       this.messages.push({ role: 'assistant', content: text });
