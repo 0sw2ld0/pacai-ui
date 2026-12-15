@@ -222,7 +222,7 @@ enseña como prosa y pide la corrección; `parseMessage` devuelve una parte `err
 línea, y su `retryRequest()` está vacío: pide la pantalla con un turno nuevo.
 
 Una prop que el esquema de un componente propio no declara llega al componente y queda en `repairs`. Declara
-`additionalProperties: false` para quitarla, o `true` para aceptarla sin nota.
+`additionalProperties: false` para quitarla, o `true` para aceptarla sin nota. `si` no hace falta declararla: es del lenguaje.
 
 ## Herramientas y vistas 1.1
 

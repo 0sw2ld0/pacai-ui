@@ -103,6 +103,9 @@ function multiploDe(dato: number, divisor: number): boolean {
 }
 
 export class Validador {
+  private readonly destinos = new Map<string, Esquema>();
+  private mudo = 0;                             // dentro de `valido` sólo importa si hay error: no se escribe el mensaje
+
   constructor(readonly raiz: Esquema, private readonly unknownValue?: (value: unknown) => boolean,
     private readonly optionTypesOnly = false) {}
 
@@ -111,16 +114,29 @@ export class Validador {
       Object.values(value).some((part) => this.hasUnknown(part)));
   }
 
+  private readonly repr = (valor: unknown): string => (this.mudo ? '' : pyRepr(valor));
+
   /** Los mensajes de error de `dato`, en el orden de `iter_errors`. */
   errores(dato: any): string[] {
     return Array.from(this.iterar(this.raiz, dato));
   }
 
   valido(dato: any, esquema: Esquema = this.raiz): boolean {
-    return this.iterar(esquema, dato).next().done === true;
+    this.mudo++;
+    try {
+      return this.iterar(esquema, dato).next().done === true;
+    } finally {
+      this.mudo--;
+    }
   }
 
   private resolver(ref: string): Esquema {
+    let destino = this.destinos.get(ref);
+    if (destino === undefined) this.destinos.set(ref, (destino = this.buscar(ref)));
+    return destino;
+  }
+
+  private buscar(ref: string): Esquema {
     if (!ref.startsWith('#')) throw new Error(`$ref no local: ${ref}`);
     let actual = this.raiz;
     const puntero = decodeURIComponent(ref.slice(1));
@@ -139,7 +155,7 @@ export class Validador {
     const parcial = this.unknownValue !== undefined && this.hasUnknown(dato);
     if (esquema === true) return;
     if (esquema === false) {
-      yield `False schema does not allow ${pyRepr(dato)}`;
+      yield `False schema does not allow ${this.repr(dato)}`;
       return;
     }
     if (!isObj(esquema)) return;
@@ -153,7 +169,7 @@ export class Validador {
           break;
         case 'type': {
           const tipos: string[] = Array.isArray(v) ? v : [v];
-          if (!tipos.some((t) => esTipo(dato, t))) yield `${pyRepr(dato)} is not of type ${tipos.map(pyRepr).join(', ')}`;
+          if (!tipos.some((t) => esTipo(dato, t))) yield `${this.repr(dato)} is not of type ${tipos.map(this.repr).join(', ')}`;
           break;
         }
         case 'properties':
@@ -181,17 +197,17 @@ export class Validador {
             } else if (v === false && extras.length) {
               const orden = [...extras].sort(cmpStr);
               if (patrones.length) {
-                yield `${orden.map(pyRepr).join(', ')} ${orden.length === 1 ? 'does' : 'do'} not match any of the regexes: `
-                  + [...patrones].sort(cmpStr).map(pyRepr).join(', ');
+                yield `${orden.map(this.repr).join(', ')} ${orden.length === 1 ? 'does' : 'do'} not match any of the regexes: `
+                  + [...patrones].sort(cmpStr).map(this.repr).join(', ');
               } else {
-                yield `Additional properties are not allowed (${orden.map(pyRepr).join(', ')} ${orden.length === 1 ? 'was' : 'were'} unexpected)`;
+                yield `Additional properties are not allowed (${orden.map(this.repr).join(', ')} ${orden.length === 1 ? 'was' : 'were'} unexpected)`;
               }
             }
           }
           break;
         case 'required':
           if (isObj(dato)) {
-            for (const prop of v) if (!Object.prototype.hasOwnProperty.call(dato, prop)) yield `${pyRepr(prop)} is a required property`;
+            for (const prop of v) if (!Object.prototype.hasOwnProperty.call(dato, prop)) yield `${this.repr(prop)} is a required property`;
           }
           break;
         case 'propertyNames':
@@ -208,13 +224,13 @@ export class Validador {
               break;
             }
           }
-          if (!alguno) yield `${pyRepr(dato)} is not valid under any of the given schemas`;
+          if (!alguno) yield `${this.repr(dato)} is not valid under any of the given schemas`;
           break;
         }
         case 'oneOf': {
           // Al proyectar sólo tipos y enum, varias ramas pueden admitir la misma opción.
           if (this.optionTypesOnly) {
-            if (!v.some((sub: Esquema) => this.valido(dato, sub))) yield `${pyRepr(dato)} is not valid under any of the given schemas`;
+            if (!v.some((sub: Esquema) => this.valido(dato, sub))) yield `${this.repr(dato)} is not valid under any of the given schemas`;
             break;
           }
           if (parcial) break;
@@ -226,15 +242,15 @@ export class Validador {
             }
           }
           if (primero < 0) {
-            yield `${pyRepr(dato)} is not valid under any of the given schemas`;
+            yield `${this.repr(dato)} is not valid under any of the given schemas`;
             break;
           }
           const mas = v.slice(primero + 1).filter((s: Esquema) => this.valido(dato, s));
-          if (mas.length) yield `${pyRepr(dato)} is valid under each of ${[...mas, v[primero]].map(pyRepr).join(', ')}`;
+          if (mas.length) yield `${this.repr(dato)} is valid under each of ${[...mas, v[primero]].map(this.repr).join(', ')}`;
           break;
         }
         case 'not':
-          if (this.valido(dato, v)) yield `${pyRepr(dato)} should not be valid under ${pyRepr(v)}`;
+          if (this.valido(dato, v)) yield `${this.repr(dato)} should not be valid under ${this.repr(v)}`;
           break;
         case 'if':
           if (this.valido(dato, v)) {
@@ -242,10 +258,10 @@ export class Validador {
           } else if ('else' in esquema) yield* this.iterar(esquema.else, dato);
           break;
         case 'enum':
-          if (!v.some((x: any) => igual(x, dato))) yield `${pyRepr(dato)} is not one of ${pyRepr(v)}`;
+          if (!v.some((x: any) => igual(x, dato))) yield `${this.repr(dato)} is not one of ${this.repr(v)}`;
           break;
         case 'const':
-          if (!igual(dato, v)) yield `${pyRepr(v)} was expected`;
+          if (!igual(dato, v)) yield `${this.repr(v)} was expected`;
           break;
         case 'prefixItems':
           if (Array.isArray(dato)) {
@@ -259,20 +275,20 @@ export class Validador {
             if (extra <= 0) break;
             if (v === false) {
               const resto = extra !== 1 ? dato.slice(prefijo) : dato[prefijo];
-              yield `Expected at most ${prefijo} ${prefijo !== 1 ? 'items' : 'item'} but found ${extra} extra: ${pyRepr(resto)}`;
+              yield `Expected at most ${prefijo} ${prefijo !== 1 ? 'items' : 'item'} but found ${extra} extra: ${this.repr(resto)}`;
             } else {
               for (let i = prefijo; i < dato.length; i++) yield* this.iterar(v, dato[i]);
             }
           }
           break;
         case 'minItems':
-          if (Array.isArray(dato) && dato.length < v) yield `${pyRepr(dato)} ${v === 1 ? 'should be non-empty' : 'is too short'}`;
+          if (Array.isArray(dato) && dato.length < v) yield `${this.repr(dato)} ${v === 1 ? 'should be non-empty' : 'is too short'}`;
           break;
         case 'maxItems':
-          if (Array.isArray(dato) && dato.length > v) yield `${pyRepr(dato)} ${v === 0 ? 'is expected to be empty' : 'is too long'}`;
+          if (Array.isArray(dato) && dato.length > v) yield `${this.repr(dato)} ${v === 0 ? 'is expected to be empty' : 'is too long'}`;
           break;
         case 'uniqueItems':
-          if (v && Array.isArray(dato) && !unicos(dato)) yield `${pyRepr(dato)} has non-unique elements`;
+          if (v && Array.isArray(dato) && !unicos(dato)) yield `${this.repr(dato)} has non-unique elements`;
           break;
         case 'contains':
           if (Array.isArray(dato)) {
@@ -292,50 +308,50 @@ export class Validador {
             }
             if (demasiados) break;
             if (casan < minimo) {
-              if (!casan) yield `${pyRepr(dato)} does not contain items matching the given schema`;
+              if (!casan) yield `${this.repr(dato)} does not contain items matching the given schema`;
               else yield `Too few items match the given schema (expected at least ${minimo} but only ${casan} matched)`;
             }
           }
           break;
         case 'pattern':
-          if (typeof dato === 'string' && !regexDePython(v).test(dato)) yield `${pyRepr(dato)} does not match ${pyRepr(v)}`;
+          if (typeof dato === 'string' && !regexDePython(v).test(dato)) yield `${this.repr(dato)} does not match ${this.repr(v)}`;
           break;
         case 'minLength':
-          if (typeof dato === 'string' && cpLen(dato) < v) yield `${pyRepr(dato)} ${v === 1 ? 'should be non-empty' : 'is too short'}`;
+          if (typeof dato === 'string' && cpLen(dato) < v) yield `${this.repr(dato)} ${v === 1 ? 'should be non-empty' : 'is too short'}`;
           break;
         case 'maxLength':
-          if (typeof dato === 'string' && cpLen(dato) > v) yield `${pyRepr(dato)} ${v === 0 ? 'is expected to be empty' : 'is too long'}`;
+          if (typeof dato === 'string' && cpLen(dato) > v) yield `${this.repr(dato)} ${v === 0 ? 'is expected to be empty' : 'is too long'}`;
           break;
         case 'minimum':
-          if (typeof dato === 'number' && dato < v) yield `${pyRepr(dato)} is less than the minimum of ${pyRepr(v)}`;
+          if (typeof dato === 'number' && dato < v) yield `${this.repr(dato)} is less than the minimum of ${this.repr(v)}`;
           break;
         case 'maximum':
-          if (typeof dato === 'number' && dato > v) yield `${pyRepr(dato)} is greater than the maximum of ${pyRepr(v)}`;
+          if (typeof dato === 'number' && dato > v) yield `${this.repr(dato)} is greater than the maximum of ${this.repr(v)}`;
           break;
         case 'exclusiveMinimum':
-          if (typeof dato === 'number' && dato <= v) yield `${pyRepr(dato)} is less than or equal to the minimum of ${pyRepr(v)}`;
+          if (typeof dato === 'number' && dato <= v) yield `${this.repr(dato)} is less than or equal to the minimum of ${this.repr(v)}`;
           break;
         case 'exclusiveMaximum':
-          if (typeof dato === 'number' && dato >= v) yield `${pyRepr(dato)} is greater than or equal to the maximum of ${pyRepr(v)}`;
+          if (typeof dato === 'number' && dato >= v) yield `${this.repr(dato)} is greater than or equal to the maximum of ${this.repr(v)}`;
           break;
         case 'multipleOf':
-          if (typeof dato === 'number' && !multiploDe(dato, v)) yield `${pyRepr(dato)} is not a multiple of ${v}`;
+          if (typeof dato === 'number' && !multiploDe(dato, v)) yield `${this.repr(dato)} is not a multiple of ${v}`;
           break;
         case 'minProperties':
           if (isObj(dato) && Object.keys(dato).length < v) {
-            yield `${pyRepr(dato)} ${v === 1 ? 'should be non-empty' : 'does not have enough properties'}`;
+            yield `${this.repr(dato)} ${v === 1 ? 'should be non-empty' : 'does not have enough properties'}`;
           }
           break;
         case 'maxProperties':
           if (isObj(dato) && Object.keys(dato).length > v) {
-            yield `${pyRepr(dato)} ${v === 0 ? 'is expected to be empty' : 'has too many properties'}`;
+            yield `${this.repr(dato)} ${v === 0 ? 'is expected to be empty' : 'has too many properties'}`;
           }
           break;
         case 'dependentRequired':
           if (isObj(dato)) {
             for (const prop of Object.keys(v)) {
               if (!(prop in dato)) continue;
-              for (const otra of v[prop]) if (!(otra in dato)) yield `${pyRepr(otra)} is a dependency of ${pyRepr(prop)}`;
+              for (const otra of v[prop]) if (!(otra in dato)) yield `${this.repr(otra)} is a dependency of ${this.repr(prop)}`;
             }
           }
           break;

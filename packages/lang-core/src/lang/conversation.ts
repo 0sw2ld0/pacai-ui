@@ -235,6 +235,7 @@ class Lector {
   private rev = 0;
   private version: LanguageVersion = '1.0';
   private dado = '';                      // lo que ya se le dio al flujo
+  private cuerpo: { de: Trozo; texto: string; cola: string | null } | null = null;   // el bloque hasta la última línea completa
   private finUi = false;
   private limpia: { trozos: Trozo[]; salida: string; retenido: boolean } | null = null;   // de la última línea completa
 
@@ -318,15 +319,18 @@ class Lector {
       this.rev = (this.screens.rev(vista) ?? 0) + 1;
     }
     const sigue = abierto && k === trozos.length - 1;
-    let cuerpo = bloque.lines.map((l) => l + '\n').join('');
-    if (sigue && !MARCA.test(aMedias)) cuerpo += principioSeguro(aMedias);
+    if (this.cuerpo?.de !== bloque) this.cuerpo = { de: bloque, texto: bloque.lines.map((l) => l + '\n').join(''), cola: null };
+    const { texto, cola: dada } = this.cuerpo;
+    const cola = sigue && !MARCA.test(aMedias) ? principioSeguro(aMedias) : '';
     if (!sigue) this.finUi = true;
-    if (!cuerpo.startsWith(this.dado)) {
+    // Entre dos saltos de línea sólo cambia la línea a medias: lo demás ya se comparó.
+    if (dada === null ? !(texto + cola).startsWith(this.dado) : !cola.startsWith(dada)) {
       this.finUi = true;                  // el bloque se volvió a abrir: espera al final
       return;
     }
-    const nuevo = cuerpo.slice(this.dado.length);
-    this.dado = cuerpo;
+    const nuevo = dada === null ? (texto + cola).slice(this.dado.length) : cola.slice(dada.length);
+    this.dado = texto + cola;
+    this.cuerpo.cola = cola;
     if (!nuevo) return;
     for (const nodos of this.flujo.push(nuevo)) {
       if (!nodos.length) continue;

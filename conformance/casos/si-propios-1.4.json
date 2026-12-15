@@ -1,0 +1,31 @@
+[
+ {
+  "nombre": "si en un componente propio estricto",
+  "tipo": "alta",
+  "catalogo": "base+metric",
+  "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  sales Metric \"Sales\" value=\"1,284\" si={\"$\":\"month\",\"es\":\"feb\"}\n"
+ },
+ {
+  "nombre": "si con la etiqueta de la opción y una prop que sobra",
+  "tipo": "alta",
+  "catalogo": "base+metric",
+  "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  sales Metric \"Sales\" value=\"1,284\" color=red si={\"$\":\"month\",\"es\":\"February\"}\n"
+ },
+ {
+  "nombre": "si mal escrita: se pide",
+  "tipo": "alta",
+  "catalogo": "base+metric",
+  "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  sales Metric \"Sales\" value=\"1,284\" si=feb\n",
+  "reintento": "sales Metric \"Sales\" value=\"1,284\" si={\"$\":\"month\",\"es\":\"feb\"}"
+ },
+ {
+  "nombre": "si que se añade y se quita en un cambio",
+  "tipo": "sesion",
+  "catalogo": "base+metric",
+  "turnos": [
+   "```pacai-ui-lang view=s\nroot Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  sales Metric \"Sales\" value=\"1,284\"\n```",
+   "```pacai-ui-lang view=s\nsales si={\"$\":\"month\",\"es\":\"feb\"}\n```",
+   "```pacai-ui-lang view=s\nsales si=null\n```"
+  ]
+ }
+]

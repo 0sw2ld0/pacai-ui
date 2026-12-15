@@ -130,6 +130,12 @@ Desde el paquete 1.4.1, una prop que el esquema de un componente propio no nombr
 anotada en `repairs`. Con `additionalProperties: false` se quita y con `true` se acepta sin nota. Tampoco hay nota si el
 esquema usa `patternProperties` o combina otros esquemas.
 
+## `si` en componentes propios
+
+`si` es del lenguaje y vale en cualquier pieza. Desde el paquete 1.4.2, un componente propio cuyo esquema lleva
+`additionalProperties: false` la admite sin declararla; antes se rechazaba la pieza. Una condición mal escrita se pide al modelo,
+como en las piezas base. Si el esquema declara `si`, manda lo que diga.
+
 ## Instrucciones para el modelo
 
 `screenContext`, que acompaña a la pantalla, explica las líneas parciales. `PacaiConversation` manda la explicación entera la

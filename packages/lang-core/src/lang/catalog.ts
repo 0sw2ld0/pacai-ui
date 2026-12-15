@@ -154,8 +154,14 @@ export class Catalogo {
     return v;
   }
 
-  /** `errores_del_nodo`: el esquema del nodo, el catálogo, las props de un componente propio y las acciones. */
-  erroresDelNodo(nodo: any): string[] {
+  private declaraSi(nombre: string): boolean {
+    const propiedades = this.propios[nombre]?.props?.properties;
+    return isObj(propiedades) && Object.prototype.hasOwnProperty.call(propiedades, 'si');
+  }
+
+  /** `errores_del_nodo`: el esquema del nodo, el catálogo, las props de un componente propio y las acciones. `si` es del
+   * lenguaje: si el esquema propio no lo declara, no cuenta como una prop suya. Con `siEnEsquema`, cuenta, como hasta la 1.4.1. */
+  erroresDelNodo(nodo: any, siEnEsquema = false): string[] {
     const originales = nodo?.events;
     if (this.version === '1.1' && isObj(nodo)) {
       const checked = toolNode(nodo as unknown as UINode, this.tools);
@@ -170,7 +176,14 @@ export class Catalogo {
     if (Object.prototype.hasOwnProperty.call(this.propios, nombre)) {
       const spec = this.propios[nombre];
       const props = { ...(nodo.props ?? {}) };
-      errores.push(...this.validadorDe(nombre).errores(props));
+      const validador = this.validadorDe(nombre);
+      if (!siEnEsquema && 'si' in props && !this.declaraSi(nombre)) {
+        // Mal escrita, un esquema abierto la deja pasar y el lector la quita. Uno cerrado la rechaza, con el motivo de verdad.
+        const fallos = erroresDe('si', props.si);
+        if (fallos.length && !validador.valido(props)) errores.push(...fallos);
+        delete props.si;
+      }
+      errores.push(...validador.errores(props));
       if (truthy(nodo.children) && !truthy(spec.children)) errores.push(nombre + ' no admite hijos.');
       const declarados = new Set<string>(spec.events ?? []);
       const fuera = Object.keys(eventos).filter((e) => !declarados.has(e));
