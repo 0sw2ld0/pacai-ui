@@ -101,6 +101,9 @@ Desde la [1.3](spec/ui-lang-1.3.md), una prop que sobra o un valor opcional que 
 dos nodos distintos con el mismo id se conservan. Las condiciones, los filtros y las acciones mal escritas se siguen
 pidiendo al modelo.
 
+Una cabecera mal escrita (`view= compras`, `view: compras`, `view="Mis compras"`) abre el bloque igual. Si una pantalla llega
+con una cabecera que no se reconoce, la app recibe el aviso y el modelo la petición de volver a escribirla.
+
 `PacaiConversation` pide una sola corrección de las líneas rechazadas. La corrección se integra como un parche
 en la posición original de cada nodo. Pasa `retry: false` para limitar el turno a una llamada al modelo.
 

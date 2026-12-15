@@ -1,8 +1,9 @@
 # PACAI UI Lang 1.4 · Cambios parciales
 
 La 1.4 es la lectura predeterminada. Aplica todas las reglas de la [1.3](ui-lang-1.3.md) y añade una forma corta de
-cambiar una pantalla que ya existe: se escribe sólo lo que cambia, no la línea entera del nodo. Las pantallas nuevas, las
-vallas, los catálogos y los esquemas JSON no cambian.
+cambiar una pantalla que ya existe: se escribe sólo lo que cambia, no la línea entera del nodo. Las pantallas nuevas, la
+apertura canónica de los bloques, los catálogos y los esquemas JSON no cambian. Desde el paquete 1.4.1, el lector acepta
+también [cabeceras mal escritas](#cabeceras-mal-escritas).
 
 `compat: '1.3'` conserva la lectura y los textos de los paquetes 1.3.x. Los [vectores 1.4](../conformance/vectores/1.4) son
 normativos para la lectura predeterminada. Los anteriores fijan la compatibilidad.
@@ -87,6 +88,47 @@ anterior. En la 1.3 se descartaba sin decir nada.
 
 En `PacaiConversation` y `parseMessage`, una respuesta que no trae ninguna valla y en la que todas las líneas son cambios legibles de la última
 vista se lee como un cambio. Cualquier línea de prosa la deja como texto.
+
+## Cabeceras mal escritas
+
+La forma canónica es ```` ```pacai-ui-lang view=nombre ````. Desde el paquete 1.4.1, una cabecera que se aparta de ella no
+pierde la pantalla. `repairs` registra lo escrito y lo leído.
+
+| Cabecera | Se lee como |
+|---|---|
+| `view= compras`, `view = compras`, `view: compras`, `View=compras`, `{view=compras}` | `view=compras` |
+| `view="Mis compras"`, `view=mis compras`, `view=Mis-Compras` | `view=mis_compras` |
+| `view=compras title="Mis compras"` | `view=compras`, con `title` como otro atributo |
+| `view=` y `compras` en la línea siguiente | `view=compras` |
+| `pacai-ui-lang compras`, `pacai-lang view=compras` | `view=compras`, si la primera línea útil es un nodo válido |
+| Un espacio tras la marca, o cuatro comillas o más | la misma cabecera |
+| `pacai-ui view=compras` con un nodo del lenguaje dentro | `pacai-ui-lang view=compras` |
+
+- Con el nombre del lenguaje y `view` escritos, el bloque se abre al completarse la línea, también en streaming. En los demás
+  casos se espera a ver un nodo válido, como en la [1.2](ui-lang-1.2.md#vallas).
+- El nombre de la vista se pasa a `[a-z][a-z0-9_]*`: sin comillas, mayúsculas ni tildes, y con `_` en lugar de lo demás.
+- Una cabecera con una comilla invertida detrás del nombre es una mención, no una apertura.
+- Una cabecera `pacai-ui-lang-1.1` en un lector que no admite la 1.1 sigue siendo texto.
+
+## Bloque sin reconocer
+
+Desde el paquete 1.4.1, una pantalla que no llega a abrirse como bloque ya no pasa en silencio. Se detecta en el texto de la
+respuesta:
+
+- una línea que empieza por el nombre del formato y que lleva debajo algún nodo válido o algún cambio de la última vista;
+- otro bloque de código cuya primera línea útil es un `root` válido. Los marcados como `text` o `markdown` son citas;
+- un `root` válido sin valla, seguido de otro nodo válido.
+
+`PacaiConversation` la retira de la prosa, la da como un bloque rechazado sin vista y, si `retry` está activo, pide el mismo
+bloque con la cabecera correcta. `parseMessage` la devuelve como una parte `error`. `PacaiStream` añade un diagnóstico al cerrar.
+
+Si la misma respuesta ya trae otra pantalla aplicada, la suelta suele ser una copia: se retira, se anota en `repairs` y no se pide.
+
+## Props sin declarar
+
+Desde el paquete 1.4.1, una prop que el esquema de un componente propio no nombra llega al componente, como antes, y queda
+anotada en `repairs`. Con `additionalProperties: false` se quita y con `true` se acepta sin nota. Tampoco hay nota si el
+esquema usa `patternProperties` o combina otros esquemas.
 
 ## Instrucciones para el modelo
 

@@ -12,6 +12,7 @@ import { NOMBRE, partir, partirConEstado } from './session.ts';
 import { fenceRepairs } from './fence-repair.ts';
 import type { Attrs, ReintentoDeVista, Trozo } from './session.ts';
 import { parciales } from './parcial.ts';
+import { BLOQUE_PERDIDO, COPIA_PERDIDA, apartarPerdidos, puedeAbrir } from './perdidos.ts';
 import { FENCE_11 } from './tools.ts';
 import { VALLA_LANG, aLang, fichas, textoDe, tolera } from './ui-lang.ts';
 
@@ -235,6 +236,7 @@ class Lector {
   private version: LanguageVersion = '1.0';
   private dado = '';                      // lo que ya se le dio al flujo
   private finUi = false;
+  private limpia: { trozos: Trozo[]; salida: string; retenido: boolean } | null = null;   // de la última línea completa
 
   constructor(private readonly screens: Screens, private readonly emitir: (e: ConversationEvent) => void) {}
 
@@ -247,8 +249,30 @@ class Lector {
     }
     const aMedias = this.texto.slice(fin);
     if (this.puedeSerCambio(aMedias)) return;
-    this.prosa(prosa(this.leido.trozos) + (this.leido.abierto || this.leido.pendiente ? '' : principioSeguro(aMedias)));
+    this.prosa(this.prosaDe(this.leido.trozos, this.leido.abierto || this.leido.pendiente ? '' : aMedias));
     this.pantalla(aMedias);
+  }
+
+  /** La prosa de lo que ha llegado. 1.4: sin las pantallas perdidas, y sin lo que todavía puede serlo. */
+  private prosaDe(trozos: Trozo[], aMedias: string | null): string {
+    const seguro = aMedias === null ? '' : principioSeguro(aMedias);
+    if (!parciales(this.screens.compat)) return prosa(trozos) + seguro;
+    if (this.limpia?.trozos !== trozos) this.limpia = { trozos, ...this.sinPerdidos(trozos, aMedias === null) };
+    const { salida, retenido } = this.limpia;
+    return retenido || (aMedias !== null && puedeAbrir(aMedias)) ? salida : salida + seguro;
+  }
+
+  private sinPerdidos(trozos: Trozo[], final: boolean): { salida: string; retenido: boolean } {
+    const vistas = vistasDe(this.screens);
+    let salida = '';
+    for (const [k, t] of trozos.entries()) {
+      if (t.type !== 'text') continue;
+      const ultimo = k === trozos.length - 1;
+      const { partes, pendiente } = apartarPerdidos(t.text, this.screens.catalog, (id) => vistas.conoce(id), final || !ultimo);
+      salida += partes.map((p) => (p.perdido ? '' : p.texto)).join('');
+      if (ultimo && (pendiente || partes[partes.length - 1]?.perdido)) return { salida, retenido: true };
+    }
+    return { salida, retenido: false };
   }
 
   /** 1.4: un cambio sin valla no es prosa. Mientras pueda serlo, espera; la primera línea que no lo es lo suelta. */
@@ -265,7 +289,7 @@ class Lector {
   /** El final: la prosa que faltaba, con el texto entero. */
   close(): void {
     if (vistasDe(this.screens).cambioSuelto(this.texto)) return;
-    this.prosa(prosa(partir(this.texto, true, this.screens.language === '1.1', this.screens.catalog, this.screens.compat)));
+    this.prosa(this.prosaDe(partir(this.texto, true, this.screens.language === '1.1', this.screens.catalog, this.screens.compat), null));
   }
 
   private prosa(candidata: string): void {
@@ -423,6 +447,18 @@ export class PacaiConversation {
           const fence = version === '1.1' ? FENCE_11 : VALLA_LANG;
           if (plan) this.reintento = { ...plan, request: `Use \`\`\`${fence} view=${plan.view}\n${plan.request}` };
         } else this.reintento = this.prepararReintento10(vista, alta, trozo.lines, r.errors, version);
+      }
+    }
+    if (!suelto && hayPerdidos(text, this.screens)) {
+      const aplicado = aplicados.filter((a) => a.data !== null).pop();
+      if (aplicado) {
+        aplicado.repairs.push(COPIA_PERDIDA);
+        return aplicados;
+      }
+      aplicados.push({ view: null, data: null, errors: [BLOQUE_PERDIDO], repairs: [] });
+      if (this.retry && this.reintento === null) {
+        const version = this.screens.language;
+        this.reintento = { view: '', parser: null, version, request: pedirBloquePerdido(version, this.screens.last) };
       }
     }
     return aplicados;
@@ -597,4 +633,21 @@ function splitMessageLang(text: string, screens: Screens): Array<{ attrs: Attrs;
     if (t.type === 'ui' && t.attrs.lang) salida.push({ attrs: t.attrs, lines: t.lines });
   }
   return salida;
+}
+
+/** 1.4: si la respuesta trae una pantalla que no llegó a abrirse como bloque. */
+function hayPerdidos(text: string, screens: Screens): boolean {
+  if (!parciales(screens.compat)) return false;
+  const vistas = vistasDe(screens);
+  return partir(text, true, screens.language === '1.1', screens.catalog, screens.compat).some((t) => t.type === 'text'
+    && apartarPerdidos(t.text, screens.catalog, (id) => vistas.conoce(id)).partes.some((p) => p.perdido));
+}
+
+/** Lo que se le pide al modelo: el mismo bloque con una cabecera que se lea. */
+function pedirBloquePerdido(version: LanguageVersion, ultima: string | null): string {
+  return 'The screen in your last answer was not shown because the first line of its block could not be read. Write the same block '
+    + `again. Its first line must be exactly:\n\`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} view=name\n`
+    + 'where name is a short id in a-z, 0-9 and _'
+    + (ultima === null ? '' : ` (use view=${ultima} if the block changes the current screen)`)
+    + ', and its last line must be ```. Return only the block.';
 }

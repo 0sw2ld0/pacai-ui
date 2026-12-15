@@ -1,0 +1,1489 @@
+{
+ "referencia": "PACAI UI Lang 1.4 · @pacai-ui/lang-core",
+ "vectores": [
+  {
+   "nombre": "espacios alrededor de view=",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang view= purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+    "```pacai-ui-lang view = other\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "purchases",
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "purchases",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+       ]
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "other",
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang view = other → pacai-ui-lang view=other"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "other",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang view = other → pacai-ui-lang view=other"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "comillas, dos puntos, llaves y mayúsculas",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang view=\"My purchases\"\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+    "```pacai-ui-lang view: card\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+    "```pacai-ui-lang {view=month}\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+    "```pacai-ui-lang View=Año-2026\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "my_purchases",
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang view=\"My purchases\" → pacai-ui-lang view=my_purchases"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "my_purchases",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang view=\"My purchases\" → pacai-ui-lang view=my_purchases"
+       ]
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "card",
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang view: card → pacai-ui-lang view=card"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "card",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang view: card → pacai-ui-lang view=card"
+       ]
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "month",
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang {view=month} → pacai-ui-lang view=month"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "month",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang {view=month} → pacai-ui-lang view=month"
+       ]
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "ano_2026",
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang View=Año-2026 → pacai-ui-lang view=ano_2026"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "ano_2026",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang View=Año-2026 → pacai-ui-lang view=ano_2026"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "palabras y atributos de más",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang view=purchases card\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+    "```pacai-ui-lang view=month title=\"This month\"\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "purchases_card",
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang view=purchases card → pacai-ui-lang view=purchases_card"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "purchases_card",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang view=purchases card → pacai-ui-lang view=purchases_card"
+       ]
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "title": "This month",
+        "view": "month",
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang view=month title=\"This month\" → pacai-ui-lang view=month"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "month",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang view=month title=\"This month\" → pacai-ui-lang view=month"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "view= vacío y nombre debajo",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang view=\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+    "```pacai-ui-lang view=\npurchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang view= → pacai-ui-lang"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "pantalla",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang view= → pacai-ui-lang",
+        "Faltaba view=: se lee como view=pantalla."
+       ]
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang view= → pacai-ui-lang"
+       },
+       "lineas": [
+        "purchases",
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "purchases",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang view= → pacai-ui-lang",
+        "view=purchases iba debajo de la valla."
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "nombre sin view= y otros nombres de valla",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+    "```pacai-lang view=card\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+    "``` pacai-ui-lang view=month\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+    "````pacai-ui-lang view=week\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n````"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "purchases",
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang purchases → pacai-ui-lang view=purchases"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "purchases",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang purchases → pacai-ui-lang view=purchases"
+       ]
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "card",
+        "lang": true,
+        "fenceRepair": "pacai-lang view=card → pacai-ui-lang view=card"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "card",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-lang view=card → pacai-ui-lang view=card"
+       ]
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "month",
+        "lang": true,
+        "fenceRepair": "``` pacai-ui-lang view=month → ```pacai-ui-lang view=month"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "month",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "``` pacai-ui-lang view=month → ```pacai-ui-lang view=month"
+       ]
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "week",
+        "lang": true,
+        "fenceRepair": "````pacai-ui-lang view=week → ```pacai-ui-lang view=week"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "week",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "````pacai-ui-lang view=week → ```pacai-ui-lang view=week"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "pacai-ui con una pantalla del lenguaje dentro",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui view=purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+    "```pacai-ui view=data\n{\"id\":\"root\"}\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "purchases",
+        "lang": true,
+        "fenceRepair": "pacai-ui → pacai-ui-lang view=purchases"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "purchases",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui → pacai-ui-lang view=purchases"
+       ]
+      }
+     ],
+     [
+      {
+       "tipo": "json",
+       "attrs": {
+        "view": "data"
+       },
+       "lineas": [
+        "{\"id\":\"root\"}"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "detrás de una frase",
+   "tipo": "sesion",
+   "turnos": [
+    "Here it is: ```pacai-ui-lang view= purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```\nAnything else?"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "texto",
+       "texto": "Here it is:\n"
+      },
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "purchases",
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "purchases",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+       ]
+      },
+      {
+       "tipo": "texto",
+       "texto": "Anything else?"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "un cambio con la cabecera suelta",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang view=purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+    "```pacai-ui-lang view= \"Purchases\"\ntotal \"S/ 99.00\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "purchases",
+        "lang": true
+       },
+       "lineas": [
+        "root Stack",
+        "  title Text \"Purchases\" style=title",
+        "  total Text \"S/ 120.50\""
+       ],
+       "data": {
+        "view": "purchases",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "title",
+           "total"
+          ]
+         },
+         {
+          "id": "title",
+          "component": "Text",
+          "props": {
+           "text": "Purchases",
+           "style": "title"
+          }
+         },
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 120.50"
+          }
+         }
+        ],
+        "alt": "Pantalla: Purchases · S/ 120.50"
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "purchases",
+        "lang": true,
+        "fenceRepair": "pacai-ui-lang view= \"Purchases\" → pacai-ui-lang view=purchases"
+       },
+       "lineas": [
+        "total \"S/ 99.00\""
+       ],
+       "data": {
+        "view": "purchases",
+        "op": "patch",
+        "rev": 2,
+        "nodes": [
+         {
+          "id": "total",
+          "component": "Text",
+          "props": {
+           "text": "S/ 99.00"
+          }
+         }
+        ]
+       },
+       "errores": [],
+       "reparaciones": [
+        "pacai-ui-lang view= \"Purchases\" → pacai-ui-lang view=purchases"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "lo que sigue siendo texto",
+   "tipo": "sesion",
+   "turnos": [
+    "```pacai-ui-lang``` view= is how a block starts.",
+    "***pacai-ui-lang view*** is the format.\nNothing else.",
+    "```pacai-ui-lang is the name of the fence\nIt is not a screen.\n```",
+    "```js\nconst view = 1;\n```",
+    "```pacai-ui-lang-1.1 view= purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "texto",
+       "texto": "```pacai-ui-lang``` view= is how a block starts."
+      }
+     ],
+     [
+      {
+       "tipo": "texto",
+       "texto": "***pacai-ui-lang view*** is the format.\nNothing else."
+      }
+     ],
+     [
+      {
+       "tipo": "texto",
+       "texto": "```pacai-ui-lang is the name of the fence\nIt is not a screen.\n```"
+      }
+     ],
+     [
+      {
+       "tipo": "texto",
+       "texto": "```js\nconst view = 1;\n```"
+      }
+     ],
+     [
+      {
+       "tipo": "texto",
+       "texto": "```pacai-ui-lang-1.1 view= purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "cabecera irreconocible: se avisa y se pide otra vez",
+   "tipo": "conversacion",
+   "eventos": [
+    {
+     "tipo": "usuario",
+     "texto": "What did I buy?"
+    },
+    {
+     "tipo": "modelo",
+     "texto": "Here:\n`pacai-ui-lang view=purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+    },
+    {
+     "tipo": "correccion",
+     "texto": "```pacai-ui-lang view=purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "The total is 99."
+    },
+    {
+     "tipo": "modelo",
+     "texto": "pacai-ui-lang view=purchases\ntotal \"S/ 99.00\""
+    },
+    {
+     "tipo": "correccion",
+     "texto": "```pacai-ui-lang view=purchases\ntotal \"S/ 99.00\"\n```"
+    }
+   ],
+   "esperado": {
+    "pasos": [
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "What did I buy?"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "Here:\n`pacai-ui-lang view=purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": null,
+        "errores": [
+         "La respuesta trae una pantalla, pero no se reconoce la cabecera de su bloque (se esperaba ```pacai-ui-lang view=nombre)."
+        ],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "The screen in your last answer was not shown because the first line of its block could not be read. Write the same block again. Its first line must be exactly:\n```pacai-ui-lang view=name\nwhere name is a short id in a-z, 0-9 and _, and its last line must be ```. Return only the block."
+       },
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "purchases",
+         "op": "replace",
+         "rev": 1,
+         "nodes": [
+          {
+           "id": "root",
+           "component": "Stack",
+           "children": [
+            "title",
+            "total"
+           ]
+          },
+          {
+           "id": "title",
+           "component": "Text",
+           "props": {
+            "text": "Purchases",
+            "style": "title"
+           }
+          },
+          {
+           "id": "total",
+           "component": "Text",
+           "props": {
+            "text": "S/ 120.50"
+           }
+          }
+         ],
+         "alt": "Pantalla: Purchases · S/ 120.50"
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=purchases, rev 1), what you sent:\nroot Stack > title,total\ntitle Text \"Purchases\" style=title\ntotal Text \"S/ 120.50\"\n\nHow to change it: the same ```pacai-ui-lang view=purchases block, with only what changes, one thing per line. Never write again a line of the screen above: start with its id, without its component, and give only the new values. Everything else of that node stays (texts, rows, children, @events).\n- Props: id key=value … Its main text goes in quotes, without a key. key=null removes a prop. Example: save \"Send now\" variant=primary\n- One row of a Table, List or Select: id[\"row\"] column=\"value\", where \"row\" is the value of its first column (the id in a List, the value in a Select). Only the columns that change. Example: visits[\"C-12\"] status=\"Done\"\n- Remove a row: id[\"row\"] remove. Example: visits[\"C-12\"] remove\n- Add a row: id[+] column=\"value\" …, at the end; with after=\"row\" or before=\"row\", next to that row.\n- New node: its whole line and its place. after=id or before=id puts it next to that node, in the same parent: use them when the message says where. To be the first one inside a Form, Card or Stack: before= its first child. in=id puts it inside that Card, Form or Stack, as the last one, also if it is empty now. Examples: phone Input \"Phone\" name=phone before=email  /  note Text \"Done\" style=caption in=card\n- Move: id after=id, id before=id or id in=id. Example: totals after=title. To swap two nodes, move one of them to the other side, or both if there is something between them.\n- Remove a node with all it has inside: -id\n- Undo the last change: a block with only the word undo. The app goes back to the screen as it was; do not rebuild it yourself.\nUse it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "The total is 99."
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "pacai-ui-lang view=purchases\ntotal \"S/ 99.00\""
+       }
+      ],
+      "aplicado": [
+       {
+        "data": null,
+        "errores": [
+         "La respuesta trae una pantalla, pero no se reconoce la cabecera de su bloque (se esperaba ```pacai-ui-lang view=nombre)."
+        ],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "The screen in your last answer was not shown because the first line of its block could not be read. Write the same block again. Its first line must be exactly:\n```pacai-ui-lang view=name\nwhere name is a short id in a-z, 0-9 and _ (use view=purchases if the block changes the current screen), and its last line must be ```. Return only the block."
+       },
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=purchases\ntotal \"S/ 99.00\"\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "purchases",
+         "op": "patch",
+         "rev": 2,
+         "nodes": [
+          {
+           "id": "total",
+           "component": "Text",
+           "props": {
+            "text": "S/ 99.00"
+           }
+          }
+         ]
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "pantalla en otra valla o sin valla",
+   "tipo": "conversacion",
+   "eventos": [
+    {
+     "tipo": "usuario",
+     "texto": "What did I buy?"
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "And now?"
+    },
+    {
+     "tipo": "modelo",
+     "texto": "root Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\""
+    },
+    {
+     "tipo": "usuario",
+     "texto": "Show me the code."
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```text\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+    }
+   ],
+   "esperado": {
+    "pasos": [
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "What did I buy?"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": null,
+        "errores": [
+         "La respuesta trae una pantalla, pero no se reconoce la cabecera de su bloque (se esperaba ```pacai-ui-lang view=nombre)."
+        ],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "And now?"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "root Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\""
+       }
+      ],
+      "aplicado": [
+       {
+        "data": null,
+        "errores": [
+         "La respuesta trae una pantalla, pero no se reconoce la cabecera de su bloque (se esperaba ```pacai-ui-lang view=nombre)."
+        ],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Show me the code."
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```text\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+       }
+      ],
+      "aplicado": []
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "valla con espacios que llega a trozos",
+   "tipo": "stream_con_valla",
+   "trozos": [
+    "Here:\n```pacai-ui-lang vi",
+    "ew= purch",
+    "ases\nroot Sta",
+    "ck\n  title Te",
+    "xt \"Purchases\"\n``",
+    "`\nDone."
+   ],
+   "esperado": {
+    "pasos": [
+     {
+      "publicados": [],
+      "attrs": null,
+      "reparaciones": [],
+      "texto": "Here:\n"
+     },
+     {
+      "publicados": [],
+      "attrs": null,
+      "reparaciones": [],
+      "texto": "Here:\n"
+     },
+     {
+      "publicados": [],
+      "attrs": {
+       "view": "purchases",
+       "lang": true,
+       "fenceRepair": "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+      },
+      "reparaciones": [
+       "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+      ],
+      "texto": "Here:\n"
+     },
+     {
+      "publicados": [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      "attrs": {
+       "view": "purchases",
+       "lang": true,
+       "fenceRepair": "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+      },
+      "reparaciones": [
+       "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+      ],
+      "texto": "Here:\n"
+     },
+     {
+      "publicados": [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "title"
+         ]
+        },
+        {
+         "id": "title",
+         "component": "Text",
+         "props": {
+          "text": "Purchases"
+         }
+        }
+       ]
+      ],
+      "attrs": {
+       "view": "purchases",
+       "lang": true,
+       "fenceRepair": "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+      },
+      "reparaciones": [
+       "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+      ],
+      "texto": "Here:\n"
+     },
+     {
+      "publicados": [],
+      "attrs": {
+       "view": "purchases",
+       "lang": true,
+       "fenceRepair": "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+      },
+      "reparaciones": [
+       "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+      ],
+      "texto": "Here:\n"
+     }
+    ],
+    "final": {
+     "diagnostics": [],
+     "repairs": [
+      "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+     ],
+     "done": true,
+     "text": "Here:\nDone.",
+     "attrs": {
+      "view": "purchases",
+      "lang": true,
+      "fenceRepair": "pacai-ui-lang view= purchases → pacai-ui-lang view=purchases"
+     },
+     "json": false,
+     "nodes": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "title"
+       ]
+      },
+      {
+       "id": "title",
+       "component": "Text",
+       "props": {
+        "text": "Purchases"
+       }
+      }
+     ],
+     "nodeMap": {
+      "root": {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "title"
+       ]
+      },
+      "title": {
+       "id": "title",
+       "component": "Text",
+       "props": {
+        "text": "Purchases"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

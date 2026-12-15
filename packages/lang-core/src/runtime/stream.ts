@@ -2,6 +2,8 @@ import { StreamParser, languageVersion } from '../lang/api.ts';
 import type { Catalog } from '../lang/api.ts';
 import type { Diagnostic, ReaderOptions, UINode } from '../types.ts';
 import { fenceRepairs } from '../lang/fence-repair.ts';
+import { apartarPerdidos, BLOQUE_PERDIDO } from '../lang/perdidos.ts';
+import { parciales } from '../lang/parcial.ts';
 import { FenceSplitter } from './fence.ts';
 import type { FenceEvent } from './fence.ts';
 
@@ -104,10 +106,16 @@ export class PacaiStream {
     }
     const result = !this.splitter || (this.opened && !this.snap.json)
       ? this.parser.close()
-      : { nodes: [] as UINode[], diagnostics: [] as Diagnostic[] };
+      : { nodes: [] as UINode[], diagnostics: this.perdido() };
     this.map = new Map(result.nodes.map((n) => [n.id, n]));
     this.update({ ...this.restOf(), diagnostics: result.diagnostics, done: true });
     return result;
+  }
+
+  /** 1.4: el aviso de que el texto trae una pantalla cuya cabecera no se reconoció. */
+  private perdido(): Diagnostic[] {
+    if (this.snap.json || !parciales(this.options.compat ?? '1.4')) return [];
+    return apartarPerdidos(this.snap.text, this.catalog).partes.some((p) => p.perdido) ? [{ line: null, id: null, message: BLOQUE_PERDIDO }] : [];
   }
 
   /** El mensaje para pedirle al modelo que corrija las líneas que no valieron (una sola vez). */

@@ -1,5 +1,7 @@
 import { splitMessage, vistasDe } from '../lang/api.ts';
 import type { MessagePart, Screens } from '../lang/api.ts';
+import { BLOQUE_PERDIDO, COPIA_PERDIDA, apartarPerdidos } from '../lang/perdidos.ts';
+import { parciales } from '../lang/parcial.ts';
 import type { LanguageVersion, ScreenState, UINode } from '../types.ts';
 
 export type RenderedMessagePart =
@@ -25,13 +27,21 @@ export type RenderedMessagePart =
  */
 export function parseMessage(text: string, screens: Screens): RenderedMessagePart[] {
   const parts: RenderedMessagePart[] = [];
+  const perdidas: RenderedMessagePart[] = [];
   vistasDe(screens).empezarRespuesta();
   const suelto = vistasDe(screens).cambioSuelto(text);
   const trozos: MessagePart[] = suelto ? [{ type: 'ui', ...suelto }]
     : splitMessage(text, screens.catalog, { version: screens.language, compat: screens.compat });
   for (const part of trozos) {
     if (part.type === 'text') {
-      if (part.text.trim()) parts.push({ type: 'text', text: part.text });
+      const { partes } = parciales(screens.compat) ? apartarPerdidos(part.text, screens.catalog, (id) => vistasDe(screens).conoce(id))
+        : { partes: [{ perdido: false, texto: part.text }] };
+      for (const { perdido, texto } of partes) {
+        if (perdido) {
+          perdidas.push({ type: 'error', errors: [BLOQUE_PERDIDO], repairs: [] });
+          parts.push(perdidas[perdidas.length - 1]);
+        } else if (texto.trim()) parts.push({ type: 'text', text: texto });
+      }
       continue;
     }
     const { data, errors, repairs } = screens.apply(part.attrs, part.lines);
@@ -45,5 +55,8 @@ export function parseMessage(text: string, screens: Screens): RenderedMessagePar
       ...(data.version && { version: data.version }), ...(data.alt !== undefined && { alt: data.alt }), errors, repairs,
     });
   }
-  return parts;
+  const pantalla = parts.filter((p) => p.type === 'ui').pop();
+  if (!perdidas.length || pantalla?.type !== 'ui') return parts;
+  pantalla.repairs.push(COPIA_PERDIDA);
+  return parts.filter((p) => !perdidas.includes(p));
 }

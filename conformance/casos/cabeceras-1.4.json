@@ -1,0 +1,152 @@
+[
+ {
+  "nombre": "espacios alrededor de view=",
+  "tipo": "sesion",
+  "turnos": [
+   "```pacai-ui-lang view= purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+   "```pacai-ui-lang view = other\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+  ]
+ },
+ {
+  "nombre": "comillas, dos puntos, llaves y mayúsculas",
+  "tipo": "sesion",
+  "turnos": [
+   "```pacai-ui-lang view=\"My purchases\"\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+   "```pacai-ui-lang view: card\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+   "```pacai-ui-lang {view=month}\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+   "```pacai-ui-lang View=Año-2026\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+  ]
+ },
+ {
+  "nombre": "palabras y atributos de más",
+  "tipo": "sesion",
+  "turnos": [
+   "```pacai-ui-lang view=purchases card\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+   "```pacai-ui-lang view=month title=\"This month\"\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+  ]
+ },
+ {
+  "nombre": "view= vacío y nombre debajo",
+  "tipo": "sesion",
+  "turnos": [
+   "```pacai-ui-lang view=\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+   "```pacai-ui-lang view=\npurchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+  ]
+ },
+ {
+  "nombre": "nombre sin view= y otros nombres de valla",
+  "tipo": "sesion",
+  "turnos": [
+   "```pacai-ui-lang purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+   "```pacai-lang view=card\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+   "``` pacai-ui-lang view=month\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+   "````pacai-ui-lang view=week\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n````"
+  ]
+ },
+ {
+  "nombre": "pacai-ui con una pantalla del lenguaje dentro",
+  "tipo": "sesion",
+  "turnos": [
+   "```pacai-ui view=purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+   "```pacai-ui view=data\n{\"id\":\"root\"}\n```"
+  ]
+ },
+ {
+  "nombre": "detrás de una frase",
+  "tipo": "sesion",
+  "turnos": [
+   "Here it is: ```pacai-ui-lang view= purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```\nAnything else?"
+  ]
+ },
+ {
+  "nombre": "un cambio con la cabecera suelta",
+  "tipo": "sesion",
+  "turnos": [
+   "```pacai-ui-lang view=purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```",
+   "```pacai-ui-lang view= \"Purchases\"\ntotal \"S/ 99.00\"\n```"
+  ]
+ },
+ {
+  "nombre": "lo que sigue siendo texto",
+  "tipo": "sesion",
+  "turnos": [
+   "```pacai-ui-lang``` view= is how a block starts.",
+   "***pacai-ui-lang view*** is the format.\nNothing else.",
+   "```pacai-ui-lang is the name of the fence\nIt is not a screen.\n```",
+   "```js\nconst view = 1;\n```",
+   "```pacai-ui-lang-1.1 view= purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+  ]
+ },
+ {
+  "nombre": "cabecera irreconocible: se avisa y se pide otra vez",
+  "tipo": "conversacion",
+  "eventos": [
+   {
+    "tipo": "usuario",
+    "texto": "What did I buy?"
+   },
+   {
+    "tipo": "modelo",
+    "texto": "Here:\n`pacai-ui-lang view=purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+   },
+   {
+    "tipo": "correccion",
+    "texto": "```pacai-ui-lang view=purchases\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+   },
+   {
+    "tipo": "usuario",
+    "texto": "The total is 99."
+   },
+   {
+    "tipo": "modelo",
+    "texto": "pacai-ui-lang view=purchases\ntotal \"S/ 99.00\""
+   },
+   {
+    "tipo": "correccion",
+    "texto": "```pacai-ui-lang view=purchases\ntotal \"S/ 99.00\"\n```"
+   }
+  ]
+ },
+ {
+  "nombre": "pantalla en otra valla o sin valla",
+  "tipo": "conversacion",
+  "eventos": [
+   {
+    "tipo": "usuario",
+    "texto": "What did I buy?"
+   },
+   {
+    "tipo": "modelo",
+    "texto": "```\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+   },
+   {
+    "tipo": "usuario",
+    "texto": "And now?"
+   },
+   {
+    "tipo": "modelo",
+    "texto": "root Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\""
+   },
+   {
+    "tipo": "usuario",
+    "texto": "Show me the code."
+   },
+   {
+    "tipo": "modelo",
+    "texto": "```text\nroot Stack\n  title Text \"Purchases\" style=title\n  total Text \"S/ 120.50\"\n```"
+   }
+  ]
+ },
+ {
+  "nombre": "valla con espacios que llega a trozos",
+  "tipo": "stream_con_valla",
+  "trozos": [
+   "Here:\n```pacai-ui-lang vi",
+   "ew= purch",
+   "ases\nroot Sta",
+   "ck\n  title Te",
+   "xt \"Purchases\"\n``",
+   "`\nDone."
+  ]
+ }
+]

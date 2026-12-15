@@ -216,6 +216,14 @@ valor, y cada id repetido que se cambió. Si la prop quitada traía un texto, va
 como un `Text` (`ventas_subtitle`). En un cambio, una línea sin lista de hijos conserva los que tenía el nodo. Las líneas de
 nodo inválidas conservan sus diagnósticos. Para una apertura reparada, la sintaxis 1.1 requiere el sufijo `-1.1` y herramientas en el catálogo.
 
+Desde la 1.4.1 se leen las [cabeceras mal escritas](../../spec/ui-lang-1.4.md#cabeceras-mal-escritas): `view= x`, `view: x`,
+`view="Mi vista"`… Si una pantalla no llega a abrirse como bloque, `PacaiConversation` emite `rejected` con `view: null`, no la
+enseña como prosa y pide la corrección; `parseMessage` devuelve una parte `error`; `PacaiStream.close()` trae un diagnóstico sin
+línea, y su `retryRequest()` está vacío: pide la pantalla con un turno nuevo.
+
+Una prop que el esquema de un componente propio no declara llega al componente y queda en `repairs`. Declara
+`additionalProperties: false` para quitarla, o `true` para aceptarla sin nota.
+
 ## Herramientas y vistas 1.1
 
 `createCatalog({ components, tools })` acepta un mapa de `ToolSpec` con `kind`, `description`,

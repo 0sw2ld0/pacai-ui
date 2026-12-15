@@ -520,6 +520,8 @@ export function estadoDeSi(nodos: Map<string, any>, estado: Record<string, any>)
 }
 
 export interface OpcionesNodo { ficha?: Ficha; reparaciones?: string[] | null; avisos?: string[] | null; tolerar?: boolean;
+  /** 1.4: avisa de las props que el esquema de un componente propio no declara. */
+  avisarProps?: boolean;
   /** 1.3: aquí quedan los textos de props que sobran y que la pieza lleva dentro, como un Text. */
   textos?: TextoSuelto[] }
 
@@ -620,7 +622,17 @@ export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Fich
   }
   if (op.tolerar) for (const nota of quitarProps(nodo, ficha, catalogo, tabla.has('Text') ? op.textos : undefined)) anotar(nota);
   validar(nodo, catalogo, linea.ident);
+  if (op.avisarProps) for (const k of propsSinDeclarar(nodo, catalogo)) anotar(`${nodo.id}: ${nodo.component} no declara ${k}; llega igual al componente.`);
   return nodo;
+}
+
+const REGLAS_DE_PROPS = ['additionalProperties', 'unevaluatedProperties', 'patternProperties', 'propertyNames', '$ref', 'allOf', 'anyOf', 'oneOf', 'if', 'dependentSchemas'];
+
+/** Las props que el esquema de un componente propio no nombra, si tampoco dice qué hacer con ellas. */
+function propsSinDeclarar(nodo: UINode, catalogo: Catalogo): string[] {
+  const esquema: any = tiene(catalogo.propios, nodo.component) ? catalogo.propios[nodo.component].props : null;
+  if (!nodo.props || !isObj(esquema) || !isObj(esquema.properties) || REGLAS_DE_PROPS.some((k) => tiene(esquema, k))) return [];
+  return Object.keys(nodo.props).filter((k) => k !== 'si' && !tiene(esquema.properties as Record<string, any>, k));
 }
 
 /** Props que cambian lo que se ve o lo que se puede hacer: sin ellas la pantalla engañaría. Se piden al modelo. */
@@ -1242,7 +1254,7 @@ export class Flujo {
       }
       titulo = this.tituloEncima(leida, padre, alMargen);
       const textos: TextoSuelto[] = [];
-      nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: this.reparaciones, tolerar: this.tolera, textos });
+      nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: this.reparaciones, tolerar: this.tolera, avisarProps: parciales(this.compat), textos });
       this.textosSueltos.set(nodo.id, textos);
       if (this.compat !== '1.0') this.anotarSangria(relativa, nodo.id, padre, sangriaReparada);
       if (this.compat !== '1.0' || this.catalogo.version === '1.1') this.lineasDeNodos.set(nodo.id, this.n);
@@ -1624,7 +1636,7 @@ export class Flujo {
         const textos: TextoSuelto[] = [];
         try {
           const nodo = nodoDe({ ...linea, hijos, operador: hijos.length ? '>' : null }, this.catalogo, this.tabla,
-            { reparaciones: notas, tolerar: this.tolera, textos });
+            { reparaciones: notas, tolerar: this.tolera, avisarProps: parciales(this.compat), textos });
           this.textosSueltos.set(id, textos);
           for (const nota of notas) if (!this.reparaciones.includes(nota)) this.reparaciones.push(nota);
           recuperados.set(id, nodo);
@@ -2165,7 +2177,7 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
         }
       }
       const textos: TextoSuelto[] = [];
-      nodo = linea.tipo === 'baja' ? null : nodoDe(linea, catalogo, tabla, { avisos, tolerar: tolera(compat), textos });
+      nodo = linea.tipo === 'baja' ? null : nodoDe(linea, catalogo, tabla, { avisos, tolerar: tolera(compat), avisarProps: parciales(compat), textos });
       textosDe.set(linea.ident, textos);
     } catch (exc) {
       if (!(exc instanceof ErrorDeLinea)) throw exc;

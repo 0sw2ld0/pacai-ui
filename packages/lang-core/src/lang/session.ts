@@ -7,7 +7,7 @@
 import type { LanguageVersion, ReaderCompatibility, ScreenState, UINode } from '../types.ts';
 import { Catalogo } from './catalog.ts';
 import { ESP, cpSlice, hasKey, pyEq, rstrip, splitWs, splitlines, strip } from './py.ts';
-import { fenceRepairs, isFenceNode, repairedFence } from './fence-repair.ts';
+import { closesLong, fenceRepairs, isFenceNode, plainView, tolerantOpening } from './fence-repair.ts';
 import type { RepairedFence } from './fence-repair.ts';
 import {
   ErrorDeLinea, Flujo, aLang, aplicarCambio, estadoDeSi, fichas, lecturaDeCambio, leerLinea, looksLikeProse, reintentoDeCambio, textoDe,
@@ -31,7 +31,7 @@ const OTRA_VALLA = new RegExp(`^[${ESP}]*\`\`\``, 'u');
 export type Attrs = Record<string, string | boolean>;
 export type Trozo = { type: 'text'; text: string } | { type: 'ui'; attrs: Attrs; lines: string[] };
 
-function attrsDe(m: RegExpExecArray): Attrs {
+function attrsDe(m: RegExpExecArray, compat: ReaderCompatibility = '1.0'): Attrs {
   const attrs: Attrs = {};
   for (const a of splitWs(m.groups!.attrs)) {
     const k = a.indexOf('=');
@@ -40,21 +40,25 @@ function attrsDe(m: RegExpExecArray): Attrs {
   if (m.groups!.lang || m.groups!.alias) attrs.lang = true;
   if (m.groups!.v11 || m.groups!.alias) attrs.lang11 = true;
   if (m.groups!.alias) attrs.alias11 = true;
-  return attrs;
+  return attrs.lang ? plainView(attrs, compat) : attrs;
 }
 
 /** Los atributos y la marca de una valla del perfil dentro de un bloque todavía abierto, o null. */
-function reapertura(linea: string, lang: boolean, v11: boolean): [Attrs, string] | null {
+function reapertura(linea: string, lang: boolean, v11: boolean, catalogo: Catalogo | undefined, compat: ReaderCompatibility): [Attrs, string] | null {
   const abre = APERTURA.exec(linea) ?? APERTURA_A_MEDIA_LINEA.exec(linea);
-  if (abre === null || abre.groups!.alias || (abre.groups!.lang && !lang) || (abre.groups!.v11 && !v11)) return null;
-  return [attrsDe(abre), abre.groups!.marca];
+  if (abre === null) {
+    const tolerada = lang ? tolerantOpening(linea, catalogo, v11, compat) : null;
+    return tolerada?.mode === 'open' ? [tolerada.fence.attrs, tolerada.fence.marker] : null;
+  }
+  if (abre.groups!.alias || (abre.groups!.lang && !lang) || (abre.groups!.v11 && !v11)) return null;
+  return [attrsDe(abre, compat), abre.groups!.marca];
 }
 
 /** La línea que cierra un bloque abierto con `marca`. */
 function cierra(linea: string, marca: string): boolean {
   const texto = strip(linea);
   if (marca === '***') return texto === '***' || texto === '```';
-  return marca === '```' ? texto === marca : texto.startsWith(marca);
+  return marca === '```' ? texto === marca : closesLong(texto, marca) || texto.startsWith(marca);
 }
 
 /** `ui.partir`: trozos del texto del modelo, `text` o `ui` (atributos y líneas). Una valla sin cerrar llega al
@@ -138,19 +142,28 @@ export function partirConEstado(texto: string, lang = true, v11 = true, final = 
           trozos.push({ type: 'text', text: textoActual.join('') });
           textoActual = [];
         }
-        ui = [attrsDe(abre), []];
+        ui = [attrsDe(abre, compat), []];
         marca = abre.groups!.marca;
       } else {
-        const valla = compat !== '1.0' && lang && !enCodigo ? repairedFence(linea, catalogo, v11) : null;
-        if (valla && !valla.inline) {
-          reparable = { valla, original: [linea], delante: '' };
+        let hallada = lang && !enCodigo ? tolerantOpening(linea, catalogo, v11, compat) : null;
+        if (!hallada && lang && !enCodigo) {
+          // «Aquí la tienes: ```pacai-ui-lang view= x»: detrás de una frase sólo vale la cabecera que no deja dudas.
+          const corte = linea.search(/(?:```|~~~|:::)\s*pacai/i);
+          const media = corte > 0 && !linea.slice(0, corte).includes('`') ? tolerantOpening(linea.slice(corte), catalogo, v11, compat) : null;
+          if (media?.mode === 'open') {
+            hallada = media;
+            textoActual.push(rstrip(linea.slice(0, corte)) + '\n');
+          }
+        }
+        if (hallada?.mode === 'wait') {
+          reparable = { valla: hallada.fence, original: [linea], delante: '' };
           continue;
         }
-        if (valla && isFenceNode(valla.inline, valla.version, catalogo)) {
+        if (hallada) {
           if (textoActual.length) trozos.push({ type: 'text', text: textoActual.join('') });
           textoActual = [];
-          ui = [valla.attrs, [valla.inline]];
-          marca = valla.marker;
+          ui = [hallada.fence.attrs, hallada.fence.inline ? [hallada.fence.inline] : []];
+          marca = hallada.fence.marker;
           continue;
         }
         if (OTRA_VALLA.test(linea)) enCodigo = !enCodigo;
@@ -158,7 +171,7 @@ export function partirConEstado(texto: string, lang = true, v11 = true, final = 
       }
       continue;
     }
-    const reabre = reapertura(linea, lang, v11);
+    const reabre = reapertura(linea, lang, v11, catalogo, compat);
     if (reabre !== null) {
       // Otra valla del perfil antes de cerrar ésta: si es la misma vista, gana el bloque nuevo; si es otra, éste se cierra.
       const [nuevos, otraMarca] = reabre;
@@ -177,6 +190,14 @@ export function partirConEstado(texto: string, lang = true, v11 = true, final = 
   if (ui !== null) trozos.push({ type: 'ui', attrs: ui[0], lines: ui[1] });
   if (final && reparable) textoActual.push(...reparable.original);
   if (textoActual.length) trozos.push({ type: 'text', text: textoActual.join('') });
+  if (lang && parciales(compat)) {
+    // La valla `pacai-ui` es la del JSON. Con un nodo del lenguaje dentro, es que le falta `-lang`.
+    for (const t of trozos) {
+      if (t.type !== 'ui' || t.attrs.lang || !t.lines.length || !isFenceNode(t.lines[0], '1.0', catalogo)) continue;
+      t.attrs = plainView({ ...t.attrs, lang: true }, compat);
+      t.attrs.fenceRepair = `pacai-ui → pacai-ui-lang${typeof t.attrs.view === 'string' ? ` view=${t.attrs.view}` : ''}`;
+    }
+  }
   return { trozos, abierto, pendiente: reparable !== null && !final };
 }
 
@@ -301,6 +322,12 @@ export class Vistas {
       let sinNombre: string | null;
       if (suelto) {
         attrs = { ...attrs, view: suelto[1] };
+        lineas = lineas.slice(1);
+        this.reparaciones.push(`view=${attrs.view} iba debajo de la valla.`);
+      } else if (parciales(this.compat) && typeof attrs.fenceRepair === 'string' && lineas.length > 1 && strip(lineas[0]) !== 'root'
+        && NOMBRE.test(strip(lineas[0])) && isFenceNode(lineas[1], '1.0', this.catalogo)) {
+        // `view=` al final de la cabecera y el nombre en la línea siguiente.
+        attrs = { ...attrs, view: strip(lineas[0]) };
         lineas = lineas.slice(1);
         this.reparaciones.push(`view=${attrs.view} iba debajo de la valla.`);
       } else if (lineas.length && (sinNombre = this.sinNombre(lineas))) {
@@ -483,6 +510,11 @@ export class Vistas {
     };
     if (!lines.length || !lines.every(vale)) return null;
     return { attrs: { lang: true, view: this.ultima!, sin_valla: true, ...(vista.version === '1.1' && { lang11: true }) }, lines };
+  }
+
+  /** Si la última vista tiene un nodo con ese id. */
+  conoce(id: string): boolean {
+    return this.ultima !== null && (this.vistas.get(this.ultima)?.nodos.has(id) ?? false);
   }
 
   get(nombre: string): Vista | undefined {

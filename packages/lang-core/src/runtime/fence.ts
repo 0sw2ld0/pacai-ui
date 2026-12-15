@@ -6,7 +6,7 @@
 
 import type { ReaderCompatibility } from '../types.ts';
 import type { Catalogo } from '../lang/catalog.ts';
-import { isFenceNode, repairedFence } from '../lang/fence-repair.ts';
+import { closesLong, isFenceNode, plainView, tolerantOpening } from '../lang/fence-repair.ts';
 import type { RepairedFence } from '../lang/fence-repair.ts';
 
 export type FenceEvent =
@@ -20,7 +20,7 @@ const OPEN = /^\s*(```|~~~|:::|\*\*\*)pacai-ui(?:(-lang)(-1[.]1)?|(-1[.]1))?((?:
 function closes(line: string, marker: string): boolean {
   const text = line.trim();
   if (marker === '***') return text === '***' || text === '```';
-  return marker === '```' ? text === marker : text.startsWith(marker);
+  return marker === '```' ? text === marker : closesLong(text, marker) || text.startsWith(marker);
 }
 
 /** Si una línea a medias todavía podría acabar siendo la valla que cierra. */
@@ -136,9 +136,10 @@ export class FenceSplitter {
     if (open?.[4] && this.compat === '1.0') this.alias = { open, text: line };
     else if (open && !open[4]) this.start(events, open);
     else {
-      const fence = this.compat !== '1.0' && !this.done && !this.otherCode ? repairedFence(bare, this.catalog, this.allow11) : null;
-      if (fence && !fence.inline) this.repaired = { fence, text: line };
-      else if (fence && isFenceNode(fence.inline, fence.version, this.catalog)) this.startRepaired(events, fence, fence.inline + '\n');
+      const found = !this.done && !this.otherCode ? tolerantOpening(bare, this.catalog, this.allow11, this.compat) : null;
+      if (found?.mode === 'wait') this.repaired = { fence: found.fence, text: line };
+      else if (found?.mode === 'inline') this.startRepaired(events, found.fence, found.fence.inline + '\n');
+      else if (found) this.startRepaired(events, found.fence, '');
       else {
         if (bare.trimStart().startsWith('```')) this.otherCode = !this.otherCode;
         events.push({ type: 'text', text: line });
@@ -149,7 +150,8 @@ export class FenceSplitter {
   private startRepaired(events: FenceEvent[], fence: RepairedFence, line: string): void {
     this.marker = fence.marker;
     this.lang = true;
-    events.push({ type: 'open', attrs: fence.attrs }, { type: 'body', text: line });
+    events.push({ type: 'open', attrs: fence.attrs });
+    if (line) events.push({ type: 'body', text: line });
   }
 
   private resolveAlias(events: FenceEvent[], endLine: boolean): boolean {
@@ -184,7 +186,7 @@ export class FenceSplitter {
     if (this.lang) attrs.lang = true;
     if (open[3] || open[4]) attrs.lang11 = true;
     if (open[4]) attrs.alias11 = true;
-    events.push({ type: 'open', attrs });
+    events.push({ type: 'open', attrs: this.lang ? plainView(attrs, this.compat) : attrs });
   }
 }
 
