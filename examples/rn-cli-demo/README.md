@@ -5,7 +5,7 @@ La misma demo que [`expo-demo`](../expo-demo), pero en una app creada con el CLI
 `@pacai-ui/lang-core` y `@pacai-ui/react-native` en una app que ya existe.
 
 Tiene cinco pantallas escritas en PACAI UI Lang que llegan carácter a carácter: tickets con filtro y buscador,
-formulario, tablero con `Metric` y gráficas, trimestres con `si` y tareas. Debajo se registran las acciones que manda la
+formulario, tablero con `Metric` y gráficas, trimestres con `if` y tareas. Debajo se registran las acciones que manda la
 pantalla y el estado.
 
 ## Arrancar
@@ -29,7 +29,7 @@ npx react-native bundle --platform android --dev false --entry-file index.js \
   --bundle-output /tmp/pacai-rn-cli-android.bundle
 ```
 
-Las pruebas de `@pacai-ui/react-native` cubren filtro y búsqueda, el cambio de panel con `si` y el contenido de
+Las pruebas de `@pacai-ui/react-native` cubren filtro y búsqueda, el cambio de panel con `if` y el contenido de
 `row_press` con un renderizador simulado. En esta máquina, ADB no detectó ningún dispositivo, no había un AVD
 configurado y al SDK instalado le faltaban la plataforma 37, Build Tools 37.0.0 y el NDK 27.1.12297006 que pide el
 proyecto. Quedaron pendientes el APK y la comprobación interactiva:

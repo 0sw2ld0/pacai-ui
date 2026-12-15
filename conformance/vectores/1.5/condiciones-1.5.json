@@ -2000,7 +2000,7 @@
     ],
     "diagnosticos": [],
     "reparaciones": [
-     "p: si no=\"February\" se escribe como la opción, \"feb\"."
+     "p: if not=\"February\" se escribe como la opción, \"feb\"."
     ],
     "peticion": null,
     "por_lineas": {
@@ -3014,14 +3014,14 @@
     ],
     "diagnosticos": [],
     "reparaciones": [
-     "a: si ignorado, ningún campo guarda total; se ve siempre.",
-     "b: si no=\"1\" se lee como el número 1.",
-     "c: si ignorado, \"mar\" no es una opción de month; se ve siempre.",
-     "d: si ignorado, note no guarda un número; se ve siempre.",
-     "e: si ignorado, due no guarda un número; se ve siempre.",
-     "f: si ignorado, amount no guarda una fecha; se ve siempre.",
-     "g: si ignorado, month no guarda un número; se ve siempre.",
-     "h: si ignorado, term no guarda una fecha; se ve siempre."
+     "a: if ignorado, ningún campo guarda total; se ve siempre.",
+     "b: if not=\"1\" se lee como el número 1.",
+     "c: if ignorado, \"mar\" no es una opción de month; se ve siempre.",
+     "d: if ignorado, note no guarda un número; se ve siempre.",
+     "e: if ignorado, due no guarda un número; se ve siempre.",
+     "f: if ignorado, amount no guarda una fecha; se ve siempre.",
+     "g: if ignorado, month no guarda un número; se ve siempre.",
+     "h: if ignorado, term no guarda una fecha; se ve siempre."
     ],
     "peticion": null,
     "por_lineas": {
@@ -4570,7 +4570,7 @@
      [
       7,
       "a",
-      "si lleva es, no, mayor, menor, desde o hasta."
+      "if lleva is, not, gt, lt, gte o lte."
      ],
      [
       8,
@@ -4580,17 +4580,17 @@
      [
       9,
       "c",
-      "En si, es y no van solos."
+      "En if, is y not van solos."
      ],
      [
       10,
       "d",
-      "En si, es y no van solos."
+      "En if, is y not van solos."
      ],
      [
       11,
       "e",
-      "Los límites de si son todos números o todos fechas AAAA-MM-DD."
+      "Los límites de if son todos números o todos fechas AAAA-MM-DD."
      ],
      [
       12,
@@ -4605,11 +4605,11 @@
      [
       14,
       "h",
-      "Additional properties are not allowed ('over' was unexpected); si lleva es, no, mayor, menor, desde o hasta."
+      "Additional properties are not allowed ('over' was unexpected); if lleva is, not, gt, lt, gte o lte."
      ]
     ],
     "reparaciones": [],
-    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 7, a (parent: root, position: 6): si lleva es, no, mayor, menor, desde o hasta.\n  a Text \"a\" si={\"$\":\"amount\"}\n- Line 8, b (parent: root, position: 7): '1000' does not match '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'\n  b Text \"b\" si={\"$\":\"amount\",\"mayor\":\"1000\"}\n- Line 9, c (parent: root, position: 8): En si, es y no van solos.\n  c Text \"c\" si={\"$\":\"month\",\"es\":\"jan\",\"no\":\"feb\"}\n- Line 10, d (parent: root, position: 9): En si, es y no van solos.\n  d Text \"d\" si={\"$\":\"amount\",\"es\":\"1\",\"mayor\":1}\n- Line 11, e (parent: root, position: 10): Los límites de si son todos números o todos fechas AAAA-MM-DD.\n  e Metric \"e\" value=\"1\" si={\"$\":\"amount\",\"desde\":1,\"hasta\":\"2026-01-01\"}\n- Line 12, f (parent: root, position: 11): 2026-02-30 no es una fecha.\n  f Text \"f\" si={\"$\":\"due\",\"desde\":\"2026-02-30\"}\n- Line 13, g (parent: root, position: 12): True is not of type 'number', 'string'\n  g Text \"g\" si={\"$\":\"amount\",\"mayor\":true}\n- Line 14, h (parent: root, position: 13): Additional properties are not allowed ('over' was unexpected); si lleva es, no, mayor, menor, desde o hasta.\n  h Text \"h\" si={\"$\":\"amount\",\"over\":1}",
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 7, a (parent: root, position: 6): if lleva is, not, gt, lt, gte o lte.\n  a Text \"a\" si={\"$\":\"amount\"}\n- Line 8, b (parent: root, position: 7): '1000' does not match '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'\n  b Text \"b\" si={\"$\":\"amount\",\"mayor\":\"1000\"}\n- Line 9, c (parent: root, position: 8): En if, is y not van solos.\n  c Text \"c\" si={\"$\":\"month\",\"es\":\"jan\",\"no\":\"feb\"}\n- Line 10, d (parent: root, position: 9): En if, is y not van solos.\n  d Text \"d\" si={\"$\":\"amount\",\"es\":\"1\",\"mayor\":1}\n- Line 11, e (parent: root, position: 10): Los límites de if son todos números o todos fechas AAAA-MM-DD.\n  e Metric \"e\" value=\"1\" si={\"$\":\"amount\",\"desde\":1,\"hasta\":\"2026-01-01\"}\n- Line 12, f (parent: root, position: 11): 2026-02-30 no es una fecha.\n  f Text \"f\" si={\"$\":\"due\",\"desde\":\"2026-02-30\"}\n- Line 13, g (parent: root, position: 12): True is not of type 'number', 'string'\n  g Text \"g\" si={\"$\":\"amount\",\"mayor\":true}\n- Line 14, h (parent: root, position: 13): Additional properties are not allowed ('over' was unexpected); if lleva is, not, gt, lt, gte o lte.\n  h Text \"h\" si={\"$\":\"amount\",\"over\":1}",
     "por_lineas": {
      "trozos": [
       "root Stack\n",
@@ -4853,7 +4853,7 @@
       [
        7,
        "a",
-       "si lleva es, no, mayor, menor, desde o hasta."
+       "if lleva is, not, gt, lt, gte o lte."
       ],
       [
        8,
@@ -4863,17 +4863,17 @@
       [
        9,
        "c",
-       "En si, es y no van solos."
+       "En if, is y not van solos."
       ],
       [
        10,
        "d",
-       "En si, es y no van solos."
+       "En if, is y not van solos."
       ],
       [
        11,
        "e",
-       "Los límites de si son todos números o todos fechas AAAA-MM-DD."
+       "Los límites de if son todos números o todos fechas AAAA-MM-DD."
       ],
       [
        12,
@@ -4888,7 +4888,7 @@
       [
        14,
        "h",
-       "Additional properties are not allowed ('over' was unexpected); si lleva es, no, mayor, menor, desde o hasta."
+       "Additional properties are not allowed ('over' was unexpected); if lleva is, not, gt, lt, gte o lte."
       ]
      ]
     },
@@ -5509,7 +5509,7 @@
       [
        7,
        "a",
-       "si lleva es, no, mayor, menor, desde o hasta."
+       "if lleva is, not, gt, lt, gte o lte."
       ],
       [
        8,
@@ -5519,17 +5519,17 @@
       [
        9,
        "c",
-       "En si, es y no van solos."
+       "En if, is y not van solos."
       ],
       [
        10,
        "d",
-       "En si, es y no van solos."
+       "En if, is y not van solos."
       ],
       [
        11,
        "e",
-       "Los límites de si son todos números o todos fechas AAAA-MM-DD."
+       "Los límites de if son todos números o todos fechas AAAA-MM-DD."
       ],
       [
        12,
@@ -5544,7 +5544,7 @@
       [
        14,
        "h",
-       "Additional properties are not allowed ('over' was unexpected); si lleva es, no, mayor, menor, desde o hasta."
+       "Additional properties are not allowed ('over' was unexpected); if lleva is, not, gt, lt, gte o lte."
       ]
      ]
     },
@@ -5757,7 +5757,7 @@
      ]
     ],
     "reparaciones": [
-     "big: si ignorado, ningún campo guarda amount; se ve siempre."
+     "big: if ignorado, ningún campo guarda amount; se ve siempre."
     ],
     "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, amount (parent: root, position: 1): 'money' is not one of ['text', 'number', 'multiline', 'email', 'date']\n  amount Input \"Amount\" name=amount kind=money",
     "por_lineas": {
@@ -6132,7 +6132,7 @@
        },
        "errores": [],
        "reparaciones": [
-        "big: si no=\"February\" se escribe como la opción, \"feb\"."
+        "big: if not=\"February\" se escribe como la opción, \"feb\"."
        ]
       }
      ],
@@ -6420,7 +6420,7 @@
        },
        "errores": [],
        "reparaciones": [
-        "big: si ignorado, ningún campo guarda amount; se ve siempre."
+        "big: if ignorado, ningún campo guarda amount; se ve siempre."
        ]
       }
      ],
@@ -6512,7 +6512,7 @@
        },
        "errores": [],
        "reparaciones": [
-        "big: si ignorado, amount no guarda un número; se ve siempre."
+        "big: if ignorado, amount no guarda un número; se ve siempre."
        ]
       }
      ],

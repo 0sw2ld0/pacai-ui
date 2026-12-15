@@ -474,7 +474,7 @@
     "diagnosticos": [],
     "reparaciones": [
      "sales: Metric no tiene color; se quita color=\"red\".",
-     "sales: si es=\"February\" se escribe como la opción, \"feb\"."
+     "sales: if is=\"February\" se escribe como la opción, \"feb\"."
     ],
     "peticion": null,
     "por_lineas": {

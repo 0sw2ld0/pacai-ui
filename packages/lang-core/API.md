@@ -40,7 +40,7 @@ parse(text: string, catalog: Catalog, options?: LanguageVersion | ReaderOptions)
 applyChange(screen: Record<string, UINode>, text: string, catalog: Catalog, options?: LanguageVersion | ReaderOptions):
   { ok: true; nodes: UINode[]; updated: UINode[]; removed: string[]; notices: string[]; diagnostics: Diagnostic[] }
   | { ok: false; diagnostics: Diagnostic[] }
-toLang(nodes: UINode[], catalog: Catalog): string
+toLang(nodes: UINode[], catalog: Catalog, compat?: ReaderCompatibility): string
 systemPrompt(catalog: Catalog, options?: SystemPromptOptions): string
 ```
 
@@ -119,7 +119,7 @@ screenHeader(view: string, rev: number | null): string
 screenContext(view: string, rev: number | null, lines: string, version?: LanguageVersion, compat?: ReaderCompatibility,
               options?: { brief?: boolean }): string
 shortScreenContext(view: string, rev: number, version?: LanguageVersion, order?: Record<string, readonly string[]>): string
-screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog): string
+screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog, compat?: ReaderCompatibility): string
 actionMessage(texts: string[], data: ScreenActionData, currentRev: number | null, screen = ''): string
 type ScreenActionData = { view; rev; node; event; name; values; item? }   // pacai.ui.action/1
 ```
@@ -203,11 +203,16 @@ initialState(nodes: UINode[]): ScreenState              // estado de partida: el
 actionsOf(spec: Action | Action[]): Action[]
 ```
 
-`si={"$":"k","es":"v"}` enseña la pieza mientras `state.k` vale `v`, y `no`, mientras vale otra cosa. Los dos
-admiten también un número, o el valor de un `Input` de fecha. Desde la 1.5, `mayor`, `menor`,
-`desde` (≥) y `hasta` (≤) comparan con un número o una fecha `AAAA-MM-DD` y se combinan: `si={"$":"amount","desde":500,"hasta":1000}`.
-El estado puede guardar el número como número o como texto. Con el campo vacío sólo se cumple `no`
-([reglas](../../spec/ui-lang-1.5.md#condiciones)).
+`si` enseña la pieza según lo que guarda `state.k`. El modelo la escribe en inglés desde la 1.5, `if={"$":"k","is":"v"}`, y el nodo la guarda
+en `si`:
+
+| Texto | Nodo | Se ve si el valor |
+|---|---|---|
+| `is`, `not` | `es`, `no` | es, o no es, ese texto, número o fecha `AAAA-MM-DD` |
+| `gt`, `lt`, `gte`, `lte` | `mayor`, `menor`, `desde`, `hasta` | cumple todos los límites: `if={"$":"amount","gte":500,"lte":1000}` |
+
+En el texto se sigue leyendo `si` con los operadores en español. El estado puede guardar el número como número o como texto. Con el campo
+vacío sólo se cumple `not` ([reglas](../../spec/ui-lang-1.5.md#condiciones)).
 
 Los renderizadores también comparten estas piezas sin React:
 

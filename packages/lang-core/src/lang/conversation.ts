@@ -86,10 +86,11 @@ export function screenContext(view: string, rev: number | null, lines: string, v
 }
 
 /** `ui_lang.resumen`: la línea entera de cada nodo en PACAI UI Lang, plana y con `> hijos`, sin lo que el motor
- * hereda. */
-export function screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog: Catalogo): string {
+ * hereda. `compat`: la lectura que las va a leer. */
+export function screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog: Catalogo,
+  compat: ReaderCompatibility = '1.5'): string {
   const lista = Array.isArray(nodes) ? nodes : nodes instanceof Map ? [...nodes.values()] : Object.values(nodes);
-  return aLang(lista, fichas(catalog));
+  return aLang(lista, fichas(catalog.paraCondiciones(ampliada(compat))));
 }
 
 const cabeceraCorta = (view: string, rev: number): string => `Current screen (view=${view}, rev ${rev}):`;

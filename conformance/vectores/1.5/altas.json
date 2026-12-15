@@ -8620,7 +8620,7 @@
     ],
     "diagnosticos": [],
     "reparaciones": [
-     "v: si ignorado, ningún Select guarda periodo; se ve siempre."
+     "v: if ignorado, ningún Select guarda periodo; se ve siempre."
     ],
     "peticion": null,
     "por_lineas": {

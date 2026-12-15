@@ -628,12 +628,12 @@
        "alt": "Pantalla: B"
       },
       "errors": [
-       "línea 2 (a): Additional properties are not allowed ('eu' was unexpected); si lleva es, no, mayor, menor, desde o hasta."
+       "línea 2 (a): Additional properties are not allowed ('eu' was unexpected); if lleva is, not, gt, lt, gte o lte."
       ],
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, a (parent: root, position: 1): Additional properties are not allowed ('eu' was unexpected); si lleva es, no, mayor, menor, desde o hasta.\n  a Text \"A\" si={\"$\":\"region\",\"eu\":\"eu\"}",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, a (parent: root, position: 1): Additional properties are not allowed ('eu' was unexpected); if lleva is, not, gt, lt, gte o lte.\n  a Text \"A\" si={\"$\":\"region\",\"eu\":\"eu\"}",
     "aplicado": [
      {
       "view": "panel",
@@ -661,7 +661,7 @@
       },
       "errors": [],
       "repairs": [
-       "a: si ignorado, ningún Select guarda region; se ve siempre."
+       "a: if ignorado, ningún Select guarda region; se ve siempre."
       ]
      }
     ],

@@ -142,13 +142,13 @@ function combinacionDeSi(si: any): string[] {
   const condicion: any = si;
   const orden = ORDER_KEYS.filter((k) => Object.prototype.hasOwnProperty.call(condicion, k));
   const textos = ['es', 'no'].filter((k) => Object.prototype.hasOwnProperty.call(condicion, k));
-  if (!orden.length && !textos.length) return ['si lleva es, no, mayor, menor, desde o hasta.'];
-  if (textos.length && orden.length + textos.length > 1) return ['En si, es y no van solos.'];
-  if (textos.some((k) => typeof condicion[k] === 'number' && !Number.isFinite(condicion[k]))) return ['El valor de si no es un número finito.'];
+  if (!orden.length && !textos.length) return ['if lleva is, not, gt, lt, gte o lte.'];
+  if (textos.length && orden.length + textos.length > 1) return ['En if, is y not van solos.'];
+  if (textos.some((k) => typeof condicion[k] === 'number' && !Number.isFinite(condicion[k]))) return ['El valor de if no es un número finito.'];
   const limites = orden.map((k) => condicion[k]);
-  if (new Set(limites.map((x) => typeof x)).size > 1) return ['Los límites de si son todos números o todos fechas AAAA-MM-DD.'];
+  if (new Set(limites.map((x) => typeof x)).size > 1) return ['Los límites de if son todos números o todos fechas AAAA-MM-DD.'];
   const mala = limites.find((x) => typeof x === 'number' ? !Number.isFinite(x) : /^\d{4}-\d{2}-\d{2}$/.test(x) && dateOf(x) === null);
-  return mala === undefined ? [] : [typeof mala === 'number' ? 'Un límite de si no es un número finito.' : `${mala} no es una fecha.`];
+  return mala === undefined ? [] : [typeof mala === 'number' ? 'Un límite de if no es un número finito.' : `${mala} no es una fecha.`];
 }
 
 /** Los errores de un `si`. */

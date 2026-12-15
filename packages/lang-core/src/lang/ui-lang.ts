@@ -98,35 +98,70 @@ export interface Ficha {
   hijos: boolean;
   eventos: string[];
   resumen: string;
+  /** Cómo se escribe su condición: `if` (1.5) o `si` (hasta la 1.4, o si el componente tiene una prop suya llamada `if`). */
+  condicion: 'if' | 'si';
+  /** 1.5: los operadores de la condición, en inglés. */
+  ingles: boolean;
+}
+
+/** Los operadores de una condición: como los escribe el modelo desde la 1.5 → como los guarda el nodo. */
+const OPERADORES: Record<string, string> = { is: 'es', not: 'no', gt: 'mayor', lt: 'menor', gte: 'desde', lte: 'hasta' };
+const EN_INGLES = Object.fromEntries(Object.entries(OPERADORES).map(([en, es]) => [es, en]));
+
+/** Las claves de un objeto con otro nombre, en su orden. Una que ya está con el nombre nuevo se queda como está. */
+function renombrar(objeto: Record<string, any>, nombres: Record<string, string>): Record<string, any> {
+  const salida: Record<string, any> = {};
+  for (const k of Object.keys(objeto)) setKey(salida, tiene(nombres, k) && !tiene(objeto, nombres[k]) ? nombres[k] : k, objeto[k]);
+  return salida;
+}
+
+/** Las props de una línea con su condición como la guarda el nodo: `if={"$":"k","is":"v"}` es `si={"$":"k","es":"v"}`. */
+export function condicionLeida(props: Record<string, any>, ficha: Ficha | undefined): Record<string, any> {
+  if (!ficha?.ingles || (!tiene(props, 'si') && !(ficha.condicion === 'if' && tiene(props, 'if')))) return props;
+  const salida = ficha.condicion === 'if' ? renombrar(props, { if: 'si' }) : { ...props };
+  if (isObj(salida.si)) salida.si = renombrar(salida.si, OPERADORES);
+  return salida;
+}
+
+/** Lo contrario de `condicionLeida`: la condición como la lee el modelo. */
+function condicionEscrita(props: Record<string, any>, ficha: Ficha): Record<string, any> {
+  if (!ficha.ingles || !tiene(props, 'si')) return props;
+  return renombrar({ ...props, si: isObj(props.si) ? renombrar(props.si, EN_INGLES) : props.si }, { si: ficha.condicion });
 }
 
 /** `fichas`: las fichas de los componentes del catálogo. */
 export function fichas(catalogo: Catalogo): Map<string, Ficha> {
   const salida = new Map<string, Ficha>();
+  const ingles = !catalogo.soloEs;
   if (catalogo.base) {
     for (const nombre of BASE) {
       salida.set(nombre, { componente: nombre, posicional: POSICIONAL_BASE[nombre] ?? null, hereda: {},
-        hijos: CON_HIJOS.has(nombre), eventos: [...(EVENTOS[nombre] ?? [])], resumen: PROMPT_BASE[nombre] });
+        hijos: CON_HIJOS.has(nombre), eventos: [...(EVENTOS[nombre] ?? [])], resumen: PROMPT_BASE[nombre],
+        condicion: ingles ? 'if' : 'si', ingles });
     }
   }
   for (const nombre of Object.keys(catalogo.propios)) {
     const spec = catalogo.propios[nombre] ?? {};
     const hereda: Record<string, string> = isObj(spec.inherit) ? spec.inherit : {};
     const posicional = typeof spec.positional === 'string' ? spec.positional : null;
+    const condicion = ingles && !tiene(spec.props?.properties, 'if') ? 'if' : 'si';
     salida.set(nombre, { componente: nombre, posicional, hereda: { ...hereda }, hijos: truthy(spec.children),
-      eventos: Array.from(pyIter(spec.events ?? [])), resumen: resumenDe(spec, posicional, hereda) });
+      eventos: Array.from(pyIter(spec.events ?? [])), resumen: resumenDe(spec, posicional, hereda, condicion, ingles), condicion, ingles });
   }
   return salida;
 }
 
 /** La línea del prompt de un componente propio, sacada de su esquema. */
-function resumenDe(spec: any, posicional: string | null, hereda: Record<string, string>): string {
+function resumenDe(spec: any, posicional: string | null, hereda: Record<string, string>, condicion: string, ingles: boolean): string {
   const partes: string[] = [];
   const propiedades = (truthy(spec.props) ? spec.props : {}).properties;
   const props: Record<string, any> = truthy(propiedades) ? propiedades : {};
-  for (const clave of Object.keys(props)) {
-    const esquema = props[clave];
-    if (clave === posicional || tiene(hereda, clave)) continue;
+  for (const prop of Object.keys(props)) {
+    const esquema = props[prop];
+    if (prop === posicional || tiene(hereda, prop)) continue;
+    // Un esquema propio puede declarar `si`: en el manual sale como la escribe el modelo.
+    const clave = prop === 'si' ? condicion : prop;
+    const llamada = (k: string) => dumps(prop === 'si' && ingles && tiene(EN_INGLES, k) ? EN_INGLES[k] : k);
     if (Array.isArray(esquema?.enum)) {
       partes.push(clave + '=' + esquema.enum.map(pyStr).join('|'));
     } else if (esquema?.type === 'object' && isObj(esquema.properties)) {
@@ -134,10 +169,10 @@ function resumenDe(spec: any, posicional: string | null, hereda: Record<string, 
       const interior: string[] = [];
       for (const k of Object.keys(esquema.properties)) {
         const v = esquema.properties[k];
-        if (tiene(v, 'const')) interior.push(dumps(k) + ':' + dumps(v.const, { ensureAscii: false }));
-        else if (Array.isArray(v?.enum)) interior.push(dumps(k) + ':"' + v.enum.map(pyStr).join('|') + '"');
-        else if (v?.type === 'array') interior.push(dumps(k) + ':[…]');
-        else interior.push(dumps(k) + ':…');
+        if (tiene(v, 'const')) interior.push(llamada(k) + ':' + dumps(v.const, { ensureAscii: false }));
+        else if (Array.isArray(v?.enum)) interior.push(llamada(k) + ':"' + v.enum.map(pyStr).join('|') + '"');
+        else if (v?.type === 'array') interior.push(llamada(k) + ':[…]');
+        else interior.push(llamada(k) + ':…');
       }
       partes.push(clave + '={' + interior.join(',') + '}');
     } else if (esquema?.type === 'boolean') {
@@ -505,6 +540,7 @@ function seCompara(nodo: any, conNumero: boolean): boolean {
 export function siQueVale(nodos: Map<string, any>, condiciones = false, tocados?: Set<string>): string[] {
   const notas: string[] = [];
   const selects = selectsPorNombre(nodos);
+  const dicho = condiciones ? 'if' : 'si';
   for (const nodo of nodos.values()) {
     const props = truthy(nodo.props) ? nodo.props : {};
     const si = props.si;
@@ -512,10 +548,10 @@ export function siQueVale(nodos: Map<string, any>, condiciones = false, tocados?
     const quitar = (motivo: string) => {
       delete props.si;
       tocados?.add(nodo.id);
-      notas.push(`${nodo.id}: si ignorado, ${motivo}.`);
+      notas.push(`${nodo.id}: ${dicho} ignorado, ${motivo}.`);
     };
     if (condiciones ? erroresDeSi(si).length : !(isObj(si) && typeof si.$ === 'string' && typeof si.es === 'string')) {
-      quitar('se escribe si={"$":"clave","es":"valor"}');
+      quitar(condiciones ? 'se escribe if={"$":"clave","is":"valor"}' : 'se escribe si={"$":"clave","es":"valor"}');
       continue;
     }
     const limite = condiciones ? ORDER_KEYS.map((k) => si[k]).find((x) => x !== undefined) : undefined;
@@ -540,7 +576,7 @@ export function siQueVale(nodos: Map<string, any>, condiciones = false, tocados?
       const valor = (conNumero ? numberOf : dateOf)(si[op]);
       if (valor === null) quitar(`${dumps(si[op], { ensureAscii: false })} no es ${conNumero ? 'un número' : 'una fecha'}, que es lo que guarda ${si.$}; se ve siempre`);
       else if (valor !== si[op]) {
-        notas.push(`${nodo.id}: si ${op}=${dumps(si[op], { ensureAscii: false })} se lee como ${conNumero ? 'el número' : 'la fecha'} ${valor}.`);
+        notas.push(`${nodo.id}: ${dicho} ${EN_INGLES[op]}=${dumps(si[op], { ensureAscii: false })} se lee como ${conNumero ? 'el número' : 'la fecha'} ${valor}.`);
         si[op] = valor;
         tocados?.add(nodo.id);
       }
@@ -558,7 +594,7 @@ export function siQueVale(nodos: Map<string, any>, condiciones = false, tocados?
       }
     }
     if (typeof igual === 'string') {
-      notas.push(`${nodo.id}: si ${op}="${si[op]}" se escribe como la opción, "${igual}".`);
+      notas.push(`${nodo.id}: ${dicho} ${condiciones ? EN_INGLES[op] : op}="${si[op]}" se escribe como la opción, "${igual}".`);
       si[op] = igual;
       tocados?.add(nodo.id);
     } else quitar(`"${si[op]}" no es una opción de ${si.$}; se ve siempre`);
@@ -829,7 +865,7 @@ function accionesEnAscii(escritos: Record<string, any>, leidos: Record<string, a
 }
 
 function propsConPosicional(linea: Linea, ficha: Ficha, reparaciones: string[] | null): Record<string, any> {
-  let props: Record<string, any> = { ...linea.props };
+  let props: Record<string, any> = { ...condicionLeida(linea.props, ficha) };
   if (linea.hay_posicional) {
     if (ficha.posicional === null) {
       if (reparaciones !== null && TITULO_ENCIMA.includes(ficha.componente) && typeof linea.posicional === 'string') {
@@ -1191,7 +1227,8 @@ export class Flujo {
       }
     }
     const props: Record<string, any> = { text: texto, style: 'subtitle' };
-    if (tiene(leida.props, 'si')) props.si = deepCopy(leida.props.si);   // se ve y se esconde con su tabla
+    const { si } = condicionLeida(leida.props, ficha);
+    if (si !== undefined) props.si = deepCopy(si);   // se ve y se esconde con su tabla
     const titulo: UINode = { id: ident, component: 'Text', props };
     try {
       validar(titulo, this.catalogo, ident);
@@ -1480,7 +1517,7 @@ export class Flujo {
     const valor = (k: string) => (k === ficha?.posicional && leida.hay_posicional ? leida.posicional : leida.props[k]);
     const comunes = claves.filter((k) => valor(k) !== undefined && antes.props?.[k] !== undefined);
     // Sin un texto con que reconocerlas (dos tablas, dos gráficas), son la misma si traen lo mismo.
-    const distinto = comunes.length ? comunes.some((k) => !pyEq(valor(k), antes.props![k])) : !pyEq(leida.props, antes.props ?? {});
+    const distinto = comunes.length ? comunes.some((k) => !pyEq(valor(k), antes.props![k])) : !pyEq(condicionLeida(leida.props, ficha), antes.props ?? {});
     return distinto || padre !== suyo;
   }
 
@@ -2592,7 +2629,8 @@ export function aLang(nodos: UINode[], tabla: Map<string, Ficha>): string {
       partes.push(dumps(props[ficha.posicional], { ensureAscii: false }));
       delete props[ficha.posicional];
     }
-    for (const k of Object.keys(props)) partes.push(k + '=' + escribir(props[k]));
+    const escritas = condicionEscrita(props, ficha);
+    for (const k of Object.keys(escritas)) partes.push(k + '=' + escribir(escritas[k]));
     const eventos: Record<string, any> = truthy(nodo.events) ? nodo.events! : {};
     for (const k of Object.keys(eventos)) partes.push('@' + k + '=' + dumpsCompacto(eventos[k]));
     if (truthy(nodo.children)) partes.push('> ' + nodo.children!.join(','));

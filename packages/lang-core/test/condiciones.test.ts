@@ -1,6 +1,6 @@
-// `si` con es, no, mayor, menor, desde y hasta (spec/ui-lang-1.5.md, «Condiciones»).
+// `if` con is, not, gt, lt, gte y lte; en el nodo, `si` con es, no, mayor, menor, desde y hasta (spec/ui-lang-1.5.md, «Condiciones»).
 import { describe, expect, it } from 'vitest';
-import { Screens, applyChange, createCatalog, initialState, isVisible, parse, systemPrompt } from '../src/index.ts';
+import { PacaiConversation, Screens, applyChange, createCatalog, initialState, isVisible, parse, screenLines, systemPrompt, toLang } from '../src/index.ts';
 import type { Json, ReaderCompatibility, UINode } from '../src/index.ts';
 import esquema from '../src/lang/pacai-ui-1.schema.json' with { type: 'json' };
 import { Validador } from '../src/lang/schema.ts';
@@ -67,11 +67,11 @@ describe('lectura', () => {
   });
 
   it.each<[unknown, string]>([
-    [{ $: 'mes' }, 'si lleva es, no, mayor'],
+    [{ $: 'mes' }, 'if lleva is, not, gt'],
     [{ mayor: 3 }, "'$' is a required property"],
-    [{ $: 'mes', es: 'ene', no: 'feb' }, 'es y no van solos'],
-    [{ $: 'monto', es: '3', mayor: 3 }, 'es y no van solos'],
-    [{ $: 'monto', no: '3', hasta: 3 }, 'es y no van solos'],
+    [{ $: 'mes', es: 'ene', no: 'feb' }, 'is y not van solos'],
+    [{ $: 'monto', es: '3', mayor: 3 }, 'is y not van solos'],
+    [{ $: 'monto', no: '3', hasta: 3 }, 'is y not van solos'],
     [{ $: 'mes', no: true }, "True is not of type 'string', 'number'"],
     [{ $: 'monto', mayor: '1000' }, "'1000' does not match"],
     [{ $: 'monto', mayor: true }, "True is not of type 'number', 'string'"],
@@ -108,21 +108,21 @@ describe('lectura', () => {
   ])('%j deja la pieza siempre visible, con una nota', (si, motivo) => {
     const leida = conSi(si);
     expect(leida.diagnostics).toEqual([]);
-    expect(leida.repairs).toEqual([`p: si ignorado, ${motivo}; se ve siempre.`]);
+    expect(leida.repairs).toEqual([`p: if ignorado, ${motivo}; se ve siempre.`]);
     expect(siDe(leida.nodes)).toBeUndefined();
   });
 
   it('no se casa con la etiqueta de la opción, como es', () => {
     const leida = conSi({ $: 'mes', no: 'Febrero' });
     expect(siDe(leida.nodes)).toEqual({ $: 'mes', no: 'feb' });
-    expect(leida.repairs).toEqual(['p: si no="Febrero" se escribe como la opción, "feb".']);
+    expect(leida.repairs).toEqual(['p: if not="Febrero" se escribe como la opción, "feb".']);
   });
 
   it.each<[unknown, unknown, string]>([
-    [{ $: 'monto', no: '12' }, { $: 'monto', no: 12 }, 'p: si no="12" se lee como el número 12.'],
-    [{ $: 'monto', es: ' 4.50' }, { $: 'monto', es: 4.5 }, 'p: si es=" 4.50" se lee como el número 4.5.'],
-    [{ $: 'dia', no: ' 2026-01-01' }, { $: 'dia', no: '2026-01-01' }, 'p: si no=" 2026-01-01" se lee como la fecha 2026-01-01.'],
-    [{ $: 'plazo', no: 12 }, { $: 'plazo', no: '12' }, 'p: si no="12" se escribe como la opción, "12".'],
+    [{ $: 'monto', no: '12' }, { $: 'monto', no: 12 }, 'p: if not="12" se lee como el número 12.'],
+    [{ $: 'monto', es: ' 4.50' }, { $: 'monto', es: 4.5 }, 'p: if is=" 4.50" se lee como el número 4.5.'],
+    [{ $: 'dia', no: ' 2026-01-01' }, { $: 'dia', no: '2026-01-01' }, 'p: if not=" 2026-01-01" se lee como la fecha 2026-01-01.'],
+    [{ $: 'plazo', no: 12 }, { $: 'plazo', no: '12' }, 'p: if not="12" se escribe como la opción, "12".'],
   ])('%j se lee según lo que guarda el campo', (si, leido, nota) => {
     const leida = conSi(si);
     expect(leida.diagnostics).toEqual([]);
@@ -209,7 +209,7 @@ describe('cambios', () => {
     const cambio = cambia(linea);
     expect(siDe(cambio.nodes)).toBeUndefined();
     expect(cambio.updated.map((n) => n.id)).toContain('p');
-    expect(cambio.notices).toContain(`p: si ignorado, ${motivo}; se ve siempre.`);
+    expect(cambio.notices).toContain(`p: if ignorado, ${motivo}; se ve siempre.`);
   });
 
   it('si el campo cambia de nombre y se llamaba como su id, la condición lo sigue', () => {
@@ -270,8 +270,11 @@ describe("compat: '1.4'", () => {
   it('el manual sólo explica los operadores en la 1.5, en menos de 220 caracteres', () => {
     const antes = systemPrompt(catalog, { compat: '1.4' });
     const ahora = systemPrompt(catalog);
-    expect(antes).not.toContain('mayor (>)');
-    expect(ahora).toContain('use es, no, mayor (>), menor (<), desde (>=), hasta (<=)');
+    expect(antes).toContain('si={"$":"key","es":"value"}');
+    expect(antes).not.toMatch(/\bif=|\bgte\b/);
+    expect(ahora).toContain('if={"$":"key","is":"value"}');
+    expect(ahora).toContain('use is, not, gt, lt, gte, lte');
+    expect(ahora).not.toMatch(/\bsi\b|"es"|mayor|desde/);
     expect(ahora.length - antes.length).toBeLessThanOrEqual(220);
   });
 
@@ -279,5 +282,104 @@ describe("compat: '1.4'", () => {
     const examples = [`${CAMPOS}  p Text "EJEMPLO" si={"$":"monto","mayor":3}`];
     expect(systemPrompt(catalog, { examples })).toContain('EJEMPLO');
     expect(systemPrompt(catalog, { examples, compat: '1.4' })).not.toContain('EJEMPLO');
+  });
+});
+
+// Desde la 1.5 se escriben en inglés. El nodo las guarda como en la 1.0 y el español se sigue leyendo.
+describe('en inglés', () => {
+  const PARES: Array<[string, Json]> = [
+    ['{"$":"mes","is":"feb"}', { $: 'mes', es: 'feb' }], ['{"$":"mes","not":"feb"}', { $: 'mes', no: 'feb' }],
+    ['{"$":"monto","is":12}', { $: 'monto', es: 12 }], ['{"$":"monto","gt":1.5}', { $: 'monto', mayor: 1.5 }],
+    ['{"$":"monto","lt":-3}', { $: 'monto', menor: -3 }], ['{"$":"dia","gte":"2026-01-01","lte":"2026-03-31"}', { $: 'dia', desde: '2026-01-01', hasta: '2026-03-31' }],
+  ];
+
+  it.each(PARES)('if=%s', (escrita, guardada) => {
+    for (const pieza of ['p Text "x"', 'p Barra "x"', 'p Suelta "x"', 'p Suya "x"']) for (const prop of ['if', 'si']) {
+      const leida = lee(`${pieza} ${prop}=${escrita}`);
+      expect(leida).toMatchObject({ diagnostics: [], repairs: [] });
+      expect(leida.nodes.find((n) => n.id === 'p')!.props).toMatchObject({ si: guardada });
+      expect(leida.nodes.find((n) => n.id === 'p')!.props).not.toHaveProperty('if');
+      const texto = screenLines(leida.nodes, catalog);
+      expect(texto.split('\n').find((l) => l.startsWith('p '))).toBe(`${pieza} if=${escrita}`);
+      expect(toLang(leida.nodes, catalog)).toContain(`  ${pieza} if=${escrita}`);
+      expect(parse(toLang(leida.nodes, catalog), catalog).nodes).toEqual(leida.nodes);
+    }
+    expect(lee(`p Text "x" if=${escrita}`, '1.4').diagnostics).toHaveLength(1);
+  });
+
+  it('la pantalla se escribe en español para una lectura anterior', () => {
+    const { nodes } = lee('p Text "x" if={"$":"mes","is":"feb"}');
+    for (const texto of [screenLines(nodes, catalog, '1.4'), toLang(nodes, catalog, '1.4')]) expect(texto).toContain('p Text "x" si={"$":"mes","es":"feb"}');
+    const pantallas = new Screens(catalog, { compat: '1.4' });
+    pantallas.apply({ lang: true, view: 'v' }, `${CAMPOS}  p Text "x" si={"$":"mes","es":"feb"}`.split('\n'));
+    expect(pantallas.lines('v')).toContain('si={"$":"mes","es":"feb"}');
+  });
+
+  it('un cambio la pone, la cambia y la quita', () => {
+    const base = Object.fromEntries(lee('p Text "x"').nodes.map((n) => [n.id, n]));
+    const con = (nodos: typeof base, linea: string) => {
+      const cambio = applyChange(nodos, linea, catalog);
+      if (!cambio.ok) throw new Error(JSON.stringify(cambio.diagnostics));
+      return cambio;
+    };
+    const puesta = con(base, 'p if={"$":"monto","gt":5}');
+    expect(siDe(puesta.nodes)).toEqual({ $: 'monto', mayor: 5 });
+    const nodos = Object.fromEntries(puesta.nodes.map((n) => [n.id, n]));
+    expect(siDe(con(nodos, 'p Text "y" if={"$":"mes","not":"ene"}').nodes)).toEqual({ $: 'mes', no: 'ene' });
+    expect(con(nodos, 'p if={"$":"monto","gt":5}').notices).toEqual(['p: if ya estaba así.']);
+    for (const quita of ['p if=null', 'p si=null']) expect(siDe(con(nodos, quita).nodes)).toBeUndefined();
+    const mala = applyChange(nodos, 'p if={"$":"monto"}', catalog);
+    expect(mala).toMatchObject({ ok: false, diagnostics: [{ line: 1, id: 'p', message: 'if lleva is, not, gt, lt, gte o lte.' }] });
+    const sobra = applyChange(nodos, 'p if={"$":"monto","same":3}', catalog);
+    expect(!sobra.ok && sobra.diagnostics[0]!.message).toContain("'same' was unexpected");
+  });
+
+  it('el título que va encima de una tabla lleva la condición de su tabla', () => {
+    const { nodes } = lee('p Table "Pagos" columns=[{"key":"a"}] rows=[{"a":"1"}] if={"$":"monto","gt":3}');
+    expect(siDe(nodes, 'p_titulo')).toEqual({ $: 'monto', mayor: 3 });
+  });
+
+  it('las dos a la vez se piden', () => {
+    expect(lee('p Text "x" if={"$":"mes","is":"ene"} si={"$":"mes","es":"feb"}').diagnostics.map((d) => d.id)).toEqual(['p']);
+  });
+
+  it('un componente con una prop if suya la conserva, y su condición es si', () => {
+    const suyo = createCatalog({ components: { Regla: { positional: 'label', props: { type: 'object', additionalProperties: false,
+      properties: { label: { type: 'string' }, if: { type: 'string' } } } } } });
+    const leida = parse(`${CAMPOS}  p Regla "x" if="llueve" si={"$":"mes","is":"feb"}`, suyo);
+    expect(leida).toMatchObject({ diagnostics: [], repairs: [] });
+    expect(leida.nodes.find((n) => n.id === 'p')!.props).toEqual({ label: 'x', if: 'llueve', si: { $: 'mes', es: 'feb' } });
+    expect(screenLines(leida.nodes, suyo)).toContain('p Regla "x" if=llueve si={"$":"mes","is":"feb"}');
+  });
+
+  it('letra a letra da lo mismo', () => {
+    const texto = `${CAMPOS}  a Stack if={"$":"monto","gte":-10.5,"lte":1000}\n    a1 Text "dentro"\n  b Barra "b" if={"$":"mes","not":"Febrero"}\n`;
+    const flujo = new Flujo(catalog);
+    for (const letra of texto) flujo.alimentar(letra);
+    const [nodes, diagnostics] = flujo.cerrar();
+    expect({ nodes, diagnostics, repairs: flujo.reparaciones }).toEqual(parse(texto, catalog));
+    expect(siDe(nodes, 'b')).toEqual({ $: 'mes', no: 'feb' });
+  });
+
+  it('la conversación enseña la pantalla en inglés, también si el modelo la escribió en español', () => {
+    const conv = new PacaiConversation({ catalog, model: async () => '' });
+    conv.prepareUser('Hola');
+    conv.receiveAssistant('```pacai-ui-lang view=v\n' + CAMPOS + '  p Text "x" si={"$":"monto","desde":5}\n```');
+    const [contexto] = conv.prepareUser('Cambia algo.');
+    expect(contexto!.content).toContain('p Text "x" if={"$":"monto","gte":5}');
+    expect(contexto!.content).not.toContain('si={');
+  });
+
+  it('un componente que declara si en su esquema lo enseña como if', () => {
+    const si = { type: 'object', properties: { $: { type: 'string' }, es: { type: 'string' } } };
+    const suyo = createCatalog({ components: { Panel: { props: { type: 'object', properties: { tone: { type: 'string' }, si } } } } });
+    expect(systemPrompt(suyo)).toContain('Panel tone=… if={"$":…,"is":…}');
+    expect(systemPrompt(suyo, { compat: '1.4' })).toContain('Panel tone=… si={"$":…,"es":…}');
+  });
+
+  it('un ejemplo de la app en español sale en inglés en el manual', () => {
+    const examples = [`${CAMPOS}  p Text "EJEMPLO" si={"$":"mes","es":"feb"}`];
+    expect(systemPrompt(catalog, { examples })).toContain('p Text "EJEMPLO" if={"$":"mes","is":"feb"}');
+    expect(systemPrompt(catalog, { examples, compat: '1.4' })).toContain('p Text "EJEMPLO" si={"$":"mes","es":"feb"}');
   });
 });

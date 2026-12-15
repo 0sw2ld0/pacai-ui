@@ -134,10 +134,10 @@ después de compilar `@pacai-ui/lang-core`.
 
 - `@pacai-ui/lang-core` reproduce los vectores históricos de 1.0 y 1.1 con `compat: '1.0'`, incluidos los mensajes
   exactos que recibe el modelo en cada paso de una conversación.
-- `@pacai-ui/react-native` dibuja los 12 componentes base y `Metric`, con `si`, `filter`, `search`, `set`, `send` y
+- `@pacai-ui/react-native` dibuja los 12 componentes base y `Metric`, con `if`, `filter`, `search`, `set`, `send` y
   `open_url`. Sus pruebas usan un `react-native` simulado.
 - Las dos demos, la de Expo y la del CLI de React Native, funcionan en el simulador de iOS (iPhone 17e, iOS 26.5)
-  compiladas en Release, con Hermes: streaming, filtro y búsqueda, `si`, `row_press` y el envío de un formulario. También funciona en el navegador (Expo web). En Android sólo
+  compiladas en Release, con Hermes: streaming, filtro y búsqueda, `if`, `row_press` y el envío de un formulario. También funciona en el navegador (Expo web). En Android sólo
   se ha generado el bundle, y no se ha probado en un dispositivo real.
 - `PacaiConversation` se probó contra un modelo real (GPT-5.6 Luna, por una API compatible con la de OpenAI) con
   `examples/harness/openai.ts`: pantallas en el idioma del usuario, pintadas nodo a nodo mientras llegan, una

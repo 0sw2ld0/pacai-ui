@@ -9,7 +9,7 @@
 import type { Diagnostic, ReaderCompatibility, UINode } from '../types.ts';
 import type { Catalogo } from './catalog.ts';
 import { deepCopy, dumps, hasKey, isObj, pyEq, setKey, splitWs, strip } from './py.ts';
-import { ErrorDeLinea, aLang, leerLinea, looksLikeProse, nodoDe, normalizarId, sangria } from './ui-lang.ts';
+import { ErrorDeLinea, aLang, condicionLeida, leerLinea, looksLikeProse, nodoDe, normalizarId, sangria } from './ui-lang.ts';
 import type { Ficha, Linea } from './ui-lang.ts';
 
 type Conocidos = (id: string) => boolean;
@@ -410,7 +410,8 @@ export function resolverParciales(lineas: string[], nodos: Map<string, UINode>, 
       if (duda !== null) throw new ErrorDeLinea(duda, id);
       setKey(cambios, ficha.posicional, linea.posicional);
     }
-    for (const k of Object.keys(linea.props)) setKey(cambios, k, linea.props[k]);
+    const escritas = condicionLeida(linea.props, ficha);
+    for (const k of Object.keys(escritas)) setKey(cambios, k, escritas[k]);
     const props: Record<string, any> = { ...nodo.props };
     const antes = nodo.props ?? {};
     const valia = motivo(nodo) === null;
@@ -423,7 +424,7 @@ export function resolverParciales(lineas: string[], nodos: Map<string, UINode>, 
     }
     for (const [k, v] of Object.entries(cambios)) {
       if (v === null ? !hasKey(props, k) : pyEq(props[k] ?? null, v)) {
-        avisar(`${id}: ${k} ya estaba así.`);
+        avisar(`${id}: ${k === 'si' ? ficha.condicion : k} ya estaba así.`);
         continue;
       }
       if (v === null) {
@@ -465,7 +466,8 @@ export function resolverParciales(lineas: string[], nodos: Map<string, UINode>, 
     const nodo: UINode = { id, component: leida.componente! };
     const props: Record<string, any> = {};
     if (leida.hay_posicional && ficha?.posicional) setKey(props, ficha.posicional, leida.posicional);
-    for (const k of Object.keys(leida.props)) setKey(props, k, leida.props[k]);
+    const escritas = condicionLeida(leida.props, ficha);
+    for (const k of Object.keys(escritas)) setKey(props, k, escritas[k]);
     if (Object.keys(props).length) nodo.props = props;
     if (Object.keys(leida.eventos).length) nodo.events = leida.eventos;
     if (hijosDe(antes).length) nodo.children = [...hijosDe(antes)];

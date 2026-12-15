@@ -96,7 +96,7 @@ function alta(caso: Extract<Caso, { tipo: 'alta' }>, cat: Catalog, compat: Reade
   const repetido = reintento == null ? null : flujo.retry(reintento);
   return {
     nodos: nodes, diagnosticos: diagnostics.map(diag), reparaciones, peticion, por_lineas, por_trozos_7,
-    ...(caso.version === '1.1' && { lang: toLang(nodes, cat) }),
+    ...(caso.version === '1.1' && { lang: toLang(nodes, cat, compat) }),
     ...(repetido && { reintento: { nodos: repetido.nodes, diagnosticos: repetido.diagnostics.map(diag) } }),
   };
 }

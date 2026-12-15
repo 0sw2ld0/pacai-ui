@@ -112,5 +112,53 @@
         "texto": "Anything else?"
       }
     ]
+  },
+  {
+    "nombre": "condiciones en inglés, en piezas base y propias",
+    "tipo": "alta",
+    "catalogo": "base+metric",
+    "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n  parts Input \"Payments\" name=parts kind=number\n  due Input \"Due date\" name=due kind=date\n  note Input \"Note\" name=note\n  a Text \"a\" if={\"$\":\"month\",\"is\":\"feb\"}\n  b Text \"b\" if={\"$\":\"month\",\"not\":\"February\"}\n  c Metric \"c\" value=\"1\" if={\"$\":\"parts\",\"gt\":12}\n  d Text \"d\" if={\"$\":\"parts\",\"gte\":3,\"lt\":10}\n  e Stack if={\"$\":\"due\",\"lte\":\"2026-03-31\"}\n    e1 Text \"e\"\n  f Text \"f\" if={\"$\":\"parts\",\"is\":12}\n  g Text \"g\" si={\"$\":\"parts\",\"not\":12}\n  h Text \"h\" if={\"$\":\"parts\",\"desde\":3}\n"
+  },
+  {
+    "nombre": "una condición en inglés que no vale se pide",
+    "tipo": "alta",
+    "catalogo": "base+metric",
+    "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n  parts Input \"Payments\" name=parts kind=number\n  due Input \"Due date\" name=due kind=date\n  note Input \"Note\" name=note\n  a Text \"a\" if={\"$\":\"parts\"}\n  b Text \"b\" if={\"$\":\"parts\",\"is\":1,\"gt\":3}\n  c Text \"c\" if={\"$\":\"parts\",\"same\":1}\n  d Text \"d\" if={\"$\":\"parts\",\"is\":1} si={\"$\":\"parts\",\"es\":2}\n",
+    "reintento": "a Text \"a\" if={\"$\":\"parts\",\"gt\":3}\nb Text \"b\" if={\"$\":\"parts\",\"gt\":3}\nc Text \"c\" if={\"$\":\"parts\",\"is\":1}\nd Text \"d\" if={\"$\":\"parts\",\"is\":1}"
+  },
+  {
+    "nombre": "una condición entra, cambia y sale en una conversación",
+    "tipo": "conversacion",
+    "catalogo": "base+metric",
+    "eventos": [
+      {
+        "tipo": "usuario",
+        "texto": "Payments."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=account\nroot Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n  parts Input \"Payments\" name=parts kind=number\n  due Input \"Due date\" name=due kind=date\n  note Input \"Note\" name=note\n  plan Text \"Custom plan\" si={\"$\":\"parts\",\"no\":12}\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Show it only over 12."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=account\nplan if={\"$\":\"parts\",\"gt\":12}\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Show it always."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=account\nplan if=null\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Thanks."
+      }
+    ]
   }
 ]

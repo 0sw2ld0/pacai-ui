@@ -7,7 +7,7 @@ Una app de Expo (SDK 58) que usa los paquetes del workspace, `@pacai-ui/lang-cor
   - tickets, con filtro de prioridad y buscador;
   - un formulario con campos obligatorios;
   - un tablero con `Metric` y gráficos de barras, líneas y tarta;
-  - un selector de trimestre que cambia lo que se ve con `si`;
+  - un selector de trimestre que cambia lo que se ve con `if`;
   - una lista de tareas con `item_press`, `set` y `open_url`.
 - **Acciones.** Un panel con cada acción que manda la pantalla (`pacai.ui.action/1` y su resumen legible), el estado
   de ahora y la respuesta del «modelo» tal como va llegando.

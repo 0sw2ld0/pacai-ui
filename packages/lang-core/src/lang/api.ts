@@ -113,9 +113,9 @@ export function applyChange(screen: Record<string, UINode> | Map<string, UINode>
     notices: cambio.avisos, diagnostics };
 }
 
-/** `a_lang_sangria`: los nodos escritos con sangría desde `root`. */
-export function toLang(nodes: UINode[], catalog: Catalogo): string {
-  return aLangSangria(nodes, fichas(catalog));
+/** `a_lang_sangria`: los nodos escritos con sangría desde `root`. `compat`: la lectura que los va a leer. */
+export function toLang(nodes: UINode[], catalog: Catalogo, compat: ReaderCompatibility = '1.5'): string {
+  return aLangSangria(nodes, fichas(catalog.paraCondiciones(ampliada(compat))));
 }
 
 export interface SystemPromptOptions {
@@ -157,7 +157,7 @@ export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): 
         && repairs.every((repair) => repair.endsWith(`: ${CANONICAL_QUERY_NOTE}`)));
     if (!read) continue;
     const { nodes } = read;
-    const written = toLang(nodes, catalog);
+    const written = toLang(nodes, catalog, options.compat);
     if (version === '1.0') examples.push(written);
     else {
       const view = fenced && typeof block.attrs.view === 'string' ? block.attrs.view : 'example';

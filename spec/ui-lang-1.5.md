@@ -33,32 +33,36 @@ balance Balance "Available" value={"tool":"account","args":{"id":"$account"},"fi
 
 ## Condiciones
 
-`si` compara lo que guarda un campo de la pantalla:
+`if` compara lo que guarda un campo de la pantalla:
 
-| Condición | La pieza se ve si el valor… |
-|---|---|
-| `si={"$":"month","es":"feb"}` | es `feb` |
-| `si={"$":"month","no":"feb"}` | no es `feb` |
-| `si={"$":"parts","no":12}` | no es 12 |
-| `si={"$":"amount","mayor":1000}` | es mayor que 1000 |
-| `si={"$":"amount","menor":1000}` | es menor que 1000 |
-| `si={"$":"amount","desde":500,"hasta":1000}` | está entre los dos, incluidos |
+| Condición | La pieza se ve si el valor… | En el nodo |
+|---|---|---|
+| `if={"$":"month","is":"feb"}` | es `feb` | `es` |
+| `if={"$":"month","not":"feb"}` | no es `feb` | `no` |
+| `if={"$":"parts","not":12}` | no es 12 | `no` |
+| `if={"$":"amount","gt":1000}` | es mayor que 1000 | `mayor` |
+| `if={"$":"amount","lt":1000}` | es menor que 1000 | `menor` |
+| `if={"$":"amount","gte":500,"lte":1000}` | está entre los dos, incluidos | `desde`, `hasta` |
 
-- `es` y `no` van solos, con un texto o un número. `mayor`, `menor`, `desde` y `hasta` llevan un número o una fecha `AAAA-MM-DD` y se pueden combinar: se
-  tienen que cumplir todos.
-- `es` y `no` leen un `Select`, como hasta ahora, o un `Input` de tipo `number` o `date`. Los demás leen esos mismos `Input`, o un `Select` con
+- El nodo `pacai.ui/1` guarda la condición como en la 1.0, en `si` y con los operadores de la última columna. Los renderizadores y las
+  pantallas guardadas no cambian. El modelo siempre lee `if`.
+- `si` y los operadores en español se siguen leyendo en el texto. `if` y `si` en la misma línea es un error. Si un componente propio tiene una
+  prop llamada `if`, es suya, y su condición se escribe `si`.
+- `is` y `not` van solos, con un texto o un número. `gt`, `lt`, `gte` y `lte` llevan un número o una fecha `AAAA-MM-DD` y se pueden combinar:
+  se tienen que cumplir todos.
+- `is` y `not` leen un `Select`, como hasta ahora, o un `Input` de tipo `number` o `date`. Los demás leen esos mismos `Input`, o un `Select` con
   valores numéricos.
-- El valor de `es` y `no` se lee según lo que guarda el campo: `"12"` es el número 12 con un `Input` de número, y 12 es la opción `"12"` con un
+- El valor de `is` y `not` se lee según lo que guarda el campo: `"12"` es el número 12 con un `Input` de número, y 12 es la opción `"12"` con un
   `Select`. El cambio se anota en `repairs`. Si el campo no puede guardar ese valor, la pieza se ve siempre y también se anota.
-- Un número se compara con el valor leído como número. Una fecha, con una fecha. Si el campo está vacío o su valor no se puede comparar, `no` se
-  cumple y las demás no.
-- Una clave que no guarda ningún campo, o un valor de `es` o `no` que no está en las opciones, deja la pieza siempre visible y lo anota en
+- Un número se compara con el valor leído como número. Una fecha, con una fecha. Si el campo está vacío o su valor no se puede comparar, `not`
+  se cumple y las demás no.
+- Una clave que no guarda ningún campo, o un valor de `is` o `not` que no está en las opciones, deja la pieza siempre visible y lo anota en
   `repairs`, como en la 1.0. Lo mismo si el campo no guarda lo que pide el límite: un número con un `Input` de fecha, por ejemplo.
 - Un cambio que borra, renombra o cambia de tipo el campo de una condición también la quita, con su nota.
 - Una condición o una consulta que nombra un campo por su id, y no por su `name`, pasa a usar el `name` y lo anota en `repairs`. Sólo si
   ningún campo se llama así.
 - Una condición con otra forma se pide al modelo, también en un componente propio con un esquema abierto.
-- Con `compat: '1.4'` o anterior sólo vale `es`.
+- Con `compat: '1.4'` o anterior sólo vale `si` con `es`.
 
 ## Una cifra sin clave
 

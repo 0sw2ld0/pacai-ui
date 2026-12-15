@@ -5,7 +5,7 @@ El formato lo lee `@pacai-ui/lang-core`; este paquete sólo dibuja los nodos y e
 
 - Los 12 componentes base (`Stack`, `Card`, `Text`, `Table`, `List`, `Button`, `Form`, `Input`, `Select`, `Chart`,
   `Image` y `Code`) y `Metric` (`spec/catalogos/metric.json`).
-- `si`, `filter`, `search` y los enlaces `$clave`, con el tiempo de ejecución de lang-core (`resolve`, `isVisible`,
+- `if`, `filter`, `search` y los enlaces `$clave`, con el tiempo de ejecución de lang-core (`resolve`, `isVisible`,
   `visibleRows`, `initialState`).
 - `Chart` (bar, line y pie) con `react-native-svg`, sin más dependencias nativas. `Select` se dibuja con píldoras, sin
   selector nativo.
@@ -36,7 +36,7 @@ import { PacaiScreen } from '@pacai-ui/react-native';
 ```
 
 - **Estado.** Sin `state`, la pantalla guarda el suyo (desde `defaultState`). Con `state` y `onStateChange`, es
-  controlado. `Input` y `Select` escriben en `state[name]` y `set` cambia el estado. Un `Select` del que depende un `si`
+  controlado. `Input` y `Select` escriben en `state[name]` y `set` cambia el estado. Un `Select` del que depende un `if`
   empieza en su primera opción, como en el motor (`ui_lang.estado_de_si`).
 - **Acciones.** `onAction` recibe `{view?, rev?, node, event, name, values, item?}`. `name` es el nombre del `send`.
   `values` lleva lo que pide su `with`, o el estado entero si no lo lleva. `item` lleva la fila en `row_press` y el
@@ -122,7 +122,7 @@ npm test -w @pacai-ui/react-native        # vitest + react-test-renderer, con re
 npm run typecheck -w @pacai-ui/react-native
 ```
 
-Las pruebas dibujan las piezas con un `react-native` mínimo (`test/mocks`). Comprueban el filtro y la búsqueda, `si`,
+Las pruebas dibujan las piezas con un `react-native` mínimo (`test/mocks`). Comprueban el filtro y la búsqueda, `if`,
 los formularios, las acciones y su resumen, `open_url`, los componentes propios, el gráfico, la espera tras un `send`,
 la valla a trozos y el `StreamParser` real. No sustituyen probar en un dispositivo.
 
