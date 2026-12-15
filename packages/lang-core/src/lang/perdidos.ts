@@ -39,14 +39,12 @@ export function apartarPerdidos(texto: string, catalogo: Catalogo, conocido: (id
   };
   const conHerramientas = Object.keys(catalogo.tools).length > 0;
   const nodo = (linea: string) => isFenceNode(linea, '1.0', catalogo) || (conHerramientas && isFenceNode(linea, '1.1', catalogo));
-  const util = (desde: number): number => {
-    let k = desde;
-    while (k < lineas.length && !strip(lineas[k])) k++;
-    return k;
-  };
+  // La primera línea con texto desde cada una. De atrás adelante: un modelo puede dejar miles en blanco seguidas.
+  const utiles = new Array<number>(lineas.length + 1).fill(lineas.length);
+  for (let k = lineas.length - 1; k >= 0; k--) utiles[k] = strip(lineas[k]) ? k : utiles[k + 1];
   for (let i = 0; i < lineas.length;) {
     const linea = lineas[i];
-    const siguiente = util(i + 1);
+    const siguiente = utiles[i + 1];
     const falta = siguiente >= lineas.length;
     if (CABECERA.test(linea) && !CANONICA.test(linea)) {
       let fin = i + 1;
