@@ -196,11 +196,16 @@ pendiente y la opción `compat`. Pasa las mismas opciones al restaurar la sesió
 
 ```ts
 resolve(value: Json, state: ScreenState): Json          // {"$":"clave"} → state[clave] (y dentro de listas y objetos)
-isVisible(node: UINode, state: ScreenState): boolean    // si={"$":"k","es":"v"}: visible sólo si state[k] === v
+isVisible(node: UINode, state: ScreenState): boolean    // si cumple su `si`: es, no, mayor, menor, desde y hasta
 visibleRows(node: UINode, state: ScreenState): number[] // filter y search de Table y List
-initialState(nodes: UINode[]): ScreenState              // estado de partida: el primer valor de cada Select con si
+initialState(nodes: UINode[]): ScreenState              // estado de partida: el primer valor de cada Select con si (un Input no tiene)
 actionsOf(spec: Action | Action[]): Action[]
 ```
+
+`si={"$":"k","es":"v"}` enseña la pieza mientras `state.k` vale `v`, y `no`, mientras vale otra cosa. Desde la 1.5, `mayor`, `menor`,
+`desde` (≥) y `hasta` (≤) comparan con un número o una fecha `AAAA-MM-DD` y se combinan: `si={"$":"amount","desde":500,"hasta":1000}`.
+El estado puede guardar el número como número o como texto. Con el campo vacío sólo se cumple `no`
+([reglas](../../spec/ui-lang-1.5.md#condiciones)).
 
 Los renderizadores también comparten estas piezas sin React:
 

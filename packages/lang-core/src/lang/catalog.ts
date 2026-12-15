@@ -6,6 +6,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { CatalogDeclaration, LanguageVersion, ToolSpec, UINode } from '../types.ts';
 import esquemaUi from './pacai-ui-1.schema.json' with { type: 'json' };
+import { ORDER_KEYS, dateOf } from '../runtime/condition.ts';
 import { asciiDe, floatRepr, hasKey, isObj, pyIter, sorted, strip, truthy } from './py.ts';
 import { SIN_RESULTADO, queryProp, toolDeclarations, toolNode } from './tools.ts';
 import { Validador } from './schema.ts';
@@ -98,13 +99,20 @@ export function plano(valor: any): string {
 }
 
 const VALIDADORES = new Map<string, Validador>();
+// El esquema publicado es el de la 1.5. Cómo se combinan los operadores lo explica `erroresDeSi`, en vez de su `anyOf`.
+const { anyOf: _combinaciones, ...SI } = esquemaUi.$defs.si;
+/** `si` hasta la 1.4: sólo `es`. */
+const SI_SOLO_ES = { type: 'object', properties: { $: SI.properties.$, es: SI.properties.es }, required: ['$', 'es'], additionalProperties: false };
 
-/** `ui.errores_de`: los errores de `dato` contra `$defs/<definicion>` del esquema, en el orden de Python. */
-export function erroresDe(definicion: string, dato: any): string[] {
-  let v = VALIDADORES.get(definicion);
+/** `ui.errores_de`: los errores de `dato` contra `$defs/<definicion>` del esquema, en el orden de Python. Con `soloEs`, el
+ * `si` de ese esquema es el de las lecturas hasta la 1.4. */
+export function erroresDe(definicion: string, dato: any, soloEs = false): string[] {
+  const clave = (soloEs ? '1.4 ' : '') + definicion;
+  let v = VALIDADORES.get(clave);
   if (!v) {
-    v = new Validador({ ...(esquemaUi as any), $ref: '#/$defs/' + definicion });
-    VALIDADORES.set(definicion, v);
+    const $defs = { ...esquemaUi.$defs, si: soloEs ? SI_SOLO_ES : SI };
+    v = new Validador({ ...(esquemaUi as any), $defs, $ref: '#/$defs/' + definicion });
+    VALIDADORES.set(clave, v);
   }
   return v.errores(dato);
 }
@@ -128,6 +136,25 @@ function comprobarConsultas(nombre: string, spec: any): void {
   }
 }
 
+/** 1.5: lo que el esquema no dice de un `si`: qué operadores van juntos y si las fechas existen. */
+function combinacionDeSi(si: any): string[] {
+  if (!isObj(si)) return [];
+  const condicion: any = si;
+  const orden = ORDER_KEYS.filter((k) => Object.prototype.hasOwnProperty.call(condicion, k));
+  const textos = ['es', 'no'].filter((k) => Object.prototype.hasOwnProperty.call(condicion, k));
+  if (!orden.length && !textos.length) return ['si lleva es, no, mayor, menor, desde o hasta.'];
+  if (textos.length && orden.length + textos.length > 1) return ['En si, es y no van solos.'];
+  const limites = orden.map((k) => condicion[k]);
+  if (new Set(limites.map((x) => typeof x)).size > 1) return ['Los límites de si son todos números o todos fechas AAAA-MM-DD.'];
+  const mala = limites.find((x) => typeof x === 'number' ? !Number.isFinite(x) : /^\d{4}-\d{2}-\d{2}$/.test(x) && dateOf(x) === null);
+  return mala === undefined ? [] : [typeof mala === 'number' ? 'Un límite de si no es un número finito.' : `${mala} no es una fecha.`];
+}
+
+/** Los errores de un `si`. */
+export function erroresDeSi(si: any, soloEs = false): string[] {
+  return [...erroresDe('si', si, soloEs), ...(soloEs ? [] : combinacionDeSi(si))];
+}
+
 function acciones(spec: any): any[] {
   return Array.isArray(spec) ? spec : [spec];
 }
@@ -140,6 +167,8 @@ export class Catalogo {
   readonly max_profundidad: number;
   /** Las piezas declarativas van siempre apagadas en este núcleo. */
   readonly piezas = false;
+  /** Las lecturas hasta la 1.4: `si` sólo admite `es`. */
+  readonly soloEs: boolean = false;
   readonly tools: Readonly<Record<string, ToolSpec>>;
   private readonly validadores = new Map<string, Validador>();
 
@@ -160,7 +189,7 @@ export class Catalogo {
   /** El catálogo con el que se lee una vista de esa versión. `ampliado` sólo cuenta en la 1.1, que es la que tiene consultas. */
   forVersion(version: LanguageVersion, ampliado = this.ampliado): Catalogo {
     return version === this.version && (version === '1.0' || ampliado === this.ampliado) ? this
-      : new Catalogo(this.declaracion, version, this.tools, ampliado);
+      : new Catalogo(this.declaracion, version, this.tools, ampliado).paraCondiciones(!this.soloEs);
   }
 
   /** Las props que un componente propio declara en `queries`. */
@@ -193,6 +222,11 @@ export class Catalogo {
     }
   }
 
+  /** Este catálogo con las condiciones de la 1.5 en `si` (`ampliadas`) o sólo con `es`. */
+  paraCondiciones(ampliadas: boolean): this {
+    return this.soloEs === !ampliadas ? this : Object.create(this, { soloEs: { value: !ampliadas } });
+  }
+
   componentes(): string[] {
     return [...(this.base ? BASE : []), ...Object.keys(this.propios)];
   }
@@ -222,19 +256,22 @@ export class Catalogo {
       if (checked.errors.length) return checked.errors;
       nodo = checked.node;
     }
-    const errores = erroresDe('node', nodo);
-    if (errores.length || !isObj(nodo)) return errores;
+    const errores = erroresDe('node', nodo, this.soloEs);
+    if (!isObj(nodo)) return errores;
     const nombre: string = nodo.component;
+    const propio = Object.prototype.hasOwnProperty.call(this.propios, nombre);
+    if (!this.soloEs && !propio && isObj(nodo.props) && 'si' in nodo.props) errores.push(...combinacionDeSi(nodo.props.si));
+    if (errores.length) return errores;
     if (!this.componentes().includes(nombre)) return ['El componente ' + nombre + ' no está en el catálogo del cliente.'];
     const eventos: Record<string, any> = nodo.events ?? {};
-    if (Object.prototype.hasOwnProperty.call(this.propios, nombre)) {
+    if (propio) {
       const spec = this.propios[nombre];
       const props = { ...(nodo.props ?? {}) };
       const validador = this.validadorDe(nombre, this.consultasPropias(nombre).some((prop) => props[prop] === SIN_RESULTADO));
       if (!siEnEsquema && 'si' in props && !this.declaraSi(nombre)) {
-        // Mal escrita, un esquema abierto la deja pasar y el lector la quita. Uno cerrado la rechaza, con el motivo de verdad.
-        const fallos = erroresDe('si', props.si);
-        if (fallos.length && !validador.valido(props)) errores.push(...fallos);
+        // Mal escrita se rechaza con el motivo de verdad. En la 1.4, un esquema abierto la deja pasar y el lector la quita.
+        const fallos = erroresDeSi(props.si, this.soloEs);
+        if (fallos.length && (!this.soloEs || !validador.valido(props))) errores.push(...fallos);
         delete props.si;
       }
       errores.push(...validador.errores(props));

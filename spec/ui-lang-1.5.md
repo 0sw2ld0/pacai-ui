@@ -47,7 +47,9 @@ balance Balance "Available" value={"tool":"account","args":{"id":"$account"},"fi
 - Un número se compara con el valor leído como número. Una fecha, con una fecha. Si el campo está vacío o su valor no se puede comparar, `no` se
   cumple y las demás no.
 - Una clave que no guarda ningún campo, o un valor de `es` o `no` que no está en las opciones, deja la pieza siempre visible y lo anota en
-  `repairs`, como en la 1.0. Una condición con otra forma se pide al modelo.
+  `repairs`, como en la 1.0. Lo mismo si el campo no guarda lo que pide el límite: un número con un `Input` de fecha, por ejemplo.
+- Un cambio que borra, renombra o cambia de tipo el campo de una condición también la quita, con su nota.
+- Una condición con otra forma se pide al modelo, también en un componente propio con un esquema abierto.
 - Con `compat: '1.4'` o anterior sólo vale `es`.
 
 ## Contexto de la pantalla

@@ -3,6 +3,7 @@
  * referencias, la visibilidad y los filtros en sus secciones 4 y 5.
  */
 import type { Action, Json, ScreenState, UINode } from './types.ts';
+import { ORDER, ORDER_KEYS, dateOf, numberOf } from './runtime/condition.ts';
 
 /** Los nodos de una pantalla, como lista o como mapa id → nodo. */
 export type NodeCollection = UINode[] | Record<string, UINode> | Map<string, UINode>;
@@ -50,13 +51,23 @@ function sameValue(a: unknown, b: unknown): boolean {
 }
 
 /**
- * `si={"$":"k","es":"v"}`: el nodo (con sus hijos) sólo se ve mientras `state[k]` vale `v`. Sin `si`, o con uno que
- * no se puede leer, se ve siempre.
+ * Si se ve el nodo (con sus hijos) según su `si`, que lee `state[$]`: `es` y `no` lo comparan con un texto; `mayor`,
+ * `menor`, `desde` y `hasta`, con números o fechas, y se cumplen todos. Con el campo vacío o con un valor que no se
+ * puede comparar sólo se cumple `no`. Sin `si`, o con uno que no se puede leer, se ve siempre.
  */
 export function isVisible(node: UINode, state: ScreenState): boolean {
   const si = node.props?.si;
   if (!isObject(si) || typeof si.$ !== 'string') return true;
-  return sameValue(state[si.$] ?? null, si.es);
+  const value = state[si.$] ?? null;
+  if ('no' in si) return !sameValue(value, si.no);
+  const limits = ORDER_KEYS.filter((key) => key in si);
+  if (!limits.length) return sameValue(value, si.es);
+  return limits.every((key) => {
+    const read = typeof si[key] === 'number' ? numberOf : dateOf;
+    const a = read(value);
+    const b = read(si[key]);
+    return a !== null && b !== null && ORDER[key](a, b);
+  });
 }
 
 /**
@@ -138,8 +149,8 @@ export function visibleRows(node: UINode, state: ScreenState, nodes?: NodeCollec
 /**
  * Un `Select` del que depende un `si` parte de su primera opción si aún no tiene valor en `state`.
  * Parte de un valor vacío si es `required` o no tiene opciones. Sólo cuenta el primer
- * `Select` de una sola opción que escribe cada clave. Devuelve sólo las claves nuevas: lo que ya está en `state` no
- * se toca.
+ * `Select` de una sola opción que escribe cada clave. Un `Input` no tiene valor de partida: sin nada escrito, sus
+ * condiciones de orden no se cumplen. Devuelve sólo las claves nuevas: lo que ya está en `state` no se toca.
  */
 export function initialState(nodes: NodeCollection, state: ScreenState = {}): ScreenState {
   const list = nodeList(nodes);

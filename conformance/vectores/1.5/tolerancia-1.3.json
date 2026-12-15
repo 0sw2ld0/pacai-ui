@@ -628,12 +628,12 @@
        "alt": "Pantalla: B"
       },
       "errors": [
-       "línea 2 (a): 'es' is a required property; Additional properties are not allowed ('eu' was unexpected)"
+       "línea 2 (a): Additional properties are not allowed ('eu' was unexpected); si lleva es, no, mayor, menor, desde o hasta."
       ],
       "repairs": []
      }
     ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, a (parent: root, position: 1): 'es' is a required property; Additional properties are not allowed ('eu' was unexpected)\n  a Text \"A\" si={\"$\":\"region\",\"eu\":\"eu\"}",
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, a (parent: root, position: 1): Additional properties are not allowed ('eu' was unexpected); si lleva es, no, mayor, menor, desde o hasta.\n  a Text \"A\" si={\"$\":\"region\",\"eu\":\"eu\"}",
     "aplicado": [
      {
       "view": "panel",

@@ -15,9 +15,10 @@ import type { Diagnostic, LanguageVersion, ReaderCompatibility, UINode } from '.
 import { CANONICAL_QUERY_NOTE, nodeQueries, normalizeToolQueries, querySelectErrors, renameQueryReference,
   repairFormCall } from './tools.ts';
 import { Ensamblador, notaDeUnion, unirLineas } from './partidas.ts';
-import { correccionParcial, hayParciales, parciales, resolverParciales } from './parcial.ts';
+import { ampliada, correccionParcial, hayParciales, parciales, resolverParciales } from './parcial.ts';
+import { ORDER_KEYS, numberOf } from '../runtime/condition.ts';
 import type { LineaLogica } from './partidas.ts';
-import { BASE, CON_HIJOS, Catalogo, EVENTOS, asciiDe, eventosEnAscii, plano } from './catalog.ts';
+import { BASE, CON_HIJOS, Catalogo, EVENTOS, asciiDe, erroresDeSi, eventosEnAscii, plano } from './catalog.ts';
 import {
   ESP, ErrorJson, cmpStr, cpSlice, deepCopy, dumps, dumpsCompacto, floatRepr, hasKey, isObj, isSpace, lstrip, pyEq, pyIn,
   pyIter, pyStr, rawDecode, reEscape, setKey, sinMarcas, sorted, splitlines, splitWs, strip, truthy,
@@ -376,7 +377,7 @@ function filaDe(f: any, clave: any): any {
 
 /** `filtros_que_casan`: lo que hace que el filtro de una Table esconda filas sin querer, arreglado en la pantalla
  * entera. Devuelve las notas; cambia los nodos en su sitio. */
-export function filtrosQueCasan(nodos: Map<string, any>, version: LanguageVersion = '1.0'): string[] {
+export function filtrosQueCasan(nodos: Map<string, any>, version: LanguageVersion = '1.0', condiciones = false): string[] {
   const notas: string[] = [];
   const padres = new Map<string, string>();
   for (const n of nodos.values()) for (const h of pyIter(truthy(n.children) ? n.children : [])) padres.set(h, n.id);
@@ -408,6 +409,8 @@ export function filtrosQueCasan(nodos: Map<string, any>, version: LanguageVersio
           const enlace = (truthy(otra.props) ? otra.props : {})[prop];
           if (isObj(enlace) && pyEq(enlace.$, clave)) enlace.$ = nuevo;
         }
+        const si = condiciones && truthy(otra.props) ? otra.props.si : null;
+        if (isObj(si) && pyEq(si.$, clave) && (tiene(si, 'es') || tiene(si, 'no'))) si.$ = nuevo;   // sólo un Select los guarda
       }
       notas.push(`${selects[0].id}: name=${clave} también es un campo de un Form; el filtro pasa a ${nuevo}.`);
       clave = nuevo;
@@ -466,43 +469,62 @@ function opcionesDe(select: any): any[] {
   return Array.from(pyIter(truthy(select.props.options) ? select.props.options : [])).filter(isObj);
 }
 
-/** `si_que_vale`: `si={"$":"k","es":"v"}` casado con las opciones de su Select, o quitado. Cambia los nodos. */
-export function siQueVale(nodos: Map<string, any>): string[] {
+/** Si un nodo guarda en su `name` algo que se pueda comparar con un límite de ese tipo. */
+function seCompara(nodo: any, conNumero: boolean): boolean {
+  const p = truthy(nodo.props) ? nodo.props : {};
+  if (nodo.component === 'Input') return p.kind === (conNumero ? 'number' : 'date');
+  return conNumero && nodo.component === 'Select' && !truthy(p.multiple) && opcionesDe(nodo).some((o) => numberOf(o.value) !== null);
+}
+
+/** `si_que_vale`: cada `si` casado con las opciones de su Select (`es` y `no`) o con su campo (los de orden, en la 1.5), o
+ * quitado si no hay con qué compararlo. Cambia los nodos y deja en `tocados` cuáles. */
+export function siQueVale(nodos: Map<string, any>, condiciones = false, tocados?: Set<string>): string[] {
   const notas: string[] = [];
   const selects = selectsPorNombre(nodos);
   for (const nodo of nodos.values()) {
     const props = truthy(nodo.props) ? nodo.props : {};
     const si = props.si;
     if (si === null || si === undefined) continue;
-    if (!(isObj(si) && typeof si.$ === 'string' && typeof si.es === 'string')) {
+    const quitar = (motivo: string) => {
       delete props.si;
-      notas.push(`${nodo.id}: si ignorado, se escribe si={"$":"clave","es":"valor"}.`);
+      tocados?.add(nodo.id);
+      notas.push(`${nodo.id}: si ignorado, ${motivo}.`);
+    };
+    if (condiciones ? erroresDeSi(si).length : !(isObj(si) && typeof si.$ === 'string' && typeof si.es === 'string')) {
+      quitar('se escribe si={"$":"clave","es":"valor"}');
       continue;
     }
+    const limite = condiciones ? ORDER_KEYS.map((k) => si[k]).find((x) => x !== undefined) : undefined;
+    if (limite !== undefined) {
+      const campos = [...nodos.values()].filter((n) => (n.component === 'Input' || n.component === 'Select')
+        && (truthy(n.props) ? n.props : {}).name === si.$);
+      const conNumero = typeof limite === 'number';
+      if (!campos.length) quitar(`ningún campo guarda ${si.$}; se ve siempre`);
+      else if (!campos.some((n) => seCompara(n, conNumero))) quitar(`${si.$} no guarda ${conNumero ? 'un número' : 'una fecha'}; se ve siempre`);
+      continue;
+    }
+    const op = condiciones && tiene(si, 'no') ? 'no' : 'es';
     const select = selects.get(si.$);
     if (select === undefined) {
-      delete props.si;
-      notas.push(`${nodo.id}: si ignorado, ningún Select guarda ${si.$}; se ve siempre.`);
+      quitar(`ningún Select guarda ${si.$}; se ve siempre`);
       continue;
     }
     const opciones = opcionesDe(select);
-    if (opciones.some((o) => pyEq(o.value ?? null, si.es))) continue;
+    if (opciones.some((o) => pyEq(o.value ?? null, si[op]))) continue;
     let igual: any = null;
     buscar: for (const o of opciones) {
       for (const x of [o.value, o.label]) {
-        if (plano(x) && plano(x) === plano(si.es)) {
+        if (plano(x) && plano(x) === plano(si[op])) {
           igual = o.value ?? null;
           break buscar;
         }
       }
     }
     if (typeof igual === 'string') {
-      notas.push(`${nodo.id}: si es="${si.es}" se escribe como la opción, "${igual}".`);
-      si.es = igual;
-    } else {
-      delete props.si;
-      notas.push(`${nodo.id}: si ignorado, "${si.es}" no es una opción de ${si.$}; se ve siempre.`);
-    }
+      notas.push(`${nodo.id}: si ${op}="${si[op]}" se escribe como la opción, "${igual}".`);
+      si[op] = igual;
+      tocados?.add(nodo.id);
+    } else quitar(`"${si[op]}" no es una opción de ${si.$}; se ve siempre`);
   }
   return notas;
 }
@@ -957,10 +979,15 @@ export class Flujo {
   private tocados: string[] = [];                // lo que cambió la última línea en `arbol`: el padre y el nodo nuevo
   private sucios = new Set<string>();            // lo que se publicó con la línea a medias y puede no estar como en `arbol`
   private hayTextos = false;
+  private condiciones = new Map<string, any>();  // 1.5: el `si` de cada nodo tal como se escribió
   private admiten = new Set<UINode>();           // nodos que ya se comprobó que llevan hijos
   private idsRaros = false;
 
-  constructor(readonly catalogo: Catalogo, readonly compat: ReaderCompatibility = '1.5') {
+  readonly catalogo: Catalogo;
+
+  constructor(catalogoDado: Catalogo, readonly compat: ReaderCompatibility = '1.5') {
+    const catalogo = catalogoDado.paraCondiciones(ampliada(compat));
+    this.catalogo = catalogo;
     this.tabla = fichas(catalogo);
     this.ensamblador = new Ensamblador(catalogo, this.tabla);
     this.tolera = tolera(compat);
@@ -1706,7 +1733,11 @@ export class Flujo {
     for (const ident of nodos.keys()) {
       if (!salida.has(ident)) diagnosticos.push(diag(null, ident, `${ident} no cuelga de root.`));
     }
-    const notas = [...filtrosQueCasan(salida, this.catalogo.version), ...siQueVale(salida)];
+    // Al quitar un `si` se pierde lo escrito: se guarda por si el campo que le falta llega en el reintento.
+    if (ampliada(this.compat)) {
+      for (const [id, { props }] of this.nodos) if (props && tiene(props, 'si')) this.condiciones.set(id, deepCopy(props.si));
+    }
+    const notas = [...filtrosQueCasan(salida, this.catalogo.version, ampliada(this.compat)), ...siQueVale(salida, ampliada(this.compat))];
     for (const nota of notas) if (!this.reparaciones.includes(nota)) this.reparaciones.push(nota);
     if (this.catalogo.version === '1.1') {
       for (const { select, message } of querySelectErrors(salida.values(), this.catalogo.tools, (c) => this.catalogo.queryProps(c))) {
@@ -1810,6 +1841,10 @@ export class Flujo {
     const errores = new Map<string, Diagnostic>();
     // Las reparaciones dependientes del árbol pueden modificar props. Trabajan en una copia del alta.
     this.nodos = deepCopy(this.nodos);
+    for (const [id, si] of this.condiciones) {
+      const nodo = this.nodos.get(id);
+      if (nodo?.props) nodo.props.si = si;
+    }
     // Un nodo ya publicado no cambia de padre por el reintento.
     const puedeLlevar = (id: string, hijo: string) => hijo !== id && (padresPublicados.get(hijo)?.parent ?? id) === id
       && !(hijo === 'root');
@@ -2257,8 +2292,9 @@ export function unSoloPadre(antes: Map<string, UINode>, nodos: Map<string, UINod
 }
 
 /** `aplicar_cambio`: un bloque de cambios; una línea con sólo un id se tolera si da igual ignorarla que borrarlo. */
-export function aplicarCambio(nodos: Map<string, UINode>, texto: string, catalogo: Catalogo,
+export function aplicarCambio(nodos: Map<string, UINode>, texto: string, catalogoDado: Catalogo,
   compat: ReaderCompatibility, repetido = false): [Cambio | null, Diagnostic[]] {
+  const catalogo = catalogoDado.paraCondiciones(ampliada(compat));
   if (parciales(compat)) {
     const conocido = (id: string) => nodos.has(id);
     const { lineas, notas } = unirLineas(texto, catalogo, fichas(catalogo), true, conocido);
@@ -2485,6 +2521,8 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
     }
   }
   if (diagnosticos.length) return [null, diagnosticos];
+  // 1.5: el cambio puede dejar una condición sin su campo o sin su opción, también en una línea que no toca.
+  if (ampliada(compat)) avisos.push(...siQueVale(nuevos, true, tocados));
   const actualizados = [...nuevos.keys()].filter((i) => tocados.has(i) && !borrados.includes(i)).map((i) => nuevos.get(i)!);
   return [{ nodos: nuevos, actualizados, borrados: borrados.filter((i) => nodos.has(i)), avisos }, []];
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { createCatalog, Screens } from '@pacai-ui/lang-core';
+import { createCatalog, parse, Screens } from '@pacai-ui/lang-core';
 import type { ScreenState, UINode } from '@pacai-ui/lang-core';
 import { createTheme, PacaiMessage, PacaiScreen, usePacaiStream } from '../src/index.ts';
 import type { PacaiAction } from '../src/index.ts';
@@ -240,4 +240,19 @@ it('aplica dos mensajes iguales si llevan su messageId, y un cambio sin valla', 
   rerender(<PacaiMessage messageId={5} text={valla('undo')} screens={screens} />);
   expect(screen.getByText('Uno')).toBeTruthy();
   expect(screens.rev('demo')).toBe(5);
+});
+
+it('si: escribir en un Input numérico enseña u oculta la pieza', () => {
+  const { nodes, diagnostics, repairs } = parse(`root Stack
+  monto Input "Monto" name=monto kind=number
+  aviso Text "Necesita aprobación" si={"$":"monto","desde":500,"hasta":1000}
+`, catalog);
+  expect([diagnostics, repairs]).toEqual([[], []]);
+  render(<PacaiScreen nodes={nodes} />);
+  const input = screen.getByLabelText('Monto');
+  const seen = ['', '499', '500', '750,5', '1000', '1001', '-', ''].map((value) => {
+    fireEvent.change(input, { target: { value } });
+    return screen.queryByText('Necesita aprobación') !== null;
+  });
+  expect(seen).toEqual([false, false, true, true, true, false, false, false]);
 });

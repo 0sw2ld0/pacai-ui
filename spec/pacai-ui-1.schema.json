@@ -1389,13 +1389,129 @@
     },
     "es": {
      "type": "string"
+    },
+    "no": {
+     "type": "string"
+    },
+    "mayor": {
+     "$ref": "#/$defs/limite"
+    },
+    "menor": {
+     "$ref": "#/$defs/limite"
+    },
+    "desde": {
+     "$ref": "#/$defs/limite"
+    },
+    "hasta": {
+     "$ref": "#/$defs/limite"
     }
    },
    "required": [
-    "$",
-    "es"
+    "$"
    ],
-   "additionalProperties": false
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "required": [
+      "es"
+     ],
+     "maxProperties": 2
+    },
+    {
+     "required": [
+      "no"
+     ],
+     "maxProperties": 2
+    },
+    {
+     "properties": {
+      "es": false,
+      "no": false,
+      "mayor": {
+       "type": "number"
+      },
+      "menor": {
+       "type": "number"
+      },
+      "desde": {
+       "type": "number"
+      },
+      "hasta": {
+       "type": "number"
+      }
+     },
+     "anyOf": [
+      {
+       "required": [
+        "mayor"
+       ]
+      },
+      {
+       "required": [
+        "menor"
+       ]
+      },
+      {
+       "required": [
+        "desde"
+       ]
+      },
+      {
+       "required": [
+        "hasta"
+       ]
+      }
+     ]
+    },
+    {
+     "properties": {
+      "es": false,
+      "no": false,
+      "mayor": {
+       "type": "string"
+      },
+      "menor": {
+       "type": "string"
+      },
+      "desde": {
+       "type": "string"
+      },
+      "hasta": {
+       "type": "string"
+      }
+     },
+     "anyOf": [
+      {
+       "required": [
+        "mayor"
+       ]
+      },
+      {
+       "required": [
+        "menor"
+       ]
+      },
+      {
+       "required": [
+        "desde"
+       ]
+      },
+      {
+       "required": [
+        "hasta"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "limite": {
+   "type": [
+    "number",
+    "string"
+   ],
+   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+   "format": "date"
   }
  }
 }

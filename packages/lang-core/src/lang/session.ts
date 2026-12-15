@@ -69,8 +69,9 @@ export function partir(texto: string, lang = true, v11 = true, catalogo?: Catalo
 
 /** `partir` y si el último trozo `ui` sigue abierto (su valla no se cerró): lo que necesita quien lee la respuesta
  * mientras llega. Mismo recorrido que `partir`, línea a línea y sin mirar adelante. */
-export function partirConEstado(texto: string, lang = true, v11 = true, final = false, catalogo?: Catalogo, compat: ReaderCompatibility = '1.5'):
+export function partirConEstado(texto: string, lang = true, v11 = true, final = false, catalogoDado?: Catalogo, compat: ReaderCompatibility = '1.5'):
   { trozos: Trozo[]; abierto: boolean; pendiente: boolean } {
+  const catalogo = catalogoDado?.paraCondiciones(ampliada(compat));
   const trozos: Trozo[] = [];
   let textoActual: string[] = [];
   let ui: [Attrs, string[]] | null = null;
@@ -241,7 +242,11 @@ export class Vistas {
   /** La respuesta del modelo que se está aplicando: sus bloques cuentan como un solo cambio. Null: cada bloque es uno. */
   turno: number | null = null;
 
-  constructor(readonly catalogo: Catalogo, readonly compat: ReaderCompatibility) {}
+  readonly catalogo: Catalogo;
+
+  constructor(catalogo: Catalogo, readonly compat: ReaderCompatibility) {
+    this.catalogo = catalogo.paraCondiciones(ampliada(compat));
+  }
 
   /** Empieza otra respuesta del modelo: sus bloques se deshacen juntos. */
   empezarRespuesta(): void {

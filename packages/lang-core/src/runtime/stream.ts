@@ -3,7 +3,7 @@ import type { Catalog } from '../lang/api.ts';
 import type { Diagnostic, ReaderOptions, UINode } from '../types.ts';
 import { fenceRepairs } from '../lang/fence-repair.ts';
 import { apartarPerdidos, BLOQUE_PERDIDO } from '../lang/perdidos.ts';
-import { parciales } from '../lang/parcial.ts';
+import { ampliada, parciales } from '../lang/parcial.ts';
 import { FenceSplitter } from './fence.ts';
 import type { FenceEvent } from './fence.ts';
 
@@ -52,7 +52,10 @@ export class PacaiStream {
   private listeners = new Set<() => void>();
   private opened = false;
 
-  constructor(private readonly catalog: Catalog, private readonly options: PacaiStreamOptions = {}) {
+  private readonly catalog: Catalog;
+
+  constructor(catalog: Catalog, private readonly options: PacaiStreamOptions = {}) {
+    this.catalog = catalog.paraCondiciones(ampliada(options.compat ?? '1.5'));
     this.parser = new StreamParser(catalog, options);
     this.splitter = this.makeSplitter();
   }

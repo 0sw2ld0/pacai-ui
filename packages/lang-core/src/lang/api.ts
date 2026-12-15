@@ -149,10 +149,14 @@ export function systemPrompt(catalog: Catalogo, options?: SystemPromptOptions): 
     if (fenced && (!block.attrs.lang || block.attrs.alias11 === true || parts.some((part) => part !== block &&
       (part.type === 'ui' || part.text.trim())))) continue;
     const version = fenced ? block.attrs.lang11 === true ? '1.1' : '1.0' : languageVersion(catalog);
-    const { nodes, diagnostics, repairs } = leerEntero(fenced ? block.lines.join('\n') : example,
-      new Flujo(catalog.forVersion(version, conConsultas), '1.0'));
-    const invalidRepair = repairs.some((repair) => !repair.endsWith(`: ${CANONICAL_QUERY_NOTE}`));
-    if (!nodes.length || diagnostics.length || invalidRepair) continue;
+    // La lectura 1.0 es la más estricta. Con la 1.5 también valen los ejemplos que usan sus condiciones.
+    const revisions: ReaderCompatibility[] = conConsultas ? ['1.0', '1.5'] : ['1.0'];
+    const read = revisions.map((compat) => leerEntero(fenced ? block.lines.join('\n') : example,
+      new Flujo(catalog.forVersion(version, conConsultas), compat)))
+      .find(({ nodes, diagnostics, repairs }) => nodes.length && !diagnostics.length
+        && repairs.every((repair) => repair.endsWith(`: ${CANONICAL_QUERY_NOTE}`)));
+    if (!read) continue;
+    const { nodes } = read;
     const written = toLang(nodes, catalog);
     if (version === '1.0') examples.push(written);
     else {

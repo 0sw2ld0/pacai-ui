@@ -4,6 +4,7 @@
  */
 import type { ReaderCompatibility, UINode } from '../types.ts';
 import { Catalogo, EJEMPLO_REJILLA } from './catalog.ts';
+import { ampliada } from './parcial.ts';
 import { sorted } from './py.ts';
 import { aLangSangria, fichas, promptSangria } from './ui-lang.ts';
 
@@ -19,7 +20,10 @@ const EJEMPLOS_EN: Array<[string, string]> = [['Sube un 3 % esta semana.', 'Up 3
   ['12 más que ayer', '12 more than yesterday']];
 
 const VISTAS = 'Views: si={"$":"key","es":"value"} on any node shows it, with its children, only while that Select stores '
-  + 'value. For a month, quarter, period or region selector, give each option its own Stack with si and that '
+  + 'value. ';
+const CONDICIONES = 'With "no" instead of "es" it shows for every other value. For a number or date Input use mayor (>), menor (<), '
+  + 'desde (>=), hasta (<=): si={"$":"amount","desde":500,"hasta":1000}, or "YYYY-MM-DD" for dates. ';
+const PANELES = 'For a month, quarter, period or region selector, give each option its own Stack with si and that '
   + "option's figures, so choosing it changes what is shown.\n";
 
 function contenido(metric: boolean): string {
@@ -37,7 +41,8 @@ function enIngles(texto: string): string {
 }
 
 /** `Catalogo.manual()`: la parte del prompt de sistema que explica al modelo cómo dibujar en este cliente. */
-export function manual(catalogo: Catalogo, compat: ReaderCompatibility = '1.5'): string {
+export function manual(catalogoDado: Catalogo, compat: ReaderCompatibility = '1.5'): string {
+  const catalogo = catalogoDado.paraCondiciones(ampliada(compat));
   const tabla = fichas(catalogo);
   const metric = Object.prototype.hasOwnProperty.call(catalogo.propios, 'Metric');
   const nodos: UINode[] = catalogo.ejemplos().map((n) => (n.id === 'fila' ? EJEMPLO_REJILLA : n));
@@ -71,6 +76,6 @@ export function manual(catalogo: Catalogo, compat: ReaderCompatibility = '1.5'):
     + 'the item. open_url opens only https:// links (never tel: or mailto:): write a phone number or an '
     + 'email as text, not as a button. '
     + 'options, labels and series are never empty. Plain text, no HTML or markdown in the nodes. At '
-    + `most ${catalogo.max_nodos} nodes.\n` + cifras + filtros + (catalogo.base ? VISTAS : '')
+    + `most ${catalogo.max_nodos} nodes.\n` + cifras + filtros + (catalogo.base ? VISTAS + (ampliada(compat) ? CONDICIONES : '') + PANELES : '')
     + contenido(metric);
 }

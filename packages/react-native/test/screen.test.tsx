@@ -166,6 +166,20 @@ describe('PacaiScreen', () => {
     expect(texts(r)).not.toContain('$1.2M');
   });
 
+  it('si: escribir en un Input numérico enseña u oculta la pieza', () => {
+    const { nodes, diagnostics, repairs } = parse(`root Stack
+  monto Input "Monto" name=monto kind=number
+  aviso Text "Necesita aprobación" si={"$":"monto","mayor":1000}
+`, createCatalog());
+    expect([diagnostics, repairs]).toEqual([[], []]);
+    const r = render({ nodes });
+    const seen = ['', '1000', '1000,5', '-', '2000', ''].map((text) => {
+      type(r, 'Monto', text);
+      return texts(r).includes('Necesita aprobación');
+    });
+    expect(seen).toEqual([false, false, true, false, true, false]);
+  });
+
   it('un Form no se envía hasta tener sus obligatorios, y manda los valores de with', () => {
     const onAction = vi.fn();
     const nodes: UINode[] = [

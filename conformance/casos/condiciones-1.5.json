@@ -1,0 +1,60 @@
+[
+ {
+  "nombre": "cada operador, en piezas base y propias",
+  "tipo": "alta",
+  "catalogo": "base+metric",
+  "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n  amount Input \"Amount\" name=amount kind=number\n  due Input \"Due date\" name=due kind=date\n  note Input \"Note\" name=note\n  no_feb Text \"Not February\" si={\"$\":\"month\",\"no\":\"feb\"}\n  big Text \"Over 1000\" si={\"$\":\"amount\",\"mayor\":1000}\n  small Metric \"Small\" value=\"under 10.5\" si={\"$\":\"amount\",\"menor\":10.5}\n  range Card \"From 500 to 1000\" si={\"$\":\"amount\",\"desde\":500,\"hasta\":1000}\n  owed Text \"Below zero\" si={\"$\":\"amount\",\"desde\":-50,\"menor\":0}\n  q1 Stack si={\"$\":\"due\",\"desde\":\"2026-01-01\",\"hasta\":\"2026-03-31\"}\n    q1_text Text \"First quarter\"\n  long Text \"Long term\" si={\"$\":\"term\",\"desde\":24}\n"
+ },
+ {
+  "nombre": "no con la etiqueta de la opción",
+  "tipo": "alta",
+  "catalogo": "base+metric",
+  "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n  amount Input \"Amount\" name=amount kind=number\n  due Input \"Due date\" name=due kind=date\n  note Input \"Note\" name=note\n  p Text \"Other month\" si={\"$\":\"month\",\"no\":\"February\"}\n"
+ },
+ {
+  "nombre": "sin campo, sin opción o con otro tipo: se ve siempre",
+  "tipo": "alta",
+  "catalogo": "base+metric",
+  "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n  amount Input \"Amount\" name=amount kind=number\n  due Input \"Due date\" name=due kind=date\n  note Input \"Note\" name=note\n  a Text \"a\" si={\"$\":\"total\",\"mayor\":1}\n  b Text \"b\" si={\"$\":\"amount\",\"no\":\"1\"}\n  c Text \"c\" si={\"$\":\"month\",\"no\":\"mar\"}\n  d Text \"d\" si={\"$\":\"note\",\"mayor\":1}\n  e Text \"e\" si={\"$\":\"due\",\"mayor\":1}\n  f Text \"f\" si={\"$\":\"amount\",\"mayor\":\"2026-01-01\"}\n  g Text \"g\" si={\"$\":\"month\",\"mayor\":1}\n  h Text \"h\" si={\"$\":\"term\",\"mayor\":\"2026-01-01\"}\n"
+ },
+ {
+  "nombre": "una condición que no vale se pide",
+  "tipo": "alta",
+  "catalogo": "base+metric",
+  "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n  amount Input \"Amount\" name=amount kind=number\n  due Input \"Due date\" name=due kind=date\n  note Input \"Note\" name=note\n  a Text \"a\" si={\"$\":\"amount\"}\n  b Text \"b\" si={\"$\":\"amount\",\"mayor\":\"1000\"}\n  c Text \"c\" si={\"$\":\"month\",\"es\":\"jan\",\"no\":\"feb\"}\n  d Text \"d\" si={\"$\":\"amount\",\"es\":\"1\",\"mayor\":1}\n  e Metric \"e\" value=\"1\" si={\"$\":\"amount\",\"desde\":1,\"hasta\":\"2026-01-01\"}\n  f Text \"f\" si={\"$\":\"due\",\"desde\":\"2026-02-30\"}\n  g Text \"g\" si={\"$\":\"amount\",\"mayor\":true}\n  h Text \"h\" si={\"$\":\"amount\",\"over\":1}\n",
+  "reintento": "a Text \"a\" si={\"$\":\"amount\",\"mayor\":0}\nb Text \"b\" si={\"$\":\"amount\",\"mayor\":1000}\nc Text \"c\" si={\"$\":\"month\",\"no\":\"feb\"}\nd Text \"d\" si={\"$\":\"amount\",\"mayor\":1}\ne Metric \"e\" value=\"1\" si={\"$\":\"amount\",\"desde\":1,\"hasta\":2}\nf Text \"f\" si={\"$\":\"due\",\"desde\":\"2026-02-28\"}\ng Text \"g\" si={\"$\":\"amount\",\"mayor\":1}\nh Text \"h\" si={\"$\":\"amount\",\"mayor\":1}"
+ },
+ {
+  "nombre": "el campo llega en el reintento y la condición vuelve",
+  "tipo": "alta",
+  "catalogo": "base+metric",
+  "texto": "root Stack\n  amount Input \"Amount\" name=amount kind=money\n  big Text \"Big\" si={\"$\":\"amount\",\"mayor\":1000}\n",
+  "reintento": "amount Input \"Amount\" name=amount kind=number"
+ },
+ {
+  "nombre": "una línea cambia la condición y otra la quita",
+  "tipo": "sesion",
+  "catalogo": "base+metric",
+  "turnos": [
+   "```pacai-ui-lang view=s\nroot Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n  amount Input \"Amount\" name=amount kind=number\n  due Input \"Due date\" name=due kind=date\n  note Input \"Note\" name=note\n  big Text \"Needs approval\" si={\"$\":\"amount\",\"mayor\":1000}\n```",
+   "```pacai-ui-lang view=s\nbig si={\"$\":\"amount\",\"desde\":500,\"hasta\":1000}\n```",
+   "```pacai-ui-lang view=s\nbig si={\"$\":\"month\",\"no\":\"February\"}\n```",
+   "```pacai-ui-lang view=s\nbig si=null\n```"
+  ]
+ },
+ {
+  "nombre": "un cambio deja la condición sin su campo",
+  "tipo": "sesion",
+  "catalogo": "base+metric",
+  "turnos": [
+   "```pacai-ui-lang view=s\nroot Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n  amount Input \"Amount\" name=amount kind=number\n  due Input \"Due date\" name=due kind=date\n  note Input \"Note\" name=note\n  big Text \"Needs approval\" si={\"$\":\"amount\",\"mayor\":1000}\n```",
+   "```pacai-ui-lang view=s\namount name=total\n```",
+   "```pacai-ui-lang view=s\nundo\n```",
+   "```pacai-ui-lang view=s\n-amount\n```",
+   "```pacai-ui-lang view=s\nundo\n```",
+   "```pacai-ui-lang view=s\namount kind=text\n```",
+   "```pacai-ui-lang view=s\nundo\n```",
+   "```pacai-ui-lang view=s\namount name=total\nbig si={\"$\":\"total\",\"mayor\":1000}\n```"
+  ]
+ }
+]

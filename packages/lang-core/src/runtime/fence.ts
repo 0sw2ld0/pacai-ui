@@ -6,6 +6,7 @@
 
 import type { ReaderCompatibility } from '../types.ts';
 import type { Catalogo } from '../lang/catalog.ts';
+import { ampliada } from '../lang/parcial.ts';
 import { closesLong, isFenceNode, plainView, tolerantOpening } from '../lang/fence-repair.ts';
 import type { RepairedFence } from '../lang/fence-repair.ts';
 
@@ -41,8 +42,11 @@ export class FenceSplitter {
   private repaired: { fence: RepairedFence; text: string } | null = null;
   private otherCode = false;
 
-  constructor(private readonly allow11 = false, private readonly catalog?: Catalogo,
-    private readonly compat: ReaderCompatibility = '1.5') {}
+  private readonly catalog?: Catalogo;
+
+  constructor(private readonly allow11 = false, catalog?: Catalogo, private readonly compat: ReaderCompatibility = '1.5') {
+    this.catalog = catalog?.paraCondiciones(ampliada(compat));
+  }
 
   push(chunk: string): FenceEvent[] {
     const events: FenceEvent[] = [];
