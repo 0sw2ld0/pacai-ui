@@ -66,7 +66,7 @@ function recordatorio(view: string, valla: string): string {
  * `1.0`, `1.2` o `1.3` sale el texto que tenían esos paquetes. `brief`: sólo el recordatorio, si el modelo ya leyó la
  * explicación en otro contexto de la misma conversación (1.4). */
 export function screenContext(view: string, rev: number | null, lines: string, version: LanguageVersion = '1.0',
-  compat: ReaderCompatibility = '1.4', options: { brief?: boolean } = {}): string {
+  compat: ReaderCompatibility = '1.5', options: { brief?: boolean } = {}): string {
   if (parciales(compat)) {
     const valla = version === '1.1' ? FENCE_11 : VALLA_LANG;
     return screenHeader(view, rev, version) + '\n' + lines + '\n\n' + (options.brief ? recordatorio : cambiosParciales)(view, valla);

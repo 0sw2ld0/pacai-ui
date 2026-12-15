@@ -63,13 +63,13 @@ function cierra(linea: string, marca: string): boolean {
 
 /** `ui.partir`: trozos del texto del modelo, `text` o `ui` (atributos y líneas). Una valla sin cerrar llega al
  * final. Con `lang`, una valla ```pacai-ui-lang lleva `lang: true` en sus atributos. */
-export function partir(texto: string, lang = true, v11 = true, catalogo?: Catalogo, compat: ReaderCompatibility = '1.4'): Trozo[] {
+export function partir(texto: string, lang = true, v11 = true, catalogo?: Catalogo, compat: ReaderCompatibility = '1.5'): Trozo[] {
   return partirConEstado(texto, lang, v11, true, catalogo, compat).trozos;
 }
 
 /** `partir` y si el último trozo `ui` sigue abierto (su valla no se cerró): lo que necesita quien lee la respuesta
  * mientras llega. Mismo recorrido que `partir`, línea a línea y sin mirar adelante. */
-export function partirConEstado(texto: string, lang = true, v11 = true, final = false, catalogo?: Catalogo, compat: ReaderCompatibility = '1.4'):
+export function partirConEstado(texto: string, lang = true, v11 = true, final = false, catalogo?: Catalogo, compat: ReaderCompatibility = '1.5'):
   { trozos: Trozo[]; abierto: boolean; pendiente: boolean } {
   const trozos: Trozo[] = [];
   let textoActual: string[] = [];

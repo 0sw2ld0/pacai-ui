@@ -21,13 +21,16 @@ const ARCHIVOS_1_1 = ['consultas-reactivas-1.1.json', 'lector-1.1.json', 'repara
 export const ARCHIVOS_HISTORICOS: readonly string[] = [...ARCHIVOS_1_0, ...ARCHIVOS_1_1].sort();
 export const ARCHIVOS_1_2: readonly string[] = [...ARCHIVOS_HISTORICOS, 'recuperacion-1.2.json'].sort();
 export const ARCHIVOS_1_3: readonly string[] = [...ARCHIVOS_1_2, 'tolerancia-1.3.json'].sort();
+export const ARCHIVOS_1_4: readonly string[] = [...ARCHIVOS_1_3, 'cabeceras-1.4.json', 'cambios-parciales-1.4.json', 'si-propios-1.4.json'].sort();
 export const VECTORES_1_2 = join(VECTORES, '1.2');
 export const VECTORES_1_3 = join(VECTORES, '1.3');
 export const VECTORES_1_4 = join(VECTORES, '1.4');
+export const VECTORES_1_5 = join(VECTORES, '1.5');
 const REFERENCIA_TS = 'PACAI UI Lang · @pacai-ui/lang-core';
 const REFERENCIA_1_2 = 'PACAI UI Lang 1.2 · @pacai-ui/lang-core';
 const REFERENCIA_1_3 = 'PACAI UI Lang 1.3 · @pacai-ui/lang-core';
 const REFERENCIA_1_4 = 'PACAI UI Lang 1.4 · @pacai-ui/lang-core';
+const REFERENCIA_1_5 = 'PACAI UI Lang 1.5 · @pacai-ui/lang-core';
 const METRIC = JSON.parse(readFileSync(new URL('../spec/catalogos/metric.json', import.meta.url), 'utf8')) as CatalogDeclaration['components'];
 
 // `correccion`: lo que contesta el modelo a la petición que deja la respuesta anterior.
@@ -186,8 +189,8 @@ function generar(caso: Caso, compat: ReaderCompatibility) {
   }
 }
 
-export async function generarGrupo(archivo: string, compat: ReaderCompatibility = '1.4') {
-  const referencia = compat === '1.4' ? REFERENCIA_1_4 : compat === '1.3' ? REFERENCIA_1_3 : compat === '1.2' ? REFERENCIA_1_2
+export async function generarGrupo(archivo: string, compat: ReaderCompatibility = '1.5') {
+  const referencia = compat === '1.5' ? REFERENCIA_1_5 : compat === '1.4' ? REFERENCIA_1_4 : compat === '1.3' ? REFERENCIA_1_3 : compat === '1.2' ? REFERENCIA_1_2
     : ARCHIVOS_1_0.some((nombre) => nombre === basename(archivo)) ? REFERENCIA_1_0 : REFERENCIA_TS;
   const casos: Caso[] = JSON.parse(readFileSync(archivo, 'utf8'));
   const vectores = await Promise.all(casos.map(async (caso) => ({ ...caso, esperado: await generar(caso, compat) })));
@@ -206,12 +209,12 @@ async function main() {
     compat: { type: 'string' },
   } });
   if (!values.salida) throw new Error('Indica --salida con una carpeta para los vectores generados.');
-  const compat = values.compat ?? (values.historico ? '1.0' : '1.4');
-  if (compat !== '1.0' && compat !== '1.2' && compat !== '1.3' && compat !== '1.4') throw new Error('Elige --compat 1.0, 1.2, 1.3 o 1.4.');
+  const compat = values.compat ?? (values.historico ? '1.0' : '1.5');
+  if (compat !== '1.0' && compat !== '1.2' && compat !== '1.3' && compat !== '1.4' && compat !== '1.5') throw new Error('Elige --compat 1.0, 1.2, 1.3, 1.4 o 1.5.');
   const propios = resolve(values.casos) === resolve(CASOS);
   const archivos = values.historico && values.compat === undefined ? ARCHIVOS_1_0
-    : !propios || compat === '1.4' ? ficherosJson(values.casos) : compat === '1.0' ? ARCHIVOS_HISTORICOS
-      : compat === '1.2' ? ARCHIVOS_1_2 : ARCHIVOS_1_3;
+    : !propios || compat === '1.5' ? ficherosJson(values.casos) : compat === '1.0' ? ARCHIVOS_HISTORICOS
+      : compat === '1.2' ? ARCHIVOS_1_2 : compat === '1.3' ? ARCHIVOS_1_3 : ARCHIVOS_1_4;
   const grupos = await Promise.all(archivos.map(async (nombre) => ({
     nombre, datos: await generarGrupo(join(values.casos, nombre), compat),
   })));

@@ -1,7 +1,7 @@
 # pacai-ui
 
 PACAI UI Lang es un formato de texto compacto con el que un modelo de lenguaje escribe pantallas, una línea por nodo.
-Este repositorio contiene la sintaxis 1.0 y 1.1, las revisiones de lectura 1.2, 1.3 y 1.4, el núcleo en TypeScript, los
+Este repositorio contiene la sintaxis 1.0 y 1.1, las revisiones de lectura 1.2, 1.3, 1.4 y 1.5, el núcleo en TypeScript, los
 renderizadores para React y React Native y las apps de ejemplo.
 
 ````text
@@ -20,7 +20,7 @@ La app los dibuja y devuelve las acciones del usuario.
 
 | Carpeta | Qué es |
 |---|---|
-| [`spec/`](spec) | La sintaxis [1.0](spec/ui-lang-1.0.md) y [1.1](spec/ui-lang-1.1.md), la lectura [1.2](spec/ui-lang-1.2.md), [1.3](spec/ui-lang-1.3.md) y [1.4](spec/ui-lang-1.4.md), sus esquemas JSON y el catálogo de ejemplo con `Metric`. |
+| [`spec/`](spec) | La sintaxis [1.0](spec/ui-lang-1.0.md) y [1.1](spec/ui-lang-1.1.md), la lectura [1.2](spec/ui-lang-1.2.md), [1.3](spec/ui-lang-1.3.md), [1.4](spec/ui-lang-1.4.md) y [1.5](spec/ui-lang-1.5.md), sus esquemas JSON y el catálogo de ejemplo con `Metric`. |
 | [`conformance/`](conformance) | Los casos, los vectores normativos y su generador TypeScript. |
 | [`packages/lang-core`](packages/lang-core) | `@pacai-ui/lang-core`: lector en streaming, validador, cambios, sesión de pantallas, prompt de sistema, el ciclo de la conversación para cualquier arnés y estado en tiempo de ejecución. Sin dependencias. |
 | [`packages/react-native`](packages/react-native) | `@pacai-ui/react-native`: `<PacaiScreen>` y `usePacaiStream` para dibujar las pantallas en React Native. |
@@ -139,20 +139,20 @@ después de compilar `@pacai-ui/lang-core`.
 
 ## Conformidad
 
-La referencia normativa es [`spec/`](spec) junto con [los vectores 1.4](conformance/vectores/1.4). Ante una
+La referencia normativa es [`spec/`](spec) junto con [los vectores 1.5](conformance/vectores/1.5). Ante una
 discrepancia gana el vector. El generador toma las entradas de [`conformance/casos/`](conformance/casos).
-La CI reproduce byte por byte los diez grupos históricos, los de 1.2 y los de 1.3, y comprueba todos los casos con el lector 1.4.
+La CI reproduce byte por byte los diez grupos históricos, los de 1.2, 1.3 y 1.4, y comprueba todos los casos con el lector 1.5.
 
 ```bash
 historico=$(mktemp -d)
 normativo=$(mktemp -d)
 npm run conformance:generar -- --compat 1.0 --salida "$historico"
-npm run conformance:generar -- --compat 1.4 --salida "$normativo"
+npm run conformance:generar -- --compat 1.5 --salida "$normativo"
 for archivo in "$historico"/*.json; do
   cmp "conformance/vectores/${archivo##*/}" "$archivo" || exit 1
 done
 for archivo in "$normativo"/*.json; do
-  cmp "conformance/vectores/1.4/${archivo##*/}" "$archivo" || exit 1
+  cmp "conformance/vectores/1.5/${archivo##*/}" "$archivo" || exit 1
 done
 ```
 

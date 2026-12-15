@@ -1,0 +1,1412 @@
+{
+ "referencia": "PACAI UI Lang 1.5 · @pacai-ui/lang-core",
+ "vectores": [
+  {
+   "nombre": "si en un componente propio estricto",
+   "tipo": "alta",
+   "catalogo": "base+metric",
+   "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  sales Metric \"Sales\" value=\"1,284\" si={\"$\":\"month\",\"es\":\"feb\"}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "month",
+       "sales"
+      ]
+     },
+     {
+      "id": "month",
+      "component": "Select",
+      "props": {
+       "label": "Month",
+       "name": "month",
+       "options": [
+        {
+         "value": "jan",
+         "label": "January"
+        },
+        {
+         "value": "feb",
+         "label": "February"
+        }
+       ]
+      }
+     },
+     {
+      "id": "sales",
+      "component": "Metric",
+      "props": {
+       "label": "Sales",
+       "value": "1,284",
+       "si": {
+        "$": "month",
+        "es": "feb"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n",
+      "  sales Metric \"Sales\" value=\"1,284\" si={\"$\":\"month\",\"es\":\"feb\"}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month"
+         ]
+        },
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "February"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "sales"
+         ]
+        },
+        {
+         "id": "sales",
+         "component": "Metric",
+         "props": {
+          "label": "Sales",
+          "value": "1,284",
+          "si": {
+           "$": "month",
+           "es": "feb"
+          }
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "month",
+        "sales"
+       ]
+      },
+      {
+       "id": "month",
+       "component": "Select",
+       "props": {
+        "label": "Month",
+        "name": "month",
+        "options": [
+         {
+          "value": "jan",
+          "label": "January"
+         },
+         {
+          "value": "feb",
+          "label": "February"
+         }
+        ]
+       }
+      },
+      {
+       "id": "sales",
+       "component": "Metric",
+       "props": {
+        "label": "Sales",
+        "value": "1,284",
+        "si": {
+         "$": "month",
+         "es": "feb"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  m",
+      "onth Se",
+      "lect \"M",
+      "onth\" n",
+      "ame=mon",
+      "th opti",
+      "ons=[{\"",
+      "value\":",
+      "\"jan\",\"",
+      "label\":",
+      "\"Januar",
+      "y\"},{\"v",
+      "alue\":\"",
+      "feb\",\"l",
+      "abel\":\"",
+      "Februar",
+      "y\"}]\n  ",
+      "sales M",
+      "etric \"",
+      "Sales\" ",
+      "value=\"",
+      "1,284\" ",
+      "si={\"$\"",
+      ":\"month",
+      "\",\"es\":",
+      "\"feb\"}\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month"
+         ]
+        },
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "Januar"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "Februar"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "February"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "sales"
+         ]
+        },
+        {
+         "id": "sales",
+         "component": "Metric",
+         "props": {
+          "label": "Sales",
+          "value": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "sales",
+         "component": "Metric",
+         "props": {
+          "label": "Sales",
+          "value": "1,284"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "sales",
+         "component": "Metric",
+         "props": {
+          "label": "Sales",
+          "value": "1,284",
+          "si": {
+           "$": "month",
+           "es": "feb"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "month",
+        "sales"
+       ]
+      },
+      {
+       "id": "month",
+       "component": "Select",
+       "props": {
+        "label": "Month",
+        "name": "month",
+        "options": [
+         {
+          "value": "jan",
+          "label": "January"
+         },
+         {
+          "value": "feb",
+          "label": "February"
+         }
+        ]
+       }
+      },
+      {
+       "id": "sales",
+       "component": "Metric",
+       "props": {
+        "label": "Sales",
+        "value": "1,284",
+        "si": {
+         "$": "month",
+         "es": "feb"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "si con la etiqueta de la opción y una prop que sobra",
+   "tipo": "alta",
+   "catalogo": "base+metric",
+   "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  sales Metric \"Sales\" value=\"1,284\" color=red si={\"$\":\"month\",\"es\":\"February\"}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "month",
+       "sales"
+      ]
+     },
+     {
+      "id": "month",
+      "component": "Select",
+      "props": {
+       "label": "Month",
+       "name": "month",
+       "options": [
+        {
+         "value": "jan",
+         "label": "January"
+        },
+        {
+         "value": "feb",
+         "label": "February"
+        }
+       ]
+      }
+     },
+     {
+      "id": "sales",
+      "component": "Metric",
+      "props": {
+       "label": "Sales",
+       "value": "1,284",
+       "si": {
+        "$": "month",
+        "es": "feb"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "sales: Metric no tiene color; se quita color=\"red\".",
+     "sales: si es=\"February\" se escribe como la opción, \"feb\"."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n",
+      "  sales Metric \"Sales\" value=\"1,284\" color=red si={\"$\":\"month\",\"es\":\"February\"}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month"
+         ]
+        },
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "February"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "sales"
+         ]
+        },
+        {
+         "id": "sales",
+         "component": "Metric",
+         "props": {
+          "label": "Sales",
+          "value": "1,284",
+          "si": {
+           "$": "month",
+           "es": "feb"
+          }
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "month",
+        "sales"
+       ]
+      },
+      {
+       "id": "month",
+       "component": "Select",
+       "props": {
+        "label": "Month",
+        "name": "month",
+        "options": [
+         {
+          "value": "jan",
+          "label": "January"
+         },
+         {
+          "value": "feb",
+          "label": "February"
+         }
+        ]
+       }
+      },
+      {
+       "id": "sales",
+       "component": "Metric",
+       "props": {
+        "label": "Sales",
+        "value": "1,284",
+        "si": {
+         "$": "month",
+         "es": "feb"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  m",
+      "onth Se",
+      "lect \"M",
+      "onth\" n",
+      "ame=mon",
+      "th opti",
+      "ons=[{\"",
+      "value\":",
+      "\"jan\",\"",
+      "label\":",
+      "\"Januar",
+      "y\"},{\"v",
+      "alue\":\"",
+      "feb\",\"l",
+      "abel\":\"",
+      "Februar",
+      "y\"}]\n  ",
+      "sales M",
+      "etric \"",
+      "Sales\" ",
+      "value=\"",
+      "1,284\" ",
+      "color=r",
+      "ed si={",
+      "\"$\":\"mo",
+      "nth\",\"e",
+      "s\":\"Feb",
+      "ruary\"}",
+      "\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month"
+         ]
+        },
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "Januar"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "Februar"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "February"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "sales"
+         ]
+        },
+        {
+         "id": "sales",
+         "component": "Metric",
+         "props": {
+          "label": "Sales",
+          "value": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "sales",
+         "component": "Metric",
+         "props": {
+          "label": "Sales",
+          "value": "1,284"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "sales",
+         "component": "Metric",
+         "props": {
+          "label": "Sales",
+          "value": "1,284",
+          "si": {
+           "$": "month",
+           "es": "feb"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "month",
+        "sales"
+       ]
+      },
+      {
+       "id": "month",
+       "component": "Select",
+       "props": {
+        "label": "Month",
+        "name": "month",
+        "options": [
+         {
+          "value": "jan",
+          "label": "January"
+         },
+         {
+          "value": "feb",
+          "label": "February"
+         }
+        ]
+       }
+      },
+      {
+       "id": "sales",
+       "component": "Metric",
+       "props": {
+        "label": "Sales",
+        "value": "1,284",
+        "si": {
+         "$": "month",
+         "es": "feb"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "si mal escrita: se pide",
+   "tipo": "alta",
+   "catalogo": "base+metric",
+   "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  sales Metric \"Sales\" value=\"1,284\" si=feb\n",
+   "reintento": "sales Metric \"Sales\" value=\"1,284\" si={\"$\":\"month\",\"es\":\"feb\"}",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "month"
+      ]
+     },
+     {
+      "id": "month",
+      "component": "Select",
+      "props": {
+       "label": "Month",
+       "name": "month",
+       "options": [
+        {
+         "value": "jan",
+         "label": "January"
+        },
+        {
+         "value": "feb",
+         "label": "February"
+        }
+       ]
+      }
+     }
+    ],
+    "diagnosticos": [
+     [
+      3,
+      "sales",
+      "'feb' is not of type 'object'"
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 3, sales (parent: root, position: 2): 'feb' is not of type 'object'\n  sales Metric \"Sales\" value=\"1,284\" si=feb",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n",
+      "  sales Metric \"Sales\" value=\"1,284\" si=feb\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month"
+         ]
+        },
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "February"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "month"
+       ]
+      },
+      {
+       "id": "month",
+       "component": "Select",
+       "props": {
+        "label": "Month",
+        "name": "month",
+        "options": [
+         {
+          "value": "jan",
+          "label": "January"
+         },
+         {
+          "value": "feb",
+          "label": "February"
+         }
+        ]
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       3,
+       "sales",
+       "'feb' is not of type 'object'"
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  m",
+      "onth Se",
+      "lect \"M",
+      "onth\" n",
+      "ame=mon",
+      "th opti",
+      "ons=[{\"",
+      "value\":",
+      "\"jan\",\"",
+      "label\":",
+      "\"Januar",
+      "y\"},{\"v",
+      "alue\":\"",
+      "feb\",\"l",
+      "abel\":\"",
+      "Februar",
+      "y\"}]\n  ",
+      "sales M",
+      "etric \"",
+      "Sales\" ",
+      "value=\"",
+      "1,284\" ",
+      "si=feb\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month"
+         ]
+        },
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "Januar"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "Februar"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "February"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "sales"
+         ]
+        },
+        {
+         "id": "sales",
+         "component": "Metric",
+         "props": {
+          "label": "Sales",
+          "value": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "sales",
+         "component": "Metric",
+         "props": {
+          "label": "Sales",
+          "value": "1,284"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month"
+         ]
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "month"
+       ]
+      },
+      {
+       "id": "month",
+       "component": "Select",
+       "props": {
+        "label": "Month",
+        "name": "month",
+        "options": [
+         {
+          "value": "jan",
+          "label": "January"
+         },
+         {
+          "value": "feb",
+          "label": "February"
+         }
+        ]
+       }
+      }
+     ],
+     "diagnosticos": [
+      [
+       3,
+       "sales",
+       "'feb' is not of type 'object'"
+      ]
+     ]
+    },
+    "reintento": {
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "month",
+        "sales"
+       ]
+      },
+      {
+       "id": "month",
+       "component": "Select",
+       "props": {
+        "label": "Month",
+        "name": "month",
+        "options": [
+         {
+          "value": "jan",
+          "label": "January"
+         },
+         {
+          "value": "feb",
+          "label": "February"
+         }
+        ]
+       }
+      },
+      {
+       "id": "sales",
+       "component": "Metric",
+       "props": {
+        "label": "Sales",
+        "value": "1,284",
+        "si": {
+         "$": "month",
+         "es": "feb"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "si que se añade y se quita en un cambio",
+   "tipo": "sesion",
+   "catalogo": "base+metric",
+   "turnos": [
+    "```pacai-ui-lang view=s\nroot Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  sales Metric \"Sales\" value=\"1,284\"\n```",
+    "```pacai-ui-lang view=s\nsales si={\"$\":\"month\",\"es\":\"feb\"}\n```",
+    "```pacai-ui-lang view=s\nsales si=null\n```"
+   ],
+   "esperado": {
+    "turnos": [
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "s",
+        "lang": true
+       },
+       "lineas": [
+        "root Stack",
+        "  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]",
+        "  sales Metric \"Sales\" value=\"1,284\""
+       ],
+       "data": {
+        "view": "s",
+        "op": "replace",
+        "rev": 1,
+        "nodes": [
+         {
+          "id": "root",
+          "component": "Stack",
+          "children": [
+           "month",
+           "sales"
+          ]
+         },
+         {
+          "id": "month",
+          "component": "Select",
+          "props": {
+           "label": "Month",
+           "name": "month",
+           "options": [
+            {
+             "value": "jan",
+             "label": "January"
+            },
+            {
+             "value": "feb",
+             "label": "February"
+            }
+           ]
+          }
+         },
+         {
+          "id": "sales",
+          "component": "Metric",
+          "props": {
+           "label": "Sales",
+           "value": "1,284"
+          }
+         }
+        ],
+        "alt": "Pantalla: Month · Sales"
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "s",
+        "lang": true
+       },
+       "lineas": [
+        "sales si={\"$\":\"month\",\"es\":\"feb\"}"
+       ],
+       "data": {
+        "view": "s",
+        "op": "patch",
+        "rev": 2,
+        "nodes": [
+         {
+          "id": "sales",
+          "component": "Metric",
+          "props": {
+           "label": "Sales",
+           "value": "1,284",
+           "si": {
+            "$": "month",
+            "es": "feb"
+           }
+          }
+         }
+        ],
+        "state": {
+         "month": "jan"
+        }
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ],
+     [
+      {
+       "tipo": "ui",
+       "attrs": {
+        "view": "s",
+        "lang": true
+       },
+       "lineas": [
+        "sales si=null"
+       ],
+       "data": {
+        "view": "s",
+        "op": "patch",
+        "rev": 3,
+        "nodes": [
+         {
+          "id": "sales",
+          "component": "Metric",
+          "props": {
+           "label": "Sales",
+           "value": "1,284"
+          }
+         }
+        ]
+       },
+       "errores": [],
+       "reparaciones": []
+      }
+     ]
+    ]
+   }
+  }
+ ]
+}

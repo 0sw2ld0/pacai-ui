@@ -32,7 +32,7 @@ describe('lectura progresiva', () => {
     for (let semilla = 1; semilla <= 1200; semilla++) {
       const r = azar(semilla * 7919);
       const texto = pantalla(r);
-      const compat = r.de(['1.4', '1.4', '1.3', '1.2'] as const);
+      const compat = r.de(['1.5', '1.5', '1.4', '1.3', '1.2'] as const);
       const rapido = new Flujo(catalog, compat);
       const entero = new Flujo(catalog, compat);
       const paso = r.de([1, 3, 11, 40, texto.length]);

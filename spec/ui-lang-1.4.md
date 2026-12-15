@@ -1,12 +1,12 @@
 # PACAI UI Lang 1.4 · Cambios parciales
 
-La 1.4 es la lectura predeterminada. Aplica todas las reglas de la [1.3](ui-lang-1.3.md) y añade una forma corta de
+`compat: '1.4'` selecciona esta lectura; la predeterminada es la [1.5](ui-lang-1.5.md). Aplica todas las reglas de la [1.3](ui-lang-1.3.md) y añade una forma corta de
 cambiar una pantalla que ya existe: se escribe sólo lo que cambia, no la línea entera del nodo. Las pantallas nuevas, la
 apertura canónica de los bloques, los catálogos y los esquemas JSON no cambian. Desde el paquete 1.4.1, el lector acepta
 también [cabeceras mal escritas](#cabeceras-mal-escritas).
 
 `compat: '1.3'` conserva la lectura y los textos de los paquetes 1.3.x. Los [vectores 1.4](../conformance/vectores/1.4) son
-normativos para la lectura predeterminada. Los anteriores fijan la compatibilidad.
+normativos para esta lectura. Los anteriores fijan la compatibilidad.
 
 ## Líneas parciales
 

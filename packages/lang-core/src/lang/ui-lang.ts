@@ -960,7 +960,7 @@ export class Flujo {
   private admiten = new Set<UINode>();           // nodos que ya se comprobó que llevan hijos
   private idsRaros = false;
 
-  constructor(readonly catalogo: Catalogo, readonly compat: ReaderCompatibility = '1.4') {
+  constructor(readonly catalogo: Catalogo, readonly compat: ReaderCompatibility = '1.5') {
     this.tabla = fichas(catalogo);
     this.ensamblador = new Ensamblador(catalogo, this.tabla);
     this.tolera = tolera(compat);
@@ -2568,7 +2568,7 @@ const BOTON_DE_FORM = 'The text of a Form is the label of its submit button: it 
   + 'it you rewrite the line of the Form. ';
 
 /** `prompt_sangria`: las instrucciones para crear una pantalla con sangría, generadas del catálogo. */
-export function promptSangria(catalogo: Catalogo, tablaDada?: Map<string, Ficha>, ancho = 150, compat: ReaderCompatibility = '1.4'): string {
+export function promptSangria(catalogo: Catalogo, tablaDada?: Map<string, Ficha>, ancho = 150, compat: ReaderCompatibility = '1.5'): string {
   const tabla = tablaDada ?? fichas(catalogo);
   const lineas = [
     IDIOMA,

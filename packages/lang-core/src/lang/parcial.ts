@@ -18,6 +18,8 @@ interface Sitio { como: Como; ref: string }
 
 /** Las reglas que añade la lectura 1.4. */
 export const parciales = (compat: ReaderCompatibility): boolean => compat !== '1.0' && compat !== '1.2' && compat !== '1.3';
+/** Las que añade la 1.5: más condiciones en `si` y menos contexto por cambio. */
+export const ampliada = (compat: ReaderCompatibility): boolean => parciales(compat) && compat !== '1.4';
 
 /** Una línea de un cambio. `entera`: la de la 1.0, con su componente. */
 export type LineaDeCambio = { id: string } & (

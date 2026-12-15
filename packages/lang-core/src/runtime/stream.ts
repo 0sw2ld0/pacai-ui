@@ -114,7 +114,7 @@ export class PacaiStream {
 
   /** 1.4: el aviso de que el texto trae una pantalla cuya cabecera no se reconoció. */
   private perdido(): Diagnostic[] {
-    if (this.snap.json || !parciales(this.options.compat ?? '1.4')) return [];
+    if (this.snap.json || !parciales(this.options.compat ?? '1.5')) return [];
     return apartarPerdidos(this.snap.text, this.catalog).partes.some((p) => p.perdido) ? [{ line: null, id: null, message: BLOQUE_PERDIDO }] : [];
   }
 

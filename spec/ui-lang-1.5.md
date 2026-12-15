@@ -1,0 +1,61 @@
+# PACAI UI Lang 1.5 · Consultas en componentes propios, condiciones y contexto
+
+La 1.5 es la lectura predeterminada. Aplica todas las reglas de la [1.4](ui-lang-1.4.md). `compat: '1.4'` conserva la lectura y los
+textos de los paquetes 1.4.x. Los [vectores 1.5](../conformance/vectores/1.5) son normativos para la lectura predeterminada.
+
+## Consultas en componentes propios
+
+Un componente propio dice en `queries` qué props suyas admiten una consulta de la [1.1](ui-lang-1.1.md):
+
+```ts
+Balance: {
+  positional: 'label',
+  queries: ['value', 'detail'],
+  props: { type: 'object', properties: { label: { type: 'string' }, value: { type: 'number' }, detail: { type: 'string' } } },
+}
+```
+
+```text
+balance Balance "Available" value={"tool":"account","args":{"id":"$account"},"field":"available"}
+```
+
+- `queries` es una lista de nombres de props del esquema. El catálogo falla al construirse si alguno no está. Sin ella, el componente no
+  admite consultas, como hasta ahora. `Table.rows`, `List.items` y `Chart.series` siguen igual.
+- `field` es opcional y toma un campo propio del resultado, que tiene que ser un objeto. No es una ruta. Si el resultado no lo trae, es un error de
+  la consulta. Vale también en `rows`, `items` y `series`.
+- El resultado completo pasa el esquema de salida de la herramienta. El valor que recibe la prop pasa el esquema de esa prop.
+- Varias props de una pieza pueden llevar consulta si son la misma herramienta con los mismos argumentos. Comparten la llamada y tienen un
+  solo estado de carga y de error. Con herramientas o argumentos distintos, la línea se rechaza.
+- Mientras carga o si falla, se ve el estado de la consulta en lugar de la pieza, como en una `Table`.
+- `pacai-ui-lang-1.1` sigue siendo la valla de las pantallas con consultas.
+
+## Condiciones
+
+`si` compara lo que guarda un campo de la pantalla:
+
+| Condición | La pieza se ve si el valor… |
+|---|---|
+| `si={"$":"month","es":"feb"}` | es `feb` |
+| `si={"$":"month","no":"feb"}` | no es `feb` |
+| `si={"$":"amount","mayor":1000}` | es mayor que 1000 |
+| `si={"$":"amount","menor":1000}` | es menor que 1000 |
+| `si={"$":"amount","desde":500,"hasta":1000}` | está entre los dos, incluidos |
+
+- `es` y `no` van solos, con un texto. `mayor`, `menor`, `desde` y `hasta` llevan un número o una fecha `AAAA-MM-DD` y se pueden combinar: se
+  tienen que cumplir todos.
+- `es` y `no` leen un `Select`, como hasta ahora. Los demás leen un `Input` de tipo `number` o `date`, o un `Select` con valores numéricos.
+- Un número se compara con el valor leído como número. Una fecha, con una fecha. Si el campo está vacío o su valor no se puede comparar, `no` se
+  cumple y las demás no.
+- Una clave que no guarda ningún campo, o un valor de `es` o `no` que no está en las opciones, deja la pieza siempre visible y lo anota en
+  `repairs`, como en la 1.0. Una condición con otra forma se pide al modelo.
+- Con `compat: '1.4'` o anterior sólo vale `es`.
+
+## Contexto de la pantalla
+
+`PacaiConversation` manda al modelo la pantalla entera después de crearla o rehacerla. Tras un cambio escrito por el modelo y aplicado sin
+reparaciones ni errores, manda sólo su cabecera y dice que es la que ya tiene con sus cambios aplicados. La pantalla entera vuelve a ir:
+
+- después de tres contextos cortos seguidos;
+- si el último cambio se reparó, se corrigió o se rechazó en parte;
+- si la app deshizo un cambio, restauró la conversación o cambió la pantalla por su cuenta;
+- si la última vez que se mandó entera era otra vista.

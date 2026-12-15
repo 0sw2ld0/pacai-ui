@@ -45,8 +45,8 @@ export function toolDestinationErrors(component: string, value: unknown): string
 export interface ParseResult { nodes: UINode[]; diagnostics: Diagnostic[] }
 
 function readerOptions(input?: LanguageVersion | ReaderOptions, fallback: LanguageVersion = '1.0'): Required<ReaderOptions> {
-  if (typeof input === 'string') return { version: input, compat: '1.4' };
-  return { version: input?.version ?? fallback, compat: input?.compat ?? '1.4' };
+  if (typeof input === 'string') return { version: input, compat: '1.5' };
+  return { version: input?.version ?? fallback, compat: input?.compat ?? '1.5' };
 }
 
 /** `ui_lang.Flujo`: un alta que llega por trozos. */
