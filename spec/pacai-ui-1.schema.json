@@ -1388,10 +1388,16 @@
      "$ref": "#/$defs/key"
     },
     "es": {
-     "type": "string"
+     "type": [
+      "string",
+      "number"
+     ]
     },
     "no": {
-     "type": "string"
+     "type": [
+      "string",
+      "number"
+     ]
     },
     "mayor": {
      "$ref": "#/$defs/limite"

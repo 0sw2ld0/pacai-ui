@@ -102,7 +102,7 @@ const VALIDADORES = new Map<string, Validador>();
 // El esquema publicado es el de la 1.5. Cómo se combinan los operadores lo explica `erroresDeSi`, en vez de su `anyOf`.
 const { anyOf: _combinaciones, ...SI } = esquemaUi.$defs.si;
 /** `si` hasta la 1.4: sólo `es`. */
-const SI_SOLO_ES = { type: 'object', properties: { $: SI.properties.$, es: SI.properties.es }, required: ['$', 'es'], additionalProperties: false };
+const SI_SOLO_ES = { type: 'object', properties: { $: SI.properties.$, es: { type: 'string' } }, required: ['$', 'es'], additionalProperties: false };
 
 /** `ui.errores_de`: los errores de `dato` contra `$defs/<definicion>` del esquema, en el orden de Python. Con `soloEs`, el
  * `si` de ese esquema es el de las lecturas hasta la 1.4. */
@@ -144,6 +144,7 @@ function combinacionDeSi(si: any): string[] {
   const textos = ['es', 'no'].filter((k) => Object.prototype.hasOwnProperty.call(condicion, k));
   if (!orden.length && !textos.length) return ['si lleva es, no, mayor, menor, desde o hasta.'];
   if (textos.length && orden.length + textos.length > 1) return ['En si, es y no van solos.'];
+  if (textos.some((k) => typeof condicion[k] === 'number' && !Number.isFinite(condicion[k]))) return ['El valor de si no es un número finito.'];
   const limites = orden.map((k) => condicion[k]);
   if (new Set(limites.map((x) => typeof x)).size > 1) return ['Los límites de si son todos números o todos fechas AAAA-MM-DD.'];
   const mala = limites.find((x) => typeof x === 'number' ? !Number.isFinite(x) : /^\d{4}-\d{2}-\d{2}$/.test(x) && dateOf(x) === null);

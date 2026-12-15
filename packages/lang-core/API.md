@@ -118,7 +118,7 @@ LANGUAGE_REMINDER: string
 screenHeader(view: string, rev: number | null): string
 screenContext(view: string, rev: number | null, lines: string, version?: LanguageVersion, compat?: ReaderCompatibility,
               options?: { brief?: boolean }): string
-shortScreenContext(view: string, rev: number, version?: LanguageVersion): string
+shortScreenContext(view: string, rev: number, version?: LanguageVersion, order?: Record<string, readonly string[]>): string
 screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog): string
 actionMessage(texts: string[], data: ScreenActionData, currentRev: number | null, screen = ''): string
 type ScreenActionData = { view; rev; node; event; name; values; item? }   // pacai.ui.action/1
@@ -126,7 +126,8 @@ type ScreenActionData = { view; rev; node; event; name; values; item? }   // pac
 
 `screenContext` explica cómo se escribe un cambio. Con `{ brief: true }` sólo lo recuerda: úsalo si el modelo ya tiene la
 explicación entera en otro mensaje del historial. `shortScreenContext` (1.5) no repite la pantalla: dice que es la que el modelo
-ya leyó con los cambios que él escribió. `PacaiConversation` decide sola cuál toca: manda la pantalla entera después de crearla, tras
+ya leyó con los cambios que él escribió. `order` son los hijos, en su orden, de los contenedores que ya no los tienen como en aquella
+pantalla. `PacaiConversation` decide sola cuál toca: manda la pantalla entera después de crearla, tras
 tres contextos cortos seguidos y siempre que el último cambio no se aplicó tal como se escribió, o que lo hizo la app. Con
 `fullContext: true` la manda siempre entera; úsalo si tu `model` recibe menos historial que `messages`.
 
@@ -202,7 +203,8 @@ initialState(nodes: UINode[]): ScreenState              // estado de partida: el
 actionsOf(spec: Action | Action[]): Action[]
 ```
 
-`si={"$":"k","es":"v"}` enseña la pieza mientras `state.k` vale `v`, y `no`, mientras vale otra cosa. Desde la 1.5, `mayor`, `menor`,
+`si={"$":"k","es":"v"}` enseña la pieza mientras `state.k` vale `v`, y `no`, mientras vale otra cosa. Los dos
+admiten también un número, o el valor de un `Input` de fecha. Desde la 1.5, `mayor`, `menor`,
 `desde` (≥) y `hasta` (≤) comparan con un número o una fecha `AAAA-MM-DD` y se combinan: `si={"$":"amount","desde":500,"hasta":1000}`.
 El estado puede guardar el número como número o como texto. Con el campo vacío sólo se cumple `no`
 ([reglas](../../spec/ui-lang-1.5.md#condiciones)).

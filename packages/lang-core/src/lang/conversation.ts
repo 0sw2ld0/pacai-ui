@@ -35,7 +35,7 @@ const LO_DEMAS_IGUAL = '- In a line you write, change only what the message asks
 /** 1.4: cómo se escribe un cambio parcial. Va entero la primera vez; mientras siga en el historial basta el recordatorio. */
 const COMO_SE_CAMBIA = 'How to change it: ';
 
-function cambiosParciales(view: string, valla: string): string {
+function cambiosParciales(view: string, valla: string, ampliado: boolean): string {
   return COMO_SE_CAMBIA + `the same \`\`\`${valla} view=${view} block, with only what changes, one thing per line. Never write again a line `
     + 'of the screen above: start with its id, without its component, and give only the new values. Everything else of that node '
     + 'stays (texts, rows, children, @events).\n'
@@ -46,7 +46,7 @@ function cambiosParciales(view: string, valla: string): string {
     + '- Add a row: id[+] column="value" …, at the end; with after="row" or before="row", next to that row.\n'
     + '- New node: its whole line and its place. after=id or before=id puts it next to that node, in the same parent: use them when the '
     + 'message says where. To be the first one inside a Form, Card or Stack: before= its first child. in=id puts it inside that Card, '
-    + 'Form or Stack, as the last one, also if it is empty now. Examples: phone Input "Phone" name=phone before=email  /  '
+    + 'Form or Stack, as the last one, also if it is empty now' + (ampliado ? '; in=root puts it at the end of the screen' : '') + '. Examples: phone Input "Phone" name=phone before=email  /  '
     + 'note Text "Done" style=caption in=card\n'
     + '- Move: id after=id, id before=id or id in=id. Example: totals after=title. To swap two nodes, move one of them to the other side, '
     + 'or both if there is something between them.\n'
@@ -55,9 +55,10 @@ function cambiosParciales(view: string, valla: string): string {
     + 'Use it only if the next message asks to change this screen.';
 }
 
-function recordatorio(view: string, valla: string): string {
+function recordatorio(view: string, valla: string, ampliado: boolean): string {
   return `To change it, write a \`\`\`${valla} view=${view} block with only what changes, as explained before: id key=value, `
-    + 'id["row"] column="value", id["row"] remove, id[+] column="value", a new node with after=, before= or in=, id after=id to move, '
+    + 'id["row"] column="value", id["row"] remove, id[+] column="value", a new node with after=, before= or in='
+    + (ampliado ? ' (in=root: at the end of the screen)' : '') + ', id after=id to move, '
     + '-id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen.';
 }
 
@@ -69,7 +70,7 @@ export function screenContext(view: string, rev: number | null, lines: string, v
   compat: ReaderCompatibility = '1.5', options: { brief?: boolean } = {}): string {
   if (parciales(compat)) {
     const valla = version === '1.1' ? FENCE_11 : VALLA_LANG;
-    return screenHeader(view, rev, version) + '\n' + lines + '\n\n' + (options.brief ? recordatorio : cambiosParciales)(view, valla);
+    return screenHeader(view, rev, version) + '\n' + lines + '\n\n' + (options.brief ? recordatorio : cambiosParciales)(view, valla, ampliada(compat));
   }
   return screenHeader(view, rev, version) + '\n' + lines + '\n\n'
     + `How to write a change to it: the same \`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} view=${view} block. In a change the lines are `
@@ -93,10 +94,14 @@ export function screenLines(nodes: UINode[] | Record<string, UINode> | Map<strin
 
 const cabeceraCorta = (view: string, rev: number): string => `Current screen (view=${view}, rev ${rev}):`;
 
-/** 1.5: el contexto de una pantalla que el modelo ya leyó entera y que sólo tiene de nuevo lo que él mismo cambió. */
-export function shortScreenContext(view: string, rev: number, version: LanguageVersion = '1.0'): string {
-  return `${cabeceraCorta(view, rev)} the one above with the changes you wrote since then, all applied.\n\n`
-    + recordatorio(view, version === '1.1' ? FENCE_11 : VALLA_LANG);
+/** 1.5: el contexto de una pantalla que el modelo ya leyó entera y que sólo tiene de nuevo lo que él mismo cambió. `order`: los hijos,
+ * en su orden, de cada contenedor que ya no los tiene como en aquella pantalla. */
+export function shortScreenContext(view: string, rev: number, version: LanguageVersion = '1.0',
+  order: Record<string, readonly string[]> = {}): string {
+  const listas = Object.entries(order).filter(([, hijos]) => hijos.length).map(([id, hijos]) => `${id} > ${hijos.join(',')}`);
+  return `${cabeceraCorta(view, rev)} the one above with the changes you wrote since then, all applied.`
+    + (listas.length ? `\nThe order now:\n${listas.join('\n')}` : '') + '\n\n'
+    + recordatorio(view, version === '1.1' ? FENCE_11 : VALLA_LANG, true);
 }
 
 /** Cuántos contextos cortos seguidos se mandan antes de repetir la pantalla entera. */
@@ -379,7 +384,9 @@ export class PacaiConversation {
   readonly fullContext: boolean;
   private reintento: Reintento | null = null;
   /** La pantalla que el modelo leyó entera por última vez y la revisión a la que llegan sus cambios desde entonces. */
-  private vista: { de: Screens; nombre: string; cabecera: string; rev: number; cortos: number } | null = null;
+  private vista: { de: Screens; nombre: string; cabecera: string; rev: number; cortos: number;
+    /** Los hijos de cada nodo en la pantalla que leyó, y los nodos que los tienen de otra forma desde entonces. */
+    hijos: Map<string, string>; movidos: Set<string> } | null = null;
 
   constructor(options: ConversationOptions) {
     this.catalog = options.catalog;
@@ -421,13 +428,20 @@ export class PacaiConversation {
     if (!this.fullContext && brief && rev !== null && vistaLeida !== null && vistaLeida.de === this.screens && vistaLeida.nombre === nombre
       && vistaLeida.rev === rev && leido(vistaLeida.cabecera)) {
       if (leido(cabeceraCorta(nombre, rev))) return '';
-      const corto = shortScreenContext(nombre, rev, version);
+      const nodos = this.screens.get(nombre)?.nodes ?? {};
+      // Uno que vuelve a su orden también va: otro contexto corto pudo decir lo contrario.
+      for (const nodo of Object.values(nodos)) {
+        if ((nodo.children ?? []).join() !== (vistaLeida.hijos.get(nodo.id) ?? '')) vistaLeida.movidos.add(nodo.id);
+      }
+      const corto = shortScreenContext(nombre, rev, version,
+        Object.fromEntries([...vistaLeida.movidos].filter((id) => hasKey(nodos, id)).map((id) => [id, nodos[id]!.children ?? []])));
       if (vistaLeida.cortos < CORTOS_SEGUIDOS && corto.length < entero.length) {   // una pantalla mínima ocupa menos entera
         vistaLeida.cortos++;
         return corto;
       }
     }
-    this.vista = rev === null ? null : { de: this.screens, nombre, cabecera, rev, cortos: 0 };
+    const hijos = new Map(Object.values(this.screens.get(nombre)?.nodes ?? {}).map((n) => [n.id, (n.children ?? []).join()]));
+    this.vista = rev === null ? null : { de: this.screens, nombre, cabecera, rev, cortos: 0, hijos, movidos: new Set() };
     return entero;
   }
 

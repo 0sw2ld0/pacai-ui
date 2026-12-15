@@ -28,6 +28,9 @@ describe('isVisible', () => {
   it.each<[Json, Json[], Json[]]>([
     [{ $: 'k', es: 'feb' }, ['feb'], ['ene', '', null, 3]],
     [{ $: 'k', no: 'feb' }, ['ene', '', null, 3, ['feb']], ['feb']],
+    [{ $: 'k', es: 12 }, [12, '12', ' 12.0 '], [13, '', null, 'doce', [12]]],
+    [{ $: 'k', no: 12 }, [13, '6', '', null, 'doce'], [12, '12', '12.0']],
+    [{ $: 'k', no: '2026-01-01' }, ['2026-01-02', '', null], ['2026-01-01']],
     [{ $: 'k', mayor: 10 }, [10.01, '11', ' 11 ', 1e3], [10, '10', 9, '', '  ', null, 'x', true, [11], '0x20', 'Infinity', '1,234']],
     [{ $: 'k', menor: 10 }, [9.99, '-3', 0, '0'], [10, 11, '', ' ', null, 'x', false, []]],
     [{ $: 'k', desde: 500, hasta: 1000 }, [500, '500.0', 750.5, 1000], [499.99, 1000.01, '']],
@@ -53,6 +56,7 @@ describe('lectura', () => {
     { $: 'mes', es: 'feb' }, { $: 'mes', no: 'feb' }, { $: 'monto', mayor: 1.5 }, { $: 'monto', menor: -3 },
     { $: 'monto', desde: 0, hasta: 10 }, { $: 'monto', mayor: 1, menor: 9, desde: 2, hasta: 8 },
     { $: 'dia', desde: '2024-02-29' }, { $: 'plazo', mayor: 12 },
+    { $: 'monto', es: 12 }, { $: 'monto', no: 12.5 }, { $: 'dia', es: '2024-02-29' }, { $: 'dia', no: '2026-01-01' },
   ])('vale %j, también en un componente propio estricto', (si) => {
     for (const pieza of ['p Text "x"', 'p Barra "x"', 'p Suelta "x"', 'p Suya "x"']) {
       const leida = conSi(si, pieza);
@@ -68,7 +72,7 @@ describe('lectura', () => {
     [{ $: 'mes', es: 'ene', no: 'feb' }, 'es y no van solos'],
     [{ $: 'monto', es: '3', mayor: 3 }, 'es y no van solos'],
     [{ $: 'monto', no: '3', hasta: 3 }, 'es y no van solos'],
-    [{ $: 'mes', no: 3 }, "3 is not of type 'string'"],
+    [{ $: 'mes', no: true }, "True is not of type 'string', 'number'"],
     [{ $: 'monto', mayor: '1000' }, "'1000' does not match"],
     [{ $: 'monto', mayor: true }, "True is not of type 'number', 'string'"],
     [{ $: 'monto', mayor: null }, "None is not of type 'number', 'string'"],
@@ -89,7 +93,12 @@ describe('lectura', () => {
   it.each<[unknown, string]>([
     [{ $: 'nada', mayor: 3 }, 'ningún campo guarda nada'],
     [{ $: 'nada', no: 'x' }, 'ningún Select guarda nada'],
-    [{ $: 'monto', no: '3' }, 'ningún Select guarda monto'],
+    [{ $: 'mes', no: 3 }, '"3" no es una opción de mes'],
+    [{ $: 'nota', no: 'x' }, 'ningún Select guarda nota'],
+    [{ $: 'monto', es: 'doce' }, '"doce" no es un número, que es lo que guarda monto'],
+    [{ $: 'monto', no: '' }, '"" no es un número, que es lo que guarda monto'],
+    [{ $: 'dia', no: '2026-02-30' }, '"2026-02-30" no es una fecha, que es lo que guarda dia'],
+    [{ $: 'dia', es: 3 }, '3 no es una fecha, que es lo que guarda dia'],
     [{ $: 'mes', no: 'mar' }, '"mar" no es una opción de mes'],
     [{ $: 'nota', mayor: 3 }, 'nota no guarda un número'],
     [{ $: 'mes', mayor: 3 }, 'mes no guarda un número'],
@@ -107,6 +116,22 @@ describe('lectura', () => {
     const leida = conSi({ $: 'mes', no: 'Febrero' });
     expect(siDe(leida.nodes)).toEqual({ $: 'mes', no: 'feb' });
     expect(leida.repairs).toEqual(['p: si no="Febrero" se escribe como la opción, "feb".']);
+  });
+
+  it.each<[unknown, unknown, string]>([
+    [{ $: 'monto', no: '12' }, { $: 'monto', no: 12 }, 'p: si no="12" se lee como el número 12.'],
+    [{ $: 'monto', es: ' 4.50' }, { $: 'monto', es: 4.5 }, 'p: si es=" 4.50" se lee como el número 4.5.'],
+    [{ $: 'dia', no: ' 2026-01-01' }, { $: 'dia', no: '2026-01-01' }, 'p: si no=" 2026-01-01" se lee como la fecha 2026-01-01.'],
+    [{ $: 'plazo', no: 12 }, { $: 'plazo', no: '12' }, 'p: si no="12" se escribe como la opción, "12".'],
+  ])('%j se lee según lo que guarda el campo', (si, leido, nota) => {
+    const leida = conSi(si);
+    expect(leida.diagnostics).toEqual([]);
+    expect(siDe(leida.nodes)).toEqual(leido);
+    expect(leida.repairs).toEqual([nota]);
+  });
+
+  it('un número infinito no vale', () => {
+    expect(lee('p Text "x" si={"$":"monto","no":1e999}').diagnostics).toHaveLength(1);
   });
 
   it('el título que va encima de una tabla lleva la condición de su tabla', () => {
@@ -179,6 +204,7 @@ describe('cambios', () => {
   it.each([
     ['-monto', 'ningún campo guarda monto'],
     ['monto kind=text', 'monto no guarda un número'],
+    ['monto kind=date', 'monto no guarda un número'],
   ])('%s deja la condición sin su campo: la pieza se ve siempre', (linea, motivo) => {
     const cambio = cambia(linea);
     expect(siDe(cambio.nodes)).toBeUndefined();
@@ -219,6 +245,7 @@ describe("compat: '1.4'", () => {
     const mensaje = (si: string, compat: ReaderCompatibility, pieza = 'p Text "x"') => lee(`${pieza} si=${si}`, compat).diagnostics[0]?.message;
     for (const compat of ['1.0', '1.2', '1.3', '1.4'] as const) {
       expect(mensaje('{"$":"mes","es":"feb"}', compat)).toBeUndefined();
+      expect(mensaje('{"$":"mes","es":3}', compat)).toBe("3 is not of type 'string'");
       expect(mensaje('{"$":"mes"}', compat)).toBe("'es' is a required property");
       expect(mensaje('{"$":"mes","no":"feb"}', compat)).toBe("'es' is a required property; Additional properties are not allowed ('no' was unexpected)");
     }
@@ -244,7 +271,7 @@ describe("compat: '1.4'", () => {
     const antes = systemPrompt(catalog, { compat: '1.4' });
     const ahora = systemPrompt(catalog);
     expect(antes).not.toContain('mayor (>)');
-    expect(ahora).toContain('mayor (>), menor (<), desde (>=), hasta (<=)');
+    expect(ahora).toContain('use es, no, mayor (>), menor (<), desde (>=), hasta (<=)');
     expect(ahora.length - antes.length).toBeLessThanOrEqual(220);
   });
 

@@ -1,0 +1,3611 @@
+{
+ "referencia": "PACAI UI Lang 1.5 · @pacai-ui/lang-core",
+ "vectores": [
+  {
+   "nombre": "es y no con un número o una fecha",
+   "tipo": "alta",
+   "catalogo": "base+metric",
+   "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n  parts Input \"Payments\" name=parts kind=number\n  due Input \"Due date\" name=due kind=date\n  note Input \"Note\" name=note\n  a Text \"a\" si={\"$\":\"parts\",\"no\":12}\n  b Text \"b\" si={\"$\":\"parts\",\"es\":12.5}\n  c Text \"c\" si={\"$\":\"parts\",\"no\":\"12\"}\n  d Text \"d\" si={\"$\":\"due\",\"es\":\"2026-01-01\"}\n  e Metric \"e\" value=\"1\" si={\"$\":\"due\",\"no\":\"2026-01-01\"}\n  f Text \"f\" si={\"$\":\"term\",\"no\":12}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "month",
+       "term",
+       "parts",
+       "due",
+       "note",
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f"
+      ]
+     },
+     {
+      "id": "month",
+      "component": "Select",
+      "props": {
+       "label": "Month",
+       "name": "month",
+       "options": [
+        {
+         "value": "jan",
+         "label": "January"
+        },
+        {
+         "value": "feb",
+         "label": "February"
+        }
+       ]
+      }
+     },
+     {
+      "id": "term",
+      "component": "Select",
+      "props": {
+       "label": "Term",
+       "name": "term",
+       "options": [
+        {
+         "value": "12",
+         "label": "12 months"
+        },
+        {
+         "value": "24",
+         "label": "24 months"
+        }
+       ]
+      }
+     },
+     {
+      "id": "parts",
+      "component": "Input",
+      "props": {
+       "label": "Payments",
+       "name": "parts",
+       "kind": "number"
+      }
+     },
+     {
+      "id": "due",
+      "component": "Input",
+      "props": {
+       "label": "Due date",
+       "name": "due",
+       "kind": "date"
+      }
+     },
+     {
+      "id": "note",
+      "component": "Input",
+      "props": {
+       "label": "Note",
+       "name": "note"
+      }
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "a",
+       "si": {
+        "$": "parts",
+        "no": 12
+       }
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "b",
+       "si": {
+        "$": "parts",
+        "es": 12.5
+       }
+      }
+     },
+     {
+      "id": "c",
+      "component": "Text",
+      "props": {
+       "text": "c",
+       "si": {
+        "$": "parts",
+        "no": 12
+       }
+      }
+     },
+     {
+      "id": "d",
+      "component": "Text",
+      "props": {
+       "text": "d",
+       "si": {
+        "$": "due",
+        "es": "2026-01-01"
+       }
+      }
+     },
+     {
+      "id": "e",
+      "component": "Metric",
+      "props": {
+       "label": "e",
+       "value": "1",
+       "si": {
+        "$": "due",
+        "no": "2026-01-01"
+       }
+      }
+     },
+     {
+      "id": "f",
+      "component": "Text",
+      "props": {
+       "text": "f",
+       "si": {
+        "$": "term",
+        "no": "12"
+       }
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "c: si no=\"12\" se lee como el número 12.",
+     "f: si no=\"12\" se escribe como la opción, \"12\"."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n",
+      "  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n",
+      "  parts Input \"Payments\" name=parts kind=number\n",
+      "  due Input \"Due date\" name=due kind=date\n",
+      "  note Input \"Note\" name=note\n",
+      "  a Text \"a\" si={\"$\":\"parts\",\"no\":12}\n",
+      "  b Text \"b\" si={\"$\":\"parts\",\"es\":12.5}\n",
+      "  c Text \"c\" si={\"$\":\"parts\",\"no\":\"12\"}\n",
+      "  d Text \"d\" si={\"$\":\"due\",\"es\":\"2026-01-01\"}\n",
+      "  e Metric \"e\" value=\"1\" si={\"$\":\"due\",\"no\":\"2026-01-01\"}\n",
+      "  f Text \"f\" si={\"$\":\"term\",\"no\":12}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month"
+         ]
+        },
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "February"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term"
+         ]
+        },
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "12",
+            "label": "12 months"
+           },
+           {
+            "value": "24",
+            "label": "24 months"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts"
+         ]
+        },
+        {
+         "id": "parts",
+         "component": "Input",
+         "props": {
+          "label": "Payments",
+          "name": "parts",
+          "kind": "number"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due"
+         ]
+        },
+        {
+         "id": "due",
+         "component": "Input",
+         "props": {
+          "label": "Due date",
+          "name": "due",
+          "kind": "date"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note"
+         ]
+        },
+        {
+         "id": "note",
+         "component": "Input",
+         "props": {
+          "label": "Note",
+          "name": "note"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "a",
+          "si": {
+           "$": "parts",
+           "no": 12
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "b",
+          "si": {
+           "$": "parts",
+           "es": 12.5
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "c",
+          "si": {
+           "$": "parts",
+           "no": 12
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c",
+          "d"
+         ]
+        },
+        {
+         "id": "d",
+         "component": "Text",
+         "props": {
+          "text": "d",
+          "si": {
+           "$": "due",
+           "es": "2026-01-01"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+         ]
+        },
+        {
+         "id": "e",
+         "component": "Metric",
+         "props": {
+          "label": "e",
+          "value": "1",
+          "si": {
+           "$": "due",
+           "no": "2026-01-01"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+         ]
+        },
+        {
+         "id": "f",
+         "component": "Text",
+         "props": {
+          "text": "f",
+          "si": {
+           "$": "term",
+           "no": "12"
+          }
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "month",
+        "term",
+        "parts",
+        "due",
+        "note",
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+       ]
+      },
+      {
+       "id": "month",
+       "component": "Select",
+       "props": {
+        "label": "Month",
+        "name": "month",
+        "options": [
+         {
+          "value": "jan",
+          "label": "January"
+         },
+         {
+          "value": "feb",
+          "label": "February"
+         }
+        ]
+       }
+      },
+      {
+       "id": "term",
+       "component": "Select",
+       "props": {
+        "label": "Term",
+        "name": "term",
+        "options": [
+         {
+          "value": "12",
+          "label": "12 months"
+         },
+         {
+          "value": "24",
+          "label": "24 months"
+         }
+        ]
+       }
+      },
+      {
+       "id": "parts",
+       "component": "Input",
+       "props": {
+        "label": "Payments",
+        "name": "parts",
+        "kind": "number"
+       }
+      },
+      {
+       "id": "due",
+       "component": "Input",
+       "props": {
+        "label": "Due date",
+        "name": "due",
+        "kind": "date"
+       }
+      },
+      {
+       "id": "note",
+       "component": "Input",
+       "props": {
+        "label": "Note",
+        "name": "note"
+       }
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "a",
+        "si": {
+         "$": "parts",
+         "no": 12
+        }
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "b",
+        "si": {
+         "$": "parts",
+         "es": 12.5
+        }
+       }
+      },
+      {
+       "id": "c",
+       "component": "Text",
+       "props": {
+        "text": "c",
+        "si": {
+         "$": "parts",
+         "no": 12
+        }
+       }
+      },
+      {
+       "id": "d",
+       "component": "Text",
+       "props": {
+        "text": "d",
+        "si": {
+         "$": "due",
+         "es": "2026-01-01"
+        }
+       }
+      },
+      {
+       "id": "e",
+       "component": "Metric",
+       "props": {
+        "label": "e",
+        "value": "1",
+        "si": {
+         "$": "due",
+         "no": "2026-01-01"
+        }
+       }
+      },
+      {
+       "id": "f",
+       "component": "Text",
+       "props": {
+        "text": "f",
+        "si": {
+         "$": "term",
+         "no": "12"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  m",
+      "onth Se",
+      "lect \"M",
+      "onth\" n",
+      "ame=mon",
+      "th opti",
+      "ons=[{\"",
+      "value\":",
+      "\"jan\",\"",
+      "label\":",
+      "\"Januar",
+      "y\"},{\"v",
+      "alue\":\"",
+      "feb\",\"l",
+      "abel\":\"",
+      "Februar",
+      "y\"}]\n  ",
+      "term Se",
+      "lect \"T",
+      "erm\" na",
+      "me=term",
+      " option",
+      "s=[{\"va",
+      "lue\":\"1",
+      "2\",\"lab",
+      "el\":\"12",
+      " months",
+      "\"},{\"va",
+      "lue\":\"2",
+      "4\",\"lab",
+      "el\":\"24",
+      " months",
+      "\"}]\n  p",
+      "arts In",
+      "put \"Pa",
+      "yments\"",
+      " name=p",
+      "arts ki",
+      "nd=numb",
+      "er\n  du",
+      "e Input",
+      " \"Due d",
+      "ate\" na",
+      "me=due ",
+      "kind=da",
+      "te\n  no",
+      "te Inpu",
+      "t \"Note",
+      "\" name=",
+      "note\n  ",
+      "a Text ",
+      "\"a\" si=",
+      "{\"$\":\"p",
+      "arts\",\"",
+      "no\":12}",
+      "\n  b Te",
+      "xt \"b\" ",
+      "si={\"$\"",
+      ":\"parts",
+      "\",\"es\":",
+      "12.5}\n ",
+      " c Text",
+      " \"c\" si",
+      "={\"$\":\"",
+      "parts\",",
+      "\"no\":\"1",
+      "2\"}\n  d",
+      " Text \"",
+      "d\" si={",
+      "\"$\":\"du",
+      "e\",\"es\"",
+      ":\"2026-",
+      "01-01\"}",
+      "\n  e Me",
+      "tric \"e",
+      "\" value",
+      "=\"1\" si",
+      "={\"$\":\"",
+      "due\",\"n",
+      "o\":\"202",
+      "6-01-01",
+      "\"}\n  f ",
+      "Text \"f",
+      "\" si={\"",
+      "$\":\"ter",
+      "m\",\"no\"",
+      ":12}\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month"
+         ]
+        },
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "Januar"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "Februar"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "February"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term"
+         ]
+        },
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "1"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "12",
+            "label": "12"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "12",
+            "label": "12 months"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "12",
+            "label": "12 months"
+           },
+           {
+            "value": "2"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "12",
+            "label": "12 months"
+           },
+           {
+            "value": "24",
+            "label": "24"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "12",
+            "label": "12 months"
+           },
+           {
+            "value": "24",
+            "label": "24 months"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts"
+         ]
+        },
+        {
+         "id": "parts",
+         "component": "Input",
+         "props": {
+          "label": "Payments",
+          "name": "p"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "parts",
+         "component": "Input",
+         "props": {
+          "label": "Payments",
+          "name": "parts",
+          "kind": "number"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due"
+         ]
+        },
+        {
+         "id": "due",
+         "component": "Input",
+         "props": {
+          "label": "Due date",
+          "name": "due"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "due",
+         "component": "Input",
+         "props": {
+          "label": "Due date",
+          "name": "due",
+          "kind": "date"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note"
+         ]
+        },
+        {
+         "id": "note",
+         "component": "Input",
+         "props": {
+          "label": "Note",
+          "name": "note"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "a",
+          "si": {
+           "$": "parts",
+           "no": 12
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "b"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "b",
+          "si": {
+           "$": "parts",
+           "es": 12.5
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "c",
+          "si": {
+           "$": "parts",
+           "no": "1"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "c",
+          "si": {
+           "$": "parts",
+           "no": 12
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c",
+          "d"
+         ]
+        },
+        {
+         "id": "d",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "d",
+         "component": "Text",
+         "props": {
+          "text": "d",
+          "si": {
+           "$": "due",
+           "es": "2026-"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "d",
+         "component": "Text",
+         "props": {
+          "text": "d",
+          "si": {
+           "$": "due",
+           "es": "2026-01-01"
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+         ]
+        },
+        {
+         "id": "e",
+         "component": "Metric",
+         "props": {
+          "label": "e",
+          "value": "1",
+          "si": {
+           "$": "due",
+           "no": "202"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "e",
+         "component": "Metric",
+         "props": {
+          "label": "e",
+          "value": "1",
+          "si": {
+           "$": "due",
+           "no": "2026-01-01"
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+         ]
+        },
+        {
+         "id": "f",
+         "component": "Text",
+         "props": {
+          "text": "f"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "f",
+         "component": "Text",
+         "props": {
+          "text": "f",
+          "si": {
+           "$": "term",
+           "no": "12"
+          }
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "month",
+        "term",
+        "parts",
+        "due",
+        "note",
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+       ]
+      },
+      {
+       "id": "month",
+       "component": "Select",
+       "props": {
+        "label": "Month",
+        "name": "month",
+        "options": [
+         {
+          "value": "jan",
+          "label": "January"
+         },
+         {
+          "value": "feb",
+          "label": "February"
+         }
+        ]
+       }
+      },
+      {
+       "id": "term",
+       "component": "Select",
+       "props": {
+        "label": "Term",
+        "name": "term",
+        "options": [
+         {
+          "value": "12",
+          "label": "12 months"
+         },
+         {
+          "value": "24",
+          "label": "24 months"
+         }
+        ]
+       }
+      },
+      {
+       "id": "parts",
+       "component": "Input",
+       "props": {
+        "label": "Payments",
+        "name": "parts",
+        "kind": "number"
+       }
+      },
+      {
+       "id": "due",
+       "component": "Input",
+       "props": {
+        "label": "Due date",
+        "name": "due",
+        "kind": "date"
+       }
+      },
+      {
+       "id": "note",
+       "component": "Input",
+       "props": {
+        "label": "Note",
+        "name": "note"
+       }
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "a",
+        "si": {
+         "$": "parts",
+         "no": 12
+        }
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "b",
+        "si": {
+         "$": "parts",
+         "es": 12.5
+        }
+       }
+      },
+      {
+       "id": "c",
+       "component": "Text",
+       "props": {
+        "text": "c",
+        "si": {
+         "$": "parts",
+         "no": 12
+        }
+       }
+      },
+      {
+       "id": "d",
+       "component": "Text",
+       "props": {
+        "text": "d",
+        "si": {
+         "$": "due",
+         "es": "2026-01-01"
+        }
+       }
+      },
+      {
+       "id": "e",
+       "component": "Metric",
+       "props": {
+        "label": "e",
+        "value": "1",
+        "si": {
+         "$": "due",
+         "no": "2026-01-01"
+        }
+       }
+      },
+      {
+       "id": "f",
+       "component": "Text",
+       "props": {
+        "text": "f",
+        "si": {
+         "$": "term",
+         "no": "12"
+        }
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "es y no que el campo no puede guardar: se ve siempre",
+   "tipo": "alta",
+   "catalogo": "base+metric",
+   "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n  parts Input \"Payments\" name=parts kind=number\n  due Input \"Due date\" name=due kind=date\n  note Input \"Note\" name=note\n  a Text \"a\" si={\"$\":\"parts\",\"no\":\"twelve\"}\n  b Text \"b\" si={\"$\":\"due\",\"es\":12}\n  c Text \"c\" si={\"$\":\"due\",\"no\":\"2026-02-30\"}\n  d Text \"d\" si={\"$\":\"note\",\"no\":\"x\"}\n  e Text \"e\" si={\"$\":\"month\",\"no\":3}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "month",
+       "term",
+       "parts",
+       "due",
+       "note",
+       "a",
+       "b",
+       "c",
+       "d",
+       "e"
+      ]
+     },
+     {
+      "id": "month",
+      "component": "Select",
+      "props": {
+       "label": "Month",
+       "name": "month",
+       "options": [
+        {
+         "value": "jan",
+         "label": "January"
+        },
+        {
+         "value": "feb",
+         "label": "February"
+        }
+       ]
+      }
+     },
+     {
+      "id": "term",
+      "component": "Select",
+      "props": {
+       "label": "Term",
+       "name": "term",
+       "options": [
+        {
+         "value": "12",
+         "label": "12 months"
+        },
+        {
+         "value": "24",
+         "label": "24 months"
+        }
+       ]
+      }
+     },
+     {
+      "id": "parts",
+      "component": "Input",
+      "props": {
+       "label": "Payments",
+       "name": "parts",
+       "kind": "number"
+      }
+     },
+     {
+      "id": "due",
+      "component": "Input",
+      "props": {
+       "label": "Due date",
+       "name": "due",
+       "kind": "date"
+      }
+     },
+     {
+      "id": "note",
+      "component": "Input",
+      "props": {
+       "label": "Note",
+       "name": "note"
+      }
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "a"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "b"
+      }
+     },
+     {
+      "id": "c",
+      "component": "Text",
+      "props": {
+       "text": "c"
+      }
+     },
+     {
+      "id": "d",
+      "component": "Text",
+      "props": {
+       "text": "d"
+      }
+     },
+     {
+      "id": "e",
+      "component": "Text",
+      "props": {
+       "text": "e"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "a: si ignorado, \"twelve\" no es un número, que es lo que guarda parts; se ve siempre.",
+     "b: si ignorado, 12 no es una fecha, que es lo que guarda due; se ve siempre.",
+     "c: si ignorado, \"2026-02-30\" no es una fecha, que es lo que guarda due; se ve siempre.",
+     "d: si ignorado, ningún Select guarda note; se ve siempre.",
+     "e: si ignorado, \"3\" no es una opción de month; se ve siempre."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n",
+      "  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n",
+      "  parts Input \"Payments\" name=parts kind=number\n",
+      "  due Input \"Due date\" name=due kind=date\n",
+      "  note Input \"Note\" name=note\n",
+      "  a Text \"a\" si={\"$\":\"parts\",\"no\":\"twelve\"}\n",
+      "  b Text \"b\" si={\"$\":\"due\",\"es\":12}\n",
+      "  c Text \"c\" si={\"$\":\"due\",\"no\":\"2026-02-30\"}\n",
+      "  d Text \"d\" si={\"$\":\"note\",\"no\":\"x\"}\n",
+      "  e Text \"e\" si={\"$\":\"month\",\"no\":3}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month"
+         ]
+        },
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "February"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term"
+         ]
+        },
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "12",
+            "label": "12 months"
+           },
+           {
+            "value": "24",
+            "label": "24 months"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts"
+         ]
+        },
+        {
+         "id": "parts",
+         "component": "Input",
+         "props": {
+          "label": "Payments",
+          "name": "parts",
+          "kind": "number"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due"
+         ]
+        },
+        {
+         "id": "due",
+         "component": "Input",
+         "props": {
+          "label": "Due date",
+          "name": "due",
+          "kind": "date"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note"
+         ]
+        },
+        {
+         "id": "note",
+         "component": "Input",
+         "props": {
+          "label": "Note",
+          "name": "note"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "a"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "b"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "c"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c",
+          "d"
+         ]
+        },
+        {
+         "id": "d",
+         "component": "Text",
+         "props": {
+          "text": "d"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+         ]
+        },
+        {
+         "id": "e",
+         "component": "Text",
+         "props": {
+          "text": "e"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "month",
+        "term",
+        "parts",
+        "due",
+        "note",
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+       ]
+      },
+      {
+       "id": "month",
+       "component": "Select",
+       "props": {
+        "label": "Month",
+        "name": "month",
+        "options": [
+         {
+          "value": "jan",
+          "label": "January"
+         },
+         {
+          "value": "feb",
+          "label": "February"
+         }
+        ]
+       }
+      },
+      {
+       "id": "term",
+       "component": "Select",
+       "props": {
+        "label": "Term",
+        "name": "term",
+        "options": [
+         {
+          "value": "12",
+          "label": "12 months"
+         },
+         {
+          "value": "24",
+          "label": "24 months"
+         }
+        ]
+       }
+      },
+      {
+       "id": "parts",
+       "component": "Input",
+       "props": {
+        "label": "Payments",
+        "name": "parts",
+        "kind": "number"
+       }
+      },
+      {
+       "id": "due",
+       "component": "Input",
+       "props": {
+        "label": "Due date",
+        "name": "due",
+        "kind": "date"
+       }
+      },
+      {
+       "id": "note",
+       "component": "Input",
+       "props": {
+        "label": "Note",
+        "name": "note"
+       }
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "a"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "b"
+       }
+      },
+      {
+       "id": "c",
+       "component": "Text",
+       "props": {
+        "text": "c"
+       }
+      },
+      {
+       "id": "d",
+       "component": "Text",
+       "props": {
+        "text": "d"
+       }
+      },
+      {
+       "id": "e",
+       "component": "Text",
+       "props": {
+        "text": "e"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  m",
+      "onth Se",
+      "lect \"M",
+      "onth\" n",
+      "ame=mon",
+      "th opti",
+      "ons=[{\"",
+      "value\":",
+      "\"jan\",\"",
+      "label\":",
+      "\"Januar",
+      "y\"},{\"v",
+      "alue\":\"",
+      "feb\",\"l",
+      "abel\":\"",
+      "Februar",
+      "y\"}]\n  ",
+      "term Se",
+      "lect \"T",
+      "erm\" na",
+      "me=term",
+      " option",
+      "s=[{\"va",
+      "lue\":\"1",
+      "2\",\"lab",
+      "el\":\"12",
+      " months",
+      "\"},{\"va",
+      "lue\":\"2",
+      "4\",\"lab",
+      "el\":\"24",
+      " months",
+      "\"}]\n  p",
+      "arts In",
+      "put \"Pa",
+      "yments\"",
+      " name=p",
+      "arts ki",
+      "nd=numb",
+      "er\n  du",
+      "e Input",
+      " \"Due d",
+      "ate\" na",
+      "me=due ",
+      "kind=da",
+      "te\n  no",
+      "te Inpu",
+      "t \"Note",
+      "\" name=",
+      "note\n  ",
+      "a Text ",
+      "\"a\" si=",
+      "{\"$\":\"p",
+      "arts\",\"",
+      "no\":\"tw",
+      "elve\"}\n",
+      "  b Tex",
+      "t \"b\" s",
+      "i={\"$\":",
+      "\"due\",\"",
+      "es\":12}",
+      "\n  c Te",
+      "xt \"c\" ",
+      "si={\"$\"",
+      ":\"due\",",
+      "\"no\":\"2",
+      "026-02-",
+      "30\"}\n  ",
+      "d Text ",
+      "\"d\" si=",
+      "{\"$\":\"n",
+      "ote\",\"n",
+      "o\":\"x\"}",
+      "\n  e Te",
+      "xt \"e\" ",
+      "si={\"$\"",
+      ":\"month",
+      "\",\"no\":",
+      "3}\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month"
+         ]
+        },
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "Januar"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": ""
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "Februar"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "month",
+         "component": "Select",
+         "props": {
+          "label": "Month",
+          "name": "month",
+          "options": [
+           {
+            "value": "jan",
+            "label": "January"
+           },
+           {
+            "value": "feb",
+            "label": "February"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term"
+         ]
+        },
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "1"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "12",
+            "label": "12"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "12",
+            "label": "12 months"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "12",
+            "label": "12 months"
+           },
+           {
+            "value": "2"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "12",
+            "label": "12 months"
+           },
+           {
+            "value": "24",
+            "label": "24"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "term",
+         "component": "Select",
+         "props": {
+          "label": "Term",
+          "name": "term",
+          "options": [
+           {
+            "value": "12",
+            "label": "12 months"
+           },
+           {
+            "value": "24",
+            "label": "24 months"
+           }
+          ]
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts"
+         ]
+        },
+        {
+         "id": "parts",
+         "component": "Input",
+         "props": {
+          "label": "Payments",
+          "name": "p"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "parts",
+         "component": "Input",
+         "props": {
+          "label": "Payments",
+          "name": "parts",
+          "kind": "number"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due"
+         ]
+        },
+        {
+         "id": "due",
+         "component": "Input",
+         "props": {
+          "label": "Due date",
+          "name": "due"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "due",
+         "component": "Input",
+         "props": {
+          "label": "Due date",
+          "name": "due",
+          "kind": "date"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note"
+         ]
+        },
+        {
+         "id": "note",
+         "component": "Input",
+         "props": {
+          "label": "Note",
+          "name": "note"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "a",
+          "si": {
+           "$": "parts",
+           "no": "tw"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "a"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "b",
+          "si": {
+           "$": "due",
+           "es": 12
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c"
+         ]
+        },
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "c"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "c",
+          "si": {
+           "$": "due",
+           "no": "2"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "c",
+          "si": {
+           "$": "due",
+           "no": "2026-02-"
+          }
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "c",
+         "component": "Text",
+         "props": {
+          "text": "c"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c",
+          "d"
+         ]
+        },
+        {
+         "id": "d",
+         "component": "Text",
+         "props": {
+          "text": "d",
+          "si": {
+           "$": "note",
+           "no": "x"
+          }
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "month",
+          "term",
+          "parts",
+          "due",
+          "note",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+         ]
+        },
+        {
+         "id": "e",
+         "component": "Text",
+         "props": {
+          "text": "e"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "e",
+         "component": "Text",
+         "props": {
+          "text": "e"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "month",
+        "term",
+        "parts",
+        "due",
+        "note",
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+       ]
+      },
+      {
+       "id": "month",
+       "component": "Select",
+       "props": {
+        "label": "Month",
+        "name": "month",
+        "options": [
+         {
+          "value": "jan",
+          "label": "January"
+         },
+         {
+          "value": "feb",
+          "label": "February"
+         }
+        ]
+       }
+      },
+      {
+       "id": "term",
+       "component": "Select",
+       "props": {
+        "label": "Term",
+        "name": "term",
+        "options": [
+         {
+          "value": "12",
+          "label": "12 months"
+         },
+         {
+          "value": "24",
+          "label": "24 months"
+         }
+        ]
+       }
+      },
+      {
+       "id": "parts",
+       "component": "Input",
+       "props": {
+        "label": "Payments",
+        "name": "parts",
+        "kind": "number"
+       }
+      },
+      {
+       "id": "due",
+       "component": "Input",
+       "props": {
+        "label": "Due date",
+        "name": "due",
+        "kind": "date"
+       }
+      },
+      {
+       "id": "note",
+       "component": "Input",
+       "props": {
+        "label": "Note",
+        "name": "note"
+       }
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "a"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "b"
+       }
+      },
+      {
+       "id": "c",
+       "component": "Text",
+       "props": {
+        "text": "c"
+       }
+      },
+      {
+       "id": "d",
+       "component": "Text",
+       "props": {
+        "text": "d"
+       }
+      },
+      {
+       "id": "e",
+       "component": "Text",
+       "props": {
+        "text": "e"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "el orden tras mover, añadir al final y vaciar",
+   "tipo": "conversacion",
+   "catalogo": "base+metric",
+   "eventos": [
+    {
+     "tipo": "usuario",
+     "texto": "Show my card."
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=account\nroot Stack\n  title Text \"Card\" style=title\n  debt Metric \"Current debt\" value=\"2,600\"\n  due Text \"Due on December 20, with no fee if you pay the whole balance before that day.\" style=body\n  credit Metric \"Available credit\" value=\"12,400\"\n  card Card \"Last payments\"\n    first Text \"One\"\n    second Text \"Two\"\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "Change the title."
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=account\ntitle \"My card\"\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "Put the due date under the debt."
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=account\ndue after=debt\ncredit after=title\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "End the screen with a warning."
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=account\nwarning Text \"You spent more than last month.\" in=root\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "Move the first payment out."
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=account\nfirst before=card\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "Anything else?"
+    }
+   ],
+   "esperado": {
+    "pasos": [
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Show my card."
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=account\nroot Stack\n  title Text \"Card\" style=title\n  debt Metric \"Current debt\" value=\"2,600\"\n  due Text \"Due on December 20, with no fee if you pay the whole balance before that day.\" style=body\n  credit Metric \"Available credit\" value=\"12,400\"\n  card Card \"Last payments\"\n    first Text \"One\"\n    second Text \"Two\"\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "account",
+         "op": "replace",
+         "rev": 1,
+         "nodes": [
+          {
+           "id": "root",
+           "component": "Stack",
+           "children": [
+            "title",
+            "debt",
+            "due",
+            "credit",
+            "card"
+           ]
+          },
+          {
+           "id": "title",
+           "component": "Text",
+           "props": {
+            "text": "Card",
+            "style": "title"
+           }
+          },
+          {
+           "id": "debt",
+           "component": "Metric",
+           "props": {
+            "label": "Current debt",
+            "value": "2,600"
+           }
+          },
+          {
+           "id": "due",
+           "component": "Text",
+           "props": {
+            "text": "Due on December 20, with no fee if you pay the whole balance before that day.",
+            "style": "body"
+           }
+          },
+          {
+           "id": "credit",
+           "component": "Metric",
+           "props": {
+            "label": "Available credit",
+            "value": "12,400"
+           }
+          },
+          {
+           "id": "card",
+           "component": "Card",
+           "props": {
+            "title": "Last payments"
+           },
+           "children": [
+            "first",
+            "second"
+           ]
+          },
+          {
+           "id": "first",
+           "component": "Text",
+           "props": {
+            "text": "One"
+           }
+          },
+          {
+           "id": "second",
+           "component": "Text",
+           "props": {
+            "text": "Two"
+           }
+          }
+         ],
+         "alt": "Pantalla: Card · Current debt · Due on December 20, with no fee if you pay the whole balance before that day. · Available credit · Last payments · One · Two"
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=account, rev 1), what you sent:\nroot Stack > title,debt,due,credit,card\ntitle Text \"Card\" style=title\ndebt Metric \"Current debt\" value=\"2,600\"\ndue Text \"Due on December 20, with no fee if you pay the whole balance before that day.\" style=body\ncredit Metric \"Available credit\" value=\"12,400\"\ncard Card \"Last payments\" > first,second\nfirst Text \"One\"\nsecond Text \"Two\"\n\nHow to change it: the same ```pacai-ui-lang view=account block, with only what changes, one thing per line. Never write again a line of the screen above: start with its id, without its component, and give only the new values. Everything else of that node stays (texts, rows, children, @events).\n- Props: id key=value … Its main text goes in quotes, without a key. key=null removes a prop. Example: save \"Send now\" variant=primary\n- One row of a Table, List or Select: id[\"row\"] column=\"value\", where \"row\" is the value of its first column (the id in a List, the value in a Select). Only the columns that change. Example: visits[\"C-12\"] status=\"Done\"\n- Remove a row: id[\"row\"] remove. Example: visits[\"C-12\"] remove\n- Add a row: id[+] column=\"value\" …, at the end; with after=\"row\" or before=\"row\", next to that row.\n- New node: its whole line and its place. after=id or before=id puts it next to that node, in the same parent: use them when the message says where. To be the first one inside a Form, Card or Stack: before= its first child. in=id puts it inside that Card, Form or Stack, as the last one, also if it is empty now; in=root puts it at the end of the screen. Examples: phone Input \"Phone\" name=phone before=email  /  note Text \"Done\" style=caption in=card\n- Move: id after=id, id before=id or id in=id. Example: totals after=title. To swap two nodes, move one of them to the other side, or both if there is something between them.\n- Remove a node with all it has inside: -id\n- Undo the last change: a block with only the word undo. The app goes back to the screen as it was; do not rebuild it yourself.\nUse it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "Change the title."
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=account\ntitle \"My card\"\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "account",
+         "op": "patch",
+         "rev": 2,
+         "nodes": [
+          {
+           "id": "title",
+           "component": "Text",
+           "props": {
+            "text": "My card",
+            "style": "title"
+           }
+          }
+         ]
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=account, rev 2): the one above with the changes you wrote since then, all applied.\n\nTo change it, write a ```pacai-ui-lang view=account block with only what changes, as explained before: id key=value, id[\"row\"] column=\"value\", id[\"row\"] remove, id[+] column=\"value\", a new node with after=, before= or in= (in=root: at the end of the screen), id after=id to move, -id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "Put the due date under the debt."
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=account\ndue after=debt\ncredit after=title\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "account",
+         "op": "patch",
+         "rev": 3,
+         "nodes": [
+          {
+           "id": "root",
+           "component": "Stack",
+           "children": [
+            "title",
+            "credit",
+            "debt",
+            "due",
+            "card"
+           ]
+          }
+         ]
+        },
+        "errores": [],
+        "reparaciones": [
+         "due: ya está detrás de debt."
+        ]
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=account, rev 3), what you sent:\nroot Stack > title,credit,debt,due,card\ntitle Text \"My card\" style=title\ndebt Metric \"Current debt\" value=\"2,600\"\ndue Text \"Due on December 20, with no fee if you pay the whole balance before that day.\" style=body\ncredit Metric \"Available credit\" value=\"12,400\"\ncard Card \"Last payments\" > first,second\nfirst Text \"One\"\nsecond Text \"Two\"\n\nTo change it, write a ```pacai-ui-lang view=account block with only what changes, as explained before: id key=value, id[\"row\"] column=\"value\", id[\"row\"] remove, id[+] column=\"value\", a new node with after=, before= or in= (in=root: at the end of the screen), id after=id to move, -id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "End the screen with a warning."
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=account\nwarning Text \"You spent more than last month.\" in=root\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "account",
+         "op": "patch",
+         "rev": 4,
+         "nodes": [
+          {
+           "id": "root",
+           "component": "Stack",
+           "children": [
+            "title",
+            "credit",
+            "debt",
+            "due",
+            "card",
+            "warning"
+           ]
+          },
+          {
+           "id": "warning",
+           "component": "Text",
+           "props": {
+            "text": "You spent more than last month."
+           }
+          }
+         ]
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=account, rev 4): the one above with the changes you wrote since then, all applied.\nThe order now:\nroot > title,credit,debt,due,card,warning\n\nTo change it, write a ```pacai-ui-lang view=account block with only what changes, as explained before: id key=value, id[\"row\"] column=\"value\", id[\"row\"] remove, id[+] column=\"value\", a new node with after=, before= or in= (in=root: at the end of the screen), id after=id to move, -id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "Move the first payment out."
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=account\nfirst before=card\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "account",
+         "op": "patch",
+         "rev": 5,
+         "nodes": [
+          {
+           "id": "root",
+           "component": "Stack",
+           "children": [
+            "title",
+            "credit",
+            "debt",
+            "due",
+            "first",
+            "card",
+            "warning"
+           ]
+          },
+          {
+           "id": "card",
+           "component": "Card",
+           "props": {
+            "title": "Last payments"
+           },
+           "children": [
+            "second"
+           ]
+          }
+         ]
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=account, rev 5): the one above with the changes you wrote since then, all applied.\nThe order now:\nroot > title,credit,debt,due,first,card,warning\ncard > second\n\nTo change it, write a ```pacai-ui-lang view=account block with only what changes, as explained before: id key=value, id[\"row\"] column=\"value\", id[\"row\"] remove, id[+] column=\"value\", a new node with after=, before= or in= (in=root: at the end of the screen), id after=id to move, -id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "Anything else?"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     }
+    ]
+   }
+  },
+  {
+   "nombre": "una cifra sin clave no pisa el nombre",
+   "tipo": "conversacion",
+   "catalogo": "base+metric",
+   "eventos": [
+    {
+     "tipo": "usuario",
+     "texto": "Show my card."
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=account\nroot Stack\n  title Text \"Card\" style=title\n  debt Metric \"Current debt\" value=\"2,600\"\n  due Text \"Due on December 20, with no fee if you pay the whole balance before that day.\" style=body\n  credit Metric \"Available credit\" value=\"12,400\"\n  card Card \"Last payments\"\n    first Text \"One\"\n    second Text \"Two\"\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "The current debt is 2,450 now."
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=account\ndebt 2,450\n```"
+    },
+    {
+     "tipo": "correccion",
+     "texto": "```pacai-ui-lang view=account\ndebt value=\"2,450\"\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "Call the credit 2026."
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=account\ncredit \"2026\"\n```"
+    },
+    {
+     "tipo": "correccion",
+     "texto": "```pacai-ui-lang view=account\ncredit label=\"2026\"\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "The title is 12."
+    },
+    {
+     "tipo": "modelo",
+     "texto": "```pacai-ui-lang view=account\ntitle 12\n```"
+    },
+    {
+     "tipo": "usuario",
+     "texto": "Anything else?"
+    }
+   ],
+   "esperado": {
+    "pasos": [
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Show my card."
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=account\nroot Stack\n  title Text \"Card\" style=title\n  debt Metric \"Current debt\" value=\"2,600\"\n  due Text \"Due on December 20, with no fee if you pay the whole balance before that day.\" style=body\n  credit Metric \"Available credit\" value=\"12,400\"\n  card Card \"Last payments\"\n    first Text \"One\"\n    second Text \"Two\"\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "account",
+         "op": "replace",
+         "rev": 1,
+         "nodes": [
+          {
+           "id": "root",
+           "component": "Stack",
+           "children": [
+            "title",
+            "debt",
+            "due",
+            "credit",
+            "card"
+           ]
+          },
+          {
+           "id": "title",
+           "component": "Text",
+           "props": {
+            "text": "Card",
+            "style": "title"
+           }
+          },
+          {
+           "id": "debt",
+           "component": "Metric",
+           "props": {
+            "label": "Current debt",
+            "value": "2,600"
+           }
+          },
+          {
+           "id": "due",
+           "component": "Text",
+           "props": {
+            "text": "Due on December 20, with no fee if you pay the whole balance before that day.",
+            "style": "body"
+           }
+          },
+          {
+           "id": "credit",
+           "component": "Metric",
+           "props": {
+            "label": "Available credit",
+            "value": "12,400"
+           }
+          },
+          {
+           "id": "card",
+           "component": "Card",
+           "props": {
+            "title": "Last payments"
+           },
+           "children": [
+            "first",
+            "second"
+           ]
+          },
+          {
+           "id": "first",
+           "component": "Text",
+           "props": {
+            "text": "One"
+           }
+          },
+          {
+           "id": "second",
+           "component": "Text",
+           "props": {
+            "text": "Two"
+           }
+          }
+         ],
+         "alt": "Pantalla: Card · Current debt · Due on December 20, with no fee if you pay the whole balance before that day. · Available credit · Last payments · One · Two"
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=account, rev 1), what you sent:\nroot Stack > title,debt,due,credit,card\ntitle Text \"Card\" style=title\ndebt Metric \"Current debt\" value=\"2,600\"\ndue Text \"Due on December 20, with no fee if you pay the whole balance before that day.\" style=body\ncredit Metric \"Available credit\" value=\"12,400\"\ncard Card \"Last payments\" > first,second\nfirst Text \"One\"\nsecond Text \"Two\"\n\nHow to change it: the same ```pacai-ui-lang view=account block, with only what changes, one thing per line. Never write again a line of the screen above: start with its id, without its component, and give only the new values. Everything else of that node stays (texts, rows, children, @events).\n- Props: id key=value … Its main text goes in quotes, without a key. key=null removes a prop. Example: save \"Send now\" variant=primary\n- One row of a Table, List or Select: id[\"row\"] column=\"value\", where \"row\" is the value of its first column (the id in a List, the value in a Select). Only the columns that change. Example: visits[\"C-12\"] status=\"Done\"\n- Remove a row: id[\"row\"] remove. Example: visits[\"C-12\"] remove\n- Add a row: id[+] column=\"value\" …, at the end; with after=\"row\" or before=\"row\", next to that row.\n- New node: its whole line and its place. after=id or before=id puts it next to that node, in the same parent: use them when the message says where. To be the first one inside a Form, Card or Stack: before= its first child. in=id puts it inside that Card, Form or Stack, as the last one, also if it is empty now; in=root puts it at the end of the screen. Examples: phone Input \"Phone\" name=phone before=email  /  note Text \"Done\" style=caption in=card\n- Move: id after=id, id before=id or id in=id. Example: totals after=title. To swap two nodes, move one of them to the other side, or both if there is something between them.\n- Remove a node with all it has inside: -id\n- Undo the last change: a block with only the word undo. The app goes back to the screen as it was; do not rebuild it yourself.\nUse it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "The current debt is 2,450 now."
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=account\ndebt 2,450\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": null,
+        "errores": [
+         "línea 1 (debt): «2,450» sin clave cambia label, que ahora es \"Current debt\". Si es un valor, nombra su prop (value): debt value=\"2,450\". Si es el texto nuevo: debt label=\"2,450\"."
+        ],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Use ```pacai-ui-lang view=account\nThese lines of the change could not be applied. Return only these lines, corrected, in the same form. The rest of the change is kept: do not write it again.\n- debt \"2,450\"\n  «2,450» sin clave cambia label, que ahora es \"Current debt\". Si es un valor, nombra su prop (value): debt value=\"2,450\". Si es el texto nuevo: debt label=\"2,450\"."
+       },
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=account\ndebt value=\"2,450\"\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "account",
+         "op": "patch",
+         "rev": 2,
+         "nodes": [
+          {
+           "id": "debt",
+           "component": "Metric",
+           "props": {
+            "label": "Current debt",
+            "value": "2,450"
+           }
+          }
+         ]
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=account, rev 2), what you sent:\nroot Stack > title,debt,due,credit,card\ntitle Text \"Card\" style=title\ndebt Metric \"Current debt\" value=\"2,450\"\ndue Text \"Due on December 20, with no fee if you pay the whole balance before that day.\" style=body\ncredit Metric \"Available credit\" value=\"12,400\"\ncard Card \"Last payments\" > first,second\nfirst Text \"One\"\nsecond Text \"Two\"\n\nTo change it, write a ```pacai-ui-lang view=account block with only what changes, as explained before: id key=value, id[\"row\"] column=\"value\", id[\"row\"] remove, id[+] column=\"value\", a new node with after=, before= or in= (in=root: at the end of the screen), id after=id to move, -id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "Call the credit 2026."
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=account\ncredit \"2026\"\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": null,
+        "errores": [
+         "línea 1 (credit): «2026» sin clave cambia label, que ahora es \"Available credit\". Si es un valor, nombra su prop (value): credit value=\"2026\". Si es el texto nuevo: credit label=\"2026\"."
+        ],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Use ```pacai-ui-lang view=account\nThese lines of the change could not be applied. Return only these lines, corrected, in the same form. The rest of the change is kept: do not write it again.\n- credit \"2026\"\n  «2026» sin clave cambia label, que ahora es \"Available credit\". Si es un valor, nombra su prop (value): credit value=\"2026\". Si es el texto nuevo: credit label=\"2026\"."
+       },
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=account\ncredit label=\"2026\"\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "account",
+         "op": "patch",
+         "rev": 3,
+         "nodes": [
+          {
+           "id": "credit",
+           "component": "Metric",
+           "props": {
+            "label": "2026",
+            "value": "12,400"
+           }
+          }
+         ]
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=account, rev 3), what you sent:\nroot Stack > title,debt,due,credit,card\ntitle Text \"Card\" style=title\ndebt Metric \"Current debt\" value=\"2,450\"\ndue Text \"Due on December 20, with no fee if you pay the whole balance before that day.\" style=body\ncredit Metric \"2026\" value=\"12,400\"\ncard Card \"Last payments\" > first,second\nfirst Text \"One\"\nsecond Text \"Two\"\n\nTo change it, write a ```pacai-ui-lang view=account block with only what changes, as explained before: id key=value, id[\"row\"] column=\"value\", id[\"row\"] remove, id[+] column=\"value\", a new node with after=, before= or in= (in=root: at the end of the screen), id after=id to move, -id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "The title is 12."
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     },
+     {
+      "mensajes": [
+       {
+        "role": "assistant",
+        "content": "```pacai-ui-lang view=account\ntitle 12\n```"
+       }
+      ],
+      "aplicado": [
+       {
+        "data": {
+         "view": "account",
+         "op": "patch",
+         "rev": 4,
+         "nodes": [
+          {
+           "id": "title",
+           "component": "Text",
+           "props": {
+            "text": "12",
+            "style": "title"
+           }
+          }
+         ]
+        },
+        "errores": [],
+        "reparaciones": []
+       }
+      ]
+     },
+     {
+      "mensajes": [
+       {
+        "role": "user",
+        "content": "Current screen (view=account, rev 4): the one above with the changes you wrote since then, all applied.\n\nTo change it, write a ```pacai-ui-lang view=account block with only what changes, as explained before: id key=value, id[\"row\"] column=\"value\", id[\"row\"] remove, id[+] column=\"value\", a new node with after=, before= or in= (in=root: at the end of the screen), id after=id to move, -id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen."
+       },
+       {
+        "role": "user",
+        "content": "Anything else?"
+       },
+       {
+        "role": "user",
+        "content": "(Write the texts of the screen in the language of the message above.)"
+       }
+      ],
+      "aplicado": []
+     }
+    ]
+   }
+  }
+ ]
+}

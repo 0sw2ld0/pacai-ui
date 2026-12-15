@@ -15,8 +15,8 @@ import type { Diagnostic, LanguageVersion, ReaderCompatibility, UINode } from '.
 import { CANONICAL_QUERY_NOTE, nodeQueries, normalizeToolQueries, queryArgs, querySelectErrors, renameQueryReference,
   repairFormCall } from './tools.ts';
 import { Ensamblador, notaDeUnion, unirLineas } from './partidas.ts';
-import { ampliada, correccionParcial, hayParciales, parciales, resolverParciales } from './parcial.ts';
-import { ORDER_KEYS, numberOf } from '../runtime/condition.ts';
+import { ampliada, correccionParcial, entrecomillarCifras, hayParciales, parciales, resolverParciales } from './parcial.ts';
+import { ORDER_KEYS, dateOf, numberOf } from '../runtime/condition.ts';
 import type { LineaLogica } from './partidas.ts';
 import { BASE, CON_HIJOS, Catalogo, EVENTOS, asciiDe, erroresDeSi, eventosEnAscii, plano } from './catalog.ts';
 import {
@@ -500,7 +500,7 @@ function seCompara(nodo: any, conNumero: boolean): boolean {
   return conNumero && nodo.component === 'Select' && !truthy(p.multiple) && opcionesDe(nodo).some((o) => numberOf(o.value) !== null);
 }
 
-/** `si_que_vale`: cada `si` casado con las opciones de su Select (`es` y `no`) o con su campo (los de orden, en la 1.5), o
+/** `si_que_vale`: cada `si` casado con las opciones de su Select (`es` y `no`) o con su campo (en la 1.5, un Input de número o de fecha), o
  * quitado si no hay con qué compararlo. Cambia los nodos y deja en `tocados` cuáles. */
 export function siQueVale(nodos: Map<string, any>, condiciones = false, tocados?: Set<string>): string[] {
   const notas: string[] = [];
@@ -530,7 +530,20 @@ export function siQueVale(nodos: Map<string, any>, condiciones = false, tocados?
     const op = condiciones && tiene(si, 'no') ? 'no' : 'es';
     const select = selects.get(si.$);
     if (select === undefined) {
-      quitar(`ningún Select guarda ${si.$}; se ve siempre`);
+      const campo = condiciones ? [...nodos.values()].find((n) => n.component === 'Input' && n.props?.name === si.$
+        && (n.props.kind === 'number' || n.props.kind === 'date')) : undefined;
+      if (campo === undefined) {
+        quitar(`ningún Select guarda ${si.$}; se ve siempre`);
+        continue;
+      }
+      const conNumero = campo.props.kind === 'number';
+      const valor = (conNumero ? numberOf : dateOf)(si[op]);
+      if (valor === null) quitar(`${dumps(si[op], { ensureAscii: false })} no es ${conNumero ? 'un número' : 'una fecha'}, que es lo que guarda ${si.$}; se ve siempre`);
+      else if (valor !== si[op]) {
+        notas.push(`${nodo.id}: si ${op}=${dumps(si[op], { ensureAscii: false })} se lee como ${conNumero ? 'el número' : 'la fecha'} ${valor}.`);
+        si[op] = valor;
+        tocados?.add(nodo.id);
+      }
       continue;
     }
     const opciones = opcionesDe(select);
@@ -1985,7 +1998,10 @@ export function reintentoDeCambio(nodos: Map<string, UINode>, texto: string, dia
   compat: ReaderCompatibility) {
   const tabla = fichas(catalogo);
   const conocido = (id: string) => nodos.has(id);
-  const unir = (x: string) => unirLineas(x, catalogo, tabla, true, parciales(compat) ? conocido : undefined).lineas;
+  const unir = (x: string) => {
+    const { lineas } = unirLineas(x, catalogo, tabla, true, parciales(compat) ? conocido : undefined);
+    return ampliada(compat) ? entrecomillarCifras(lineas, conocido) : lineas;
+  };
   const lineas = unir(texto);
   const parcial = parciales(compat) ? correccionParcial(lineas, diagnosticos, conocido, unir) : null;
   if (parcial && hayParciales(lineas, conocido, catalogo, true)) return parcial;
@@ -2323,7 +2339,8 @@ export function aplicarCambio(nodos: Map<string, UINode>, texto: string, catalog
   const catalogo = catalogoDado.paraCondiciones(ampliada(compat));
   if (parciales(compat)) {
     const conocido = (id: string) => nodos.has(id);
-    const { lineas, notas } = unirLineas(texto, catalogo, fichas(catalogo), true, conocido);
+    const { lineas: unidas, notas } = unirLineas(texto, catalogo, fichas(catalogo), true, conocido);
+    const lineas = ampliada(compat) ? entrecomillarCifras(unidas, conocido) : unidas;
     if (!hayParciales(lineas, conocido, catalogo)) {
       const resultado = aplicarCambioUnido(lineas, nodos, catalogo, compat);
       resultado[0]?.avisos.unshift(...notas);
@@ -2343,7 +2360,8 @@ export function aplicarCambio(nodos: Map<string, UINode>, texto: string, catalog
 /** Un cambio con líneas parciales: se resuelve a líneas enteras y pasa por la lectura de siempre. */
 function aplicarParciales(lineas: string[], notas: string[], nodos: Map<string, UINode>, catalogo: Catalogo,
   compat: ReaderCompatibility, repetido: boolean): [Cambio | null, Diagnostic[]] {
-  const { texto, ids, lineaDe, avisos, diagnosticos } = resolverParciales(lineas, nodos, catalogo, fichas(catalogo), repetido);
+  const { texto, ids, lineaDe, avisos, diagnosticos } = resolverParciales(lineas, nodos, catalogo, fichas(catalogo), repetido,
+    ampliada(compat));
   const [cambio, otros] = aplicarCambioInterno(texto, nodos, catalogo, compat);
   const suyos = otros.map(({ line, id, message }): Diagnostic => {
     const ident = id ?? (line === null ? null : ids[line - 1]);

@@ -21,7 +21,7 @@ const EJEMPLOS_EN: Array<[string, string]> = [['Sube un 3 % esta semana.', 'Up 3
 
 const VISTAS = 'Views: si={"$":"key","es":"value"} on any node shows it, with its children, only while that Select stores '
   + 'value. ';
-const CONDICIONES = 'With "no" instead of "es" it shows for every other value. For a number or date Input use mayor (>), menor (<), '
+const CONDICIONES = 'With "no" instead of "es" it shows for every other value. For a number or date Input use es, no, mayor (>), menor (<), '
   + 'desde (>=), hasta (<=): si={"$":"amount","desde":500,"hasta":1000}, or "YYYY-MM-DD" for dates. ';
 const PANELES = 'For a month, quarter, period or region selector, give each option its own Stack with si and that '
   + "option's figures, so choosing it changes what is shown.\n";

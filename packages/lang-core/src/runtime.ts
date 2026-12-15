@@ -50,8 +50,13 @@ function sameValue(a: unknown, b: unknown): boolean {
   return a === b;
 }
 
+/** Si el campo guarda ese valor. Un número se compara como número: el estado puede tenerlo como texto. */
+function storesValue(value: unknown, expected: unknown): boolean {
+  return typeof expected === 'number' ? numberOf(value) === expected : sameValue(value, expected);
+}
+
 /**
- * Si se ve el nodo (con sus hijos) según su `si`, que lee `state[$]`: `es` y `no` lo comparan con un texto; `mayor`,
+ * Si se ve el nodo (con sus hijos) según su `si`, que lee `state[$]`: `es` y `no` lo comparan con un texto o un número; `mayor`,
  * `menor`, `desde` y `hasta`, con números o fechas, y se cumplen todos. Con el campo vacío o con un valor que no se
  * puede comparar sólo se cumple `no`. Sin `si`, o con uno que no se puede leer, se ve siempre.
  */
@@ -59,9 +64,9 @@ export function isVisible(node: UINode, state: ScreenState): boolean {
   const si = node.props?.si;
   if (!isObject(si) || typeof si.$ !== 'string') return true;
   const value = state[si.$] ?? null;
-  if ('no' in si) return !sameValue(value, si.no);
+  if ('no' in si) return !storesValue(value, si.no);
   const limits = ORDER_KEYS.filter((key) => key in si);
-  if (!limits.length) return sameValue(value, si.es);
+  if (!limits.length) return storesValue(value, si.es);
   return limits.every((key) => {
     const read = typeof si[key] === 'number' ? numberOf : dateOf;
     const a = read(value);

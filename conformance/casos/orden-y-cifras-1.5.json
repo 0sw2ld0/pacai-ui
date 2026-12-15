@@ -1,0 +1,116 @@
+[
+  {
+    "nombre": "es y no con un número o una fecha",
+    "tipo": "alta",
+    "catalogo": "base+metric",
+    "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n  parts Input \"Payments\" name=parts kind=number\n  due Input \"Due date\" name=due kind=date\n  note Input \"Note\" name=note\n  a Text \"a\" si={\"$\":\"parts\",\"no\":12}\n  b Text \"b\" si={\"$\":\"parts\",\"es\":12.5}\n  c Text \"c\" si={\"$\":\"parts\",\"no\":\"12\"}\n  d Text \"d\" si={\"$\":\"due\",\"es\":\"2026-01-01\"}\n  e Metric \"e\" value=\"1\" si={\"$\":\"due\",\"no\":\"2026-01-01\"}\n  f Text \"f\" si={\"$\":\"term\",\"no\":12}\n"
+  },
+  {
+    "nombre": "es y no que el campo no puede guardar: se ve siempre",
+    "tipo": "alta",
+    "catalogo": "base+metric",
+    "texto": "root Stack\n  month Select \"Month\" name=month options=[{\"value\":\"jan\",\"label\":\"January\"},{\"value\":\"feb\",\"label\":\"February\"}]\n  term Select \"Term\" name=term options=[{\"value\":\"12\",\"label\":\"12 months\"},{\"value\":\"24\",\"label\":\"24 months\"}]\n  parts Input \"Payments\" name=parts kind=number\n  due Input \"Due date\" name=due kind=date\n  note Input \"Note\" name=note\n  a Text \"a\" si={\"$\":\"parts\",\"no\":\"twelve\"}\n  b Text \"b\" si={\"$\":\"due\",\"es\":12}\n  c Text \"c\" si={\"$\":\"due\",\"no\":\"2026-02-30\"}\n  d Text \"d\" si={\"$\":\"note\",\"no\":\"x\"}\n  e Text \"e\" si={\"$\":\"month\",\"no\":3}\n"
+  },
+  {
+    "nombre": "el orden tras mover, añadir al final y vaciar",
+    "tipo": "conversacion",
+    "catalogo": "base+metric",
+    "eventos": [
+      {
+        "tipo": "usuario",
+        "texto": "Show my card."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=account\nroot Stack\n  title Text \"Card\" style=title\n  debt Metric \"Current debt\" value=\"2,600\"\n  due Text \"Due on December 20, with no fee if you pay the whole balance before that day.\" style=body\n  credit Metric \"Available credit\" value=\"12,400\"\n  card Card \"Last payments\"\n    first Text \"One\"\n    second Text \"Two\"\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Change the title."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=account\ntitle \"My card\"\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Put the due date under the debt."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=account\ndue after=debt\ncredit after=title\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "End the screen with a warning."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=account\nwarning Text \"You spent more than last month.\" in=root\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Move the first payment out."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=account\nfirst before=card\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Anything else?"
+      }
+    ]
+  },
+  {
+    "nombre": "una cifra sin clave no pisa el nombre",
+    "tipo": "conversacion",
+    "catalogo": "base+metric",
+    "eventos": [
+      {
+        "tipo": "usuario",
+        "texto": "Show my card."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=account\nroot Stack\n  title Text \"Card\" style=title\n  debt Metric \"Current debt\" value=\"2,600\"\n  due Text \"Due on December 20, with no fee if you pay the whole balance before that day.\" style=body\n  credit Metric \"Available credit\" value=\"12,400\"\n  card Card \"Last payments\"\n    first Text \"One\"\n    second Text \"Two\"\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "The current debt is 2,450 now."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=account\ndebt 2,450\n```"
+      },
+      {
+        "tipo": "correccion",
+        "texto": "```pacai-ui-lang view=account\ndebt value=\"2,450\"\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Call the credit 2026."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=account\ncredit \"2026\"\n```"
+      },
+      {
+        "tipo": "correccion",
+        "texto": "```pacai-ui-lang view=account\ncredit label=\"2026\"\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "The title is 12."
+      },
+      {
+        "tipo": "modelo",
+        "texto": "```pacai-ui-lang view=account\ntitle 12\n```"
+      },
+      {
+        "tipo": "usuario",
+        "texto": "Anything else?"
+      }
+    ]
+  }
+]

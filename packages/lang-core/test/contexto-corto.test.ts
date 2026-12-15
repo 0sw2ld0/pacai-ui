@@ -126,3 +126,62 @@ test('fullContext y la lectura 1.4 mandan siempre la pantalla entera', () => {
     }
   }
 });
+
+// El orden: una pieza movida cambia cuál es la última, y el modelo no lo tiene escrito en ningún sitio.
+const corto = (conv: PacaiConversation): string => conv.prepareUser('Again.')[0]!.content;
+
+test('el contexto corto da el orden de lo que cambió de sitio, y sólo de eso', () => {
+  const conv = nueva();
+  contexto(conv);
+  conv.receiveAssistant(cambio('title "Our clinic"'));
+  expect(corto(conv)).not.toContain('The order now');
+  conv.receiveAssistant(cambio('hours after=title'));
+  expect(corto(conv)).toContain('all applied.\nThe order now:\nroot > title,hours,save,note\n\nTo change it');
+});
+
+test('el orden sigue diciéndose en los contextos cortos siguientes, también si vuelve a ser el de antes', () => {
+  const conv = nueva();
+  contexto(conv);
+  conv.receiveAssistant(cambio('hours after=title'));
+  expect(corto(conv)).toContain('root > title,hours,save,note\n');
+  conv.receiveAssistant(cambio('note "Two"'));
+  expect(corto(conv)).toContain('root > title,hours,save,note\n');
+  conv.receiveAssistant(cambio('hours after=note'));
+  expect(corto(conv)).toContain('root > title,save,note,hours\n');
+});
+
+test('el orden incluye los contenedores nuevos y olvida los borrados', () => {
+  const conv = nueva();
+  contexto(conv);
+  conv.receiveAssistant(cambio('extra Card "Extra" in=root\nnote in=extra'));
+  expect(corto(conv)).toContain('The order now:\nroot > title,save,hours,extra\nextra > note\n');
+  conv.receiveAssistant(cambio('-extra'));
+  const despues = corto(conv);
+  expect(despues).toContain('The order now:\nroot > title,save,hours\n\n');
+  expect(despues).not.toContain('extra');
+});
+
+test('la pantalla entera vuelve a ser el punto de partida del orden', () => {
+  const conv = nueva();
+  contexto(conv);
+  conv.receiveAssistant(cambio('hours after=title'));
+  for (const texto of ['A', 'B', 'C']) {
+    expect(contexto(conv)).toBe('corto');
+    conv.receiveAssistant(cambio(`note "${texto}"`));
+  }
+  expect(contexto(conv)).toBe('entero');
+  conv.receiveAssistant(cambio('note "D"'));
+  expect(corto(conv)).not.toContain('The order now');
+});
+
+test('in=root pone una pieza al final de la pantalla, y las instrucciones de la 1.5 lo dicen', () => {
+  const conv = nueva();
+  expect(conv.prepareUser('Change it.')[0]!.content).toContain('in=root puts it at the end of the screen');
+  conv.receiveAssistant(cambio('hours after=title'));
+  expect(corto(conv)).toContain('(in=root: at the end of the screen)');
+  expect(conv.receiveAssistant(cambio('end Text "End" in=root'))[0]!.errors).toEqual([]);
+  expect(conv.receiveAssistant(cambio('title in=root'))[0]!.errors).toEqual([]);
+  expect(conv.screens.get('clinic')!.nodes.root!.children).toEqual(['hours', 'save', 'note', 'end', 'title']);
+  const antes = nueva({ compat: '1.4' });
+  expect(antes.prepareUser('Change it.')[0]!.content).not.toContain('in=root');
+});

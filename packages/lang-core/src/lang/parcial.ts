@@ -138,6 +138,36 @@ export function seLee(raw: string, conocido: Conocidos, catalogo: Catalogo): boo
   }
 }
 
+const CIFRA_SUELTA = /^(\s*)([^\s"=>[\]{}]+)\s+([-+]?\d[\d.,]*%?)\s*$/;
+
+/** 1.5: `total 4345.5` es `total "4345.5"`. Sin comillas se tomaba por prosa y el cambio se perdía sin decirlo. */
+export function entrecomillarCifras(lineas: string[], conocido: Conocidos): string[] {
+  return lineas.map((raw) => {
+    const m = CIFRA_SUELTA.exec(raw);
+    const id = m && normalizarId(m[2].replace(/^~/, ''));
+    return m && id && conocido(id) ? `${m[1]}${m[2]} "${m[3]}"` : raw;
+  });
+}
+
+const CIFRA = /^(?:[A-Z]{1,3}(?:\/\.?|\$|\s)\s*)?[^\p{L}]*\d[^\p{L}]*$/u;
+/** Un número, o un texto que sólo es una cifra: `4345.5`, `"1,284"`, `"S/ 20"`, `"12 %"`. */
+const esCifra = (x: unknown): boolean => typeof x === 'number' || (typeof x === 'string' && CIFRA.test(x.trim()));
+
+/** 1.5: por qué no se aplica un texto sin clave que parece el valor de la pieza y no su nombre, o null. */
+function cifraPorNombre(nodo: UINode, posicional: string, linea: Linea): string | null {
+  const antes: Record<string, any> = nodo.props ?? {};
+  const nueva: unknown = linea.posicional;
+  const nombre = antes[posicional];
+  if (!esCifra(nueva) || typeof nombre !== 'string' || !nombre || esCifra(nombre)) return null;
+  const cifras = Object.keys(antes).filter((k) => k !== posicional && k !== 'name' && esCifra(antes[k]));
+  if (!cifras.length || cifras.some((k) => hasKey(linea.props, k))) return null;
+  const [k] = cifras;
+  const numero = typeof antes[k] === 'number' && Number.isFinite(Number(nueva)) ? Number(nueva) : nueva;
+  return `«${nueva}» sin clave cambia ${posicional}, que ahora es ${dumps(nombre, { ensureAscii: false })}. Si es un valor, nombra su prop `
+    + `(${cifras.join(', ')}): ${nodo.id} ${k}=${dumps(numero, { ensureAscii: false })}. Si es el texto nuevo: `
+    + `${nodo.id} ${posicional}=${dumps(nueva, { ensureAscii: false })}.`;
+}
+
 /** Cuántas líneas `undo` abren el bloque. */
 export function deshaceres(lineas: string[], conocido: Conocidos): number {
   const n = lineas.findIndex((raw) => clasificar(raw, conocido)?.tipo !== 'undo');
@@ -228,10 +258,10 @@ const hijosDe = (nodo: UINode | undefined): string[] => nodo?.children ?? [];
 
 /**
  * Resuelve las líneas de un cambio, en orden, sobre una copia de la pantalla. `repetido`: es la corrección; lo que ya estaba
- * como se pide deja de ser un error.
+ * como se pide deja de ser un error. `ampliado`: con las reglas de la 1.5.
  */
 export function resolverParciales(lineas: string[], nodos: Map<string, UINode>, catalogo: Catalogo, tabla: Map<string, Ficha>,
-  repetido = false): Resuelto {
+  repetido = false, ampliado = false): Resuelto {
   const piezas = new Map<string, Pieza>([...nodos].map(([id, nodo]) => [id, { nodo: deepCopy(nodo), cabeza: null, literal: null }]));
   const creados = new Set(lineas.flatMap((raw) => {
     const linea = clasificar(raw, (id) => nodos.has(id));
@@ -376,6 +406,8 @@ export function resolverParciales(lineas: string[], nodos: Map<string, UINode>, 
     const cambios: Record<string, any> = {};
     if (linea.hay_posicional) {
       if (ficha.posicional === null) throw new ErrorDeLinea(`${nodo.component} no tiene texto posicional; nombra la prop.`, id);
+      const duda = ampliado ? cifraPorNombre(nodo, ficha.posicional, linea) : null;
+      if (duda !== null) throw new ErrorDeLinea(duda, id);
       setKey(cambios, ficha.posicional, linea.posicional);
     }
     for (const k of Object.keys(linea.props)) setKey(cambios, k, linea.props[k]);

@@ -39,13 +39,17 @@ balance Balance "Available" value={"tool":"account","args":{"id":"$account"},"fi
 |---|---|
 | `si={"$":"month","es":"feb"}` | es `feb` |
 | `si={"$":"month","no":"feb"}` | no es `feb` |
+| `si={"$":"parts","no":12}` | no es 12 |
 | `si={"$":"amount","mayor":1000}` | es mayor que 1000 |
 | `si={"$":"amount","menor":1000}` | es menor que 1000 |
 | `si={"$":"amount","desde":500,"hasta":1000}` | está entre los dos, incluidos |
 
-- `es` y `no` van solos, con un texto. `mayor`, `menor`, `desde` y `hasta` llevan un número o una fecha `AAAA-MM-DD` y se pueden combinar: se
+- `es` y `no` van solos, con un texto o un número. `mayor`, `menor`, `desde` y `hasta` llevan un número o una fecha `AAAA-MM-DD` y se pueden combinar: se
   tienen que cumplir todos.
-- `es` y `no` leen un `Select`, como hasta ahora. Los demás leen un `Input` de tipo `number` o `date`, o un `Select` con valores numéricos.
+- `es` y `no` leen un `Select`, como hasta ahora, o un `Input` de tipo `number` o `date`. Los demás leen esos mismos `Input`, o un `Select` con
+  valores numéricos.
+- El valor de `es` y `no` se lee según lo que guarda el campo: `"12"` es el número 12 con un `Input` de número, y 12 es la opción `"12"` con un
+  `Select`. El cambio se anota en `repairs`. Si el campo no puede guardar ese valor, la pieza se ve siempre y también se anota.
 - Un número se compara con el valor leído como número. Una fecha, con una fecha. Si el campo está vacío o su valor no se puede comparar, `no` se
   cumple y las demás no.
 - Una clave que no guarda ningún campo, o un valor de `es` o `no` que no está en las opciones, deja la pieza siempre visible y lo anota en
@@ -56,10 +60,18 @@ balance Balance "Available" value={"tool":"account","args":{"id":"$account"},"fi
 - Una condición con otra forma se pide al modelo, también en un componente propio con un esquema abierto.
 - Con `compat: '1.4'` o anterior sólo vale `es`.
 
+## Una cifra sin clave
+
+El texto sin clave de una pieza es su nombre, no su valor. En un cambio, una cifra sin clave (`debt 2450`, `debt "2,450"`) no se aplica si la
+pieza se llama de otra forma y tiene otra prop con una cifra: se pide al modelo con las dos formas, `debt value=2450` y `debt label="2450"`.
+Nombrar la prop vale siempre. También vale sin clave si el nombre ya era una cifra, si la misma línea trae el valor o si la pieza no tiene
+ninguno, como un `Text`. Las comillas son opcionales cuando sólo hay una cifra.
+
 ## Contexto de la pantalla
 
 `PacaiConversation` manda al modelo la pantalla entera después de crearla o rehacerla. Tras un cambio escrito por el modelo y aplicado sin
-reparaciones ni errores, manda sólo su cabecera y dice que es la que ya tiene con sus cambios aplicados. La pantalla entera vuelve a ir:
+reparaciones ni errores, manda sólo su cabecera y dice que es la que ya tiene con sus cambios aplicados. Si desde aquella pantalla algún
+contenedor tiene otros hijos o en otro orden, añade su lista: `root > title,debt,due,credit`. La pantalla entera vuelve a ir:
 
 - después de tres contextos cortos seguidos;
 - si el último cambio se reparó, se corrigió o se rechazó en parte;
@@ -69,3 +81,5 @@ reparaciones ni errores, manda sólo su cabecera y dice que es la que ya tiene c
 - si esa pantalla o la explicación de los cambios ya no están en el historial.
 
 `fullContext: true` la manda entera siempre, para un arnés que da al modelo menos historial que el de la conversación.
+
+`in=root` pone una pieza al final de la pantalla, sin saber cuál es la última. Las instrucciones de cambio lo dicen.

@@ -2962,7 +2962,11 @@
       "id": "b",
       "component": "Text",
       "props": {
-       "text": "b"
+       "text": "b",
+       "si": {
+        "$": "amount",
+        "no": 1
+       }
       }
      },
      {
@@ -3011,7 +3015,7 @@
     "diagnosticos": [],
     "reparaciones": [
      "a: si ignorado, ningún campo guarda total; se ve siempre.",
-     "b: si ignorado, ningún Select guarda amount; se ve siempre.",
+     "b: si no=\"1\" se lee como el número 1.",
      "c: si ignorado, \"mar\" no es una opción de month; se ve siempre.",
      "d: si ignorado, note no guarda un número; se ve siempre.",
      "e: si ignorado, due no guarda un número; se ve siempre.",
@@ -3216,7 +3220,11 @@
          "id": "b",
          "component": "Text",
          "props": {
-          "text": "b"
+          "text": "b",
+          "si": {
+           "$": "amount",
+           "no": 1
+          }
          }
         }
        ]
@@ -3481,7 +3489,11 @@
        "id": "b",
        "component": "Text",
        "props": {
-        "text": "b"
+        "text": "b",
+        "si": {
+         "$": "amount",
+         "no": 1
+        }
        }
       },
       {
@@ -4418,7 +4430,11 @@
        "id": "b",
        "component": "Text",
        "props": {
-        "text": "b"
+        "text": "b",
+        "si": {
+         "$": "amount",
+         "no": 1
+        }
        }
       },
       {
