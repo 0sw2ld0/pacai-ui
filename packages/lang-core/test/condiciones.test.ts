@@ -178,13 +178,18 @@ describe('cambios', () => {
 
   it.each([
     ['-monto', 'ningún campo guarda monto'],
-    ['monto name=total', 'ningún campo guarda monto'],
     ['monto kind=text', 'monto no guarda un número'],
   ])('%s deja la condición sin su campo: la pieza se ve siempre', (linea, motivo) => {
     const cambio = cambia(linea);
     expect(siDe(cambio.nodes)).toBeUndefined();
     expect(cambio.updated.map((n) => n.id)).toContain('p');
     expect(cambio.notices).toContain(`p: si ignorado, ${motivo}; se ve siempre.`);
+  });
+
+  it('si el campo cambia de nombre y se llamaba como su id, la condición lo sigue', () => {
+    const cambio = cambia('monto name=total');
+    expect(siDe(cambio.updated)).toMatchObject({ $: 'total' });
+    expect(cambio.notices).toEqual(['p: monto es el id de un campo; se usa su nombre, total.']);
   });
 
   it('el campo y su condición pueden cambiar de nombre juntos', () => {

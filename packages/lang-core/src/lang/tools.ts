@@ -75,6 +75,37 @@ function schemaTarget(root: unknown, ref: string): unknown {
   }
 }
 
+/** El único `type` que dice un esquema, siguiendo sus `$ref`; undefined si no dice uno. */
+function tipoUnico(root: unknown, schema: unknown): string | undefined {
+  for (let k = 0; k < 8 && isObj(schema); k++) {
+    if (typeof schema.type === 'string') return schema.type;
+    if (typeof schema.$ref !== 'string') return undefined;
+    schema = schemaTarget(root, schema.$ref);
+  }
+  return undefined;
+}
+
+/** 1.5: qué se sabe del `field` de una consulta antes de hacerla. `unico`: el campo que falta, si sólo uno tiene el tipo de
+ * la prop. `destino`: el esquema de la prop y el documento de sus `$ref`; undefined, una lista. */
+export function queryField(query: ToolQuery, salida: ToolSchema, destino?: { root: unknown; schema: unknown }): { error?: string; unico?: string } {
+  let esquema: unknown = salida;
+  for (let k = 0; k < 8 && isObj(esquema) && typeof esquema.$ref === 'string' && !esquema.properties; k++) esquema = schemaTarget(salida, esquema.$ref);
+  if (!isObj(esquema) || esquema.type !== 'object' || !isObj(esquema.properties)) return {};
+  const campos = Object.entries(esquema.properties);
+  if (query.field !== undefined) {
+    return hasKey(esquema.properties, query.field) || esquema.additionalProperties !== false ? {}
+      : { error: `«${query.tool}» no trae el campo ${query.field} (trae ${campos.map(([k]) => k).join(', ')}).` };
+  }
+  const tipo = destino ? tipoUnico(destino.root, destino.schema) : 'array';
+  if (tipo === undefined || tipo === 'object' || !campos.length) return {};
+  const sirven = campos.filter(([, schema]) => {
+    const suyo = tipoUnico(salida, schema);
+    return suyo === tipo || (suyo === 'integer' && tipo === 'number');
+  }).map(([k]) => k);
+  return { error: `«${query.tool}» trae un objeto: falta "field" con uno de sus campos (${(sirven.length ? sirven : campos.map(([k]) => k)).join(', ')}).`,
+    ...(sirven.length === 1 && { unico: sirven[0] }) };
+}
+
 /** Recorre las dependencias que ejecuta el validador. Declarar un $defs no lo ejecuta. */
 function acyclic(root: unknown, schemas: Set<object>): boolean {
   const active = new Set<object>();
@@ -418,8 +449,9 @@ function validateArguments(schema: ToolSchema, args: Record<string, Json>): stri
 }
 
 /** Valida extensiones y prepara una copia equivalente para comprobar el resto del nodo con las reglas comunes.
- * `destinos`: las props que admiten una consulta. */
-export function toolNode(node: UINode, tools: Readonly<Record<string, ToolSpec>>, destinos: readonly string[], conField: boolean) {
+ * `destinos`: las props que admiten una consulta. `admiten`: las de todo el catálogo, para decírselas al modelo (1.5). */
+export function toolNode(node: UINode, tools: Readonly<Record<string, ToolSpec>>, destinos: readonly string[], conField: boolean,
+  admiten: readonly string[] = []) {
   const errors: string[] = [];
   const props = { ...node.props };
   const events = { ...node.events };
@@ -427,7 +459,9 @@ export function toolNode(node: UINode, tools: Readonly<Record<string, ToolSpec>>
   for (const [prop, value] of Object.entries(props)) {
     if (!isObj(value) || !hasKey(value, 'tool')) continue;
     if (!destinos.includes(prop) || !isToolQuery(value, conField)) {
-      errors.push(`Consulta inválida en ${node.component}.${prop}.`);
+      errors.push(conField && admiten.length && !destinos.includes(prop)
+        ? `${node.component}.${prop} no admite una consulta (sólo ${admiten.join(', ')}). Escribe ahí un valor fijo.`
+        : `Consulta inválida en ${node.component}.${prop}.`);
       continue;
     }
     const spec = hasKey(tools, value.tool) ? tools[value.tool] : undefined;
@@ -456,9 +490,14 @@ export function toolNode(node: UINode, tools: Readonly<Record<string, ToolSpec>>
 /** Lo que añade la 1.5: `field` y las props de componentes propios que admiten una consulta. */
 function ownQueryPrompt(propias: Readonly<Record<string, readonly string[]>>): string {
   const destinos = Object.entries(propias).flatMap(([component, props]) => props.map((prop) => `${component}.${prop}`));
-  return 'If a query returns an object, add "field" to pass one of its fields: {"tool":"query_name","args":{},"field":"name"} (a name, not a path).\n'
+  return 'If a query returns an object, add "field" to pass one of its fields: {"tool":"query_name","args":{},"field":"name"} (a name, not a path). '
+    + 'In {"$":"state_key"}, state_key is the name= of a Select or Input, not its id.\n'
     + (destinos.length ? `These props also accept a query: ${destinos.join(', ')}.`
-      + (Object.values(propias).some((props) => props.length > 1) ? ' Queries in one node must use the same tool and args.' : '') + '\n' : '');
+      + (Object.values(propias).some((props) => props.length > 1) ? ' Queries in one node must use the same tool and args.' : '')
+      + ` Example: data ${destinos[0].replace('.', ' ')}={"tool":"query_name","args":{"id":"A-7"},"field":"name"}\n` : '')
+    + 'You never see the data and do not need it: write the screen with the queries, and the app runs them when it opens. '
+    + 'Only a mutation goes in a call; for any other button use send.\n'
+    + 'No other prop accepts a query: a Text cannot show query data.\n';
 }
 
 /** `propias`: los destinos de consulta de los componentes propios, o undefined hasta la 1.4. */

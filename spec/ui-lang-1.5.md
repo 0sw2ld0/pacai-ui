@@ -23,6 +23,8 @@ balance Balance "Available" value={"tool":"account","args":{"id":"$account"},"fi
   admite consultas, como hasta ahora. `Table.rows`, `List.items` y `Chart.series` siguen igual.
 - `field` es opcional y toma un campo propio del resultado, que tiene que ser un objeto. No es una ruta. Si el resultado no lo trae, es un error de
   la consulta. Vale también en `rows`, `items` y `series`.
+- Si falta `field` y el esquema de salida es un objeto, se completa con el único campo del mismo tipo que la prop y se anota en `repairs`. Si
+  encajan varios o ninguno, o si `field` nombra un campo que el esquema no permite, la línea se pide al modelo.
 - El resultado completo pasa el esquema de salida de la herramienta. El valor que recibe la prop pasa el esquema de esa prop.
 - Varias props de una pieza pueden llevar consulta si son la misma herramienta con los mismos argumentos. Comparten la llamada y tienen un
   solo estado de carga y de error. Con herramientas o argumentos distintos, la línea se rechaza.
@@ -49,6 +51,8 @@ balance Balance "Available" value={"tool":"account","args":{"id":"$account"},"fi
 - Una clave que no guarda ningún campo, o un valor de `es` o `no` que no está en las opciones, deja la pieza siempre visible y lo anota en
   `repairs`, como en la 1.0. Lo mismo si el campo no guarda lo que pide el límite: un número con un `Input` de fecha, por ejemplo.
 - Un cambio que borra, renombra o cambia de tipo el campo de una condición también la quita, con su nota.
+- Una condición o una consulta que nombra un campo por su id, y no por su `name`, pasa a usar el `name` y lo anota en `repairs`. Sólo si
+  ningún campo se llama así.
 - Una condición con otra forma se pide al modelo, también en un componente propio con un esquema abierto.
 - Con `compat: '1.4'` o anterior sólo vale `es`.
 

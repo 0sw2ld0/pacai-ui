@@ -12,7 +12,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Diagnostic, LanguageVersion, ReaderCompatibility, UINode } from '../types.ts';
-import { CANONICAL_QUERY_NOTE, nodeQueries, normalizeToolQueries, querySelectErrors, renameQueryReference,
+import { CANONICAL_QUERY_NOTE, nodeQueries, normalizeToolQueries, queryArgs, querySelectErrors, renameQueryReference,
   repairFormCall } from './tools.ts';
 import { Ensamblador, notaDeUnion, unirLineas } from './partidas.ts';
 import { ampliada, correccionParcial, hayParciales, parciales, resolverParciales } from './parcial.ts';
@@ -465,6 +465,30 @@ function selectsPorNombre(nodos: Map<string, any>): Map<string, any> {
   return salida;
 }
 
+/** 1.5: una consulta o un `si` que nombra un campo por su id pasa a nombrarlo por su `name`, si no hay otra lectura. */
+function referenciasPorId(nodos: Map<string, any>, catalogo: Catalogo, tocados?: Set<string>): string[] {
+  const notas: string[] = [];
+  const campos = [...nodos.values()].filter((n) => n.component === 'Input' || n.component === 'Select');
+  const nombres = new Set(campos.map((n) => n.props?.name));
+  const cambios = new Map<string, string>(campos.flatMap((n): [string, string][] =>
+    (typeof n.props?.name === 'string' && n.props.name && !nombres.has(n.id) ? [[n.id, n.props.name]] : [])));
+  if (!cambios.size) return notas;
+  for (const nodo of nodos.values()) {
+    const { si } = nodo.props ?? {};
+    const usadas = new Set(nodeQueries(nodo, catalogo.queryProps(nodo.component)).flatMap(([, q]) => [...queryArgs(q, {}).keys]));
+    if (isObj(si) && typeof si.$ === 'string') usadas.add(si.$);
+    for (const id of usadas) {
+      const nombre = cambios.get(id);
+      if (nombre === undefined) continue;
+      renameQueryReference(nodo, id, nombre);
+      if (isObj(si) && si.$ === id) nodo.props.si = { ...si, $: nombre };
+      tocados?.add(nodo.id);
+      notas.push(`${nodo.id}: ${id} es el id de un campo; se usa su nombre, ${nombre}.`);
+    }
+  }
+  return notas;
+}
+
 function opcionesDe(select: any): any[] {
   return Array.from(pyIter(truthy(select.props.options) ? select.props.options : [])).filter(isObj);
 }
@@ -645,6 +669,7 @@ export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Fich
   }
   if (catalogo.version === '1.1') {
     if (normalizeToolQueries(nodo, catalogo.queryProps(nodo.component), catalogo.ampliado)) anotar(`${linea.ident}: ${CANONICAL_QUERY_NOTE}`);
+    for (const nota of catalogo.completarField(nodo)) anotar(nota);
     const repair = repairFormCall(nodo, catalogo.tools);
     if (repair) anotar(repair);
   }
@@ -1737,7 +1762,8 @@ export class Flujo {
     if (ampliada(this.compat)) {
       for (const [id, { props }] of this.nodos) if (props && tiene(props, 'si')) this.condiciones.set(id, deepCopy(props.si));
     }
-    const notas = [...filtrosQueCasan(salida, this.catalogo.version, ampliada(this.compat)), ...siQueVale(salida, ampliada(this.compat))];
+    const notas = [...(ampliada(this.compat) ? referenciasPorId(salida, this.catalogo) : []),
+      ...filtrosQueCasan(salida, this.catalogo.version, ampliada(this.compat)), ...siQueVale(salida, ampliada(this.compat))];
     for (const nota of notas) if (!this.reparaciones.includes(nota)) this.reparaciones.push(nota);
     if (this.catalogo.version === '1.1') {
       for (const { select, message } of querySelectErrors(salida.values(), this.catalogo.tools, (c) => this.catalogo.queryProps(c))) {
@@ -2513,6 +2539,7 @@ function aplicarCambioInterno(texto: string, nodos: Map<string, UINode>, catalog
     }
   }
   if (nuevos.size > catalogo.max_nodos) diagnosticos.push(diag(null, null, `La pantalla pasaría de ${catalogo.max_nodos} nodos.`));
+  if (ampliada(compat) && !diagnosticos.length) avisos.push(...referenciasPorId(nuevos, catalogo, tocados));
   if (catalogo.version === '1.1' && !diagnosticos.length) {
     for (const { select, query, message } of querySelectErrors(nuevos.values(), catalogo.tools, (c) => catalogo.queryProps(c))) {
       if (!tocados.has(select) && !tocados.has(query)) continue;

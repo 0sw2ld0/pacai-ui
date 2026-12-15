@@ -8,7 +8,7 @@ import type { CatalogDeclaration, LanguageVersion, ToolSpec, UINode } from '../t
 import esquemaUi from './pacai-ui-1.schema.json' with { type: 'json' };
 import { ORDER_KEYS, dateOf } from '../runtime/condition.ts';
 import { asciiDe, floatRepr, hasKey, isObj, pyIter, sorted, strip, truthy } from './py.ts';
-import { SIN_RESULTADO, queryProp, toolDeclarations, toolNode } from './tools.ts';
+import { SIN_RESULTADO, nodeQueries, queryField, queryProp, toolDeclarations, toolNode } from './tools.ts';
 import { Validador } from './schema.ts';
 
 export const MAX_NODOS = 300;
@@ -205,11 +205,39 @@ export class Catalogo {
     }));
   }
 
+  /** `Componente.prop` de todo lo que admite una consulta en este catálogo. */
+  private destinosDeConsulta(): string[] {
+    return this.componentes().flatMap((nombre) => this.queryProps(nombre).map((prop) => `${nombre}.${prop}`));
+  }
+
   /** Las props de un componente que admiten una consulta: las de `queries` o, en los base, `rows`, `items` y `series`. */
   queryProps(nombre: string): readonly string[] {
     const propias = this.consultasPropias(nombre);
     const base = queryProp(nombre);
     return propias.length || !base ? propias : [base];
+  }
+
+  /** 1.5: los errores de `field` de un nodo. Con `completar`, escribe el que falta si sólo puede ser uno y lo anota en `notas`. */
+  private erroresDeField(nodo: UINode, notas?: string[]): string[] {
+    if (!this.ampliado) return [];
+    const propias = this.consultasPropias(nodo.component);
+    return nodeQueries(nodo, this.queryProps(nodo.component)).flatMap(([prop, query]) => {
+      const spec = hasKey(this.tools, query.tool) ? this.tools[query.tool] : undefined;
+      if (spec?.kind !== 'query') return [];
+      const esquema: any = propias.includes(prop) ? this.propios[nodo.component].props : undefined;
+      const { error, unico } = queryField(query, spec.outputSchema, esquema && { root: esquema, schema: esquema.properties[prop] });
+      if (!notas || unico === undefined) return error ? [error] : [];
+      nodo.props![prop] = { ...query, field: unico };
+      notas.push(`${nodo.id}: a la consulta de ${prop} le faltaba field; el único campo que encaja es ${unico}.`);
+      return [];
+    });
+  }
+
+  /** Completa el `field` que falta en las consultas del nodo y devuelve las notas. */
+  completarField(nodo: UINode): string[] {
+    const notas: string[] = [];
+    this.erroresDeField(nodo, notas);
+    return notas;
   }
 
   /** Por qué no vale en esa prop el valor que trae una consulta. */
@@ -252,8 +280,9 @@ export class Catalogo {
   erroresDelNodo(nodo: any, siEnEsquema = false): string[] {
     const originales = nodo?.events;
     if (this.version === '1.1' && isObj(nodo)) {
-      const checked = toolNode(nodo as unknown as UINode, this.tools, this.queryProps(nodo.component), this.ampliado);
-      if (checked.errors.length) return checked.errors;
+      const checked = toolNode(nodo as unknown as UINode, this.tools, this.queryProps(nodo.component), this.ampliado, this.ampliado ? this.destinosDeConsulta() : []);
+      const errores = checked.errors.length ? checked.errors : [...new Set(this.erroresDeField(nodo as unknown as UINode))];
+      if (errores.length) return errores;
       nodo = checked.node;
     }
     const errores = erroresDe('node', nodo, this.soloEs);

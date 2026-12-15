@@ -6308,14 +6308,18 @@
           "id": "big",
           "component": "Text",
           "props": {
-           "text": "Needs approval"
+           "text": "Needs approval",
+           "si": {
+            "$": "total",
+            "mayor": 1000
+           }
           }
          }
         ]
        },
        "errores": [],
        "reparaciones": [
-        "big: si ignorado, ningún campo guarda amount; se ve siempre."
+        "big: amount es el id de un campo; se usa su nombre, total."
        ]
       }
      ],

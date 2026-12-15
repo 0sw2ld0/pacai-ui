@@ -42,6 +42,46 @@ describe('el catálogo', () => {
 });
 
 describe('la lectura', () => {
+  it('una consulta que nombra el campo por su id pasa a usar su name', () => {
+    const mal = pantalla(`value=${consulta('available', { id: '$acc' })}`);
+    const { nodes, diagnostics, repairs } = lee(mal);
+    expect(diagnostics).toEqual([]);
+    expect(nodes[2].props!.value).toMatchObject({ args: { id: { $: 'account' } } });
+    expect(repairs).toContain('b: acc es el id de un campo; se usa su nombre, account.');
+    // Un name de verdad manda sobre un id igual.
+    const dos = mal.replace('  b ', '  otro Input "Otra" name=acc\n  b ');
+    expect(lee(dos)).toMatchObject({ nodes: expect.arrayContaining([expect.objectContaining({ id: 'b', props: expect.objectContaining({ value: expect.objectContaining({ args: { id: { $: 'acc' } } }) }) })]) });
+    const cambio = applyChange(mapa(lee(pantalla('value=3')).nodes), `b value=${consulta('available', { id: '$acc' })}`, catalog, { version: '1.1' });
+    expect(cambio).toMatchObject({ ok: true, notices: expect.arrayContaining(['b: acc es el id de un campo; se usa su nombre, account.']) });
+  });
+
+  it('completa el field que falta si sólo encaja uno, y si no lo pide', () => {
+    const numero = { type: 'number' };
+    const fila = { type: 'array', items: { type: 'object' } };
+    const cat = (salida: Record<string, unknown>) => createCatalog({ components: { Balance },
+      tools: { account: { ...tools.account, outputSchema: objeto(salida) } } });
+    const una = `root Stack\n  b Balance "Saldo" value=${consulta(undefined, { id: 'A' })}\n`;
+    const bien = lee(una, undefined, cat({ owner: str, available: numero, rows: fila }));
+    expect(bien.diagnostics).toEqual([]);
+    expect(bien.nodes[1].props!.value).toEqual({ tool: 'account', args: { id: 'A' }, field: 'available' });
+    expect(bien.repairs).toEqual(['b: a la consulta de value le faltaba field; el único campo que encaja es available.']);
+    const tabla = lee(`root Stack\n  b Table columns=[{"key":"a"}] rows=${consulta(undefined, { id: 'A' })}\n`, undefined, cat({ owner: str, rows: fila }));
+    expect(tabla.nodes[1].props!.rows).toMatchObject({ field: 'rows' });
+    expect(JSON.stringify(lee(una, undefined, cat({ a: numero, b: numero })).diagnostics)).toContain('uno de sus campos (a, b)');
+    expect(JSON.stringify(lee(una, undefined, cat({ owner: str })).diagnostics)).toContain('uno de sus campos (owner)');
+    const otro = una.replace('}}', '}').replace('"args":{"id":"A"}', '"args":{"id":"A"},"field":"saldo"}');
+    expect(JSON.stringify(lee(otro, undefined, cat({ available: numero })).diagnostics)).toContain('no trae el campo saldo (trae available)');
+    // Un esquema que no dice qué trae se comprueba al llegar el resultado.
+    expect(lee(una)).toMatchObject({ diagnostics: [], repairs: [] });
+  });
+
+  it('una prop sin consultas dice dónde se puede', () => {
+    const { diagnostics } = lee(pantalla(`value=3`) + `  t Text text=${consulta('owner')}\n`);
+    expect(diagnostics).toMatchObject([{ id: 't' }]);
+    expect(JSON.stringify(diagnostics)).toContain('Text.text no admite una consulta (sólo ');
+    expect(JSON.stringify(diagnostics)).toContain('Balance.value, Balance.detail');
+  });
+
   it('vale en un componente estricto, y lo escrito se vuelve a leer igual', () => {
     const { nodes, diagnostics } = lee(pantalla(`value=${consulta('available')} detail=${consulta('currency')}`));
     expect(diagnostics).toEqual([]);
@@ -53,7 +93,7 @@ describe('la lectura', () => {
   it.each([
     ['otra herramienta', `value=${consulta('available')} detail=${consulta('x', {}, 'total')}`, /comparten una llamada/],
     ['otros argumentos', `value=${consulta('available')} detail=${consulta('x', { id: '1' })}`, /comparten una llamada/],
-    ['una prop sin declarar', `value=1 note=${consulta('x')}`, /Consulta inválida en Balance\.note/],
+    ['una prop sin declarar', `value=1 note=${consulta('x')}`, /Balance\.note no admite una consulta/],
     ['field vacío', `value=${consulta('')}`, /Consulta inválida en Balance\.value/],
     ['una herramienta que no existe', `value=${consulta('x', {}, 'nada')} detail=${consulta('y', {}, 'nada')}`, /^Consulta desconocida: nada\.$/],
     ['un argumento que falta', `value=${consulta('x', {})} detail=${consulta('y', {})}`, /^'id' is a required property$/],
@@ -129,7 +169,7 @@ describe('las lecturas anteriores', () => {
 describe('el manual', () => {
   it('nombra los destinos propios sólo si hay herramientas', () => {
     const sin = createCatalog({ components: { Balance: { ...Balance, queries: undefined } }, tools });
-    expect(systemPrompt(catalog)).toContain('These props also accept a query: Balance.value, Balance.detail. Queries in one node must use the same tool and args.\n');
+    expect(systemPrompt(catalog)).toContain('These props also accept a query: Balance.value, Balance.detail. Queries in one node must use the same tool and args. Example: data Balance value=');
     expect(systemPrompt(sin)).not.toContain('also accept a query');
     expect(systemPrompt(sin)).toContain('"field":"name"');
     expect(systemPrompt(createCatalog({ components: { Balance } }))).toBe(systemPrompt(createCatalog({ components: { Balance: { ...Balance, queries: undefined } } })));
