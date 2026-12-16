@@ -73,7 +73,8 @@ ninguno, como un `Text`. Las comillas son opcionales cuando sólo hay una cifra.
 
 ## Contexto de la pantalla
 
-`PacaiConversation` manda al modelo la pantalla entera después de crearla o rehacerla. Tras un cambio escrito por el modelo y aplicado sin
+`PacaiConversation` manda al modelo la pantalla entera después de crearla o rehacerla. Sus líneas van en el orden en que se ve: desde
+`root`, y cada contenedor seguido de lo que tiene dentro. Hasta la 1.4 iban en el orden en que se crearon las piezas. Tras un cambio escrito por el modelo y aplicado sin
 reparaciones ni errores, manda sólo su cabecera y dice que es la que ya tiene con sus cambios aplicados. Si desde aquella pantalla algún
 contenedor tiene otros hijos o en otro orden, añade su lista: `root > title,debt,due,credit`. La pantalla entera vuelve a ir:
 

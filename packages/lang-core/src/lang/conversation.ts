@@ -14,7 +14,7 @@ import type { Attrs, ReintentoDeVista, Trozo } from './session.ts';
 import { ampliada, deshaceres, parciales } from './parcial.ts';
 import { BLOQUE_PERDIDO, COPIA_PERDIDA, apartarPerdidos, puedeAbrir } from './perdidos.ts';
 import { FENCE_11 } from './tools.ts';
-import { VALLA_LANG, aLang, fichas, textoDe, tolera } from './ui-lang.ts';
+import { VALLA_LANG, aLang, enOrden, fichas, textoDe, tolera } from './ui-lang.ts';
 
 // -- las piezas -----------------------------------------------------------------------------------------------------
 
@@ -85,11 +85,11 @@ export function screenContext(view: string, rev: number | null, lines: string, v
 }
 
 /** `ui_lang.resumen`: la línea entera de cada nodo en PACAI UI Lang, plana y con `> hijos`, sin lo que el motor
- * hereda. `compat`: la lectura que las va a leer. */
+ * hereda. `compat`: la lectura que las va a leer; con la 1.5 van en el orden en que se ven. */
 export function screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog: Catalogo,
   compat: ReaderCompatibility = '1.5'): string {
   const lista = Array.isArray(nodes) ? nodes : nodes instanceof Map ? [...nodes.values()] : Object.values(nodes);
-  return aLang(lista, fichas(catalog.paraCondiciones(ampliada(compat))));
+  return aLang(ampliada(compat) ? enOrden(lista) : lista, fichas(catalog.paraCondiciones(ampliada(compat))));
 }
 
 const cabeceraCorta = (view: string, rev: number): string => `Current screen (view=${view}, rev ${rev}):`;

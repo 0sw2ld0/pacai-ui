@@ -2639,6 +2639,23 @@ export function aLang(nodos: UINode[], tabla: Map<string, Ficha>): string {
   return lineas.join('\n');
 }
 
+/** 1.5: los nodos en el orden en que se ven, desde `root` y cada contenedor seguido de lo que tiene dentro. Los que no cuelgan de
+ * nadie van detrás, en su orden. Así la última línea es la última pieza también después de mover o insertar. */
+export function enOrden(nodos: UINode[]): UINode[] {
+  const porId = new Map(nodos.map((n) => [n.id, n]));
+  const conPadre = new Set(nodos.flatMap((n) => n.children ?? []));
+  const salida = new Set<UINode>();
+  const raiz = porId.get('root');
+  const pendientes = [...[...nodos].reverse(), ...nodos.filter((n) => n !== raiz && !conPadre.has(n.id)).reverse(), ...(raiz ? [raiz] : [])];
+  while (pendientes.length) {
+    const nodo = pendientes.pop()!;
+    if (salida.has(nodo)) continue;
+    salida.add(nodo);
+    for (const id of [...(nodo.children ?? [])].reverse()) if (porId.has(id)) pendientes.push(porId.get(id)!);
+  }
+  return [...salida];
+}
+
 /** `a_lang_sangria`: los nodos con sangría desde `root`, sin listas de hijos. Sin `root`, un Stack vertical los
  * envuelve (los que no cuelgan de nadie, en su orden). */
 export function aLangSangria(nodos: UINode[], tabla: Map<string, Ficha>): string {

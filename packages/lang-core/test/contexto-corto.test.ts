@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { PacaiConversation, Screens, createCatalog } from '../src/index.ts';
+import { PacaiConversation, Screens, createCatalog, screenLines } from '../src/index.ts';
 import type { ConversationOptions } from '../src/index.ts';
 
 const ALTA = '```pacai-ui-lang view=clinic\nroot Stack\n  title Text "Clinic"\n  save Button "Save" @press={"send":"save"}\n  note Text "One"\n  hours Text "Open from Monday to Friday, from nine to six, and on Saturday mornings."\n```';
@@ -180,4 +180,31 @@ test('in=root pone una pieza al final de la pantalla', () => {
   expect(conv.receiveAssistant(cambio('end Text "End" in=root'))[0]!.errors).toEqual([]);
   expect(conv.receiveAssistant(cambio('title in=root'))[0]!.errors).toEqual([]);
   expect(conv.screens.get('clinic')!.nodes.root!.children).toEqual(['hours', 'save', 'note', 'end', 'title']);
+});
+
+const lineas = (conv: ReturnType<typeof nueva>): string[] => conv.screens.lines('clinic').split('\n').map((l) => l.split(' ')[0]!);
+
+test('1.5: las líneas de la pantalla van en el orden en que se ve, no en el que se crearon', () => {
+  const conv = nueva();
+  expect(lineas(conv)).toEqual(['root', 'title', 'save', 'note', 'hours']);
+  conv.receiveAssistant(cambio('hours after=title\nnew Text "New" after=title'));
+  expect(lineas(conv)).toEqual(['root', 'title', 'hours', 'new', 'save', 'note']);
+  conv.receiveAssistant(cambio('extra Card "Extra" before=save\nnote in=extra'));
+  expect(lineas(conv)).toEqual(['root', 'title', 'hours', 'new', 'extra', 'note', 'save']);
+  conv.receiveAssistant(cambio('undo'));
+  expect(lineas(conv)).toEqual(['root', 'title', 'hours', 'new', 'save', 'note']);
+});
+
+test('las líneas conservan todas las piezas, también sin root, sueltas o en círculo', () => {
+  const texto = (id: string, children?: string[]) => ({ id, component: children ? 'Card' : 'Text', props: {}, ...(children && { children }) });
+  const ids = (nodos: ReturnType<typeof texto>[]) => screenLines(nodos, createCatalog()).split('\n').map((l) => l.split(' ')[0]);
+  expect(ids([texto('b'), texto('a', ['c', 'b']), texto('c'), texto('d')])).toEqual(['a', 'c', 'b', 'd']);
+  expect(ids([texto('suelta'), texto('x'), { ...texto('root', ['x', 'falta']), component: 'Stack' }])).toEqual(['root', 'x', 'suelta']);
+  expect(ids([texto('a', ['b']), texto('b', ['a'])])).toEqual(['a', 'b']);
+});
+
+test('con la lectura 1.4 las líneas siguen en el orden en que se crearon', () => {
+  const nodos = [{ id: 'root', component: 'Stack', children: ['b', 'a'] }, { id: 'a', component: 'Text', props: { text: 'A' } }, { id: 'b', component: 'Text', props: { text: 'B' } }];
+  expect(screenLines(nodos, createCatalog(), '1.4')).toBe('root Stack > b,a\na Text "A"\nb Text "B"');
+  expect(screenLines(nodos, createCatalog())).toBe('root Stack > b,a\nb Text "B"\na Text "A"');
 });

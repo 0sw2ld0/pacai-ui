@@ -86,7 +86,7 @@ class Screens {
   readonly last: string | null                                   // la última vista que cambió
   views(): string[]                                              // los nombres, en el orden en que se crearon
   rev(view: string): number | null
-  lines(view: string): string                                    // lanza si la vista no existe
+  lines(view: string): string                                    // en el orden en que se ve (1.5); lanza si la vista no existe
   canUndo(view?: string): boolean                                // por defecto, la última vista que cambió
   undo(view?: string): ScreenUpdate | null                       // deshace su último cambio, con una revisión más
   toJSON(): ScreensJSON                                          // {views: [{view, rev, nodes, state, history?}], last}

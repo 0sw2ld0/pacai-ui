@@ -10,7 +10,7 @@ import { ESP, cpSlice, hasKey, pyEq, rstrip, splitWs, splitlines, strip } from '
 import { closesLong, fenceRepairs, isFenceNode, plainView, tolerantOpening } from './fence-repair.ts';
 import type { RepairedFence } from './fence-repair.ts';
 import {
-  ErrorDeLinea, Flujo, aLang, aplicarCambio, estadoDeSi, fichas, lecturaDeCambio, leerLinea, looksLikeProse, reintentoDeCambio, textoDe,
+  ErrorDeLinea, Flujo, aLang, aplicarCambio, enOrden, estadoDeSi, fichas, lecturaDeCambio, leerLinea, looksLikeProse, reintentoDeCambio, textoDe,
 } from './ui-lang.ts';
 import type { Cambio } from './ui-lang.ts';
 import { unirLineas } from './partidas.ts';
@@ -530,7 +530,8 @@ export class Vistas {
   resumenLang(nombre: string): string {
     const vista = this.vistas.get(nombre);
     if (vista === undefined) throw new Error(`La vista ${nombre} no existe.`);
-    return aLang([...vista.nodos.values()], fichas(this.catalogo));
+    const nodos = [...vista.nodos.values()];
+    return aLang(ampliada(this.compat) ? enOrden(nodos) : nodos, fichas(this.catalogo));
   }
 
   /** `_resumen`: el `alt` de una pantalla, con los títulos, textos y etiquetas (300 puntos de código como mucho). */

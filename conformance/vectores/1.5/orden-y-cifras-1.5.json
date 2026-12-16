@@ -3118,7 +3118,7 @@
       "mensajes": [
        {
         "role": "user",
-        "content": "Current screen (view=account, rev 3), what you sent:\nroot Stack > title,credit,debt,due,card\ntitle Text \"My card\" style=title\ndebt Metric \"Current debt\" value=\"2,600\"\ndue Text \"Due on December 20, with no fee if you pay the whole balance before that day.\" style=body\ncredit Metric \"Available credit\" value=\"12,400\"\ncard Card \"Last payments\" > first,second\nfirst Text \"One\"\nsecond Text \"Two\"\n\nTo change it, write a ```pacai-ui-lang view=account block with only what changes, as explained before: id key=value, id[\"row\"] column=\"value\", id[\"row\"] remove, id[+] column=\"value\", a new node with after=, before= or in=, id after=id to move, -id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen."
+        "content": "Current screen (view=account, rev 3), what you sent:\nroot Stack > title,credit,debt,due,card\ntitle Text \"My card\" style=title\ncredit Metric \"Available credit\" value=\"12,400\"\ndebt Metric \"Current debt\" value=\"2,600\"\ndue Text \"Due on December 20, with no fee if you pay the whole balance before that day.\" style=body\ncard Card \"Last payments\" > first,second\nfirst Text \"One\"\nsecond Text \"Two\"\n\nTo change it, write a ```pacai-ui-lang view=account block with only what changes, as explained before: id key=value, id[\"row\"] column=\"value\", id[\"row\"] remove, id[+] column=\"value\", a new node with after=, before= or in=, id after=id to move, -id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen."
        },
        {
         "role": "user",
