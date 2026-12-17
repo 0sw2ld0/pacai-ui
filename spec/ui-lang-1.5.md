@@ -88,3 +88,11 @@ contenedor tiene otros hijos o en otro orden, añade su lista: `root > title,deb
 `fullContext: true` la manda entera siempre, para un arnés que da al modelo menos historial que el de la conversación.
 
 `in=root` pone una pieza al final de la pantalla. Las instrucciones de cambio no lo dicen: con el orden escrito basta.
+
+## Una pantalla en JSON
+
+La valla ```` ```pacai-ui ```` es la del JSON, y los lectores de este repositorio no la dibujan. Desde el paquete 1.5.3 ya no pasa en
+silencio: se avisa como un [bloque sin reconocer](ui-lang-1.4.md#bloque-sin-reconocer), con un texto que dice que vino en JSON.
+`PacaiConversation` no pide la corrección: la app decide si repite la petición. Si lo que lleva la valla no es JSON, sí la pide.
+
+Con `compat: '1.4'` o anterior no hay aviso.

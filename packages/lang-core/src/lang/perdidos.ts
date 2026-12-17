@@ -10,6 +10,13 @@ import { splitlines, strip } from './py.ts';
 export const BLOQUE_PERDIDO = 'La respuesta trae una pantalla, pero no se reconoce la cabecera de su bloque '
   + '(se esperaba ```pacai-ui-lang view=nombre).';
 
+/** 1.5: una valla `pacai-ui` con JSON. Ningún lector de este paquete la dibuja. */
+export const BLOQUE_JSON = 'La respuesta trae una pantalla en JSON y no se puede mostrar '
+  + '(se esperaba ```pacai-ui-lang view=nombre).';
+
+/** Si el cuerpo de una valla `pacai-ui` es JSON, aunque llegue cortado. */
+export const esJson = (cuerpo: string): boolean => /^\s*[{[]/.test(cuerpo);
+
 /** La respuesta ya trae otra pantalla: la suelta suele ser una copia, y no se pide. */
 export const COPIA_PERDIDA = 'La respuesta repite una pantalla fuera de su bloque; se descarta.';
 

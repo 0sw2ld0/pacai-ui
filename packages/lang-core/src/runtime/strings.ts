@@ -13,6 +13,8 @@ export interface PacaiStrings {
   chose: string;
   /** Para la descripción accesible de un `Chart`. */
   chart: string;
+  /** En el sitio de una pieza que falló al dibujarse. */
+  failed?: string;
 }
 
 export const defaultStrings: PacaiStrings = {
@@ -27,6 +29,7 @@ export const defaultStrings: PacaiStrings = {
   submitted: 'Envié el formulario',
   chose: 'Elegí',
   chart: 'Gráfico',
+  failed: 'No se pudo mostrar esta parte.',
 };
 
 export const englishStrings: PacaiStrings = {
@@ -41,4 +44,5 @@ export const englishStrings: PacaiStrings = {
   submitted: 'I submitted the form',
   chose: 'I chose',
   chart: 'Chart',
+  failed: 'This part could not be shown.',
 };

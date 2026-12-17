@@ -238,6 +238,10 @@ Desde la 1.4.1 se leen las [cabeceras mal escritas](../../spec/ui-lang-1.4.md#ca
 enseña como prosa y pide la corrección; `parseMessage` devuelve una parte `error`; `PacaiStream.close()` trae un diagnóstico sin
 línea, y su `retryRequest()` está vacío: pide la pantalla con un turno nuevo.
 
+Ningún lector dibuja una valla `pacai-ui` con JSON. Desde la 1.5.3 se avisa igual que una pantalla sin cabecera: `rejected` con
+`view: null`, una parte `error` y un diagnóstico sin línea. `PacaiConversation` no pide la corrección en este caso, salvo que la valla lleve algo que no es JSON. Si la
+respuesta trae además una pantalla que se lee, la de JSON se descarta con una nota en `repairs`.
+
 Una prop que el esquema de un componente propio no declara llega al componente y queda en `repairs`. Declara
 `additionalProperties: false` para quitarla, o `true` para aceptarla sin nota. `si` no hace falta declararla: es del lenguaje.
 

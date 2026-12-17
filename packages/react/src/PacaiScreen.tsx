@@ -43,7 +43,10 @@ export function PacaiScreen(props: PacaiScreenProps): ReactElement | null {
     {mutation?.status === 'loading' ? <p role="status">Guardando…</p>
       : mutation ? <p role="alert">{mutation.message}</p> : null}
   </>;
-  const { hasRoot, content } = useScreenTree(api, BASE_COMPONENTS, props.components, hole, toolStatus);
+  const { hasRoot, content } = useScreenTree(api, BASE_COMPONENTS, props.components, hole, toolStatus, {
+    fallback: <p role="alert" style={{ color: theme.colors.danger, margin: 0 }}>{api.strings.failed}</p>,
+    view: props.view, onRenderError: props.onRenderError,
+  });
   if (!hasRoot) return hole;
   return (
     <div role={props.accessibilityLabel ? 'region' : undefined} aria-label={props.accessibilityLabel}

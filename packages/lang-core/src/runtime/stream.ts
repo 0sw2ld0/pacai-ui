@@ -2,7 +2,7 @@ import { StreamParser, languageVersion } from '../lang/api.ts';
 import type { Catalog } from '../lang/api.ts';
 import type { Diagnostic, ReaderOptions, UINode } from '../types.ts';
 import { fenceRepairs } from '../lang/fence-repair.ts';
-import { apartarPerdidos, BLOQUE_PERDIDO } from '../lang/perdidos.ts';
+import { apartarPerdidos, BLOQUE_JSON, BLOQUE_PERDIDO, esJson } from '../lang/perdidos.ts';
 import { ampliada, parciales } from '../lang/parcial.ts';
 import { FenceSplitter } from './fence.ts';
 import type { FenceEvent } from './fence.ts';
@@ -51,6 +51,8 @@ export class PacaiStream {
   private snap: PacaiStreamSnapshot = EMPTY;
   private listeners = new Set<() => void>();
   private opened = false;
+  /** Lo que trae una valla `pacai-ui`, que no se lee a trozos. */
+  private cuerpoJson = '';
 
   private readonly catalog: Catalog;
 
@@ -91,6 +93,7 @@ export class PacaiStream {
         this.opened = true;
         this.parser = new StreamParser(this.catalog, { version: attrs.lang11 === true ? '1.1' : '1.0', compat: this.options.compat });
       } else if (event.type === 'body' && !json) published.push(...this.feed(event.text, false));
+      else if (event.type === 'body') this.cuerpoJson += event.text;
     }
     if (text !== this.snap.text || attrs !== this.snap.attrs || json !== this.snap.json || published.length) {
       const rest = { ...this.restOf(attrs), text, attrs, json };
@@ -115,9 +118,13 @@ export class PacaiStream {
     return result;
   }
 
-  /** 1.4: el aviso de que el texto trae una pantalla cuya cabecera no se reconoció. */
+  /** 1.4: el aviso de que el texto trae una pantalla cuya cabecera no se reconoció. 1.5: o de que vino en JSON. */
   private perdido(): Diagnostic[] {
-    if (this.snap.json || !parciales(this.options.compat ?? '1.5')) return [];
+    const compat = this.options.compat ?? '1.5';
+    if (this.snap.json) {
+      return ampliada(compat) ? [{ line: null, id: null, message: esJson(this.cuerpoJson) ? BLOQUE_JSON : BLOQUE_PERDIDO }] : [];
+    }
+    if (!parciales(compat)) return [];
     return apartarPerdidos(this.snap.text, this.catalog).partes.some((p) => p.perdido) ? [{ line: null, id: null, message: BLOQUE_PERDIDO }] : [];
   }
 
@@ -140,6 +147,7 @@ export class PacaiStream {
     this.splitter = this.makeSplitter();
     this.map = new Map();
     this.opened = false;
+    this.cuerpoJson = '';
     this.update(EMPTY);
   }
 

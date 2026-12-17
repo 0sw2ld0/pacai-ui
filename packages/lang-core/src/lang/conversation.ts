@@ -12,7 +12,7 @@ import { NOMBRE, partir, partirConEstado } from './session.ts';
 import { fenceRepairs } from './fence-repair.ts';
 import type { Attrs, ReintentoDeVista, Trozo } from './session.ts';
 import { ampliada, deshaceres, parciales } from './parcial.ts';
-import { BLOQUE_PERDIDO, COPIA_PERDIDA, apartarPerdidos, puedeAbrir } from './perdidos.ts';
+import { BLOQUE_JSON, BLOQUE_PERDIDO, COPIA_PERDIDA, apartarPerdidos, esJson, puedeAbrir } from './perdidos.ts';
 import { FENCE_11 } from './tools.ts';
 import { VALLA_LANG, aLang, enOrden, fichas, textoDe, tolera } from './ui-lang.ts';
 
@@ -509,15 +509,17 @@ export class PacaiConversation {
         && !unico!.errors.length && !unico!.repairs.length) leida.rev = unico!.data.rev;
       else this.vista = null;
     }
-    if (!suelto && hayPerdidos(text, this.screens)) {
+    const sinLeer = suelto ? null : pantallaSinLeer(text, this.screens);
+    if (sinLeer !== null) {
       this.vista = null;
       const aplicado = aplicados.filter((a) => a.data !== null).pop();
       if (aplicado) {
         aplicado.repairs.push(COPIA_PERDIDA);
         return aplicados;
       }
-      aplicados.push({ view: null, data: null, errors: [BLOQUE_PERDIDO], repairs: [] });
-      if (this.retry && this.reintento === null) {
+      aplicados.push({ view: null, data: null, errors: [sinLeer], repairs: [] });
+      // Una en JSON sólo se avisa: la app decide si la pide otra vez.
+      if (sinLeer === BLOQUE_PERDIDO && this.retry && this.reintento === null) {
         const version = this.screens.language;
         this.reintento = { view: '', parser: null, version, request: pedirBloquePerdido(version, this.screens.last) };
       }
@@ -697,12 +699,16 @@ function splitMessageLang(text: string, screens: Screens): Array<{ attrs: Attrs;
   return salida;
 }
 
-/** 1.4: si la respuesta trae una pantalla que no llegó a abrirse como bloque. */
-function hayPerdidos(text: string, screens: Screens): boolean {
-  if (!parciales(screens.compat)) return false;
+/** 1.4: el aviso de una pantalla que no llegó a abrirse como bloque. 1.5: también el de una valla `pacai-ui`, que es la del JSON. */
+function pantallaSinLeer(text: string, screens: Screens): string | null {
+  if (!parciales(screens.compat)) return null;
   const vistas = vistasDe(screens);
-  return partir(text, true, screens.language === '1.1', screens.catalog, screens.compat).some((t) => t.type === 'text'
-    && apartarPerdidos(t.text, screens.catalog, (id) => vistas.conoce(id)).partes.some((p) => p.perdido));
+  const trozos = partir(text, true, screens.language === '1.1', screens.catalog, screens.compat);
+  if (trozos.some((t) => t.type === 'text'
+    && apartarPerdidos(t.text, screens.catalog, (id) => vistas.conoce(id)).partes.some((p) => p.perdido))) return BLOQUE_PERDIDO;
+  const deJson = ampliada(screens.compat) ? trozos.filter((t) => t.type === 'ui' && !t.attrs.lang && t.lines.length) : [];
+  if (!deJson.length) return null;
+  return deJson.some((t) => t.type === 'ui' && !esJson(t.lines.join('\n'))) ? BLOQUE_PERDIDO : BLOQUE_JSON;
 }
 
 /** Lo que se le pide al modelo: el mismo bloque con una cabecera que se lea. */

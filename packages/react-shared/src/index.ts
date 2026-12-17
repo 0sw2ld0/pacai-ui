@@ -1,4 +1,5 @@
 export * from './screen.tsx';
+export type { PacaiRenderError } from './boundary.tsx';
 export * from './theme.ts';
 export * from './types.ts';
 export * from './usePacaiStream.ts';

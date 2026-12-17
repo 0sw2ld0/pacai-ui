@@ -40,7 +40,11 @@ export function PacaiScreen(props: PacaiScreenProps): React.ReactElement | null 
           style={errorStyle}>{mutation.message}</Text> : null}
     </>;
   };
-  const { hasRoot, content } = useScreenTree(api, BASE_COMPONENTS, props.components, hole, toolStatus);
+  const { hasRoot, content } = useScreenTree(api, BASE_COMPONENTS, props.components, hole, toolStatus, {
+    fallback: <Text accessibilityRole="alert" accessibilityLiveRegion="assertive"
+      style={{ color: theme.colors.danger, fontSize: theme.fontSize.body }}>{api.strings.failed}</Text>,
+    view: props.view, onRenderError: props.onRenderError,
+  });
   if (!hasRoot) return hole;
   return <View style={props.style} accessibilityLabel={props.accessibilityLabel} accessible={false}>{content}</View>;
 }

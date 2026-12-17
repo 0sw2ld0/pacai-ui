@@ -45,6 +45,10 @@ import { PacaiScreen } from '@pacai-ui/react-native';
   para pedir confirmación).
 - **Mientras llega.** Un hijo que aún no llegó no ocupa sitio. Con `placeholders`, deja un hueco gris. Un componente
   desconocido no se dibuja y un ciclo se corta.
+- **Si una pieza falla.** Un componente que lanza un error al dibujarse no rompe la pantalla ni la app. En su sitio se ve
+  «No se pudo mostrar esta parte.» (`strings.failed`) y el resto sigue. `onRenderError={({ view, id, component, error }) => …}`
+  avisa a la app. Se prueba otra vez cuando cambian los nodos, el estado o sus datos. Un error dentro de un evento, como
+  `onPress`, lo gestiona tu componente.
 
 ## Componentes propios
 
@@ -78,8 +82,9 @@ function Answer() {
 ```
 
 El hook devuelve `nodes`, `diagnostics`, `repairs`, `done`, `text` (lo que no es pantalla, con `fenced`) y `attrs` de la
-valla. También devuelve `push`, `close`, `reset`, `retryRequest` y `retry`. Esas cinco funciones no cambian entre
-dibujos. Sin `fenced`, `push` recibe sólo el cuerpo del bloque. `PacaiStream` es lo mismo sin React.
+valla. `json` es `true` si la pantalla vino en JSON: no se dibuja y `diagnostics` lo dice al cerrar. También devuelve `push`, `close`, `reset`, `retryRequest` y `retry`. Esas cinco funciones no cambian entre
+dibujos. Este hook no llama al modelo: para guardar el historial, cambiar pantallas y pedir la corrección sin montarlo tú, usa
+`PacaiConversation`. Sin `fenced`, `push` recibe sólo el cuerpo del bloque. `PacaiStream` es lo mismo sin React.
 
 Para mensajes ya enteros, con texto y varias pantallas, usa `parseMessage(texto, screens)` o `<PacaiMessage>`. Las
 dos pasan por `splitMessage` y `Screens`. Usa un `Screens` por conversación: un bloque con un `view=` que ya existe

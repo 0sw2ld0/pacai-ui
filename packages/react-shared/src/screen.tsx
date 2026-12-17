@@ -5,6 +5,8 @@ import { createTheme, darkTheme, defaultStrings, lightTheme } from './theme.ts';
 import type { PacaiStrings, PacaiTheme, PacaiThemeOverride } from './theme.ts';
 import type { PacaiAction, PacaiComponents, PacaiScreenApi } from './types.ts';
 
+import { PieceBoundary } from './boundary.tsx';
+import type { PacaiRenderError } from './boundary.tsx';
 import { useScreenTools } from './tools.ts';
 import type { ToolStatusProps } from './tools.ts';
 
@@ -34,6 +36,11 @@ export interface SharedScreenProps {
   onAction?: (action: PacaiAction, summary: string) => void | Promise<unknown>;
   /** Abre un enlace `https:` de `open_url`. El renderer elige cómo abrirlo por defecto. */
   onOpenUrl?: (url: string) => void;
+  /**
+   * Una pieza falló al dibujarse. En su sitio se ve `strings.failed` y el resto de la pantalla sigue. Si la pieza
+   * falla igual al volver a dibujarse, no avisa otra vez.
+   */
+  onRenderError?: (error: PacaiRenderError) => void;
   /** El nombre de la vista y su revisión, que vuelven en cada acción. */
   view?: string;
   rev?: number;
@@ -164,7 +171,8 @@ export function useScreenApi(props: SharedScreenProps, theme: PacaiTheme, openUr
 }
 
 export function useScreenTree(api: PacaiScreenApi, baseComponents: PacaiComponents, components: PacaiComponents | undefined,
-  hole: React.ReactNode, renderToolStatus?: (status: ToolStatusProps) => React.ReactNode): { hasRoot: boolean; content: React.ReactNode } {
+  hole: React.ReactNode, renderToolStatus?: (status: ToolStatusProps) => React.ReactNode,
+  failed?: { fallback: React.ReactNode; view?: string; onRenderError?: (error: PacaiRenderError) => void }): { hasRoot: boolean; content: React.ReactNode } {
   const registry = useMemo(() => ({ ...baseComponents, ...components }), [baseComponents, components]);
 
   const { nodes: map, state } = api;
@@ -200,7 +208,11 @@ export function useScreenTree(api: PacaiScreenApi, baseComponents: PacaiComponen
     const props = { ...resolveProps(node, state), ...tool?.values };
     const partialCall = api.tools?.partial && Object.values(node.events ?? {}).some(
       (action) => action && !Array.isArray(action) && 'call' in action);
-    const content = <Component node={node} props={props} screen={partialCall ? { ...api, pending: '' } : api}>{children}</Component>;
+    const content = <PieceBoundary deps={[Component, map, state, tool?.values]} fallback={failed?.fallback ?? null}
+      onError={(error) => failed?.onRenderError?.({ ...(failed.view !== undefined && { view: failed.view }),
+        id: node.id, component: node.component, error })}>
+      <Component node={node} props={props} screen={partialCall ? { ...api, pending: '' } : api}>{children}</Component>
+    </PieceBoundary>;
     return <>{content}{statusView}</>;
   };
 

@@ -196,3 +196,47 @@ describe('props sin declarar en un componente propio', () => {
     expect(lee({}, '1.3').repairs).toEqual([]);
   });
 });
+
+describe('pantalla en JSON', () => {
+  const JSON_UI = '```pacai-ui view=compras\n{"id":"root","component":"Stack"}\n```';
+  const aviso = expect.stringContaining('en JSON');
+
+  it.each([['con cierre', JSON_UI], ['cortada', JSON_UI.slice(0, 40)], ['con una lista', '```pacai-ui\n\n[{"id":"root"}]\n```']])(
+    '%s: avisa en las tres lecturas, sin pedir nada', async (_, texto) => {
+      for (const paso of [1, texto.length]) {
+        const { r, eventos, prosa, llamadas } = await turno([texto], paso);
+        expect(llamadas).toBe(1);
+        expect(r.applied).toEqual([{ view: null, data: null, errors: [aviso], repairs: [] }]);
+        expect(eventos.filter((e) => e.type === 'rejected')).toHaveLength(1);
+        expect(prosa).toBe('');
+        const stream = new PacaiStream(catalog, { fenced: true });
+        for (let i = 0; i < texto.length; i += paso) stream.push(texto.slice(i, i + paso));
+        expect(stream.close()).toEqual({ nodes: [], diagnostics: [{ line: null, id: null, message: aviso }] });
+        expect(stream.snapshot.json).toBe(true);
+      }
+      expect(parseMessage(texto, new Screens(catalog))).toEqual([{ type: 'error', errors: [aviso], repairs: [] }]);
+    });
+
+  it('una valla pacai-ui con algo que no es JSON ni un nodo no deja el mensaje vacío: se pide una vez', async () => {
+    const { r, llamadas, conv } = await turno(['```pacai-ui view=compras\nraiz Pila\n```', bloque('```pacai-ui-lang view=compras')]);
+    expect(llamadas).toBe(2);
+    expect(r.applied).toEqual([{ view: null, data: null, errors: [expect.stringContaining('no se reconoce la cabecera')], repairs: [] }]);
+    expect(conv.screens.last).toBe('compras');
+  });
+
+  it('junto a una pantalla que sí se lee, queda en sus reparaciones', async () => {
+    const texto = `${bloque('```pacai-ui-lang view=compras')}\n${JSON_UI}`;
+    const { r, llamadas } = await turno([texto]);
+    expect(llamadas).toBe(1);
+    expect(r.applied).toMatchObject([{ view: 'compras', errors: [], repairs: [expect.stringContaining('se descarta')] }]);
+    expect(parseMessage(texto, new Screens(catalog))).toMatchObject([{ type: 'ui', view: 'compras', repairs: [expect.stringContaining('se descarta')] }]);
+  });
+
+  it("compat: '1.4' no cambia", async () => {
+    const { r, eventos } = await turno([JSON_UI], 1, { compat: '1.4' });
+    expect([r.applied, eventos.map((e) => e.type)]).toEqual([[], ['done']]);
+    const stream = new PacaiStream(catalog, { fenced: true, compat: '1.4' });
+    stream.push(JSON_UI);
+    expect(stream.close().diagnostics).toEqual([]);
+  });
+});

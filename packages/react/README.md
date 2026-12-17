@@ -22,6 +22,8 @@ import { PacaiScreen, englishStrings } from '@pacai-ui/react';
   hijos y la API de la pantalla (`state`, `setValue`, `emit`, etc.). `PacaiComponentsBase` agrupa las piezas DOM.
 - `theme` admite `light`, `dark`, `auto` o un tema propio. `auto` sigue `prefers-color-scheme` y `style` recibe
   las propiedades CSS de React. Usa `strings` para personalizar los textos del cliente.
+- Un componente que falla al dibujarse deja un aviso en su sitio (`strings.failed`) y el resto de la pantalla y de la app
+  siguen. `onRenderError` recibe `{ view, id, component, error }`.
 - `open_url` abre enlaces HTTPS en otra pestaña por defecto. Puedes gestionar la apertura con `onOpenUrl`.
 - Para mostrar fragmentos, pasa cada uno a `usePacaiStream(catalog, { fenced: true }).push` y llama a `close` al
   terminar. Dibuja sus `nodes` con `PacaiScreen`. Para mensajes completos, usa `PacaiMessage` con un

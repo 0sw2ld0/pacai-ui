@@ -16,4 +16,4 @@ export type { PacaiStrings, PacaiTheme, PacaiThemeOverride } from './theme.ts';
 export type { PacaiAction, PacaiComponent, PacaiComponentProps, PacaiComponents, PacaiScreenApi } from './types.ts';
 
 export { ToolTransportError } from '@pacai-ui/react-shared';
-export type { ToolCacheOptions, ToolProvider, ToolRequest } from '@pacai-ui/react-shared';
+export type { PacaiRenderError, ToolCacheOptions, ToolProvider, ToolRequest } from '@pacai-ui/react-shared';

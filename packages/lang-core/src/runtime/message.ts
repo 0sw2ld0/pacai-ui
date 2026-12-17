@@ -1,7 +1,7 @@
 import { splitMessage, vistasDe } from '../lang/api.ts';
 import type { MessagePart, Screens } from '../lang/api.ts';
-import { BLOQUE_PERDIDO, COPIA_PERDIDA, apartarPerdidos } from '../lang/perdidos.ts';
-import { parciales } from '../lang/parcial.ts';
+import { BLOQUE_JSON, BLOQUE_PERDIDO, COPIA_PERDIDA, apartarPerdidos, esJson } from '../lang/perdidos.ts';
+import { ampliada, parciales } from '../lang/parcial.ts';
 import type { LanguageVersion, ScreenState, UINode } from '../types.ts';
 
 export type RenderedMessagePart =
@@ -42,6 +42,11 @@ export function parseMessage(text: string, screens: Screens): RenderedMessagePar
           parts.push(perdidas[perdidas.length - 1]);
         } else if (texto.trim()) parts.push({ type: 'text', text: texto });
       }
+      continue;
+    }
+    if (!part.attrs.lang && ampliada(screens.compat) && esJson(part.lines.join('\n'))) {
+      perdidas.push({ type: 'error', errors: [BLOQUE_JSON], repairs: [] });
+      parts.push(perdidas[perdidas.length - 1]);
       continue;
     }
     const { data, errors, repairs } = screens.apply(part.attrs, part.lines);
