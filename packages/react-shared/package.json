@@ -1,6 +1,6 @@
 {
   "name": "@pacai-ui/react-shared",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "description": "Hooks compartidos de los renderizadores React de PACAI UI.",
   "license": "Apache-2.0",
   "repository": {
@@ -33,7 +33,7 @@
     "prepack": "npm run build -w @pacai-ui/lang-core && npm run build"
   },
   "dependencies": {
-    "@pacai-ui/lang-core": "1.5.3"
+    "@pacai-ui/lang-core": "1.5.4"
   },
   "peerDependencies": {
     "react": ">=18"

@@ -106,7 +106,8 @@ Una cabecera mal escrita (`view= compras`, `view: compras`, `view="Mis compras"`
 con una cabecera que no se reconoce, la app recibe el aviso y el modelo la petición de volver a escribirla.
 
 `PacaiConversation` pide una sola corrección de las líneas rechazadas. La corrección se integra como un parche
-en la posición original de cada nodo. Pasa `retry: false` para limitar el turno a una llamada al modelo.
+en la posición original de cada nodo. Pasa `retry: false` para limitar el turno a una llamada al modelo. Si la respuesta
+llega [cortada](spec/ui-lang-1.5.md#una-respuesta-cortada), avisa y pide lo que falta.
 
 Las aperturas de escritura siguen siendo `pacai-ui-lang` y `pacai-ui-lang-1.1`. Para reproducir la lectura de
 la versión 1.1.0 en cualquiera de las dos sintaxis, pasa `compat: '1.0'` en las opciones del lector. `compat: '1.3'` y `'1.2'` conservan la de los paquetes 1.3.x y 1.2.x.

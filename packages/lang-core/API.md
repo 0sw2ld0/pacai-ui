@@ -31,7 +31,7 @@ El catálogo expone `catalog.components()`, `catalog.nodeErrors(node): string[]`
 class StreamParser {
   constructor(catalog: Catalog, options?: LanguageVersion | ReaderOptions)
   push(chunk: string): UINode[][]          // publicaciones nuevas (cada una, los nodos de un patch)
-  close(): { nodes: UINode[]; diagnostics: Diagnostic[] }
+  close(options?: { cut?: boolean }): { nodes: UINode[]; diagnostics: Diagnostic[] }   // cut: el texto se acabó sin la valla de cierre
   readonly repairs: string[]               // reparaciones
   retryRequest(diagnostics: Diagnostic[]): string
   retry(text: string): { nodes: UINode[]; diagnostics: Diagnostic[] }   // reintentar (una sola vez)
@@ -241,6 +241,13 @@ línea, y su `retryRequest()` está vacío: pide la pantalla con un turno nuevo.
 Ningún lector dibuja una valla `pacai-ui` con JSON. Desde la 1.5.3 se avisa igual que una pantalla sin cabecera: `rejected` con
 `view: null`, una parte `error` y un diagnóstico sin línea. `PacaiConversation` no pide la corrección en este caso, salvo que la valla lleve algo que no es JSON. Si la
 respuesta trae además una pantalla que se lee, la de JSON se descarta con una nota en `repairs`.
+
+Desde la 1.5.4, un bloque sin su valla de cierre es una [respuesta cortada](../../spec/ui-lang-1.5.md#una-respuesta-cortada).
+`PacaiConversation` lo dice en `errors` y pide lo que falta: una pantalla nueva llega como `screen` y se completa con otro `screen`; un
+cambio llega como `rejected`, sin tocar la pantalla, y se aplica cuando está entero. `parseMessage` lo dice en `errors`. `PacaiStream.close()`
+trae un diagnóstico sin línea, y `retryRequest()` y `retry()` piden y añaden el resto. También se piden las piezas sueltas o en dos sitios y
+los valores que no valen en un componente propio ([detalle](../../spec/ui-lang-1.5.md#lo-que-pide-la-corrección)); estos últimos no son un
+error: la pieza ya se ve sin ellos y la nota está en `repairs`.
 
 Una prop que el esquema de un componente propio no declara llega al componente y queda en `repairs`. Declara
 `additionalProperties: false` para quitarla, o `true` para aceptarla sin nota. `si` no hace falta declararla: es del lenguaje.

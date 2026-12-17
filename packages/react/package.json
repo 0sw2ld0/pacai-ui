@@ -1,6 +1,6 @@
 {
   "name": "@pacai-ui/react",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "description": "Renderizador DOM de PACAI UI para React.",
   "license": "Apache-2.0",
   "repository": {
@@ -32,8 +32,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@pacai-ui/lang-core": "1.5.3",
-    "@pacai-ui/react-shared": "1.5.3"
+    "@pacai-ui/lang-core": "1.5.4",
+    "@pacai-ui/react-shared": "1.5.4"
   },
   "peerDependencies": {
     "react": ">=18",

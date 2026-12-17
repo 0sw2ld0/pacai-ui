@@ -1,7 +1,8 @@
-import { splitMessage, vistasDe } from '../lang/api.ts';
+import { aplicarBloque, splitMessage, vistasDe } from '../lang/api.ts';
 import type { MessagePart, Screens } from '../lang/api.ts';
 import { BLOQUE_JSON, BLOQUE_PERDIDO, COPIA_PERDIDA, apartarPerdidos, esJson } from '../lang/perdidos.ts';
 import { ampliada, parciales } from '../lang/parcial.ts';
+import { partirConEstado } from '../lang/session.ts';
 import type { LanguageVersion, ScreenState, UINode } from '../types.ts';
 
 export type RenderedMessagePart =
@@ -32,6 +33,8 @@ export function parseMessage(text: string, screens: Screens): RenderedMessagePar
   const suelto = vistasDe(screens).cambioSuelto(text);
   const trozos: MessagePart[] = suelto ? [{ type: 'ui', ...suelto }]
     : splitMessage(text, screens.catalog, { version: screens.language, compat: screens.compat });
+  // La valla del último bloque no se cerró: la respuesta se cortó y puede faltar parte de la pantalla.
+  const abierto = !suelto && partirConEstado(text, true, screens.language === '1.1', true, screens.catalog, screens.compat).abierto;
   for (const part of trozos) {
     if (part.type === 'text') {
       const { partes } = parciales(screens.compat) ? apartarPerdidos(part.text, screens.catalog, (id) => vistasDe(screens).conoce(id))
@@ -49,7 +52,7 @@ export function parseMessage(text: string, screens: Screens): RenderedMessagePar
       parts.push(perdidas[perdidas.length - 1]);
       continue;
     }
-    const { data, errors, repairs } = screens.apply(part.attrs, part.lines);
+    const { data, errors, repairs } = aplicarBloque(screens, part.attrs, part.lines, false, abierto && part === trozos[trozos.length - 1]);
     const current = data ? screens.get(data.view) : undefined;
     if (!data || !current) {
       parts.push({ type: 'error', errors, repairs });

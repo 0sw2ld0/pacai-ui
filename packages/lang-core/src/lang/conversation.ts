@@ -479,7 +479,7 @@ export class PacaiConversation {
     const vistas = vistasDe(this.screens);
     vistas.empezarRespuesta();
     const suelto = vistas.cambioSuelto(text);
-    const bloques = suelto ? [suelto] : splitMessageLang(text, this.screens);
+    const bloques: Bloque[] = suelto ? [suelto] : splitMessageLang(text, this.screens);
     const { vista: leida } = this;
     const alDia = leida !== null && leida.de === this.screens && this.screens.rev(leida.nombre) === leida.rev;
     const deshace = leida !== null && bloques.some((b) => deshaceres(b.lines, (id) => hasKey(this.screens.get(leida.nombre)?.nodes ?? {}, id)) > 0);
@@ -490,10 +490,10 @@ export class PacaiConversation {
       const mismaVista = this.screens.compat !== '1.0' && this.reintento !== null && this.reintento.view === vista;
       const previo: Reintento | null = this.reintento;
       if (mismaVista) this.reintento = null;
-      const r = aplicarBloque(this.screens, trozo.attrs, trozo.lines, this.retry && this.reintento === null);
+      const r = aplicarBloque(this.screens, trozo.attrs, trozo.lines, this.retry && this.reintento === null, trozo.sinCerrar);
       if (mismaVista && r.data === null) this.reintento = previo;
       aplicados.push({ view: r.data?.view ?? vista, data: r.data, errors: r.errors, repairs: r.repairs });
-      if (this.retry && r.errors.length && this.reintento === null) {
+      if (this.retry && (r.errors.length || vistasDe(this.screens).reintento) && this.reintento === null) {
         const version = trozo.attrs.lang11 === true ? '1.1' : '1.0';
         if (this.screens.compat !== '1.0') {
           const plan = vistasDe(this.screens).reintento;
@@ -568,7 +568,7 @@ export class PacaiConversation {
       if (!bloque && bloques.length) {
         return [{ view: reintento.view, data: null, errors: [`El reintento esperaba view=${reintento.view}.`], repairs: [] }];
       }
-      const resultado = reintento.apply(bloque?.lines.join('\n') ?? text);
+      const resultado = reintento.apply(bloque?.lines.join('\n') ?? text, bloque?.sinCerrar);
       return [{ view: reintento.view, ...resultado, repairs: [...fenceRepairs(bloque?.attrs), ...resultado.repairs] }];
     }
     if (reintento.parser === null) {
@@ -690,11 +690,15 @@ function avisar(aplicados: AppliedBlock[], emitir: (e: ConversationEvent) => voi
   }
 }
 
+/** `sinCerrar`: el texto se acabó sin la valla de cierre. */
+interface Bloque { attrs: Attrs; lines: string[]; sinCerrar?: boolean }
+
 /** Los bloques ```pacai-ui-lang de una respuesta (los ```pacai-ui con JSON no se aplican aquí). */
-function splitMessageLang(text: string, screens: Screens): Array<{ attrs: Attrs; lines: string[] }> {
-  const salida: Array<{ attrs: Attrs; lines: string[] }> = [];
-  for (const t of partir(text, true, screens.language === '1.1', screens.catalog, screens.compat)) {
-    if (t.type === 'ui' && t.attrs.lang) salida.push({ attrs: t.attrs, lines: t.lines });
+function splitMessageLang(text: string, screens: Screens): Bloque[] {
+  const salida: Bloque[] = [];
+  const { trozos, abierto } = partirConEstado(text, true, screens.language === '1.1', true, screens.catalog, screens.compat);
+  for (const [k, t] of trozos.entries()) {
+    if (t.type === 'ui' && t.attrs.lang) salida.push({ attrs: t.attrs, lines: t.lines, sinCerrar: abierto && k === trozos.length - 1 });
   }
   return salida;
 }

@@ -37,6 +37,8 @@ export class FenceSplitter {
   private done = false;
   /** Si el bloque abierto es PACAI UI Lang (`pacai-ui-lang`) y no JSON (`pacai-ui`). */
   lang = false;
+  /** Tras `end`: si el bloque se quedó sin su valla de cierre. */
+  cut = false;
   private ignoredMarker: string | null = null;
   private alias: { open: RegExpExecArray; text: string } | null = null;
   private repaired: { fence: RepairedFence; text: string } | null = null;
@@ -80,6 +82,7 @@ export class FenceSplitter {
     if (this.marker !== null) {
       events.push({ type: 'close' });
       this.marker = null;
+      this.cut = true;
     }
     return merge(events);
   }

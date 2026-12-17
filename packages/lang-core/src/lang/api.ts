@@ -3,7 +3,9 @@
  */
 import type { CatalogDeclaration, Diagnostic, LanguageVersion, ReaderCompatibility, ReaderOptions, ScreenState, UINode } from '../types.ts';
 import { Catalogo, erroresDeDestino } from './catalog.ts';
-import { pyEq } from './py.ts';
+import { pyEq, splitlines } from './py.ts';
+import { BLOQUE_CORTADO, corteDe, erroresDelCorte, leerCompletado, peticionDeCorte, pierdeNodos } from './corte.ts';
+import type { Corte } from './corte.ts';
 import { ampliada, parciales } from './parcial.ts';
 import { CANONICAL_QUERY_NOTE, FENCE_11, FENCE_ALIAS_11, toolPrompt } from './tools.ts';
 import { manual } from './prompt.ts';
@@ -49,7 +51,9 @@ function readerOptions(input?: LanguageVersion | ReaderOptions, fallback: Langua
 
 /** `ui_lang.Flujo`: un alta que llega por trozos. */
 export class StreamParser {
-  private readonly flujo: Flujo;
+  private flujo: Flujo;
+  private texto = '';
+  private corte: Corte | null = null;
 
   constructor(catalog: Catalogo, options?: LanguageVersion | ReaderOptions) {
     const { version, compat } = readerOptions(options);
@@ -58,11 +62,15 @@ export class StreamParser {
 
   /** Las publicaciones nuevas que deja este trozo: cada una, la lista de nodos de un `patch`. */
   push(chunk: string): UINode[][] {
+    this.texto += chunk;
     return this.flujo.alimentar(chunk);
   }
 
-  close(): ParseResult {
+  /** `cut: true`: el texto se acabó sin la valla de cierre. Se avisa, y `retryRequest` y `retry` piden y añaden lo que falta. */
+  close(options?: { cut?: boolean }): ParseResult {
     const [nodes, diagnostics] = this.flujo.cerrar();
+    this.corte = options?.cut && ampliada(this.flujo.compat) ? corteDe(splitlines(this.texto), this.flujo.catalogo) : null;
+    if (this.corte) return { nodes, diagnostics: [...diagnostics, { line: null, id: null, message: BLOQUE_CORTADO }] };
     return { nodes, diagnostics };
   }
 
@@ -73,11 +81,21 @@ export class StreamParser {
 
   /** Lo que se le pide al modelo para corregir los diagnósticos, una vez. */
   retryRequest(diagnostics: Diagnostic[]): string {
-    return this.flujo.peticion(diagnostics);
+    return this.corte ? peticionDeCorte(this.corte, erroresDelCorte(this.corte, this.flujo.catalogo, this.flujo.compat)) : this.flujo.peticion(diagnostics);
   }
 
   /** Las líneas que manda el modelo tras `retryRequest` (una sola vez). */
   retry(text: string): ParseResult {
+    if (this.corte) {
+      const antes = this.flujo.cerrar();
+      const flujo = leerCompletado(this.corte, text, this.flujo.catalogo, this.flujo.compat);
+      const [nodes, diagnostics] = flujo.cerrar();
+      this.corte = null;
+      const aviso = { line: null, id: null, message: BLOQUE_CORTADO };
+      if (pierdeNodos(antes[0].map((n) => n.id), nodes, diagnostics.length > 0)) return { nodes: antes[0], diagnostics: [...diagnostics, aviso] };
+      this.flujo = flujo;
+      return { nodes, diagnostics };
+    }
     const [nodes, diagnostics] = this.flujo.reintentar(text);
     return { nodes, diagnostics };
   }
@@ -229,10 +247,10 @@ export function vistasDe(screens: Screens): Vistas {
 }
 
 /** @internal Aplica el bloque y, en conversación, guarda el plan de reintento si hace falta. */
-export function aplicarBloque(screens: Screens, attrs: Attrs, lines: string[], retry = false) {
+export function aplicarBloque(screens: Screens, attrs: Attrs, lines: string[], retry = false, sinCerrar = false) {
   if (attrs.lang11 === true && screens.language !== '1.1') return { data: null, errors: [], repairs: [] };
   const vistas = vistasDe(screens);
-  const [data, errors] = vistas.aplicarLang(attrs, lines, retry);
+  const [data, errors] = vistas.aplicarLang(attrs, lines, retry, sinCerrar);
   return { data, errors, repairs: [...vistas.reparaciones] };
 }
 

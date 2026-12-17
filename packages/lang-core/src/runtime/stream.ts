@@ -111,7 +111,7 @@ export class PacaiStream {
       this.consume(this.splitter.end().filter((event) => event.type !== 'open' || fenceRepairs(event.attrs).length), false);
     }
     const result = !this.splitter || (this.opened && !this.snap.json)
-      ? this.parser.close()
+      ? this.parser.close({ cut: this.splitter?.cut })
       : { nodes: [] as UINode[], diagnostics: this.perdido() };
     this.map = new Map(result.nodes.map((n) => [n.id, n]));
     this.update({ ...this.restOf(), diagnostics: result.diagnostics, done: true });

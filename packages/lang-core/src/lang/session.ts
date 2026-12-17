@@ -10,10 +10,13 @@ import { ESP, cpSlice, hasKey, pyEq, rstrip, splitWs, splitlines, strip } from '
 import { closesLong, fenceRepairs, isFenceNode, plainView, tolerantOpening } from './fence-repair.ts';
 import type { RepairedFence } from './fence-repair.ts';
 import {
-  ErrorDeLinea, Flujo, aLang, aplicarCambio, enOrden, estadoDeSi, fichas, lecturaDeCambio, leerLinea, looksLikeProse, reintentoDeCambio, textoDe,
+  ErrorDeLinea, Flujo, aLang, aplicarCambio, enOrden, estadoDeSi, fichas, lecturaDeCambio, leerLinea, looksLikeProse, peticionDeValores, reintentoDeCambio,
+  textoDe, valoresCorregidos,
 } from './ui-lang.ts';
 import type { Cambio } from './ui-lang.ts';
 import { unirLineas } from './partidas.ts';
+import { BLOQUE_CORTADO, completarCorte, corteDe, erroresDelCorte, leerCompletado, peticionDeCorte, pierdeNodos } from './corte.ts';
+import type { Corte } from './corte.ts';
 import { ampliada, clasificar, deshaceres, esParcial, parciales, seLee } from './parcial.ts';
 
 const VALLA = 'pacai-ui';
@@ -230,7 +233,8 @@ const MAX_HISTORIAL = 20;
 export interface ReintentoDeVista {
   view: string;
   request: string;
-  apply(text: string): { data: ScreenUpdate | null; errors: string[]; repairs: string[] };
+  /** `cortada`: la corrección también llegó sin cerrar. */
+  apply(text: string, cortada?: boolean): { data: ScreenUpdate | null; errors: string[]; repairs: string[] };
 }
 
 /** `ui.Vistas` con PACAI UI Lang: las pantallas de la sesión, su revisión, sus nodos y su estado de partida. */
@@ -316,7 +320,7 @@ export class Vistas {
   }
 
   /** `aplicar_lang`: un bloque ```pacai-ui-lang view=…: un cambio atómico si la vista ya existe; si no, un alta. */
-  aplicarLang(attrsDados: Attrs, lineasDadas: string[], prepararReintento = false): [ScreenUpdate | null, string[]] {
+  aplicarLang(attrsDados: Attrs, lineasDadas: string[], prepararReintento = false, sinCerrar = false): [ScreenUpdate | null, string[]] {
     let attrs = attrsDados;
     let lineas = lineasDadas;
     this.reparaciones = fenceRepairs(attrs, this.compat);
@@ -371,6 +375,12 @@ export class Vistas {
         + 'un nodo, su línea entera con > y la lista completa. Para rehacer la pantalla entera, '
         + 'empieza por root y escríbela toda con su sangría.']];
     }
+    const corte = sinCerrar && ampliada(this.compat) && !deshechos ? corteDe(lineas, catalogo, vista && ((id) => vista.nodos.has(id))) : null;
+    if (corte && prepararReintento && forma.tipo === 'pantalla') {
+      // La anterior se queda hasta que llegue entera.
+      this.pedirResto(nombre, corte, catalogo, version, true);
+      return [null, [BLOQUE_CORTADO]];
+    }
     if (forma.tipo === 'pantalla' && forma.rota) return this.pantallaRota(nombre, texto, catalogo, version, prepararReintento);
     if (forma.tipo === 'pantalla') this.reparaciones.push(`${nombre} se escribió entera desde root con sangría: sustituye a la anterior.`);
     if (vista !== undefined && base?.size && forma.tipo === 'plano') {
@@ -378,6 +388,11 @@ export class Vistas {
         cambio.actualizados.length || cambio.borrados.length ? base : undefined)
         : this.publicarParche(nombre, vista, cambio.nodos, cambio.actualizados, cambio.borrados));
       const [cambio, diagnosticos] = aplicarCambio(base, texto, catalogo, this.compat);
+      if (corte && prepararReintento) {
+        // Ni siquiera lo que se lee: a una lista de hijos a medias le faltan piezas, y aplicarla las borraría.
+        this.pedirRestoDeCambio(nombre, corte, base, catalogo);
+        return [null, [...(cambio ? [] : diagnosticos.map(textoDe)), BLOQUE_CORTADO]];
+      }
       if (cambio === null) {
         if (prepararReintento && this.compat !== '1.0') {
           const { request, completar } = reintentoDeCambio(base, texto, diagnosticos, catalogo, this.compat);
@@ -390,23 +405,37 @@ export class Vistas {
         return [null, diagnosticos.map(textoDe)];
       }
       this.reparaciones.push(...cambio.avisos);   // la última línea de un id ganó: no es un error
-      return [publicar(cambio), []];
+      return [publicar(cambio), corte ? [BLOQUE_CORTADO] : []];
     }
     const flujo = new Flujo(catalogo, this.compat);
     flujo.alimentar(texto + '\n');
     const [nodos, diagnosticos] = flujo.cerrar();
     if (nodos.length || this.compat !== '1.0') this.reparaciones.push(...flujo.reparaciones);
     const data = nodos.length ? this.reemplazar(nombre, nodos, version) : null;
+    if (corte) {
+      if (prepararReintento) this.pedirResto(nombre, corte, catalogo, version, false);
+      return [data, [...diagnosticos.map(textoDe), BLOQUE_CORTADO]];
+    }
     if (prepararReintento && this.compat !== '1.0' && diagnosticos.length) {
       const reparadas = flujo.reparaciones.length;
-      this.prepararReintento(nombre, flujo.peticion(diagnosticos), (respuesta) => {
+      this.prepararReintento(nombre, flujo.peticion(diagnosticos) || flujo.peticionDeSitios(diagnosticos), (respuesta) => {
         const [recuperados, errores] = flujo.reintentar(respuesta);
         const actual = this.vistas.get(nombre);
         const nodes = recuperados.filter((nodo) => !pyEq(actual?.nodos.get(nodo.id) ?? null, nodo));
-        const data = !nodes.length ? null : actual === undefined ? this.reemplazar(nombre, recuperados, version)
+        // 1.5: quitar de una lista un hijo que no existía arregla la pantalla sin cambiar lo que se ve.
+        const data = !nodes.length && (errores.length || !actual || !ampliada(this.compat)) ? null : actual === undefined ? this.reemplazar(nombre, recuperados, version)
           : this.publicarParche(nombre, actual, new Map(recuperados.map((nodo) => [nodo.id, nodo])), nodes,
             [...actual.nodos.keys()].filter((id) => !recuperados.some((nodo) => nodo.id === id)), false);
         return { data, errors: errores.map(textoDe), repairs: flujo.reparaciones.slice(reparadas) };
+      });
+    }
+    const quitados = data && prepararReintento && ampliada(this.compat) && !diagnosticos.length ? flujo.valoresQuitados() : [];
+    if (quitados.length) {
+      this.prepararReintento(nombre, peticionDeValores(quitados), (respuesta) => {
+        const actual = this.vistas.get(nombre)!;
+        const [corregidos, notas] = valoresCorregidos(actual.nodos, quitados.map(({ id }) => id), respuesta, catalogo, this.compat);
+        const nodos = new Map([...actual.nodos].map(([id, nodo]) => [id, corregidos.get(id) ?? nodo]));
+        return { data: this.publicarParche(nombre, actual, nodos, [...corregidos.values()], [], false), errors: [], repairs: notas };
       });
     }
     return [data, diagnosticos.map(textoDe)];
@@ -424,7 +453,7 @@ export class Vistas {
     if (parciales(this.compat) && leidos.length && !diagnosticos.length) return [this.reemplazar(nombre, leidos, version), []];
     const reparadas = flujo.reparaciones.length;
     if (prepararReintento) {
-      this.prepararReintento(nombre, flujo.peticion(diagnosticos), (respuesta) => {
+      this.prepararReintento(nombre, flujo.peticion(diagnosticos) || flujo.peticionDeSitios(diagnosticos), (respuesta) => {
         const [nodos, errores] = flujo.reintentar(respuesta);
         const data = errores.length || !nodos.length ? null : this.reemplazar(nombre, nodos, version);
         return { data, errors: errores.map(textoDe), repairs: flujo.reparaciones.slice(reparadas) };
@@ -433,10 +462,45 @@ export class Vistas {
     return [null, diagnosticos.map(textoDe)];
   }
 
+  /** Una pantalla que se cortó: se completa con lo que conteste el modelo. `reescribe`: iba a sustituir a otra, que sigue ahí
+   * mientras tanto. Si lo que sale pierde algo de lo que ya se ve, se queda como está. */
+  private pedirResto(nombre: string, corte: Corte, catalogo: Catalogo, version: LanguageVersion, reescribe: boolean): void {
+    this.prepararReintento(nombre, peticionDeCorte(corte, erroresDelCorte(corte, catalogo, this.compat)), (respuesta, cortada) => {
+      const flujo = leerCompletado(corte, respuesta, catalogo, this.compat);
+      const [nodos, diagnosticos] = flujo.cerrar();
+      const errors = [...diagnosticos.map(textoDe), ...(cortada ? [BLOQUE_CORTADO] : [])];
+      const repairs = flujo.reparaciones;
+      const actual = this.vistas.get(nombre);
+      const nuevos = new Map(nodos.map((nodo) => [nodo.id, nodo]));
+      const visibles = reescribe || !actual ? [] : [...actual.nodos.keys()];
+      if (pierdeNodos(visibles, nodos, errors.length > 0) || (reescribe && errors.length)) return { data: null, errors: errors.length ? errors : [BLOQUE_CORTADO], repairs };
+      const data = reescribe || !actual ? this.reemplazar(nombre, nodos, version)
+        : this.publicarParche(nombre, actual, nuevos, nodos.filter((nodo) => !pyEq(actual.nodos.get(nodo.id) ?? null, nodo)),
+          visibles.filter((id) => !nuevos.has(id)));
+      return { data, errors, repairs };
+    });
+  }
+
+  /** Un cambio que se cortó: entero o nada, sobre la pantalla que había antes de él. */
+  private pedirRestoDeCambio(nombre: string, corte: Corte, base: Map<string, UINode>, catalogo: Catalogo): void {
+    const previos = corte.fijas.length ? aplicarCambio(base, corte.fijas.join('\n'), catalogo, this.compat)[1].filter((d) => d.line !== null) : [];
+    this.prepararReintento(nombre, peticionDeCorte(corte, previos.map(textoDe)), (respuesta, cortada) => {
+      const { texto, firme } = completarCorte(corte, respuesta);
+      if (!firme) return { data: null, errors: [BLOQUE_CORTADO], repairs: [] };
+      const [cambio, errores] = aplicarCambio(base, texto, catalogo, this.compat, true);
+      const errors = [...errores.map(textoDe), ...(cortada ? [BLOQUE_CORTADO] : [])];
+      const actual = this.vistas.get(nombre);
+      if (!cambio || !actual) return { data: null, errors, repairs: [] };
+      const { nodos } = cambio;
+      return { data: this.publicarParche(nombre, actual, nodos, [...nodos.values()].filter((n) => !pyEq(actual.nodos.get(n.id) ?? null, n)),
+        [...actual.nodos.keys()].filter((id) => !nodos.has(id))), errors, repairs: cambio.avisos };
+    });
+  }
+
   private prepararReintento(view: string, request: string, apply: ReintentoDeVista['apply']): void {
     if (!request) return;
     const rev = this.rev(view);
-    this.reintento = { view, request, apply: (text) => this.rev(view) === rev ? apply(text)
+    this.reintento = { view, request, apply: (text, cortada) => this.rev(view) === rev ? apply(text, cortada)
       : { data: null, errors: [`La vista ${view} cambió mientras se esperaba el reintento.`], repairs: [] } };
   }
 

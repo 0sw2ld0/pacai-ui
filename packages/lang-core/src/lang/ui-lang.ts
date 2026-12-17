@@ -624,7 +624,9 @@ export interface OpcionesNodo { ficha?: Ficha; reparaciones?: string[] | null; a
   /** Hasta la 1.3: `si` tiene que estar en el esquema de un componente propio. */
   siEnEsquema?: boolean;
   /** 1.3: aquí quedan los textos de props que sobran y que la pieza lleva dentro, como un Text. */
-  textos?: TextoSuelto[] }
+  textos?: TextoSuelto[];
+  /** 1.5: aquí quedan los valores que se quitaron y que hay que pedir otra vez. */
+  quitados?: ValorQuitado[] }
 
 /** `nodo_de`: el nodo `pacai.ui/1` de una línea de alta, ya validado contra el catálogo. `ErrorDeLinea` si no vale. */
 export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Ficha>, op: OpcionesNodo = {}): UINode {
@@ -722,7 +724,8 @@ export function nodoDe(linea: Linea, catalogo: Catalogo, tabla: Map<string, Fich
     const repair = repairFormCall(nodo, catalogo.tools);
     if (repair) anotar(repair);
   }
-  if (op.tolerar) for (const nota of quitarProps(nodo, ficha, catalogo, op.siEnEsquema, tabla.has('Text') ? op.textos : undefined)) anotar(nota);
+  if (op.tolerar) for (const nota of quitarProps(nodo, ficha, catalogo, op.siEnEsquema, tabla.has('Text') ? op.textos : undefined,
+    op.quitados)) anotar(nota);
   validar(nodo, catalogo, linea.ident, op.siEnEsquema);
   if (op.avisarProps) for (const k of propsSinDeclarar(nodo, catalogo)) anotar(`${nodo.id}: ${nodo.component} no declara ${k}; llega igual al componente.`);
   return nodo;
@@ -749,6 +752,12 @@ function actua(v: any): boolean {
   if (!isObj(v)) return false;
   return Object.entries(v as Record<string, any>).some(([k, x]) => ['$', 'tool', 'call', 'send', 'set', 'open_url'].includes(k) || actua(x));
 }
+
+/** Props de un componente propio que sólo cambian su aspecto: un valor que no vale se quita sin gastar otra llamada. */
+const PROPS_DE_ASPECTO = /(?:^|_|[a-z](?=[A-Z]))(?:style|variant|tone|colou?r|size|align|alignment|icon|gap|spacing|padding|margin|theme|emphasis|weight|shape|density|width|height|radius|layout|direction|orientation)$/i;
+
+/** 1.5: un valor que se quitó de un componente propio para no perder la pieza. */
+export interface ValorQuitado { id: string; prop: string; error: string }
 
 /** El texto de una prop que el componente no tiene y que se dibuja dentro de él. */
 export interface TextoSuelto { prop: string; texto: string }
@@ -787,7 +796,8 @@ function idDeTexto(id: string, prop: string, ocupado: (id: string) => boolean): 
 /** Lectura 1.3: las props que sobran o traen un valor que no vale se quitan si el nodo vale sin ellas. El texto de una que
  * sobra no se pierde: va a un hueco libre de la pieza o, si lleva hijos, a `textos`. Devuelve las notas; si no hay forma de
  * que valga, el nodo queda como estaba. */
-function quitarProps(nodo: UINode, ficha: Ficha, catalogo: Catalogo, siEnEsquema = false, textos?: TextoSuelto[]): string[] {
+function quitarProps(nodo: UINode, ficha: Ficha, catalogo: Catalogo, siEnEsquema = false, textos?: TextoSuelto[],
+  quitados?: ValorQuitado[]): string[] {
   if (!nodo.props || !catalogo.erroresDelNodo(nodo, siEnEsquema).length) return [];
   const originales: Record<string, any> = nodo.props;
   const con = (claves: string[]): UINode => {
@@ -829,6 +839,10 @@ function quitarProps(nodo: UINode, ficha: Ficha, catalogo: Catalogo, siEnEsquema
       continue;
     }
     const valor = cpSlice(dumps(originales[k], { ensureAscii: false }), 0, 80);
+    // De un componente propio no se sabe qué hace cada prop: si no es sólo aspecto, quitarla puede cambiar lo que hace la pieza.
+    if (quitados && !sobra(k) && tiene(catalogo.propios, nodo.component) && !PROPS_DE_ASPECTO.test(k)) {
+      quitados.push({ id: nodo.id, prop: k, error: `${k}=${valor}: ${errores([...quedan, k])[0]}` });
+    }
     notas.push(sobra(k) ? `${nodo.id}: ${nodo.component} no tiene ${k}; se quita ${k}=${valor}${recolocar(k)}.`
       : `${nodo.id}: ${k}=${valor} no vale en ${nodo.component}; se quita.`);
   }
@@ -899,6 +913,9 @@ export function textoDe(d: Diagnostic): string {
   const donde = strip((d.line ? `línea ${d.line}` : '') + (d.id ? ` (${d.id})` : ''));
   return (donde ? donde + ': ' : '') + d.message;
 }
+
+const enDosSitios = (id: string): string => `${id} cuelga de más de un sitio.`;
+const sinColgar = (id: string): string => `${id} no cuelga de root.`;
 
 function diag(line: number | null, id: string | null, message: string): Diagnostic {
   return { line, id, message };
@@ -1053,6 +1070,7 @@ export class Flujo {
   private tocados: string[] = [];                // lo que cambió la última línea en `arbol`: el padre y el nodo nuevo
   private sucios = new Set<string>();            // lo que se publicó con la línea a medias y puede no estar como en `arbol`
   private hayTextos = false;
+  private quitados: Array<ValorQuitado & { line: number; source: string }> = [];
   private condiciones = new Map<string, any>();  // 1.5: el `si` de cada nodo tal como se escribió
   private admiten = new Set<UINode>();           // nodos que ya se comprobó que llevan hijos
   private idsRaros = false;
@@ -1412,7 +1430,9 @@ export class Flujo {
       }
       titulo = this.tituloEncima(leida, padre, alMargen);
       const textos: TextoSuelto[] = [];
-      nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: this.reparaciones, tolerar: this.tolera, avisarProps: parciales(this.compat), siEnEsquema: !parciales(this.compat), textos });
+      const quitados: ValorQuitado[] = [];
+      nodo = nodoDe(leida, this.catalogo, this.tabla, { reparaciones: this.reparaciones, tolerar: this.tolera, avisarProps: parciales(this.compat), siEnEsquema: !parciales(this.compat), textos, quitados });
+      for (const q of quitados) this.quitados.push({ ...q, line: this.n, source: strip(linea) });
       this.textosSueltos.set(nodo.id, textos);
       this.hayTextos = this.hayTextos || textos.length > 0;
       if (this.compat !== '1.0') this.anotarSangria(relativa, nodo.id, padre, sangriaReparada);
@@ -1790,7 +1810,7 @@ export class Flujo {
       const presentes: string[] = [];
       for (const hijo of hijosDe(nodo)) {
         if (orden.has(hijo)) {
-          diagnosticos.push(diag(null, hijo, `${hijo} cuelga de más de un sitio.`));
+          diagnosticos.push(diag(null, hijo, enDosSitios(hijo)));
         } else if (!nodos.has(hijo)) {
           if (!diagnosticos.some((d) => d.id === hijo)) {
             diagnosticos.push(diag(null, hijo, `Falta la línea de ${hijo} (hijo de ${ident}).`));
@@ -1806,7 +1826,7 @@ export class Flujo {
     };
     recorrer('root', 0);
     for (const ident of nodos.keys()) {
-      if (!salida.has(ident)) diagnosticos.push(diag(null, ident, `${ident} no cuelga de root.`));
+      if (!salida.has(ident)) diagnosticos.push(diag(null, ident, sinColgar(ident)));
     }
     // Al quitar un `si` se pierde lo escrito: se guarda por si el campo que le falta llega en el reintento.
     if (ampliada(this.compat)) {
@@ -1854,6 +1874,59 @@ export class Flujo {
     }
     return 'Rehaz sólo estas líneas de PACAI UI Lang, sin repetir las que ya valen:\n'
       + diagnosticos.map((d) => '- ' + textoDe(d)).join('\n');
+  }
+
+  /** 1.5: los valores que se quitaron y siguen sin estar en la pantalla. */
+  valoresQuitados(): Array<ValorQuitado & { line: number; source: string }> {
+    const vistos = new Map((this.resultado?.[0] ?? []).map((nodo) => [nodo.id, nodo]));
+    return this.quitados.filter(({ id, prop, line }) => this.lineasDeNodos.get(id) === line && vistos.has(id) && !tiene(vistos.get(id)!.props ?? {}, prop));
+  }
+
+  /** 1.5: los nodos que cuelgan de dos sitios o de ninguno. Se pide la línea de quien los lleva. `peticion` no lo incluye: está fijado en
+   * los vectores. */
+  peticionDeSitios(diagnosticos: Diagnostic[]): string {
+    if (!ampliada(this.compat)) return '';
+    const nodos = [...this.materializar(this.nodos).values()];
+    const colgados = new Set(nodos.flatMap(hijosDe));
+    const buenos = locations(this.resultado?.[0] ?? []);
+    const sueltos = diagnosticos.filter((d) => d.line === null && d.id !== null && d.message === sinColgar(d.id)).map((d) => d.id!);
+    const sinPadre = sueltos.filter((id) => !colgados.has(id));
+    const pedidos = [
+      ...new Set(diagnosticos.filter((d) => d.line === null && d.id !== null && d.message === enDosSitios(d.id)).flatMap(({ id }) =>
+        nodos.filter((nodo) => hijosDe(nodo).includes(id!) && buenos.get(id!)?.parent !== nodo.id)
+          .map((nodo) => `- ${id} is already in another place of the screen: write the line of ${nodo.id} without ${id} in its > list.`))),
+      ...(sinPadre.length ? sinPadre : sueltos).map((id) => `- ${id} is not in any > list that starts at root: write the line of the node that `
+        + `contains it, with ${id} in its > list.`)];
+    return pedidos.length ? 'Some nodes are not in their place. Return only these lines, complete and with the same IDs. '
+      + `The rest of the screen is kept: do not write it again.\n${pedidos.join('\n')}` : '';
+  }
+
+  /** 1.5: la lista de hijos de un nodo que ya valía, como la deja la corrección. No suelta a ninguno de los que ya se ven. */
+  private listasCorregidas(correccion: LineaCorregida[], pendientes: Map<string, RetryLine>, publicados: Map<string, UINode>,
+    padres: Map<string, { parent: string }>): Map<string, string[]> {
+    const salida = new Map<string, string[]>();
+    const escritas = new Set(correccion.map((l) => l.id));
+    for (const { id, raw } of correccion) {
+      const nodo = this.nodos.get(id);
+      if (!nodo || pendientes.has(id) || salida.has(id)) continue;
+      let linea: Linea;
+      try {
+        linea = leerLinea(this.conComponente(raw));
+      } catch (error) {
+        if (error instanceof ErrorDeLinea) continue;
+        throw error;
+      }
+      if (linea.tipo !== 'alta' || !this.tabla.get(nodo.component)?.hijos) continue;
+      const previos = hijosDe(nodo);
+      const dichos = unicos([...linea.hijos, ...correccion.filter((l) => l.padre === id).map((l) => l.id)]);
+      const suyo = (h: string) => padres.get(h)?.parent === id;
+      const vale = (h: string) => h !== id && h !== 'root' && (suyo(h) || (!publicados.has(h) && (this.nodos.has(h) || escritas.has(h))));
+      const hijos = dichos.filter(vale);
+      const firmes = previos.filter(suyo);
+      const lista = firmes.every((h) => hijos.includes(h)) ? hijos : [...firmes, ...hijos.filter((h) => !firmes.includes(h))];
+      if (!pyEq(lista, previos)) salida.set(id, lista);
+    }
+    return salida;
   }
 
   /** Las líneas que manda el modelo tras `peticion`, una sola vez. */
@@ -1974,12 +2047,18 @@ export class Flujo {
         errores.set(id, diag(pendiente.line, id, error.motivo));
       }
     }
-    if (!recuperados.size) return [publicadosAntes, originales.map((error) => errores.get(error.id ?? '') ?? error)];
+    const listas = ampliada(this.compat) && originales.some((error) => error.line === null)
+      ? this.listasCorregidas(correccion, pendientes, publicados, padresPublicados) : new Map<string, string[]>();
+    for (const [id, hijos] of listas) {
+      const { children: _, ...nodo } = this.nodos.get(id)!;
+      this.nodos.set(id, hijos.length ? conHijos(nodo, hijos) : nodo);
+    }
+    if (!recuperados.size && !listas.size) return [publicadosAntes, originales.map((error) => errores.get(error.id ?? '') ?? error)];
     // Los nodos que la corrección añade valen si cuelgan de una línea corregida, por su lista o por la sangría.
     const nuevas = new Map(correccion.filter(({ id }) => !this.nodos.has(id) && !pendientes.has(id) && id !== 'root').map((l) => [l.id, l]));
     for (let sigue = true; sigue;) {
       sigue = false;
-      const nombrados = new Set([...recuperados.values()].flatMap(hijosDe));
+      const nombrados = new Set([...[...recuperados.values()].flatMap(hijosDe), ...[...listas.values()].flat()]);
       for (const [id, { raw, padre }] of nuevas) {
         const cuelga = padre !== null && recuperados.has(padre);
         if (!nombrados.has(id) && !cuelga) continue;
@@ -2008,7 +2087,7 @@ export class Flujo {
         errores.set(id, diag(pendientes.get(id)?.line ?? null, id, fallos.slice(0, 3).join('; ')));
       }
     }
-    if (!recuperados.size) return [publicadosAntes, originales.map((error) => errores.get(error.id ?? '') ?? error)];
+    if (!recuperados.size && !listas.size) return [publicadosAntes, originales.map((error) => errores.get(error.id ?? '') ?? error)];
     const orden = (id: string) => pendientes.get(id)?.line ?? this.lineasDeNodos.get(id) ?? Infinity;
     this.nodos = new Map([...this.nodos].map(([id, nodo], i) => ({ id, nodo, linea: orden(id), i }))
       .sort((a, b) => (a.linea === b.linea ? a.i - b.i : a.linea - b.linea)).map(({ id, nodo }) => [id, nodo]));
@@ -2028,6 +2107,32 @@ export class Flujo {
     const estables = nodos.map((nodo) => (pyEq(publicados.get(nodo.id) ?? null, nodo) ? publicados.get(nodo.id)! : nodo));
     return [estables, diagnosticos];
   }
+}
+
+/** 1.5: lo que se pide por los valores que se quitaron. La pantalla ya se ve sin ellos. */
+export function peticionDeValores(quitados: Array<ValorQuitado & { line: number; source: string }>): string {
+  return patchRequest(quitados.map(({ id, line, source, error }) => ({ id, line, source, error, parent: null, position: null })))
+    .replaceAll(' (parent: none):', ':');
+}
+
+/** Los nodos de `ids` con las props que trae la corrección; lo que no se lea o siga sin valer se queda como estaba. */
+export function valoresCorregidos(nodos: Map<string, UINode>, ids: string[], respuesta: string, catalogo: Catalogo,
+  compat: ReaderCompatibility): [Map<string, UINode>, string[]] {
+  const salida = new Map<string, UINode>();
+  const notas: string[] = [];
+  const { lineas } = unirLineas(respuesta, catalogo, fichas(catalogo), true, (id) => nodos.has(id));
+  for (const { id, raw } of lineasCorregidas(lineas)) {
+    const antes = nodos.get(id);
+    if (!antes || !ids.includes(id) || salida.has(id)) continue;
+    const [cambio] = aplicarCambio(nodos, strip(raw), catalogo, compat, true);
+    const nuevo = cambio?.nodos.get(id);
+    if (!cambio || !nuevo || nuevo.component !== antes.component) continue;
+    notas.push(...cambio.avisos);
+    const { props: _, ...resto } = antes;
+    const nodo: UINode = nuevo.props ? { ...resto, props: nuevo.props } : resto;
+    if (!pyEq(antes, nodo)) salida.set(id, nodo);
+  }
+  return [salida, notas];
 }
 
 /** Un cambio rechazado conserva sus líneas aceptadas y sólo sustituye las señaladas por el lector. */

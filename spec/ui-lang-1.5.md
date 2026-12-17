@@ -96,3 +96,26 @@ silencio: se avisa como un [bloque sin reconocer](ui-lang-1.4.md#bloque-sin-reco
 `PacaiConversation` no pide la corrección: la app decide si repite la petición. Si lo que lleva la valla no es JSON, sí la pide.
 
 Con `compat: '1.4'` o anterior no hay aviso.
+
+## Una respuesta cortada
+
+Un bloque ```` ```pacai-ui-lang ```` que llega sin su valla de cierre es una respuesta cortada: por el límite de tokens, la red o el
+servidor. Desde el paquete 1.5.4 se avisa de que puede faltar parte de la pantalla, y `PacaiConversation` pide el resto, una vez:
+
+- El modelo vuelve a escribir la última línea, que pudo quedarse a medias, y sigue con las que faltan. Si no falta nada, escribe sólo esa.
+  Las demás se conservan. Si antes del corte hay líneas que no valen, se pide el bloque entero.
+- Una pantalla nueva se ve mientras tanto con lo que llegó. Un cambio, o una pantalla entera que sustituye a otra, espera a estar completo:
+  a una lista de hijos a medias le faltan piezas, y aplicarla las borraría.
+- Si la segunda respuesta no sirve, queda lo que ya se veía, con el aviso.
+
+No es un corte si lo último es texto o una valla de cierre mal escrita. Con `compat: '1.4'` o anterior no hay aviso.
+
+## Lo que pide la corrección
+
+Desde el paquete 1.5.4, `PacaiConversation` también pide y acepta estas correcciones:
+
+- Una pieza que no cuelga de `root`, o que cuelga de dos sitios: se pide la línea del nodo que la lleva, y de ella sólo cambia la lista de
+  hijos. No puede soltar una pieza que ya se ve.
+- Un hijo sin su línea: vale escribirla o quitarlo de la lista de su padre.
+- En un componente propio, un valor que no vale en una prop declarada. La pieza se dibuja sin él mientras llega la corrección. Los de aspecto
+  (`style`, `variant`, `tone`, `color`, `size`…) se quitan sin pedir nada, como en los componentes base.
