@@ -1,0 +1,1607 @@
+{
+ "referencia": "PACAI UI Lang 1.5 · @pacai-ui/lang-core",
+ "vectores": [
+  {
+   "nombre": "una pieza repetida idéntica se queda en su sitio",
+   "tipo": "alta",
+   "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\n  a Text \"One\"\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "One"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "Two"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  a Text \"One\"\n",
+      "  b Text \"Two\"\n",
+      "  a Text \"One\"\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        }
+       ]
+      ],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "One"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "Two"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      " Text \"",
+      "One\"\n  ",
+      "b Text ",
+      "\"Two\"\n ",
+      " a Text",
+      " \"One\"\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        }
+       ]
+      ],
+      [],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "One"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "Two"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "una pieza repetida distinta vale la última en el sitio de la primera",
+   "tipo": "alta",
+   "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\n  a Text \"One\" style=title\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "One",
+       "style": "title"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "Two"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "a va dos veces: vale la línea 4."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  a Text \"One\"\n",
+      "  b Text \"Two\"\n",
+      "  a Text \"One\" style=title\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One",
+          "style": "title"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "One",
+        "style": "title"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "Two"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      " Text \"",
+      "One\"\n  ",
+      "b Text ",
+      "\"Two\"\n ",
+      " a Text",
+      " \"One\" ",
+      "style=t",
+      "itle\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One",
+          "style": "title"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "One",
+        "style": "title"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "Two"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "una pieza repetida en el margen vale la última en el sitio de la primera",
+   "tipo": "alta",
+   "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\na Text \"Copy\"\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "Copy"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "Two"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "a va dos veces: vale la línea 4."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  a Text \"One\"\n",
+      "  b Text \"Two\"\n",
+      "a Text \"Copy\"\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "Copy"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "Copy"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "Two"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      " Text \"",
+      "One\"\n  ",
+      "b Text ",
+      "\"Two\"\na",
+      " Text \"",
+      "Copy\"\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "Copy"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "Copy"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "Two"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "una pieza nueva sin sitio va tras sus hermanas del mismo componente",
+   "tipo": "cambio",
+   "base": "root Stack\n  title Text \"Contact\" style=title\n  card Card \"Details\"\n    name Input \"Name\" name=name\n    city Input \"City\" name=city\n",
+   "texto": "district Input \"District\" name=district",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "title",
+       "card"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "props": {
+       "text": "Contact",
+       "style": "title"
+      }
+     },
+     {
+      "id": "card",
+      "component": "Card",
+      "props": {
+       "title": "Details"
+      },
+      "children": [
+       "name",
+       "city"
+      ]
+     },
+     {
+      "id": "name",
+      "component": "Input",
+      "props": {
+       "label": "Name",
+       "name": "name"
+      }
+     },
+     {
+      "id": "city",
+      "component": "Input",
+      "props": {
+       "label": "City",
+       "name": "city"
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "title",
+       "card"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "props": {
+       "text": "Contact",
+       "style": "title"
+      }
+     },
+     {
+      "id": "card",
+      "component": "Card",
+      "props": {
+       "title": "Details"
+      },
+      "children": [
+       "name",
+       "city",
+       "district"
+      ]
+     },
+     {
+      "id": "name",
+      "component": "Input",
+      "props": {
+       "label": "Name",
+       "name": "name"
+      }
+     },
+     {
+      "id": "city",
+      "component": "Input",
+      "props": {
+       "label": "City",
+       "name": "city"
+      }
+     },
+     {
+      "id": "district",
+      "component": "Input",
+      "props": {
+       "label": "District",
+       "name": "district"
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "card",
+      "component": "Card",
+      "props": {
+       "title": "Details"
+      },
+      "children": [
+       "name",
+       "city",
+       "district"
+      ]
+     },
+     {
+      "id": "district",
+      "component": "Input",
+      "props": {
+       "label": "District",
+       "name": "district"
+      }
+     }
+    ],
+    "borrados": [],
+    "avisos": [
+     "district va después de city (no decía su sitio)."
+    ],
+    "diagnosticos": []
+   }
+  },
+  {
+   "nombre": "una pieza nueva sin hermanas de su componente pide su sitio",
+   "tipo": "cambio",
+   "base": "root Stack\n  title Text \"Contact\" style=title\n  card Card \"Details\"\n    name Input \"Name\" name=name\n    city Input \"City\" name=city\n",
+   "texto": "save Button \"Save\" @press={\"send\":\"save\"}",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "title",
+       "card"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "props": {
+       "text": "Contact",
+       "style": "title"
+      }
+     },
+     {
+      "id": "card",
+      "component": "Card",
+      "props": {
+       "title": "Details"
+      },
+      "children": [
+       "name",
+       "city"
+      ]
+     },
+     {
+      "id": "name",
+      "component": "Input",
+      "props": {
+       "label": "Name",
+       "name": "name"
+      }
+     },
+     {
+      "id": "city",
+      "component": "Input",
+      "props": {
+       "label": "City",
+       "name": "city"
+      }
+     }
+    ],
+    "ok": false,
+    "diagnosticos": [
+     [
+      null,
+      "save",
+      "save no cuelga de ningún nodo: ponlo en los hijos de su padre (reescribe la línea del padre), o di su sitio con after=, before= o in=."
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "una pieza nueva con hermanas en dos padres pide su sitio",
+   "tipo": "cambio",
+   "base": "root Stack\n  title Text \"Contact\" style=title\n  card Card \"Details\"\n    name Input \"Name\" name=name\n    city Input \"City\" name=city\n    hint Text \"Required\"\n",
+   "texto": "note Text \"Note\"",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "title",
+       "card"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "props": {
+       "text": "Contact",
+       "style": "title"
+      }
+     },
+     {
+      "id": "card",
+      "component": "Card",
+      "props": {
+       "title": "Details"
+      },
+      "children": [
+       "name",
+       "city",
+       "hint"
+      ]
+     },
+     {
+      "id": "name",
+      "component": "Input",
+      "props": {
+       "label": "Name",
+       "name": "name"
+      }
+     },
+     {
+      "id": "city",
+      "component": "Input",
+      "props": {
+       "label": "City",
+       "name": "city"
+      }
+     },
+     {
+      "id": "hint",
+      "component": "Text",
+      "props": {
+       "text": "Required"
+      }
+     }
+    ],
+    "ok": false,
+    "diagnosticos": [
+     [
+      null,
+      "note",
+      "note no cuelga de ningún nodo: ponlo en los hijos de su padre (reescribe la línea del padre), o di su sitio con after=, before= o in=."
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "una pieza nueva no va tras sus hermanas si su padre se reescribe",
+   "tipo": "cambio",
+   "base": "root Stack\n  title Text \"Contact\" style=title\n  card Card \"Details\"\n    name Input \"Name\" name=name\n    city Input \"City\" name=city\n",
+   "texto": "card Card \"Details\" > name\ndistrict Input \"District\" name=district",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "title",
+       "card"
+      ]
+     },
+     {
+      "id": "title",
+      "component": "Text",
+      "props": {
+       "text": "Contact",
+       "style": "title"
+      }
+     },
+     {
+      "id": "card",
+      "component": "Card",
+      "props": {
+       "title": "Details"
+      },
+      "children": [
+       "name",
+       "city"
+      ]
+     },
+     {
+      "id": "name",
+      "component": "Input",
+      "props": {
+       "label": "Name",
+       "name": "name"
+      }
+     },
+     {
+      "id": "city",
+      "component": "Input",
+      "props": {
+       "label": "City",
+       "name": "city"
+      }
+     }
+    ],
+    "ok": false,
+    "diagnosticos": [
+     [
+      null,
+      "district",
+      "district no cuelga de ningún nodo: ponlo en los hijos de su padre (reescribe la línea del padre), o di su sitio con after=, before= o in=."
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "una consulta en el hueco del texto principal va en esa prop",
+   "tipo": "alta",
+   "version": "1.1",
+   "tools": {
+    "meta": {
+     "kind": "query",
+     "description": "Savings goal",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "percent": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "name",
+       "percent"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "components": {
+    "Goal": {
+     "positional": "label",
+     "queries": [
+      "label",
+      "fill"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "fill": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+       }
+      },
+      "required": [
+       "label",
+       "fill"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Badge": {
+     "positional": "label",
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "texto": "root Stack\n  goal Goal {\"tool\":\"meta\",\"args\":{},\"field\":\"name\"} fill=35\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "goal"
+      ]
+     },
+     {
+      "id": "goal",
+      "component": "Goal",
+      "props": {
+       "label": {
+        "tool": "meta",
+        "args": {},
+        "field": "name"
+       },
+       "fill": 35
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "goal: la consulta va en label=."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  goal Goal {\"tool\":\"meta\",\"args\":{},\"field\":\"name\"} fill=35\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "goal"
+         ]
+        },
+        {
+         "id": "goal",
+         "component": "Goal",
+         "props": {
+          "label": {
+           "tool": "meta",
+           "args": {},
+           "field": "name"
+          },
+          "fill": 35
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "goal"
+       ]
+      },
+      {
+       "id": "goal",
+       "component": "Goal",
+       "props": {
+        "label": {
+         "tool": "meta",
+         "args": {},
+         "field": "name"
+        },
+        "fill": 35
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  g",
+      "oal Goa",
+      "l {\"too",
+      "l\":\"met",
+      "a\",\"arg",
+      "s\":{},\"",
+      "field\":",
+      "\"name\"}",
+      " fill=3",
+      "5\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "goal"
+         ]
+        },
+        {
+         "id": "goal",
+         "component": "Goal",
+         "props": {
+          "label": {
+           "tool": "meta",
+           "args": {},
+           "field": "name"
+          },
+          "fill": 35
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "goal"
+       ]
+      },
+      {
+       "id": "goal",
+       "component": "Goal",
+       "props": {
+        "label": {
+         "tool": "meta",
+         "args": {},
+         "field": "name"
+        },
+        "fill": 35
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "lang": "root Stack\n  goal Goal label={\"tool\":\"meta\",\"args\":{},\"field\":\"name\"} fill=35"
+   }
+  },
+  {
+   "nombre": "una consulta en el hueco de una prop sin consultas sigue siendo un error",
+   "tipo": "alta",
+   "version": "1.1",
+   "tools": {
+    "meta": {
+     "kind": "query",
+     "description": "Savings goal",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "percent": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "name",
+       "percent"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "components": {
+    "Goal": {
+     "positional": "label",
+     "queries": [
+      "label",
+      "fill"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "fill": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+       }
+      },
+      "required": [
+       "label",
+       "fill"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Badge": {
+     "positional": "label",
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "texto": "root Stack\n  tag Badge {\"tool\":\"meta\",\"args\":{},\"field\":\"name\"}\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": []
+     }
+    ],
+    "diagnosticos": [
+     [
+      2,
+      "tag",
+      "Esperaba clave=valor en «{\"tool\":\"meta\",\"args\":{},\"fiel»."
+     ]
+    ],
+    "reparaciones": [],
+    "peticion": "Return only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 2, tag (parent: root, position: 1): Esperaba clave=valor en «{\"tool\":\"meta\",\"args\":{},\"fiel».\n  tag Badge {\"tool\":\"meta\",\"args\":{},\"field\":\"name\"}",
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  tag Badge {\"tool\":\"meta\",\"args\":{},\"field\":\"name\"}\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "tag",
+       "Esperaba clave=valor en «{\"tool\":\"meta\",\"args\":{},\"fiel»."
+      ]
+     ]
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  t",
+      "ag Badg",
+      "e {\"too",
+      "l\":\"met",
+      "a\",\"arg",
+      "s\":{},\"",
+      "field\":",
+      "\"name\"}",
+      "\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": []
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": []
+      }
+     ],
+     "diagnosticos": [
+      [
+       2,
+       "tag",
+       "Esperaba clave=valor en «{\"tool\":\"meta\",\"args\":{},\"fiel»."
+      ]
+     ]
+    },
+    "lang": "root Stack"
+   }
+  },
+  {
+   "nombre": "una consulta en el hueco del texto principal también vale en un cambio",
+   "tipo": "cambio",
+   "version": "1.1",
+   "tools": {
+    "meta": {
+     "kind": "query",
+     "description": "Savings goal",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+     },
+     "outputSchema": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "percent": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "name",
+       "percent"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "components": {
+    "Goal": {
+     "positional": "label",
+     "queries": [
+      "label",
+      "fill"
+     ],
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "fill": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+       }
+      },
+      "required": [
+       "label",
+       "fill"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "Badge": {
+     "positional": "label",
+     "props": {
+      "type": "object",
+      "properties": {
+       "label": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "label"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "base": "root Stack\n  goal Goal \"Trip\" fill=35\n",
+   "texto": "goal Goal {\"tool\":\"meta\",\"args\":{},\"field\":\"name\"} fill=40",
+   "esperado": {
+    "base": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "goal"
+      ]
+     },
+     {
+      "id": "goal",
+      "component": "Goal",
+      "props": {
+       "label": "Trip",
+       "fill": 35
+      }
+     }
+    ],
+    "ok": true,
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "goal"
+      ]
+     },
+     {
+      "id": "goal",
+      "component": "Goal",
+      "props": {
+       "label": {
+        "tool": "meta",
+        "args": {},
+        "field": "name"
+       },
+       "fill": 40
+      }
+     }
+    ],
+    "actualizados": [
+     {
+      "id": "goal",
+      "component": "Goal",
+      "props": {
+       "label": {
+        "tool": "meta",
+        "args": {},
+        "field": "name"
+       },
+       "fill": 40
+      }
+     }
+    ],
+    "borrados": [],
+    "avisos": [
+     "goal: la consulta va en label=."
+    ],
+    "diagnosticos": []
+   }
+  }
+ ]
+}

@@ -119,3 +119,30 @@ Desde el paquete 1.5.4, `PacaiConversation` también pide y acepta estas correcc
 - Un hijo sin su línea: vale escribirla o quitarlo de la lista de su padre.
 - En un componente propio, un valor que no vale en una prop declarada. La pieza se dibuja sin él mientras llega la corrección. Los de aspecto
   (`style`, `variant`, `tone`, `color`, `size`…) se quitan sin pedir nada, como en los componentes base.
+
+## Lo que se arregla sin pedirlo
+
+Desde el paquete 1.5.6, estos fallos se arreglan sin pedir nada al modelo. Cada arreglo deja su nota en `repairs` o en los avisos del
+cambio:
+
+- **Una pieza repetida en una pantalla nueva conserva el sitio de la primera** si la 1.3 la lee como la misma línea reescrita y cuelga del
+  mismo padre.
+  - Si la línea es idéntica, no pasa nada.
+  - Si cambia, vale la última, como antes, y queda la nota de siempre.
+  - Hasta la 1.4 la pieza pasaba al final.
+- **En un cambio, una pieza nueva que no cuelga de ningún nodo va justo después de la última de sus hermanas** del mismo componente, si
+  todas ellas cuelgan de un solo padre.
+  - Nota: `district va después de city (no decía su sitio).`
+  - Se pide su sitio, como antes, en cualquiera de estos casos:
+    - la pieza no tiene hermanas de ese componente;
+    - las hermanas cuelgan de varios padres;
+    - el cambio reescribe ese padre;
+    - el padre no admite la pieza;
+    - alguna línea del bloque no vale.
+- **Un `{…}` en el hueco del texto sin clave se lee como esa prop si la prop admite consultas** (`queries`).
+  - `goal Goal {"tool":"meta","args":{},"field":"name"} fill=35` es `goal Goal label={…} fill=35`.
+  - Nota: `goal: la consulta va en label=.`
+  - Si la prop no admite consultas, el error es el de siempre.
+  - Vale en pantallas nuevas y en las líneas enteras de un cambio. No vale en la forma corta de un cambio (`goal {…}`).
+
+Con `compat: '1.4'` o anterior, todo sigue como antes.

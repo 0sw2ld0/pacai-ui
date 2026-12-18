@@ -9,7 +9,7 @@
 import type { Diagnostic, ReaderCompatibility, UINode } from '../types.ts';
 import type { CatalogCore } from './catalog.ts';
 import { deepCopy, dumps, hasKey, isObj, pyEq, setKey, splitWs, strip } from './py.ts';
-import { LineError, toFlatLang, readCondition, readLine, looksLikeProse, nodeFromLine, normalizeId, indent } from './ui-lang.ts';
+import { LineError, toFlatLang, readCondition, readLine, looksLikeProse, nodeFromLine, normalizeId, indent, querySlotNote } from './ui-lang.ts';
 import type { ComponentCard, Line } from './ui-lang.ts';
 
 type IsKnown = (id: string) => boolean;
@@ -130,7 +130,7 @@ export function isReadable(raw: string, isKnown: IsKnown, catalog: CatalogCore):
   try {
     if (line.type === 'fila' && !line.remove) cells(line.rest);
     if (line.type === 'nodo') readLine(`x X ${line.rest}`);
-    if (line.type === 'entera') readLine(withSlot(line, catalog).text);
+    if (line.type === 'entera') readLine(withSlot(line, catalog).text, true);   // the catalog decides on a `{…}` slot
     return true;
   } catch (error) {
     if (error instanceof LineError) return false;
@@ -401,11 +401,13 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
       withoutEvents.push(m[2]);
       rest = rest.slice(0, m.index!) + rest.slice(m.index! + m[0].length);
     }
-    const line = readLine(`${id} ${node.component} ${rest}`);
+    const line = readLine(`${id} ${node.component} ${rest}`, ampliado);
     if (line.leftover !== null) throw new LineError(`Esperaba clave=valor en «${rest.slice(0, 30)}».`, id);
     const changes: Record<string, any> = {};
     if (line.has_positional) {
       if (card.positional === null) throw new LineError(`${node.component} no tiene texto posicional; nombra la prop.`, id);
+      const slotNote = querySlotNote(line, card, catalog);
+      if (slotNote !== null) notify(slotNote);
       const issue = ampliado ? numberForName(node, card.positional, line) : null;
       if (issue !== null) throw new LineError(issue, id);
       setKey(changes, card.positional, line.positional);
@@ -459,9 +461,11 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
 
   function writeWhole(line: Extract<ChangeLine, { type: 'entera' }>, n: number, parent: string | null): void {
     const { text, slot } = withSlot(line, catalog);
-    const parsed = readLine(text);
+    const parsed = readLine(text, ampliado);
     const { ident: id } = parsed;
     const card = table.get(parsed.component ?? '');
+    const slotNote = querySlotNote(parsed, card, catalog);
+    if (slotNote !== null) notify(slotNote);
     const before = piezas.get(id)?.node;
     const node: UINode = { id, component: parsed.component! };
     const props: Record<string, any> = {};

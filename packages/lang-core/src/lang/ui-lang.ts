@@ -198,6 +198,7 @@ export interface Line {
   leftover: string | null;                      // a capitalized word before the component (`riesgo Tabla Table`)
   positional: any;
   has_positional: boolean;
+  positional_source: string | null;             // 1.5: the start of a `{…}` read in the positional slot
   props: Record<string, any>;
   events: Record<string, any>;
   operator: string | null;                      // null | '>' | '+>'
@@ -208,7 +209,7 @@ export interface Line {
 }
 
 function makeLine(type: Line['type'], ident: string): Line {
-  return { type, ident, component: null, leftover: null, positional: null, has_positional: false, props: {}, events: {},
+  return { type, ident, component: null, leftover: null, positional: null, has_positional: false, positional_source: null, props: {}, events: {},
     operator: null, empty_list: false, children: [], writtenIds: new Map(), flotantes: new Set() };
 }
 
@@ -281,8 +282,9 @@ export class Alias {
   }
 }
 
-/** `leer_linea`: one line of PACAI UI Lang, without looking at the catalog. `LineError` if it breaks the grammar. */
-export function readLine(line: string): Line {
+/** `leer_linea`: one line of PACAI UI Lang, without looking at the catalog. `LineError` if it breaks the grammar.
+ * `querySlot` (1.5): a `{…}` right after the component is read as the positional value; `nodeFromLine` decides. */
+export function readLine(line: string, querySlot = false): Line {
   const text = strip(line);
   let output: Line;
   let i: number;
@@ -352,6 +354,19 @@ export function readLine(line: string): Line {
         if (!first) throw new LineError('Un texto suelto sólo va justo después del componente.');
         [output.positional, i] = value(text, i);  // a text or a $clave link
         output.has_positional = true;
+        first = false;
+        continue;
+      }
+      if (text[i] === '{' && first && querySlot) {
+        const source = cpSlice(text, i, 30);
+        try {
+          [output.positional, i] = value(text, i);
+        } catch (exc) {
+          if (exc instanceof LineError) throw new LineError('Esperaba clave=valor en «' + source + '».');
+          throw exc;
+        }
+        output.has_positional = true;
+        output.positional_source = source;
         first = false;
         continue;
       }
@@ -645,7 +660,9 @@ export function nodeFromLine(line: Line, catalog: CatalogCore, table: Map<string
   }
   const card = op.card ?? table.get(line.component ?? '');
   if (card === undefined) throw new LineError(`${line.component} no está en el catálogo.`, line.ident);
+  const slotNote = querySlotNote(line, card, catalog);
   const props = propsWithPositional(line, card, repairs);
+  if (slotNote !== null) addNote(slotNote);
   if (card.component === 'Input' && typeof props.kind === 'string' && hasOwn(KIND_AS_TEXT, props.kind)) {
     // A field kind the catalog lacks: requested as text, with an example of the shape if it brings none.
     const example = KIND_AS_TEXT[props.kind];
@@ -878,6 +895,16 @@ function actionsInAscii(writtenIds: Record<string, any>, read: Record<string, an
     if (typeof a[i] === 'string' && !pyEq(a[i], b[i])) output.push(`${a[i]} → ${pyStr(b[i])}: los nombres van en a-z, 0-9 y _.`);
   }
   return output;
+}
+
+/** 1.5: a `{…}` in the positional slot is a query for the positional prop, if that prop takes queries. The note, or
+ * null if the line has none; `LineError` as before if the prop does not take it. */
+export function querySlotNote(line: Line, card: ComponentCard | undefined, catalog: CatalogCore): string | null {
+  if (line.positional_source === null) return null;
+  if (!card?.positional || !catalog.queryProps(card.component).includes(card.positional)) {
+    throw new LineError(`Esperaba clave=valor en «${line.positional_source}».`, line.ident);
+  }
+  return `${line.ident}: la consulta va en ${card.positional}=.`;
 }
 
 function propsWithPositional(line: Line, card: ComponentCard, repairs: string[] | null): Record<string, any> {
@@ -1160,6 +1187,16 @@ export class Flow {
     if (!this.nodes.has(parent)) this.add(this.rejected_children, child);   // its parent was invalid: it does not rise to a new root
   }
 
+  /** 1.5: whether a repeated `child` already hangs from `parent`, where it keeps its place. */
+  private keepsPlace(parent: string | null, child: string): boolean {
+    return extended(this.compat) && parent !== null && (this.implicit.get(parent)?.includes(child) ?? false);
+  }
+
+  /** `attach` for an id written again: under the same parent it stays where it was (1.5); elsewhere it moves. */
+  private reattach(parent: string | null, child: string, atMargin: boolean): void {
+    if (!this.keepsPlace(parent, child)) this.attach(parent, child, atMargin);
+  }
+
   /** `LineError` if the node `parent` does not accept `child` under it. */
   private checkCanAttach(parent: string, child: string): void {
     const node = this.nodes.get(parent);
@@ -1390,9 +1427,10 @@ export class Flow {
     let [relative, parent, atMargin] = this.locate(lineIndent, null);
     let titulo: UINode | null = null;
     let indentRepaired = false;
+    let repeated = false;
     let node: UINode;
     try {
-      parsed = readLine(this.withComponent(this.withId(line, relative)));
+      parsed = readLine(this.withComponent(this.withId(line, relative)), extended(this.compat));
       [relative, parent, atMargin] = this.locate(lineIndent, parsed.ident);
       if (parsed.type !== 'alta') {
         throw new LineError('En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).',
@@ -1448,12 +1486,13 @@ export class Flow {
             this.put(this.nodes, titulo.id, titulo);
             this.attach(parent, titulo.id, atMargin);
           }
-          this.attach(parent, parsed.ident, atMargin);
+          this.reattach(parent, parsed.ident, atMargin);
           return this.publish();
         }
         // The last line of an id wins (also in the retry).
         if (!this.retried) this.repairs.push(`${parsed.ident} va dos veces: vale la línea ${this.n}.`);
-        this.remove(this.nodes, parsed.ident);        // re-enters at the end, in order of arrival
+        if (!this.keepsPlace(parent, parsed.ident)) this.remove(this.nodes, parsed.ident);  // re-enters at the end, in order of arrival
+        repeated = true;
         tree = null;                          // the previous one could name children
       }
     } catch (exc) {
@@ -1522,7 +1561,8 @@ export class Flow {
         this.extendTree(tree, node, slot);
       }
     }
-    this.attach(parent !== node.id ? parent : null, node.id, atMargin);
+    if (repeated) this.reattach(parent !== node.id ? parent : null, node.id, atMargin);
+    else this.attach(parent !== node.id ? parent : null, node.id, atMargin);
     if (this.compat !== '1.0') this.evictChildren(node.id);
     return this.publish();
   }
@@ -2419,9 +2459,9 @@ function parentsOf(nodes: Map<string, UINode>): Map<string, string[]> {
 }
 
 /** The ids that get drawn: those hanging from `root`, and `root`. */
-function reachable(nodes: Map<string, UINode>): Set<string> {
+function reachable(nodes: Map<string, UINode>, from = 'root'): Set<string> {
   const seenIds = new Set<string>();
-  const stack = ['root'];
+  const stack = [from];
   while (stack.length) {
     const ident = stack.pop()!;
     if (seenIds.has(ident) || !nodes.has(ident)) continue;
@@ -2558,6 +2598,32 @@ function keepChildren(nodes: Map<string, UINode>, writtenIds: Map<string, UINode
   }
 }
 
+/** 1.5: a new piece that hangs from nothing goes right after its siblings of the same component, if all of them hang
+ * from one parent that this change does not rewrite and that accepts it. Otherwise it stays unplaced and is asked for. */
+function placeBySiblings(nodes: Map<string, UINode>, added: Map<string, UINode>, writtenIds: Map<string, UINode>,
+  touched: Set<string>, notices: string[], catalog: CatalogCore): void {
+  let reached = reachable(added);
+  const parentOf = new Map<string, string>();
+  for (const node of added.values()) for (const h of childrenOf(node)) parentOf.set(h, node.id);
+  for (const [ident, node] of writtenIds) {
+    if (nodes.has(ident) || reached.has(ident) || parentOf.has(ident) || !added.has(ident)) continue;
+    const siblings = [...nodes.keys()].filter((id) => reached.has(id) && added.get(id)?.component === node.component);
+    const parents = new Set(siblings.map((id) => parentOf.get(id)));
+    const parentId = parents.size === 1 ? [...parents][0] : undefined;
+    if (parentId === undefined || writtenIds.has(parentId) || reachable(added, ident).has(parentId)) continue;
+    const list = [...childrenOf(added.get(parentId))];
+    const after = list.filter((h) => siblings.includes(h)).pop()!;
+    list.splice(list.indexOf(after) + 1, 0, ident);
+    const parent = withChildren(added.get(parentId), list);
+    if (catalog.erroresDelNodo(parent).length) continue;
+    added.set(parentId, parent);
+    touched.add(parentId);
+    parentOf.set(ident, parentId);
+    notices.push(`${ident} va después de ${after} (no decía su sitio).`);
+    reached = reachable(added);
+  }
+}
+
 function applyChangeBlockInternal(text: string, nodes: Map<string, UINode>, catalog: CatalogCore,
   compat: ReaderCompatibility): [Change | null, Diagnostic[]] {
   const table = cards(catalog);
@@ -2581,7 +2647,7 @@ function applyChangeBlockInternal(text: string, nodes: Map<string, UINode>, cata
     let line: Line;
     let node: UINode | null;
     try {
-      line = readLine(lineText);
+      line = readLine(lineText, extended(compat));
       for (const note of alias.check(line)) {
         if (!notices.includes(`${note}: los ids van en a-z, 0-9 y _.`)) notices.push(`${note}: los ids van en a-z, 0-9 y _.`);
       }
@@ -2693,6 +2759,8 @@ function applyChangeBlockInternal(text: string, nodes: Map<string, UINode>, cata
       if (!added.has(child)) diagnostics.push(diag(null, ident, missingChildInChange(ident, child)));
     }
   }
+  // Only in a block that reads whole: a rejected line could be the parent's.
+  if (extended(compat) && !diagnostics.length) placeBySiblings(nodes, added, writtenIds, touched, notices, catalog);
   const reached = reachable(added);
   for (const ident of [...added.keys()]) {
     if (reached.has(ident)) continue;

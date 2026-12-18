@@ -4761,17 +4761,6 @@
      },
      {
       "view": "panel",
-      "data": null,
-      "errors": [
-       "(c): c no cuelga de ningún nodo: ponlo en los hijos de su padre (reescribe la línea del padre), o di su sitio con after=, before= o in=."
-      ],
-      "repairs": []
-     }
-    ],
-    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 1, c (parent: none): c no cuelga de ningún nodo: ponlo en los hijos de su padre (reescribe la línea del padre), o di su sitio con after=, before= o in=.\n  c Text \"C\"",
-    "aplicado": [
-     {
-      "view": "panel",
       "data": {
        "view": "panel",
        "op": "patch",
@@ -4796,9 +4785,13 @@
        ]
       },
       "errors": [],
-      "repairs": []
+      "repairs": [
+       "c va después de b (no decía su sitio)."
+      ]
      }
     ],
+    "peticion": null,
+    "aplicado": [],
     "pantallas": {
      "views": [
       {

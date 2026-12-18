@@ -1,0 +1,270 @@
+[
+ {
+  "nombre": "una pieza repetida idéntica se queda en su sitio",
+  "tipo": "alta",
+  "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\n  a Text \"One\"\n"
+ },
+ {
+  "nombre": "una pieza repetida distinta vale la última en el sitio de la primera",
+  "tipo": "alta",
+  "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\n  a Text \"One\" style=title\n"
+ },
+ {
+  "nombre": "una pieza repetida en el margen vale la última en el sitio de la primera",
+  "tipo": "alta",
+  "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\na Text \"Copy\"\n"
+ },
+ {
+  "nombre": "una pieza nueva sin sitio va tras sus hermanas del mismo componente",
+  "tipo": "cambio",
+  "base": "root Stack\n  title Text \"Contact\" style=title\n  card Card \"Details\"\n    name Input \"Name\" name=name\n    city Input \"City\" name=city\n",
+  "texto": "district Input \"District\" name=district"
+ },
+ {
+  "nombre": "una pieza nueva sin hermanas de su componente pide su sitio",
+  "tipo": "cambio",
+  "base": "root Stack\n  title Text \"Contact\" style=title\n  card Card \"Details\"\n    name Input \"Name\" name=name\n    city Input \"City\" name=city\n",
+  "texto": "save Button \"Save\" @press={\"send\":\"save\"}"
+ },
+ {
+  "nombre": "una pieza nueva con hermanas en dos padres pide su sitio",
+  "tipo": "cambio",
+  "base": "root Stack\n  title Text \"Contact\" style=title\n  card Card \"Details\"\n    name Input \"Name\" name=name\n    city Input \"City\" name=city\n    hint Text \"Required\"\n",
+  "texto": "note Text \"Note\""
+ },
+ {
+  "nombre": "una pieza nueva no va tras sus hermanas si su padre se reescribe",
+  "tipo": "cambio",
+  "base": "root Stack\n  title Text \"Contact\" style=title\n  card Card \"Details\"\n    name Input \"Name\" name=name\n    city Input \"City\" name=city\n",
+  "texto": "card Card \"Details\" > name\ndistrict Input \"District\" name=district"
+ },
+ {
+  "nombre": "una consulta en el hueco del texto principal va en esa prop",
+  "tipo": "alta",
+  "version": "1.1",
+  "tools": {
+   "meta": {
+    "kind": "query",
+    "description": "Savings goal",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "percent": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "name",
+      "percent"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "components": {
+   "Goal": {
+    "positional": "label",
+    "queries": [
+     "label",
+     "fill"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "fill": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "label",
+      "fill"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Badge": {
+    "positional": "label",
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "texto": "root Stack\n  goal Goal {\"tool\":\"meta\",\"args\":{},\"field\":\"name\"} fill=35\n"
+ },
+ {
+  "nombre": "una consulta en el hueco de una prop sin consultas sigue siendo un error",
+  "tipo": "alta",
+  "version": "1.1",
+  "tools": {
+   "meta": {
+    "kind": "query",
+    "description": "Savings goal",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "percent": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "name",
+      "percent"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "components": {
+   "Goal": {
+    "positional": "label",
+    "queries": [
+     "label",
+     "fill"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "fill": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "label",
+      "fill"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Badge": {
+    "positional": "label",
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "texto": "root Stack\n  tag Badge {\"tool\":\"meta\",\"args\":{},\"field\":\"name\"}\n"
+ },
+ {
+  "nombre": "una consulta en el hueco del texto principal también vale en un cambio",
+  "tipo": "cambio",
+  "version": "1.1",
+  "tools": {
+   "meta": {
+    "kind": "query",
+    "description": "Savings goal",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    },
+    "outputSchema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "percent": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "name",
+      "percent"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "components": {
+   "Goal": {
+    "positional": "label",
+    "queries": [
+     "label",
+     "fill"
+    ],
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      },
+      "fill": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "label",
+      "fill"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "Badge": {
+    "positional": "label",
+    "props": {
+     "type": "object",
+     "properties": {
+      "label": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "label"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "base": "root Stack\n  goal Goal \"Trip\" fill=35\n",
+  "texto": "goal Goal {\"tool\":\"meta\",\"args\":{},\"field\":\"name\"} fill=40"
+ }
+]
