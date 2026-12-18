@@ -8,8 +8,8 @@ import {
 } from '../packages/lang-core/src/index.ts';
 import type { Catalog, CatalogDeclaration, Diagnostic, LanguageVersion, ReaderCompatibility, ScreenActionData, ToolSpec } from '../packages/lang-core/src/index.ts';
 
-import { runtimeVector } from './herramientas.ts';
-import type { ToolRuntimeCase } from './herramientas.ts';
+import { runtimeVector } from './tools.ts';
+import type { ToolRuntimeCase } from './tools.ts';
 
 export const CASES = fileURLToPath(new URL('./casos/', import.meta.url));
 export const VECTOR_SETS = fileURLToPath(new URL('./vectores/', import.meta.url));
@@ -204,25 +204,32 @@ export function serializeGroup(group: Awaited<ReturnType<typeof generateGroup>>)
 }
 
 async function main() {
+  // Options in English; the old Spanish ones (--casos, --salida, --historico) still work.
   const { values } = parseArgs({ options: {
-    testCases: { type: 'string', default: CASES },
+    cases: { type: 'string' },
+    casos: { type: 'string' },
     output: { type: 'string' },
+    salida: { type: 'string' },
+    historical: { type: 'boolean', default: false },
     historico: { type: 'boolean', default: false },
     compat: { type: 'string' },
   } });
-  if (!values.output) throw new Error('Indica --salida con una carpeta para los vectores generados.');
-  const compat = values.compat ?? (values.historico ? '1.0' : '1.5');
-  if (compat !== '1.0' && compat !== '1.2' && compat !== '1.3' && compat !== '1.4' && compat !== '1.5') throw new Error('Elige --compat 1.0, 1.2, 1.3, 1.4 o 1.5.');
-  const propios = resolve(values.testCases) === resolve(CASES);
-  const files = values.historico && values.compat === undefined ? FILES_1_0
-    : !propios || compat === '1.5' ? jsonFiles(values.testCases) : compat === '1.0' ? HISTORICAL_FILES
+  const testCases = values.cases ?? values.casos ?? CASES;
+  const output = values.output ?? values.salida;
+  const historical = values.historical || values.historico;
+  if (!output) throw new Error('Pass --output with a folder for the generated vectors.');
+  const compat = values.compat ?? (historical ? '1.0' : '1.5');
+  if (compat !== '1.0' && compat !== '1.2' && compat !== '1.3' && compat !== '1.4' && compat !== '1.5') throw new Error('Choose --compat 1.0, 1.2, 1.3, 1.4 or 1.5.');
+  const ownCases = resolve(testCases) === resolve(CASES);
+  const files = historical && values.compat === undefined ? FILES_1_0
+    : !ownCases || compat === '1.5' ? jsonFiles(testCases) : compat === '1.0' ? HISTORICAL_FILES
       : compat === '1.2' ? FILES_1_2 : compat === '1.3' ? FILES_1_3 : FILES_1_4;
   const groups = await Promise.all(files.map(async (name) => ({
-    nombre: name, data: await generateGroup(join(values.testCases, name), compat),
+    name, data: await generateGroup(join(testCases, name), compat),
   })));
-  mkdirSync(values.output, { recursive: true });
-  for (const { nombre: name, data } of groups) {
-    writeFileSync(join(values.output, name), serializeGroup(data), { flag: 'wx' });
+  mkdirSync(output, { recursive: true });
+  for (const { name, data } of groups) {
+    writeFileSync(join(output, name), serializeGroup(data), { flag: 'wx' });
     console.log(`${name}: ${data.vectores.length}`);
   }
 }

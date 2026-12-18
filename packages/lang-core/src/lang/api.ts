@@ -4,9 +4,9 @@
 import type { CatalogDeclaration, Diagnostic, LanguageVersion, ReaderCompatibility, ReaderOptions, ScreenState, UINode } from '../types.ts';
 import { CatalogCore, targetErrors } from './catalog.ts';
 import { pyEq, splitlines } from './py.ts';
-import { CUT_BLOCK, cutOf, cutErrors, readCompleted, cutRequest, losesNodes } from './corte.ts';
-import type { Cut } from './corte.ts';
-import { extended, partials } from './parcial.ts';
+import { CUT_BLOCK, cutOf, cutErrors, readCompleted, cutRequest, losesNodes } from './cut.ts';
+import type { Cut } from './cut.ts';
+import { extended, partials } from './partial.ts';
 import { CANONICAL_QUERY_NOTE, FENCE_11, FENCE_ALIAS_11, toolPrompt } from './tools.ts';
 import { manual } from './prompt.ts';
 import { Views, split } from './session.ts';

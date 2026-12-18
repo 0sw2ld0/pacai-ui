@@ -155,8 +155,8 @@ La CI reproduce byte por byte los diez grupos históricos, los de 1.2, 1.3 y 1.4
 ```bash
 historico=$(mktemp -d)
 normativo=$(mktemp -d)
-npm run conformance:generar -- --compat 1.0 --salida "$historico"
-npm run conformance:generar -- --compat 1.5 --salida "$normativo"
+npm run conformance:generate -- --compat 1.0 --output "$historico"
+npm run conformance:generate -- --compat 1.5 --output "$normativo"
 for archivo in "$historico"/*.json; do
   cmp "conformance/vectores/${archivo##*/}" "$archivo" || exit 1
 done
@@ -165,8 +165,8 @@ for archivo in "$normativo"/*.json; do
 done
 ```
 
-`--compat 1.0` conserva las referencias originales. `--historico` sigue seleccionando los seis grupos de 1.0.
-`--casos` permite generar desde otra carpeta de entradas. El generador escribe archivos nuevos.
+`--compat 1.0` conserva las referencias originales. `--historical` (o el antiguo `--historico`) sigue seleccionando los seis grupos de 1.0.
+`--cases` permite generar desde otra carpeta de entradas. El generador escribe archivos nuevos.
 
 AlfalfaCode fue el origen histórico de la 1.0 y es un cliente del formato. Su
 [comprobador opcional](conformance/legado/comprobar.py) contrasta la salida del cliente Python con el registro

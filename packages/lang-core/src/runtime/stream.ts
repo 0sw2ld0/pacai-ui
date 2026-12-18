@@ -2,8 +2,8 @@ import { StreamParser, languageVersion } from '../lang/api.ts';
 import type { Catalog } from '../lang/api.ts';
 import type { Diagnostic, ReaderOptions, UINode } from '../types.ts';
 import { fenceRepairs } from '../lang/fence-repair.ts';
-import { separateLost, JSON_BLOCK, LOST_BLOCK, isJson } from '../lang/perdidos.ts';
-import { extended, partials } from '../lang/parcial.ts';
+import { separateLost, JSON_BLOCK, LOST_BLOCK, isJson } from '../lang/lost-blocks.ts';
+import { extended, partials } from '../lang/partial.ts';
 import { FenceSplitter } from './fence.ts';
 import type { FenceEvent } from './fence.ts';
 

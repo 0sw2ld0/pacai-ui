@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   FILES_1_2, FILES_1_3, FILES_1_4, HISTORICAL_FILES, CASES, VECTOR_SETS, VECTORES_1_2, VECTORES_1_3, VECTORES_1_4, VECTORES_1_5, jsonFiles, generateGroup, serializeGroup,
-} from '../../../conformance/generar.ts';
+} from '../../../conformance/generate.ts';
 
 it('keeps the historical groups and those of 1.2, 1.3 and 1.4, and applies 1.5 to every case', () => {
   expect(jsonFiles(VECTOR_SETS)).toEqual(HISTORICAL_FILES);

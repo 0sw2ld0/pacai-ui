@@ -14,10 +14,10 @@
 import type { Diagnostic, LanguageVersion, ReaderCompatibility, UINode } from '../types.ts';
 import { CANONICAL_QUERY_NOTE, nodeQueries, normalizeToolQueries, queryArgs, querySelectErrors, renameQueryReference,
   repairFormCall } from './tools.ts';
-import { LineAssembler, joinNote, joinLines } from './partidas.ts';
-import { extended, partialFix, quoteNumbers, hasPartials, partials, resolvePartials } from './parcial.ts';
+import { LineAssembler, joinNote, joinLines } from './split-lines.ts';
+import { extended, partialFix, quoteNumbers, hasPartials, partials, resolvePartials } from './partial.ts';
 import { ORDER_KEYS, dateOf, numberOf } from '../runtime/condition.ts';
-import type { LogicalLine } from './partidas.ts';
+import type { LogicalLine } from './split-lines.ts';
 import { BASE, WITH_CHILDREN, CatalogCore, EVENTS, asciiOf, ifErrors, asciiEvents, plain } from './catalog.ts';
 import {
   WS, JsonError, cmpStr, cpSlice, deepCopy, dumps, dumpsCompact, floatRepr, hasKey, isObj, isSpace, lstrip, pyEq, pyIn,

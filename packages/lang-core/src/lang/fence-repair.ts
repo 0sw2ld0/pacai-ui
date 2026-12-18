@@ -1,6 +1,6 @@
 import type { LanguageVersion, ReaderCompatibility } from '../types.ts';
 import { CatalogCore } from './catalog.ts';
-import { partials } from './parcial.ts';
+import { partials } from './partial.ts';
 import { setKey, stripMarks } from './py.ts';
 import { FENCE_REPAIR_11 } from './tools.ts';
 import { LineError, cards, readLine, nodeFromLine } from './ui-lang.ts';

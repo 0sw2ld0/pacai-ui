@@ -14,10 +14,10 @@ import {
   textOf, fixedValues,
 } from './ui-lang.ts';
 import type { Change } from './ui-lang.ts';
-import { joinLines } from './partidas.ts';
-import { CUT_BLOCK, completeCut, cutOf, cutErrors, readCompleted, cutRequest, losesNodes } from './corte.ts';
-import type { Cut } from './corte.ts';
-import { extended, classify, undoCount, isPartial, partials, isReadable } from './parcial.ts';
+import { joinLines } from './split-lines.ts';
+import { CUT_BLOCK, completeCut, cutOf, cutErrors, readCompleted, cutRequest, losesNodes } from './cut.ts';
+import type { Cut } from './cut.ts';
+import { extended, classify, undoCount, isPartial, partials, isReadable } from './partial.ts';
 
 const FENCE = 'pacai-ui';
 export const NAME = /^[a-z][a-z0-9_]*(?=\n?$)/;

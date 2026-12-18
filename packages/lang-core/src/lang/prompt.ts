@@ -4,7 +4,7 @@
  */
 import type { ReaderCompatibility, UINode } from '../types.ts';
 import { CatalogCore, GRID_EXAMPLE } from './catalog.ts';
-import { extended } from './parcial.ts';
+import { extended } from './partial.ts';
 import { sorted } from './py.ts';
 import { toIndentedLang, cards, indentPrompt } from './ui-lang.ts';
 

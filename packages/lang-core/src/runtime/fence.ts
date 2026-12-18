@@ -6,7 +6,7 @@
 
 import type { ReaderCompatibility } from '../types.ts';
 import type { CatalogCore } from '../lang/catalog.ts';
-import { extended } from '../lang/parcial.ts';
+import { extended } from '../lang/partial.ts';
 import { closesLong, isFenceNode, plainView, tolerantOpening } from '../lang/fence-repair.ts';
 import type { RepairedFence } from '../lang/fence-repair.ts';
 

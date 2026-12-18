@@ -1,7 +1,7 @@
 import { applyBlock, splitMessage, viewsOf } from '../lang/api.ts';
 import type { MessagePart, Screens } from '../lang/api.ts';
-import { JSON_BLOCK, LOST_BLOCK, LOST_COPY, separateLost, isJson } from '../lang/perdidos.ts';
-import { extended, partials } from '../lang/parcial.ts';
+import { JSON_BLOCK, LOST_BLOCK, LOST_COPY, separateLost, isJson } from '../lang/lost-blocks.ts';
+import { extended, partials } from '../lang/partial.ts';
 import { splitWithState } from '../lang/session.ts';
 import type { LanguageVersion, ScreenState, UINode } from '../types.ts';
 

@@ -23,7 +23,7 @@ también mientras llega, y lo convierte en nodos JSON. La app dibuja `pacai.ui/1
   Los de 1.2, 1.3 y 1.4 están congelados y se reproducen con `compat: '1.2'`, `'1.3'` y `'1.4'`.
   Los vectores históricos de la 1.0 y la 1.1 y sus campos `referencia` están congelados. Se reproducen con `compat: '1.0'`.
 - Para casos nuevos, escribe las entradas en un grupo nuevo de `conformance/casos/` y genera los resultados con
-  `npm run conformance:generar -- --compat 1.5 --casos /ruta/a/los/casos-nuevos --salida /ruta/a/una/carpeta-nueva`.
+  `npm run conformance:generate -- --compat 1.5 --cases /ruta/a/los/casos-nuevos --output /ruta/a/una/carpeta-nueva`.
   Revisa los resultados contra la especificación antes de incorporar los archivos generados. Conserva los grupos
   históricos byte por byte y usa el generador para los resultados.
 - Los cambios de formato se diseñan en este repositorio. Primero se acuerdan en `spec/`; después se implementan

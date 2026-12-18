@@ -9,7 +9,7 @@ import type { CatalogCore } from './catalog.ts';
 import { splitWs, splitlines, strip } from './py.ts';
 import { LineError, closeTail, readLine, nodeFromLine, normalizeId } from './ui-lang.ts';
 import type { ComponentCard } from './ui-lang.ts';
-import { classify, isReadable } from './parcial.ts';
+import { classify, isReadable } from './partial.ts';
 
 /** A node line with the written lines it takes up. */
 export interface LogicalLine {

@@ -3,7 +3,7 @@
  * the screen may be missing: this decides what is kept, what is asked of the model and how its answer is joined.
  */
 import type { CatalogCore } from './catalog.ts';
-import { joinLines } from './partidas.ts';
+import { joinLines } from './split-lines.ts';
 import { splitlines, splitWs, strip } from './py.ts';
 import { LineError, Flow, cards, readLine, looksLikeProse, normalizeId, indent, textOf } from './ui-lang.ts';
 import type { ReaderCompatibility, UINode } from '../types.ts';

@@ -4,5 +4,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["generar.ts", "../packages/lang-core/test/conformance.test.ts"]
+  "include": ["generate.ts", "../packages/lang-core/test/conformance.test.ts"]
 }

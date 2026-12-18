@@ -11,7 +11,7 @@
     "build": "npm run build -w @pacai-ui/lang-core && npm run build -w @pacai-ui/react-shared && npm run build -w @pacai-ui/react-native && npm run build -w @pacai-ui/react && npm run build -w @pacai-ui/web-demo",
     "test": "npm test -w @pacai-ui/lang-core && npm test -w @pacai-ui/react-native && npm test -w @pacai-ui/react && npm test -w @pacai-ui/expo-demo",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p conformance/tsconfig.json",
-    "conformance:generar": "node --import tsx conformance/generar.ts"
+    "conformance:generate": "node --import tsx conformance/generate.ts"
   },
   "devDependencies": {
     "tsx": "^4.23.15",

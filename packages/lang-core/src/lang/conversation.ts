@@ -11,8 +11,8 @@ import { dumps, hasKey, isObj, rstrip, strip } from './py.ts';
 import { NAME, split, splitWithState } from './session.ts';
 import { fenceRepairs } from './fence-repair.ts';
 import type { Attrs, ViewRetry, Chunk } from './session.ts';
-import { extended, undoCount, partials } from './parcial.ts';
-import { JSON_BLOCK, LOST_BLOCK, LOST_COPY, separateLost, isJson, canOpen } from './perdidos.ts';
+import { extended, undoCount, partials } from './partial.ts';
+import { JSON_BLOCK, LOST_BLOCK, LOST_COPY, separateLost, isJson, canOpen } from './lost-blocks.ts';
 import { FENCE_11 } from './tools.ts';
 import { LANG_FENCE, toFlatLang, inOrder, cards, textOf, tolerant } from './ui-lang.ts';
 

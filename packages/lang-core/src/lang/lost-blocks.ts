@@ -4,7 +4,7 @@
  */
 import type { CatalogCore } from './catalog.ts';
 import { isFenceNode } from './fence-repair.ts';
-import { isPartial, isReadable } from './parcial.ts';
+import { isPartial, isReadable } from './partial.ts';
 import { splitlines, strip } from './py.ts';
 
 export const LOST_BLOCK = 'La respuesta trae una pantalla, pero no se reconoce la cabecera de su bloque '
