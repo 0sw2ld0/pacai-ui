@@ -21,12 +21,12 @@ function context(conv: PacaiConversation, text = 'Change it.'): 'entero' | 'cort
 
 test('after three short contexts the whole screen comes back', () => {
   const conv = fresh();
-  const vistos: string[] = [];
+  const seenIds: string[] = [];
   for (let k = 0; k < 9; k++) {
-    vistos.push(context(conv));
+    seenIds.push(context(conv));
     expect(conv.receiveAssistant(change(`note "Note ${k}"`))[0]).toMatchObject({ errors: [], repairs: [] });
   }
-  expect(vistos).toEqual(['entero', 'corto', 'corto', 'corto', 'entero', 'corto', 'corto', 'corto', 'entero']);
+  expect(seenIds).toEqual(['entero', 'corto', 'corto', 'corto', 'entero', 'corto', 'corto', 'corto', 'entero']);
 });
 
 test('the short context gives the revision and how to change it, without the screen', () => {

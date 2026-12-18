@@ -140,9 +140,9 @@ describe('default 1.2 reader with and without tools', () => {
     const legacy = new PacaiConversation(legacyOptions);
     const recovered = PacaiConversation.fromJSON(legacy.toJSON(), legacyOptions);
     expect(recovered.retry).toBe(false);
-    expect(parseMessage(text, recovered.screens)).toEqual([{ type: 'text', text: text }]);
+    expect(parseMessage(text, recovered.screens)).toEqual([{ type: 'text', text }]);
     expect(recovered.receiveAssistant(text)).toEqual([]);
-    expect(splitMessage(text, { compat: '1.0' })).toEqual([{ type: 'text', text: text }]);
+    expect(splitMessage(text, { compat: '1.0' })).toEqual([{ type: 'text', text }]);
     expect(splitMessage(text, { catalog })[0].type).toBe('ui');
   });
 

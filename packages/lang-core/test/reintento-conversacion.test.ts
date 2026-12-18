@@ -20,7 +20,7 @@ const roles = (messages: ChatMessage[]) => messages.map((m) => m.role);
 describe('the retry within a conversation', () => {
   it('a network failure while asking for the fix keeps the first reply and leaves the history clean', async () => {
     const networkError = new Error('sin red');
-    const { conv, calls: calls } = conversation([FAILED, () => { throw networkError; }, block('a Text "A2"')]);
+    const { conv, calls } = conversation([FAILED, () => { throw networkError; }, block('a Text "A2"')]);
     const events: ConversationEvent[] = [];
     const turn = await conv.say('Hola', { onEvent: (e) => events.push(e) });
     expect(calls()).toBe(2);
@@ -48,13 +48,13 @@ describe('the retry within a conversation', () => {
   });
 
   it('retry: false makes a single call', async () => {
-    const { conv, calls: calls } = conversation([FAILED], { retry: false });
+    const { conv, calls } = conversation([FAILED], { retry: false });
     expect((await conv.say('Hola')).retry).toBeUndefined();
     expect(calls()).toBe(1);
   });
 
   it('another block for the same view cancels the pending fix', async () => {
-    const { conv, calls: calls } = conversation([FAILED + '\n' + block('a Text "A2"')]);
+    const { conv, calls } = conversation([FAILED + '\n' + block('a Text "A2"')]);
     await conv.say('Hola');
     expect(calls()).toBe(1);
     expect(conv.screens.get('panel')!.nodes.a.props).toEqual({ text: 'A2' });
@@ -75,7 +75,7 @@ describe('the retry within a conversation', () => {
 
 describe('split lines', () => {
   it('a text split at the margin loses nothing that follows and does not call the model', async () => {
-    const { conv, calls: calls } = conversation([block('root Stack\n  t Text "Resumen\ndel mes" style=title\n  c Card "Metas"\n    x Text "Viaje"')]);
+    const { conv, calls } = conversation([block('root Stack\n  t Text "Resumen\ndel mes" style=title\n  c Card "Metas"\n    x Text "Viaje"')]);
     const turn = await conv.say('Hola');
     expect(calls()).toBe(1);
     expect(turn.applied[0].errors).toEqual([]);
@@ -130,7 +130,7 @@ describe('what is rendered while it arrives', () => {
 describe('reading 1.3', () => {
   it('a surplus prop does not spend a call or lose what is inside', async () => {
     const text = block('root Stack\n  p Card "Campañas" color=azul\n    x Text "X" style=gigante');
-    const { conv, calls: calls } = conversation([text]);
+    const { conv, calls } = conversation([text]);
     const turn = await conv.say('Hola');
     expect(calls()).toBe(1);
     expect(turn.applied[0]).toMatchObject({ errors: [], repairs: [
@@ -149,8 +149,8 @@ describe('reading 1.3', () => {
 
   it('a half-written value is not taken as bad while it arrives', () => {
     const reader = new StreamParser(catalog);
-    const vistos = [...'root Stack\n  a Text "A" style=title\n'].flatMap((ch) => reader.push(ch).flat()).filter((n) => n.id === 'a');
-    expect(vistos.map((n) => n.props)).toEqual([{ text: '' }, { text: 'A' }, { text: 'A', style: 'title' }]);
+    const seenIds = [...'root Stack\n  a Text "A" style=title\n'].flatMap((ch) => reader.push(ch).flat()).filter((n) => n.id === 'a');
+    expect(seenIds.map((n) => n.props)).toEqual([{ text: '' }, { text: 'A' }, { text: 'A', style: 'title' }]);
     expect(reader.repairs).toEqual([]);
   });
 

@@ -41,16 +41,16 @@ function line({ num, de }: ReturnType<typeof rng>, k: number): string {
 }
 
 function check(nodes: Record<string, UINode>) {
-  const vistos = new Set<string>();
+  const seenIds = new Set<string>();
   const ve = (id: string) => {
-    expect(vistos.has(id), `${id} dos veces`).toBe(false);
-    vistos.add(id);
+    expect(seenIds.has(id), `${id} dos veces`).toBe(false);
+    seenIds.add(id);
     expect(nodes[id], `${id} no está`).toBeDefined();
     expect(catalog.nodeErrors(nodes[id])).toEqual([]);
     for (const h of nodes[id].children ?? []) ve(h);
   };
   ve('root');
-  expect([...vistos].sort()).toEqual(Object.keys(nodes).sort());
+  expect([...seenIds].sort()).toEqual(Object.keys(nodes).sort());
 }
 
 describe('random partial changes', () => {

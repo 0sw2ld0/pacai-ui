@@ -115,9 +115,9 @@ function session(testCase: Extract<Case, { tipo: 'sesion' }>, cat: Catalog, comp
   const screens = new Screens(cat, { version: testCase.version, compat });
   return { turnos: testCase.turnos.map((text) => splitMessage(text, cat, { version: screens.language, compat }).map((chunk) => {
     if (chunk.type === 'text') return { tipo: 'texto', texto: chunk.text };
-    const { attrs, lines: lines } = chunk;
+    const { attrs, lines } = chunk;
     if (!attrs.lang) return { tipo: 'json', attrs, lineas: lines };
-    const { data, errors: errors, repairs: repairs } = screens.apply(attrs, lines);
+    const { data, errors, repairs } = screens.apply(attrs, lines);
     return { tipo: 'ui', attrs, lineas: lines, data, errores: errors, reparaciones: repairs };
   })) };
 }
@@ -132,7 +132,7 @@ function conversation(testCase: Extract<Case, { tipo: 'conversacion' }>, cat: Ca
     const blocks = event.tipo === 'modelo' ? conv.receiveAssistant(event.texto)
       : event.tipo === 'correccion' ? conv.receiveRetry(event.texto) : [];
     const applied = blocks
-      .map(({ data, errors: errors, repairs: repairs }) => ({ data, errores: errors, reparaciones: repairs }));
+      .map(({ data, errors, repairs }) => ({ data, errores: errors, reparaciones: repairs }));
     return { mensajes: conv.messages.slice(before), aplicado: applied };
   }) };
 }
@@ -195,8 +195,8 @@ export async function generateGroup(file: string, compat: ReaderCompatibility = 
   const reference = compat === '1.5' ? REFERENCE_1_5 : compat === '1.4' ? REFERENCE_1_4 : compat === '1.3' ? REFERENCE_1_3 : compat === '1.2' ? REFERENCE_1_2
     : FILES_1_0.some((name) => name === basename(file)) ? REFERENCE_1_0 : REFERENCE_TS;
   const testCases: Case[] = JSON.parse(readFileSync(file, 'utf8'));
-  const vectores = await Promise.all(testCases.map(async (testCase) => ({ ...testCase, esperado: await generate(testCase, compat) })));
-  return { referencia: reference, vectores };
+  const vectors = await Promise.all(testCases.map(async (testCase) => ({ ...testCase, esperado: await generate(testCase, compat) })));
+  return { referencia: reference, vectores: vectors };
 }
 
 export function serializeGroup(group: Awaited<ReturnType<typeof generateGroup>>): string {
@@ -221,7 +221,7 @@ async function main() {
     nombre: name, data: await generateGroup(join(values.testCases, name), compat),
   })));
   mkdirSync(values.output, { recursive: true });
-  for (const { nombre: name, data: data } of groups) {
+  for (const { nombre: name, data } of groups) {
     writeFileSync(join(values.output, name), serializeGroup(data), { flag: 'wx' });
     console.log(`${name}: ${data.vectores.length}`);
   }

@@ -4,7 +4,7 @@
  */
 
 import type { Json, LanguageVersion, ReaderCompatibility, ReaderOptions, UINode } from '../types.ts';
-import { Screens, StreamParser, applyBlock, systemPrompt, vistasDe } from './api.ts';
+import { Screens, StreamParser, applyBlock, systemPrompt, viewsOf } from './api.ts';
 import type { ScreenUpdate, ScreensJSON, SystemPromptOptions } from './api.ts';
 import type { CatalogCore } from './catalog.ts';
 import { dumps, hasKey, isObj, rstrip, strip } from './py.ts';
@@ -247,16 +247,16 @@ function prose(chunks: Chunk[]): string {
 class Reader {
   text = '';
   private completeText = '';                  // up to the last line break
-  private read: ReturnType<typeof splitWithState> = { trozos: [], abierto: false, pending: false };
+  private read: ReturnType<typeof splitWithState> = { chunks: [], open: false, pending: false };
   private sent = '';                   // the prose already sent
   private stream: StreamParser | null = null;
   private view = '';
   private rev = 0;
   private version: LanguageVersion = '1.0';
   private given = '';                      // what was already given to the stream
-  private body: { de: Chunk; texto: string; tail: string | null } | null = null;   // the block up to the last complete line
+  private body: { de: Chunk; text: string; tail: string | null } | null = null;   // the block up to the last complete line
   private uiEnded = false;
-  private clean: { trozos: Chunk[]; output: string; held: boolean } | null = null;   // of the last complete line
+  private clean: { chunks: Chunk[]; output: string; held: boolean } | null = null;   // of the last complete line
 
   constructor(private readonly screens: Screens, private readonly emit: (e: ConversationEvent) => void) {}
 
@@ -267,48 +267,48 @@ class Reader {
       this.completeText = this.text.slice(0, end);
       this.read = splitWithState(this.completeText, true, this.screens.language === '1.1', false, this.screens.catalog, this.screens.compat);
     }
-    const cutMidId = this.text.slice(end);
-    if (this.mayBeChange(cutMidId)) return;
-    this.prose(this.proseOf(this.read.trozos, this.read.abierto || this.read.pending ? '' : cutMidId));
-    this.screen(cutMidId);
+    const unfinished = this.text.slice(end);
+    if (this.mayBeChange(unfinished)) return;
+    this.prose(this.proseOf(this.read.chunks, this.read.open || this.read.pending ? '' : unfinished));
+    this.screen(unfinished);
   }
 
   /** The prose of what has arrived. 1.4: without the lost screens, and without what may still be one. */
-  private proseOf(chunks: Chunk[], cutMidId: string | null): string {
-    const safe = cutMidId === null ? '' : safePrefix(cutMidId);
+  private proseOf(chunks: Chunk[], unfinished: string | null): string {
+    const safe = unfinished === null ? '' : safePrefix(unfinished);
     if (!partials(this.screens.compat)) return prose(chunks) + safe;
-    if (this.clean?.trozos !== chunks) this.clean = { trozos: chunks, ...this.withoutLost(chunks, cutMidId === null) };
-    const { output: output, held: held } = this.clean;
-    return held || (cutMidId !== null && canOpen(cutMidId)) ? output : output + safe;
+    if (this.clean?.chunks !== chunks) this.clean = { chunks, ...this.withoutLost(chunks, unfinished === null) };
+    const { output, held } = this.clean;
+    return held || (unfinished !== null && canOpen(unfinished)) ? output : output + safe;
   }
 
   private withoutLost(chunks: Chunk[], final: boolean): { output: string; held: boolean } {
-    const vistas = vistasDe(this.screens);
+    const views = viewsOf(this.screens);
     let output = '';
     for (const [k, t] of chunks.entries()) {
       if (t.type !== 'text') continue;
       const latest = k === chunks.length - 1;
-      const { parts, pending } = separateLost(t.text, this.screens.catalog, (id) => vistas.knows(id), final || !latest);
-      output += parts.map((p) => (p.lost ? '' : p.texto)).join('');
+      const { parts, pending } = separateLost(t.text, this.screens.catalog, (id) => views.knows(id), final || !latest);
+      output += parts.map((p) => (p.lost ? '' : p.text)).join('');
       if (latest && (pending || parts[parts.length - 1]?.lost)) return { output, held: true };
     }
     return { output, held: false };
   }
 
   /** 1.4: a change without a fence is not prose. While it may be one, it waits; the first line that is not releases it. */
-  private mayBeChange(cutMidId: string): boolean {
-    const vistas = vistasDe(this.screens);
-    const ids = [...(this.screens.last === null ? [] : vistas.get(this.screens.last)!.nodos.keys()), 'undo'];
+  private mayBeChange(unfinished: string): boolean {
+    const views = viewsOf(this.screens);
+    const ids = [...(this.screens.last === null ? [] : views.get(this.screens.last)!.nodes.keys()), 'undo'];
     if (this.screens.last === null || !partials(this.screens.compat) || this.sent) return false;
-    if (strip(this.completeText)) return vistas.strayChange(this.completeText) !== null;
-    const firstLine = strip(cutMidId).replace(/^[-~]/, '');
+    if (strip(this.completeText)) return views.strayChange(this.completeText) !== null;
+    const firstLine = strip(unfinished).replace(/^[-~]/, '');
     const id = /^[a-z0-9_]*/.exec(firstLine)![0];
     return id === firstLine ? ids.some((other) => other.startsWith(id)) : ids.includes(id) && /^[\s[]/.test(firstLine.slice(id.length));
   }
 
   /** The end: the missing prose, with the whole text. */
   close(): void {
-    if (vistasDe(this.screens).strayChange(this.text)) return;
+    if (viewsOf(this.screens).strayChange(this.text)) return;
     this.prose(this.proseOf(split(this.text, true, this.screens.language === '1.1', this.screens.catalog, this.screens.compat), null));
   }
 
@@ -319,9 +319,9 @@ class Reader {
     }
   }
 
-  private screen(cutMidId: string): void {
+  private screen(unfinished: string): void {
     if (this.uiEnded) return;
-    const { trozos: chunks, abierto: open } = this.read;
+    const { chunks, open } = this.read;
     const k = chunks.findIndex((t) => t.type === 'ui' && t.attrs.lang === true);
     if (k < 0) return;
     const block = chunks[k] as { type: 'ui'; attrs: Attrs; lines: string[] };
@@ -338,9 +338,9 @@ class Reader {
       this.rev = (this.screens.rev(view) ?? 0) + 1;
     }
     const following = open && k === chunks.length - 1;
-    if (this.body?.de !== block) this.body = { de: block, texto: block.lines.map((l) => l + '\n').join(''), tail: null };
-    const { texto: text, tail: given } = this.body;
-    const tail = following && !MARKER.test(cutMidId) ? safePrefix(cutMidId) : '';
+    if (this.body?.de !== block) this.body = { de: block, text: block.lines.map((l) => l + '\n').join(''), tail: null };
+    const { text, tail: given } = this.body;
+    const tail = following && !MARKER.test(unfinished) ? safePrefix(unfinished) : '';
     if (!following) this.uiEnded = true;
     // Between two line breaks only the half-written line changes: the rest was already compared.
     if (given === null ? !(text + tail).startsWith(this.given) : !tail.startsWith(given)) {
@@ -384,7 +384,7 @@ export class PacaiConversation {
   readonly fullContext: boolean;
   private retryPlan: Retry | null = null;
   /** The screen the model last read in full and the revision its changes have reached since then. */
-  private view: { de: Screens; nombre: string; cabecera: string; rev: number; shortCount: number;
+  private view: { de: Screens; name: string; header: string; rev: number; shortCount: number;
     /** The children of each node in the screen it read, and the nodes that have them differently since then. */
     children: Map<string, string>; moved: Set<string> } | null = null;
 
@@ -425,8 +425,8 @@ export class PacaiConversation {
     const fence = `${HOW_TO_CHANGE}the same \`\`\`${version === '1.1' ? FENCE_11 : LANG_FENCE} view=`;
     const brief = this.messages.some((m) => m.role === 'user' && m.content.startsWith('Current screen (') && m.content.includes(fence));
     const whole = screenContext(name, rev, this.screens.lines(name), version, this.screens.compat, { brief });
-    if (!this.fullContext && brief && rev !== null && readView !== null && readView.de === this.screens && readView.nombre === name
-      && readView.rev === rev && read(readView.cabecera)) {
+    if (!this.fullContext && brief && rev !== null && readView !== null && readView.de === this.screens && readView.name === name
+      && readView.rev === rev && read(readView.header)) {
       if (read(shortHeader(name, rev))) return '';
       const nodes = this.screens.get(name)?.nodes ?? {};
       // One that goes back to its order is also sent: another short context may have said otherwise.
@@ -441,7 +441,7 @@ export class PacaiConversation {
       }
     }
     const children = new Map(Object.values(this.screens.get(name)?.nodes ?? {}).map((n) => [n.id, (n.children ?? []).join()]));
-    this.view = rev === null ? null : { de: this.screens, nombre: name, cabecera: header, rev, shortCount: 0, children, moved: new Set() };
+    this.view = rev === null ? null : { de: this.screens, name, header, rev, shortCount: 0, children, moved: new Set() };
     return whole;
   }
 
@@ -476,13 +476,13 @@ export class PacaiConversation {
     this.messages.push({ role: 'assistant', content: text });
     this.retryPlan = null;
     const appliedBlocks: AppliedBlock[] = [];
-    const vistas = vistasDe(this.screens);
-    vistas.startReply();
-    const stray = vistas.strayChange(text);
+    const views = viewsOf(this.screens);
+    views.startReply();
+    const stray = views.strayChange(text);
     const blocks: Block[] = stray ? [stray] : splitMessageLang(text, this.screens);
     const { view: parsed } = this;
-    const upToDate = parsed !== null && parsed.de === this.screens && this.screens.rev(parsed.nombre) === parsed.rev;
-    const undoes = parsed !== null && blocks.some((b) => undoCount(b.lines, (id) => hasKey(this.screens.get(parsed.nombre)?.nodes ?? {}, id)) > 0);
+    const upToDate = parsed !== null && parsed.de === this.screens && this.screens.rev(parsed.name) === parsed.rev;
+    const undoes = parsed !== null && blocks.some((b) => undoCount(b.lines, (id) => hasKey(this.screens.get(parsed.name)?.nodes ?? {}, id)) > 0);
     for (const chunk of blocks) {
       const view = typeof chunk.attrs.view === 'string' ? chunk.attrs.view : null;
       const creation = view !== null && !Object.keys(this.screens.get(view)?.nodes ?? {}).length;
@@ -493,10 +493,10 @@ export class PacaiConversation {
       const r = applyBlock(this.screens, chunk.attrs, chunk.lines, this.retry && this.retryPlan === null, chunk.unclosed);
       if (sameView && r.data === null) this.retryPlan = prior;
       appliedBlocks.push({ view: r.data?.view ?? view, data: r.data, errors: r.errors, repairs: r.repairs });
-      if (this.retry && (r.errors.length || vistasDe(this.screens).retryPlan) && this.retryPlan === null) {
+      if (this.retry && (r.errors.length || viewsOf(this.screens).retryPlan) && this.retryPlan === null) {
         const version = chunk.attrs.lang11 === true ? '1.1' : '1.0';
         if (this.screens.compat !== '1.0') {
-          const plan = vistasDe(this.screens).retryPlan;
+          const plan = viewsOf(this.screens).retryPlan;
           const fence = version === '1.1' ? FENCE_11 : LANG_FENCE;
           if (plan) this.retryPlan = { ...plan, request: `Use \`\`\`${fence} view=${plan.view}\n${plan.request}` };
         } else this.retryPlan = this.prepareRetry10(view, creation, chunk.lines, r.errors, version);
@@ -505,7 +505,7 @@ export class PacaiConversation {
     // The short context only holds if the screen is the one the model read plus one change of its own, as it wrote it.
     if (parsed !== null && blocks.length) {
       const [single] = appliedBlocks;
-      if (upToDate && !undoes && appliedBlocks.length === 1 && single!.data?.op === 'patch' && single!.data.view === parsed.nombre
+      if (upToDate && !undoes && appliedBlocks.length === 1 && single!.data?.op === 'patch' && single!.data.view === parsed.name
         && !single!.errors.length && !single!.repairs.length) parsed.rev = single!.data.rev;
       else this.view = null;
     }
@@ -533,7 +533,7 @@ export class PacaiConversation {
       parser.push(lines.join('\n') + '\n');
       const { diagnostics } = parser.close();
       if (diagnostics.length) {
-        return { view: view, parser, version, request: parser.retryRequest(diagnostics)
+        return { view, parser, version, request: parser.retryRequest(diagnostics)
           + `\nDevuélvelas en un bloque \`\`\`${version === '1.1' ? FENCE_11 : LANG_FENCE} con el mismo view.` };
       }
     }
@@ -584,11 +584,11 @@ export class PacaiConversation {
     const { nodes, diagnostics } = retryPlan.parser.retry(lines.join('\n'));
     const errors = diagnostics.map(textOf);
     const repairs = fenceRepairs(block?.attrs);
-    if (!nodes.length) return [{ view: retryPlan.view, data: null, errors: errors, repairs }];
-    const vistas = vistasDe(this.screens);
-    vistas.repairs = [...repairs, ...retryPlan.parser.repairs];
-    const data = vistas.replace(retryPlan.view, nodes, retryPlan.version);
-    return [{ view: retryPlan.view, data, errors: errors, repairs: [...vistas.repairs] }];
+    if (!nodes.length) return [{ view: retryPlan.view, data: null, errors, repairs }];
+    const views = viewsOf(this.screens);
+    views.repairs = [...repairs, ...retryPlan.parser.repairs];
+    const data = views.replace(retryPlan.view, nodes, retryPlan.version);
+    return [{ view: retryPlan.view, data, errors, repairs: [...views.repairs] }];
   }
 
   // -- with the model ---------------------------------------------------------------------------------------------
@@ -639,7 +639,7 @@ export class PacaiConversation {
     reader.close();
     const applied = this.receiveAssistant(text);
     notify(applied, emit, this.screens.compat);
-    const result: TurnResult = { text: text, applied };
+    const result: TurnResult = { text, applied };
     const request = this.retryRequest;
     if (request !== null) {
       emit({ type: 'retry', request });
@@ -654,14 +654,14 @@ export class PacaiConversation {
         if (options.signal?.aborted || this.screens.compat === '1.0') throw exc;
         // The first reply is already applied: the turn counts, without the fix.
         result.retry = { request, text: '', applied: [], error: exc };
-        emit({ type: 'done', text: text, applied });
+        emit({ type: 'done', text, applied });
         return result;
       }
       const appliedBlocks = this.receiveRetry(other);
       notify(appliedBlocks, emit, this.screens.compat);
       result.retry = { request, text: other, applied: appliedBlocks };
     }
-    emit({ type: 'done', text: text, applied });
+    emit({ type: 'done', text, applied });
     return result;
   }
 
@@ -696,7 +696,7 @@ interface Block { attrs: Attrs; lines: string[]; unclosed?: boolean }
 /** The ```pacai-ui-lang blocks of a reply (the ```pacai-ui ones with JSON are not applied here). */
 function splitMessageLang(text: string, screens: Screens): Block[] {
   const output: Block[] = [];
-  const { trozos: chunks, abierto: open } = splitWithState(text, true, screens.language === '1.1', true, screens.catalog, screens.compat);
+  const { chunks, open } = splitWithState(text, true, screens.language === '1.1', true, screens.catalog, screens.compat);
   for (const [k, t] of chunks.entries()) {
     if (t.type === 'ui' && t.attrs.lang) output.push({ attrs: t.attrs, lines: t.lines, unclosed: open && k === chunks.length - 1 });
   }
@@ -706,10 +706,10 @@ function splitMessageLang(text: string, screens: Screens): Block[] {
 /** 1.4: the notice for a screen that never opened as a block. 1.5: also the one for a `pacai-ui` fence, which is the JSON one. */
 function unreadScreen(text: string, screens: Screens): string | null {
   if (!partials(screens.compat)) return null;
-  const vistas = vistasDe(screens);
+  const views = viewsOf(screens);
   const chunks = split(text, true, screens.language === '1.1', screens.catalog, screens.compat);
   if (chunks.some((t) => t.type === 'text'
-    && separateLost(t.text, screens.catalog, (id) => vistas.knows(id)).parts.some((p) => p.lost))) return LOST_BLOCK;
+    && separateLost(t.text, screens.catalog, (id) => views.knows(id)).parts.some((p) => p.lost))) return LOST_BLOCK;
   const jsonBlocks = extended(screens.compat) ? chunks.filter((t) => t.type === 'ui' && !t.attrs.lang && t.lines.length) : [];
   if (!jsonBlocks.length) return null;
   return jsonBlocks.some((t) => t.type === 'ui' && !isJson(t.lines.join('\n'))) ? LOST_BLOCK : JSON_BLOCK;

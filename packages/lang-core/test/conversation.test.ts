@@ -33,7 +33,7 @@ function proseOf(text: string): string {
 
 describe('PacaiConversation', () => {
   it('sends the prompt options together with the harness instructions', async () => {
-    const { model, calls: calls } = fakeModel([SCREEN]);
+    const { model, calls } = fakeModel([SCREEN]);
     const promptOptions = {
       preamble: 'Estás en soporte.',
       rules: ['Muestra los tickets recientes primero.'],
@@ -50,7 +50,7 @@ describe('PacaiConversation', () => {
 
   it('sends the system, the message and the language line, and emits prose and screen as they arrive', async () => {
     for (const n of [1, 2, 7, 1000]) {
-      const { model, calls: calls } = fakeModel([SCREEN], n);
+      const { model, calls } = fakeModel([SCREEN], n);
       const conv = new PacaiConversation({ catalog: cat, model, system: 'You help with tickets.' });
       const events: ConversationEvent[] = [];
       const r = await conv.say('Show my tickets', { onEvent: (e) => events.push(e) });
@@ -102,7 +102,7 @@ describe('PacaiConversation', () => {
   });
 
   it('an action puts the screen first, does not repeat it and warns if it is out of date', async () => {
-    const { model, calls: calls } = fakeModel([SCREEN, '```pacai-ui-lang view=tickets\ntitulo Text "T-1" style=title\n```', 'Ok', 'Ok']);
+    const { model, calls } = fakeModel([SCREEN, '```pacai-ui-lang view=tickets\ntitulo Text "T-1" style=title\n```', 'Ok', 'Ok']);
     const conv = new PacaiConversation({ catalog: cat, model });
     await conv.say('Show');
     const action = { view: 'tickets', rev: 1, node: 'lista', event: 'row_press', name: 'abrir', values: {}, item: { id: 'T-1' } };
@@ -139,7 +139,7 @@ describe('PacaiConversation', () => {
   });
 
   it('without retry, a rejected block gives a notice and nothing else is requested', async () => {
-    const { model, calls: calls } = fakeModel(['```pacai-ui-lang view=mala\nroot Banana\n```']);
+    const { model, calls } = fakeModel(['```pacai-ui-lang view=mala\nroot Banana\n```']);
     const conv = new PacaiConversation({ catalog: cat, model, retry: false });
     const events: ConversationEvent[] = [];
     const r = await conv.say('x', { onEvent: (e) => events.push(e) });
@@ -152,7 +152,7 @@ describe('PacaiConversation', () => {
 
   it('with retry, a creation with a bad line asks only for that line, once, and applies the fix', async () => {
     const creation = '```pacai-ui-lang view=panel\nroot Stack\n  a Text "A"\n  b Banana "B"\n```';
-    const { model, calls: calls } = fakeModel([creation, '```pacai-ui-lang view=panel\nroot Stack\n  a Text "A"\n  b Text "B"\n```']);
+    const { model, calls } = fakeModel([creation, '```pacai-ui-lang view=panel\nroot Stack\n  a Text "A"\n  b Text "B"\n```']);
     const conv = new PacaiConversation({ catalog: cat, model, compat: '1.0', retry: true });
     const events: ConversationEvent[] = [];
     const r = await conv.say('x', { onEvent: (e) => events.push(e) });
@@ -170,7 +170,7 @@ describe('PacaiConversation', () => {
   });
 
   it('with retry, a rejected change is requested whole and the reply is applied like any other', async () => {
-    const { model, calls: calls } = fakeModel([SCREEN, '```pacai-ui-lang view=tickets\ntitulo Banana "x"\n```',
+    const { model, calls } = fakeModel([SCREEN, '```pacai-ui-lang view=tickets\ntitulo Banana "x"\n```',
       '```pacai-ui-lang view=tickets\ntitulo Text "Arreglado"\n```']);
     const conv = new PacaiConversation({ catalog: cat, model, compat: '1.0', retry: true });
     await conv.say('Show');
@@ -187,7 +187,7 @@ describe('PacaiConversation', () => {
     await conv.say('Show');
     const saved = JSON.parse(JSON.stringify(conv));
     expect(saved.version).toBe(1);
-    const { model: other, calls: calls } = fakeModel(['Ok']);
+    const { model: other, calls } = fakeModel(['Ok']);
     const recovered = PacaiConversation.fromJSON(saved, { catalog: cat, model: other });
     expect(recovered.messages).toEqual(conv.messages);
     expect(recovered.screens.toJSON()).toEqual(conv.screens.toJSON());

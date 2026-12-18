@@ -65,8 +65,8 @@ describe('reading', () => {
     expect(valid.diagnostics).toEqual([]);
     expect(valid.nodes[1].props!.value).toEqual({ tool: 'account', args: { id: 'A' }, field: 'available' });
     expect(valid.repairs).toEqual(['b: a la consulta de value le faltaba field; el único campo que encaja es available.']);
-    const tabla = read(`root Stack\n  b Table columns=[{"key":"a"}] rows=${query(undefined, { id: 'A' })}\n`, undefined, cat({ owner: str, rows: row }));
-    expect(tabla.nodes[1].props!.rows).toMatchObject({ field: 'rows' });
+    const table = read(`root Stack\n  b Table columns=[{"key":"a"}] rows=${query(undefined, { id: 'A' })}\n`, undefined, cat({ owner: str, rows: row }));
+    expect(table.nodes[1].props!.rows).toMatchObject({ field: 'rows' });
     expect(JSON.stringify(read(one, undefined, cat({ a: number, b: number })).diagnostics)).toContain('uno de sus campos (a, b)');
     expect(JSON.stringify(read(one, undefined, cat({ owner: str })).diagnostics)).toContain('uno de sus campos (owner)');
     const other = one.replace('}}', '}').replace('"args":{"id":"A"}', '"args":{"id":"A"},"field":"saldo"}');
@@ -210,9 +210,9 @@ describe('execution', () => {
     ['el valor no cumple el esquema por $ref', 'available', { available: -1 }, '-1 is less than the minimum of 0'],
     ['el resultado no cumple el de la herramienta', 'currency', { currency: 1 }, "'available' is a required property"],
   ])('is an error if %s', async (_, field, value, message) => {
-    const { estado: state, valores } = await result(`value=${query(field)}`, value);
+    const { estado: state, valores: values } = await result(`value=${query(field)}`, value);
     expect(state).toEqual({ status: 'error', message });
-    expect(valores).toBeUndefined();
+    expect(values).toBeUndefined();
   });
 
   it('asking for a field of a list is an error, even if length exists', async () => {

@@ -21,7 +21,7 @@ export interface LogicalLine {
   joined: boolean;
 }
 
-interface Pending { onPrevious: boolean; raw: string; trozos: string[]; blanks: number[]; gaps: number }
+interface Pending { onPrevious: boolean; raw: string; chunks: string[]; blanks: number[]; gaps: number }
 
 const COMPONENT = /^[A-Z][A-Za-z0-9]*$/;
 const AFTER_COMPONENT = /^\s*(?:$|["$>]|@?[\p{L}_][\p{L}\p{N}_]*=)/u;
@@ -54,7 +54,7 @@ export class LineAssembler {
   private pending: Pending | null = null;
 
   /** `isKnown`: the ids of the screen, if the partial lines of a change are being read (1.4). */
-  constructor(private readonly catalog: CatalogCore, private readonly tabla: Map<string, ComponentCard>, private readonly withRemovals = false,
+  constructor(private readonly catalog: CatalogCore, private readonly table: Map<string, ComponentCard>, private readonly withRemovals = false,
     private readonly isKnown?: (id: string) => boolean) {}
 
   /** The line that is not closed yet, with what it has so far. */
@@ -73,19 +73,19 @@ export class LineAssembler {
         const strayLines = this.close();
         return [...strayLines, ...this.put(line)];
       }
-      const { pending: pending } = this;
+      const { pending } = this;
       pending.raw = glue(pending.raw, line, pending.gaps);
-      pending.trozos.push(line);
+      pending.chunks.push(line);
       pending.blanks.push(pending.gaps);
       pending.gaps = 0;
       return this.resolver();
     }
     if (this.previous && (CONTINUATION.test(line) || (OPEN_LIST.test(this.previous.raw) && IDS.test(line))) && this.starts(this.previous.raw)) {
-      this.pending = { onPrevious: true, raw: glue(this.previous.raw, line, 0), trozos: [line], blanks: [0], gaps: 0 };
+      this.pending = { onPrevious: true, raw: glue(this.previous.raw, line, 0), chunks: [line], blanks: [0], gaps: 0 };
       return this.resolver();
     }
     if (this.starts(line) && open(line)) {
-      this.pending = { onPrevious: false, raw: line, trozos: [line], blanks: [0], gaps: 0 };
+      this.pending = { onPrevious: false, raw: line, chunks: [line], blanks: [0], gaps: 0 };
       return [];
     }
     return [this.emit(line)];
@@ -93,10 +93,10 @@ export class LineAssembler {
 
   /** Releases what was waiting without being closed. */
   close(): LogicalLine[] {
-    const { pending: pending, previous: previous } = this;
+    const { pending, previous } = this;
     this.pending = null;
     if (!pending) return [];
-    const { onPrevious: onPrevious, trozos: chunks, blanks: blanks } = pending;
+    const { onPrevious, chunks, blanks } = pending;
     if (onPrevious && this.read(previous!.raw, true)) return chunks.map((chunk) => this.emit(chunk));
     let raw = onPrevious ? previous!.raw : chunks[0];
     let k = onPrevious ? 0 : 1;
@@ -109,7 +109,7 @@ export class LineAssembler {
   }
 
   private resolver(): LogicalLine[] {
-    const { raw, onPrevious: onPrevious, trozos: chunks } = this.pending!;
+    const { raw, onPrevious, chunks } = this.pending!;
     if (open(raw)) return [];
     // Completing a line that was already valid cannot break it.
     if (!this.read(raw, onPrevious && this.read(this.previous!.raw, true))) return this.close();
@@ -127,7 +127,7 @@ export class LineAssembler {
     if (this.isKnown && classify(raw, this.isKnown)) return isReadable(raw, this.isKnown, this.catalog);
     try {
       const line = readLine(raw);
-      if (withCatalog) nodeFromLine(line, this.catalog, this.tabla, { reparaciones: [] });
+      if (withCatalog) nodeFromLine(line, this.catalog, this.table, { repairs: [] });
       return true;
     } catch (error) {
       if (error instanceof LineError) return false;
@@ -136,7 +136,7 @@ export class LineAssembler {
   }
 
   private isComponent(word: string): boolean {
-    return this.tabla.has(word) || [...this.tabla.keys()].some((name) => name.toLowerCase() === word);
+    return this.table.has(word) || [...this.table.keys()].some((name) => name.toLowerCase() === word);
   }
 
   /** A line that opens another node, even if it has errors. A chunk of text does not look like one. */
@@ -145,16 +145,16 @@ export class LineAssembler {
     if (/^(?:~[a-z]|root(?:\s+[A-Z]|$))/.test(text) || (this.withRemovals && REMOVALS.test(text))) return true;
     if (this.isKnown) {
       const partial = classify(text, this.isKnown);
-      if (partial?.tipo === 'fila' || partial?.tipo === 'undo' || (partial?.tipo === 'nodo' && partial.rest)) return true;
+      if (partial?.type === 'fila' || partial?.type === 'undo' || (partial?.type === 'nodo' && partial.rest)) return true;
     }
     const [id, component = ''] = splitWs(text);
     const rest = text.slice(id.length).trimStart();
-    if (this.tabla.has(id) && /^["$]/.test(rest)) return true;         // a component without an id
+    if (this.table.has(id) && /^["$]/.test(rest)) return true;         // a component without an id
     if (normalizeId(id) === null) return false;
     if (NO_COMPONENT.test(text)) return true;
     const tail = rest.slice(component.length);
     if (!AFTER_COMPONENT.test(tail)) return false;
-    return this.tabla.has(component) || (strip(tail) !== '' && (COMPONENT.test(component) || this.isComponent(component)));
+    return this.table.has(component) || (strip(tail) !== '' && (COMPONENT.test(component) || this.isComponent(component)));
   }
 
   /** A chunk that was not joined and may be a misspelled node: it keeps its own diagnostic. */
@@ -169,9 +169,9 @@ export function joinNote(line: LogicalLine, number: number): string {
 }
 
 /** The lines of a whole text, already joined. */
-export function joinLines(text: string, catalog: CatalogCore, tabla: Map<string, ComponentCard>, withRemovals = false,
-  isKnown?: (id: string) => boolean): { lineas: string[]; notes: string[] } {
-  const assembler = new LineAssembler(catalog, tabla, withRemovals, isKnown);
+export function joinLines(text: string, catalog: CatalogCore, table: Map<string, ComponentCard>, withRemovals = false,
+  isKnown?: (id: string) => boolean): { lines: string[]; notes: string[] } {
+  const assembler = new LineAssembler(catalog, table, withRemovals, isKnown);
   const logicalLines: LogicalLine[] = [];
   const save = (added: LogicalLine[]) => {
     for (const line of added) {
@@ -181,6 +181,6 @@ export function joinLines(text: string, catalog: CatalogCore, tabla: Map<string,
   };
   for (const line of splitlines(text)) save(assembler.put(line));
   save(assembler.close());
-  return { lineas: logicalLines.map(({ raw }) => raw),
+  return { lines: logicalLines.map(({ raw }) => raw),
     notes: logicalLines.flatMap((line, i) => (line.joined ? [joinNote(line, i + 1)] : [])) };
 }

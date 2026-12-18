@@ -21,7 +21,7 @@ const FIELDS = `root Stack
 const read = (line: string, compat?: ReaderCompatibility) => parse(`${FIELDS}  ${line}\n`, catalog, { compat });
 const withIf = (si: unknown, piece = 'p Text "x"') => read(`${piece} si=${JSON.stringify(si)}`);
 const published = new Validator({ ...schema, $ref: '#/$defs/si' });
-const siDe = (nodes: Iterable<UINode>, id = 'p') => [...nodes].find((n) => n.id === id)?.props?.si;
+const ifOf = (nodes: Iterable<UINode>, id = 'p') => [...nodes].find((n) => n.id === id)?.props?.si;
 const ve = (si: Json, value?: Json) => isVisible({ id: 'p', component: 'Text', props: { si } }, value === undefined ? {} : { k: value });
 
 describe('isVisible', () => {
@@ -61,7 +61,7 @@ describe('reading', () => {
     for (const piece of ['p Text "x"', 'p Barra "x"', 'p Suelta "x"', 'p Suya "x"']) {
       const parsed = withIf(si, piece);
       expect(parsed).toMatchObject({ diagnostics: [], repairs: [] });
-      expect(siDe(parsed.nodes)).toEqual(si);
+      expect(ifOf(parsed.nodes)).toEqual(si);
     }
     expect(published.isValid(si)).toBe(true);
   });
@@ -85,7 +85,7 @@ describe('reading', () => {
     for (const piece of ['p Text "x"', 'p Barra "x"', 'p Suelta "x"']) {
       const parsed = withIf(si, piece);
       expect(parsed.diagnostics.map((d) => [d.id, d.message])).toEqual([['p', expect.stringContaining(reason)]]);
-      expect(siDe(parsed.nodes)).toBeUndefined();
+      expect(ifOf(parsed.nodes)).toBeUndefined();
     }
     expect(published.isValid(si)).toBe(reason.endsWith('no es una fecha'));   // the schema does not say which days exist
   });
@@ -109,12 +109,12 @@ describe('reading', () => {
     const parsed = withIf(si);
     expect(parsed.diagnostics).toEqual([]);
     expect(parsed.repairs).toEqual([`p: if ignorado, ${reason}; se ve siempre.`]);
-    expect(siDe(parsed.nodes)).toBeUndefined();
+    expect(ifOf(parsed.nodes)).toBeUndefined();
   });
 
   it('no matches the option label, just like es', () => {
     const parsed = withIf({ $: 'mes', no: 'Febrero' });
-    expect(siDe(parsed.nodes)).toEqual({ $: 'mes', no: 'feb' });
+    expect(ifOf(parsed.nodes)).toEqual({ $: 'mes', no: 'feb' });
     expect(parsed.repairs).toEqual(['p: if not="Febrero" se escribe como la opción, "feb".']);
   });
 
@@ -126,7 +126,7 @@ describe('reading', () => {
   ])('%j is read according to what the field stores', (si, read, note) => {
     const parsed = withIf(si);
     expect(parsed.diagnostics).toEqual([]);
-    expect(siDe(parsed.nodes)).toEqual(read);
+    expect(ifOf(parsed.nodes)).toEqual(read);
     expect(parsed.repairs).toEqual([note]);
   });
 
@@ -137,7 +137,7 @@ describe('reading', () => {
   it('the title above a table carries the condition of its table', () => {
     const { nodes, diagnostics } = withIf({ $: 'monto', mayor: 3 }, 'p Table "Pagos" columns=[{"key":"a"}] rows=[{"a":"1"}]');
     expect(diagnostics).toEqual([]);
-    expect(siDe(nodes, 'p_titulo')).toEqual({ $: 'monto', mayor: 3 });
+    expect(ifOf(nodes, 'p_titulo')).toEqual({ $: 'monto', mayor: 3 });
   });
 
   it('follows its Select if a table filter renames it', () => {
@@ -148,7 +148,7 @@ describe('reading', () => {
   t Table columns=[{"key":"prio"}] rows=[{"prio":"alta"}] filter={"$":"prio","key":"prio"}
   p Text "x" si={"$":"prio","no":"alta"}
 `, catalog);
-    expect(siDe(nodes)).toEqual({ $: 'prio_filtro', no: 'alta' });
+    expect(ifOf(nodes)).toEqual({ $: 'prio_filtro', no: 'alta' });
     expect(repairs).toHaveLength(1);
   });
 
@@ -156,10 +156,10 @@ describe('reading', () => {
     const stream = new Flow(catalog);
     stream.feed('root Stack\n  monto Input "Monto" name=monto kind=numero\n  p Text "x" si={"$":"monto","mayor":3}\n');
     const [before] = stream.close();
-    expect(siDe(before)).toBeUndefined();
+    expect(ifOf(before)).toBeUndefined();
     const [nodes, diagnostics] = stream.retry('monto Input "Monto" name=monto kind=number');
     expect(diagnostics).toEqual([]);
-    expect(siDe(nodes)).toEqual({ $: 'monto', mayor: 3 });
+    expect(ifOf(nodes)).toEqual({ $: 'monto', mayor: 3 });
   });
 });
 
@@ -180,7 +180,7 @@ describe('character by character', () => {
       for (const node of stream.feed(ch).flat()) expect(catalog.nodeErrors(node), JSON.stringify(node)).toEqual([]);
     }
     const [nodes, diagnostics] = stream.close();
-    expect({ nodes: nodes, diagnostics: diagnostics, repairs: stream.repairs }).toEqual(whole);
+    expect({ nodes, diagnostics, repairs: stream.repairs }).toEqual(whole);
     expect(diagnostics.map((d) => d.id)).toEqual(['f']);
     expect(nodes.filter((n) => n.props?.si).map((n) => n.id)).toEqual(['a', 'b', 'c', 'e']);
   });
@@ -195,9 +195,9 @@ describe('changes', () => {
   };
 
   it('a line changes only the condition, or removes it', () => {
-    expect(siDe(runChange('p si={"$":"monto","desde":5,"hasta":9}').nodes)).toEqual({ $: 'monto', desde: 5, hasta: 9 });
-    expect(siDe(runChange('p si={"$":"mes","no":"Enero"}').updated)).toEqual({ $: 'mes', no: 'ene' });
-    expect(siDe(runChange('p si=null').nodes)).toBeUndefined();
+    expect(ifOf(runChange('p si={"$":"monto","desde":5,"hasta":9}').nodes)).toEqual({ $: 'monto', desde: 5, hasta: 9 });
+    expect(ifOf(runChange('p si={"$":"mes","no":"Enero"}').updated)).toEqual({ $: 'mes', no: 'ene' });
+    expect(ifOf(runChange('p si=null').nodes)).toBeUndefined();
     expect(applyChange(base(), 'p si={"$":"monto","mayor":"5"}', catalog)).toMatchObject({ ok: false, diagnostics: [{ line: 1, id: 'p' }] });
   });
 
@@ -207,20 +207,20 @@ describe('changes', () => {
     ['monto kind=date', 'monto no guarda un número'],
   ])('%s leaves the condition without its field: the piece is always shown', (line, reason) => {
     const change = runChange(line);
-    expect(siDe(change.nodes)).toBeUndefined();
+    expect(ifOf(change.nodes)).toBeUndefined();
     expect(change.updated.map((n) => n.id)).toContain('p');
     expect(change.notices).toContain(`p: if ignorado, ${reason}; se ve siempre.`);
   });
 
   it('if the field is renamed and its name was its id, the condition follows it', () => {
     const change = runChange('monto name=total');
-    expect(siDe(change.updated)).toMatchObject({ $: 'total' });
+    expect(ifOf(change.updated)).toMatchObject({ $: 'total' });
     expect(change.notices).toEqual(['p: monto es el id de un campo; se usa su nombre, total.']);
   });
 
   it('the field and its condition can be renamed together', () => {
     const change = runChange('p si={"$":"total","mayor":100}\nmonto name=total');
-    expect(siDe(change.nodes)).toEqual({ $: 'total', mayor: 100 });
+    expect(ifOf(change.nodes)).toEqual({ $: 'total', mayor: 100 });
     expect(change.notices).toEqual([]);
   });
 
@@ -258,7 +258,7 @@ describe("compat: '1.4'", () => {
     const parsed = read('p Text "x" si={"$":"mes","es":"feb"}', '1.4');
     const change = applyChange(Object.fromEntries(parsed.nodes.map((n) => [n.id, n])), '-mes', catalog, { compat: '1.4' });
     expect(change).toMatchObject({ ok: true, notices: [] });
-    expect(change.ok && siDe(change.nodes)).toEqual({ $: 'mes', es: 'feb' });
+    expect(change.ok && ifOf(change.nodes)).toEqual({ $: 'mes', es: 'feb' });
   });
 
   it('a session screen uses the session reader, without changing the app catalog', () => {
@@ -323,11 +323,11 @@ describe('in English', () => {
       return change;
     };
     const added = withKeys(base, 'p if={"$":"monto","gt":5}');
-    expect(siDe(added.nodes)).toEqual({ $: 'monto', mayor: 5 });
+    expect(ifOf(added.nodes)).toEqual({ $: 'monto', mayor: 5 });
     const nodes = Object.fromEntries(added.nodes.map((n) => [n.id, n]));
-    expect(siDe(withKeys(nodes, 'p Text "y" if={"$":"mes","not":"ene"}').nodes)).toEqual({ $: 'mes', no: 'ene' });
+    expect(ifOf(withKeys(nodes, 'p Text "y" if={"$":"mes","not":"ene"}').nodes)).toEqual({ $: 'mes', no: 'ene' });
     expect(withKeys(nodes, 'p if={"$":"monto","gt":5}').notices).toEqual(['p: if ya estaba así.']);
-    for (const removal of ['p if=null', 'p si=null']) expect(siDe(withKeys(nodes, removal).nodes)).toBeUndefined();
+    for (const removal of ['p if=null', 'p si=null']) expect(ifOf(withKeys(nodes, removal).nodes)).toBeUndefined();
     const bad = applyChange(nodes, 'p if={"$":"monto"}', catalog);
     expect(bad).toMatchObject({ ok: false, diagnostics: [{ line: 1, id: 'p', message: 'if lleva is, not, gt, lt, gte o lte.' }] });
     const surplus = applyChange(nodes, 'p if={"$":"monto","same":3}', catalog);
@@ -336,7 +336,7 @@ describe('in English', () => {
 
   it('the title above a table carries the condition of its table', () => {
     const { nodes } = read('p Table "Pagos" columns=[{"key":"a"}] rows=[{"a":"1"}] if={"$":"monto","gt":3}');
-    expect(siDe(nodes, 'p_titulo')).toEqual({ $: 'monto', mayor: 3 });
+    expect(ifOf(nodes, 'p_titulo')).toEqual({ $: 'monto', mayor: 3 });
   });
 
   it('both at once go back to the model', () => {
@@ -358,7 +358,7 @@ describe('in English', () => {
     for (const ch of text) stream.feed(ch);
     const [nodes, diagnostics] = stream.close();
     expect({ nodes, diagnostics, repairs: stream.repairs }).toEqual(parse(text, catalog));
-    expect(siDe(nodes, 'b')).toEqual({ $: 'mes', no: 'feb' });
+    expect(ifOf(nodes, 'b')).toEqual({ $: 'mes', no: 'feb' });
   });
 
   it('the conversation shows the screen in English, even if the model wrote it in Spanish', () => {

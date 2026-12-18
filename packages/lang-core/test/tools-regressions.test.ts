@@ -243,10 +243,10 @@ it('keeps the 1.1 fence as text unless enabled by the catalog or an explicit ver
   const text = block('root Text "Hola"');
   const base = createCatalog();
   const screens = new Screens(base);
-  expect(splitMessage(text)).toEqual([{ type: 'text', text: text }]);
+  expect(splitMessage(text)).toEqual([{ type: 'text', text }]);
   expect(splitMessage(text, catalog)[0].type).toBe('ui');
   expect(splitMessage(text, '1.1')[0].type).toBe('ui');
-  expect(parseMessage(text, screens)).toEqual([{ type: 'text', text: text }]);
+  expect(parseMessage(text, screens)).toEqual([{ type: 'text', text }]);
   expect(screens.apply({ lang: true, lang11: true, view: 'demo' }, ['root Text "Hola"']).data).toBeNull();
   expect(parseMessage(text, new Screens(base, '1.1'))[0]).toMatchObject({ type: 'ui', version: '1.1' });
   const stream = new PacaiStream(base, { fenced: true });

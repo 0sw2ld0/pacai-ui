@@ -86,7 +86,7 @@ function childrenOf(node: any): string[] {
 
 /** Python's `nodo.get('children', [])`: the list of children if the key is there (even if it is not a valid list). */
 function withChildren(node: any, children: string[]): UINode {
-  return { ...node, children: children };
+  return { ...node, children };
 }
 
 // -- catalog -------------------------------------------------------------------------------------------------
@@ -96,8 +96,8 @@ export interface ComponentCard {
   positional: string | null;
   inherits: Record<string, string>;
   children: boolean;
-  eventos: string[];
-  resumen: string;
+  events: string[];
+  summary: string;
   /** How its condition is written: `if` (1.5) or `si` (up to 1.4, or if the component has its own prop named `if`). */
   condition: 'if' | 'si';
   /** 1.5: the condition operators, in English. */
@@ -136,7 +136,7 @@ export function cards(catalog: CatalogCore): Map<string, ComponentCard> {
   if (catalog.base) {
     for (const name of BASE) {
       output.set(name, { component: name, positional: BASE_POSITIONAL[name] ?? null, inherits: {},
-        children: WITH_CHILDREN.has(name), eventos: [...(EVENTS[name] ?? [])], resumen: BASE_PROMPT[name],
+        children: WITH_CHILDREN.has(name), events: [...(EVENTS[name] ?? [])], summary: BASE_PROMPT[name],
         condition: english ? 'if' : 'si', english });
     }
   }
@@ -146,7 +146,7 @@ export function cards(catalog: CatalogCore): Map<string, ComponentCard> {
     const positional = typeof spec.positional === 'string' ? spec.positional : null;
     const condition = english && !hasOwn(spec.props?.properties, 'if') ? 'if' : 'si';
     output.set(name, { component: name, positional, inherits: { ...inherits }, children: truthy(spec.children),
-      eventos: Array.from(pyIter(spec.events ?? [])), resumen: summaryOf(spec, positional, inherits, condition, english), condition, english });
+      events: Array.from(pyIter(spec.events ?? [])), summary: summaryOf(spec, positional, inherits, condition, english), condition, english });
   }
   return output;
 }
@@ -192,14 +192,14 @@ export class LineError extends Error {
 }
 
 export interface Line {
-  tipo: 'alta' | 'cambio' | 'baja';
+  type: 'alta' | 'cambio' | 'baja';
   ident: string;
   component: string | null;
   leftover: string | null;                      // a capitalized word before the component (`riesgo Tabla Table`)
   positional: any;
   has_positional: boolean;
   props: Record<string, any>;
-  eventos: Record<string, any>;
+  events: Record<string, any>;
   operator: string | null;                      // null | '>' | '+>'
   empty_list: boolean;                         // ends in `>` with nothing after it: no children, on purpose
   children: string[];
@@ -207,8 +207,8 @@ export interface Line {
   flotantes: Set<string>;                       // props whose value was a Python `float` (`7.0`), to write it the same
 }
 
-function makeLine(type: Line['tipo'], ident: string): Line {
-  return { tipo: type, ident, component: null, leftover: null, positional: null, has_positional: false, props: {}, eventos: {},
+function makeLine(type: Line['type'], ident: string): Line {
+  return { type, ident, component: null, leftover: null, positional: null, has_positional: false, props: {}, events: {},
     operator: null, empty_list: false, children: [], writtenIds: new Map(), flotantes: new Set() };
 }
 
@@ -360,7 +360,7 @@ export function readLine(line: string): Line {
       if (end(m) >= text.length || isSpace(text[end(m)])) throw new LineError(m[2] + '= sin valor.');
       const [v, j, isFloat] = value(text, end(m));
       i = j;
-      const target = m[1] ? output.eventos : output.props;
+      const target = m[1] ? output.events : output.props;
       if (hasOwn(target, m[2])) throw new LineError(m[2] + ' repetida.');
       if (m[1] && !(isObj(v) || Array.isArray(v))) throw new LineError('@' + m[2] + ' lleva acciones en JSON: {"send":"…"}.');
       setKey(target, m[2], v);
@@ -418,19 +418,19 @@ export function matchingFilters(nodes: Map<string, any>, version: LanguageVersio
   for (const n of nodes.values()) for (const h of pyIter(truthy(n.children) ? n.children : [])) parents.set(h, n.id);
 
   const inForm = (ident: string): boolean => {
-    const vistos = new Set<string>();
-    while (parents.has(ident) && !vistos.has(ident)) {
-      vistos.add(ident);
+    const seenIds = new Set<string>();
+    while (parents.has(ident) && !seenIds.has(ident)) {
+      seenIds.add(ident);
       ident = parents.get(ident)!;
       if ((nodes.get(ident) ?? {}).component === 'Form') return true;
     }
     return false;
   };
 
-  for (const tabla of nodes.values()) {
-    const props = truthy(tabla.props) ? tabla.props : {};
+  for (const table of nodes.values()) {
+    const props = truthy(table.props) ? table.props : {};
     const filter = props.filter;
-    if (tabla.component !== 'Table' || !isObj(filter) || typeof filter.$ !== 'string') continue;
+    if (table.component !== 'Table' || !isObj(filter) || typeof filter.$ !== 'string') continue;
     let key: string = filter.$;
     const fields = [...nodes.values()].filter((n) => (n.component === 'Select' || n.component === 'Input')
       && pyEq((truthy(n.props) ? n.props : {}).name, key));
@@ -457,7 +457,7 @@ export function matchingFilters(nodes: Map<string, any>, version: LanguageVersio
       const v = rowValue(f, filter.key);
       if (typeof v === 'string' && plain(v) && !exact.has(plain(v))) exact.set(plain(v), v);
     }
-    const valores = new Set(rows.filter(isObj).map((f) => plain(rowValue(f, filter.key))));
+    const values = new Set(rows.filter(isObj).map((f) => plain(rowValue(f, filter.key))));
     for (const option of pyIter(truthy(selects[0].props.options) ? selects[0].props.options : [])) {
       if (!isObj(option)) continue;
       const o: any = option;
@@ -476,7 +476,7 @@ export function matchingFilters(nodes: Map<string, any>, version: LanguageVersio
         o.value = equals;
         continue;
       }
-      if (valores.has(plain(o.value))) continue;
+      if (values.has(plain(o.value))) continue;
       const text = strip(`${truthy(o.label) ? pyStr(o.label) : ''} ${truthy(o.value) ? pyStr(o.value) : ''}`);
       if (ALL_OPTION.test(text)) {
         notes.push(`${selects[0].id}: la opción ${dumps(o.value ?? null, { ensureAscii: false })} `
@@ -619,31 +619,31 @@ export function initialIfState(nodes: Map<string, any>, state: Record<string, an
   return output;
 }
 
-export interface NodeOptions { card?: ComponentCard; reparaciones?: string[] | null; avisos?: string[] | null; tolerate?: boolean;
+export interface NodeOptions { card?: ComponentCard; repairs?: string[] | null; notices?: string[] | null; tolerate?: boolean;
   /** 1.4: gives a notice for the props a custom component's schema does not declare. */
   notifyProps?: boolean;
   /** Up to 1.3: `si` must be in a custom component's schema. */
   ifInSchema?: boolean;
   /** 1.3: collects the texts of extra props that the piece carries inside, as a Text. */
-  textos?: StrayText[];
+  texts?: StrayText[];
   /** 1.5: collects the values that were removed and must be requested again. */
   dropped?: RemovedValue[] }
 
 /** `nodo_de`: the `pacai.ui/1` node of a creation line, validated against the catalog. `LineError` if invalid. */
-export function nodeFromLine(line: Line, catalog: CatalogCore, tabla: Map<string, ComponentCard>, op: NodeOptions = {}): UINode {
-  const repairs = op.reparaciones ?? null;
-  const notes = op.avisos === undefined || op.avisos === null ? repairs : op.avisos;
+export function nodeFromLine(line: Line, catalog: CatalogCore, table: Map<string, ComponentCard>, op: NodeOptions = {}): UINode {
+  const repairs = op.repairs ?? null;
+  const notes = op.notices === undefined || op.notices === null ? repairs : op.notices;
   const addNote = (note: string) => {
     if (notes !== null && !notes.includes(note)) notes.push(note);
   };
   if (line.leftover !== null) {
     // Only if the word in front is not a component and the one after is: otherwise it is a value without `clave=`.
-    if (tabla.has(line.leftover) || !tabla.has(line.component!)) {
+    if (table.has(line.leftover) || !table.has(line.component!)) {
       throw new LineError(`Esperaba clave=valor en «${line.component}».`, line.ident);
     }
     addNote(`${line.ident}: «${line.leftover}» sobraba antes de ${line.component}.`);
   }
-  const card = op.card ?? tabla.get(line.component ?? '');
+  const card = op.card ?? table.get(line.component ?? '');
   if (card === undefined) throw new LineError(`${line.component} no está en el catálogo.`, line.ident);
   const props = propsWithPositional(line, card, repairs);
   if (card.component === 'Input' && typeof props.kind === 'string' && hasOwn(KIND_AS_TEXT, props.kind)) {
@@ -697,16 +697,16 @@ export function nodeFromLine(line: Line, catalog: CatalogCore, tabla: Map<string
     if (!card.children) throw new LineError(`${card.component} no admite hijos.`, line.ident);
     node.children = [...line.children];
   }
-  if (Object.keys(line.eventos).length) {
-    const undeclared = sorted(Object.keys(line.eventos).filter((e) => !card.eventos.includes(e)));
+  if (Object.keys(line.events).length) {
+    const undeclared = sorted(Object.keys(line.events).filter((e) => !card.events.includes(e)));
     if (undeclared.length) {
       throw new LineError(`${card.component} no tiene el evento ` + undeclared.join(', ')
-        + (card.eventos.length ? ' (tiene ' + card.eventos.join(', ') + ')' : '') + '.', line.ident);
+        + (card.events.length ? ' (tiene ' + card.events.join(', ') + ')' : '') + '.', line.ident);
     }
-    const events = asciiEvents(line.eventos, catalog.version);
+    const events = asciiEvents(line.events, catalog.version);
     node.events = events;
     if (repairs !== null) {
-      for (const note of actionsInAscii(line.eventos, events)) if (!repairs.includes(note)) repairs.push(note);
+      for (const note of actionsInAscii(line.events, events)) if (!repairs.includes(note)) repairs.push(note);
     }
     const change = events.change;
     const acciones = Array.isArray(change) ? change : [change];
@@ -725,7 +725,7 @@ export function nodeFromLine(line: Line, catalog: CatalogCore, tabla: Map<string
     const repair = repairFormCall(node, catalog.tools);
     if (repair) addNote(repair);
   }
-  if (op.tolerate) for (const note of dropProps(node, card, catalog, op.ifInSchema, tabla.has('Text') ? op.textos : undefined,
+  if (op.tolerate) for (const note of dropProps(node, card, catalog, op.ifInSchema, table.has('Text') ? op.texts : undefined,
     op.dropped)) addNote(note);
   validate(node, catalog, line.ident, op.ifInSchema);
   if (op.notifyProps) for (const k of undeclaredProps(node, catalog)) addNote(`${node.id}: ${node.component} no declara ${k}; llega igual al componente.`);
@@ -761,7 +761,7 @@ const STYLE_PROPS = /(?:^|_|[a-z](?=[A-Z]))(?:style|variant|tone|colou?r|size|al
 export interface RemovedValue { id: string; prop: string; error: string }
 
 /** The text of a prop the component lacks, drawn inside it. */
-export interface StrayText { prop: string; texto: string }
+export interface StrayText { prop: string; text: string }
 
 /** Props a model uses to write something meant to be read, even if the component lacks them (`value`, `mant_meta`…).
  * The rest (`color`, `size`, `icon`…) is look. */
@@ -781,9 +781,9 @@ function visibleText(prop: string, value: any): string {
 }
 
 /** The Text used to draw a stray text inside its piece. */
-function nodeFromText(id: string, { prop, texto: text }: StrayText): UINode {
+function nodeFromText(id: string, { prop, text }: StrayText): UINode {
   const style = TITLE_PROPS.test(prop) ? 'subtitle' : NUMBER_PROPS.test(prop) ? null : 'caption';
-  return { id, component: 'Text', props: style ? { text: text, style } : { text: text } };
+  return { id, component: 'Text', props: style ? { text, style } : { text } };
 }
 
 /** `panel_subtitle`, or `panel_subtitle_2` if that id already belongs to another piece. */
@@ -808,12 +808,12 @@ function dropProps(node: UINode, card: ComponentCard, catalog: CatalogCore, ifIn
     return keys.length ? { ...rest, props } : rest;
   };
   const errors = (keys: string[]) => catalog.erroresDelNodo(withKeys(keys), ifInSchema);
-  const todas = Object.keys(originals);
+  const allOnes = Object.keys(originals);
   // Required ones are not touched. A prop is extra, rather than carrying a bad value, if no value makes it valid.
-  const isRequired = (k: string) => errors(todas.filter((x) => x !== k)).some((e) => e.includes(`'${k}' is a required property`));
-  const candidates = todas.filter((k) => !isRequired(k));
-  const surplus = (k: string) => errors(todas).some((e) => e.startsWith('Additional properties') && e.includes(`'${k}'`));
-  const settled = todas.filter((k) => !candidates.includes(k) || acts(originals[k]) || card.eventos.includes(k)
+  const isRequired = (k: string) => errors(allOnes.filter((x) => x !== k)).some((e) => e.includes(`'${k}' is a required property`));
+  const candidates = allOnes.filter((k) => !isRequired(k));
+  const surplus = (k: string) => errors(allOnes).some((e) => e.startsWith('Additional properties') && e.includes(`'${k}'`));
+  const settled = allOnes.filter((k) => !candidates.includes(k) || acts(originals[k]) || card.events.includes(k)
     || (surplus(k) ? ACTING_PROPS.test(k) : BEHAVIOR_PROPS.has(k)));
   if (errors(settled).length) return [];
   const remaining = [...settled];
@@ -830,10 +830,10 @@ function dropProps(node: UINode, card: ComponentCard, catalog: CatalogCore, ifIn
       return ` y su texto va en ${gap}`;
     }
     if (!texts || !card.children) return '';
-    texts.push({ prop: k, texto: text });
+    texts.push({ prop: k, text });
     return ' y su texto va dentro';
   };
-  for (const k of todas) {
+  for (const k of allOnes) {
     if (settled.includes(k)) continue;
     if (!errors([...remaining, k]).length) {
       remaining.push(k);
@@ -848,7 +848,7 @@ function dropProps(node: UINode, card: ComponentCard, catalog: CatalogCore, ifIn
     notes.push(surplus(k) ? `${node.id}: ${node.component} no tiene ${k}; se quita ${k}=${value}${move(k)}.`
       : `${node.id}: ${k}=${value} no vale en ${node.component}; se quita.`);
   }
-  const final = withKeys(todas.filter((k) => remaining.includes(k)));
+  const final = withKeys(allOnes.filter((k) => remaining.includes(k)));
   const props = { ...final.props, ...added };
   if (Object.keys(props).length) node.props = props;
   else delete node.props;
@@ -1032,7 +1032,7 @@ interface Tree {
 /** `Flow`: a whole creation that arrives in chunks. `feed` returns the new publications; `close` gives the final tree
  * and what must be asked of the model. */
 export class Flow {
-  readonly tabla: Map<string, ComponentCard>;
+  readonly table: Map<string, ComponentCard>;
   pending = '';
   nodes = new Map<string, UINode>();            // valid ones, in order of arrival
   published = new Map<string, UINode>();        // id → the node as it was published
@@ -1083,8 +1083,8 @@ export class Flow {
   constructor(givenCatalog: CatalogCore, readonly compat: ReaderCompatibility = '1.5') {
     const catalog = givenCatalog.paraCondiciones(extended(compat));
     this.catalog = catalog;
-    this.tabla = cards(catalog);
-    this.assembler = new LineAssembler(catalog, this.tabla);
+    this.table = cards(catalog);
+    this.assembler = new LineAssembler(catalog, this.table);
     this.tolerant = tolerant(compat);
     this.startIndent();
   }
@@ -1200,7 +1200,7 @@ export class Flow {
   }
 
   private move(parent: string, id: string, relative: number, component: string | null): void {
-    if (this.compat !== '1.0') this.put(this.moved, parent, { id, relative, acceptsChildren: this.tabla.get(component ?? '')?.children !== false });
+    if (this.compat !== '1.0') this.put(this.moved, parent, { id, relative, acceptsChildren: this.table.get(component ?? '')?.children !== false });
   }
 
   /** Whom `child` hangs from, which by indent goes inside `parent`, and the note if that changes. */
@@ -1210,7 +1210,7 @@ export class Flow {
       return [parent, null];
     } catch (exc) {
       if (!(exc instanceof LineError)) throw exc;
-      const card = this.tabla.get(this.nodes.get(parent)!.component ?? '');
+      const card = this.table.get(this.nodes.get(parent)!.component ?? '');
       if (card === undefined || card.children) throw exc;
       const idents = this.stack.map(([, i]) => i);
       const end = idents.includes(parent) ? idents.lastIndexOf(parent) : 0;
@@ -1230,10 +1230,10 @@ export class Flow {
 
   /** The title Text of a table, list or chart with positional text, to put above it in the same parent. */
   private titleAbove(parsed: Line, parent: string | null, atMargin: boolean): UINode | null {
-    const card = this.tabla.get(parsed.component ?? '');
+    const card = this.table.get(parsed.component ?? '');
     const text = parsed.positional;
     if (card === undefined || !TITLE_ABOVE.includes(card.component) || card.positional !== null
-      || !parsed.has_positional || typeof text !== 'string' || !strip(text) || !this.tabla.has('Text') || parent === null
+      || !parsed.has_positional || typeof text !== 'string' || !strip(text) || !this.table.has('Text') || parent === null
       || parent === parsed.ident || parsed.ident === 'root'
       || [...this.nodes.values()].some((n) => childrenOf(n).includes(parsed.ident))) {
       return null;
@@ -1247,7 +1247,7 @@ export class Flow {
         n++;
       }
     }
-    const props: Record<string, any> = { text: text, style: 'subtitle' };
+    const props: Record<string, any> = { text, style: 'subtitle' };
     const { si } = readCondition(parsed.props, card);
     if (si !== undefined) props.si = deepCopy(si);   // shown and hidden along with its table
     const titulo: UINode = { id: ident, component: 'Text', props };
@@ -1281,7 +1281,7 @@ export class Flow {
       const more = (implicit.get(ident) ?? []).filter((h) => !named.has(h) && !propios.includes(h)
         && (!forPublishing || !this.syntaxGaps.has(h) || nodes.has(h))
         && (!this.at_margin.has(h) || this.indented)
-        && (this.compat === '1.0' || this.tabla.get(node.component)?.children !== false));
+        && (this.compat === '1.0' || this.table.get(node.component)?.children !== false));
       const texts = (this.strayTexts.get(ident) ?? []).map((text) =>
         nodeFromText(textNodeId(ident, text.prop, (id) => nodes.has(id) || output.has(id)), text));
       output.set(ident, more.length || texts.length ? withChildren(node, [...texts.map((x) => x.id), ...propios, ...more]) : node);
@@ -1334,7 +1334,7 @@ export class Flow {
     this.journal = journal;
     return () => {
       while (journal.length) journal.pop()!();
-      Object.assign(this, { n, base, indented: indented, has_root: has_root, root_rejected: root_rejected, first: first, startsOver: startsOver, stack: stack });
+      Object.assign(this, { n, base, indented, has_root, root_rejected, first, startsOver, stack });
       this.diagnostics.length = diagnostics;
       this.repairs.length = repairs;
       this.tree = null;
@@ -1348,9 +1348,9 @@ export class Flow {
     if (this.closed || !text) return new Map();
     try {
       const parsed = readLine(closeTail(text));
-      if (parsed.tipo !== 'alta' || this.nodes.has(parsed.ident)) return new Map();   // never overwrites a whole line
+      if (parsed.type !== 'alta' || this.nodes.has(parsed.ident)) return new Map();   // never overwrites a whole line
       // No tolerance: `style=ti` is a half-written value, not an invalid one.
-      const node = nodeFromLine(parsed, this.catalog, this.tabla, { reparaciones: [], ifInSchema: !partials(this.compat) });
+      const node = nodeFromLine(parsed, this.catalog, this.table, { repairs: [], ifInSchema: !partials(this.compat) });
       if (this.catalog.version === '1.1' && nodeQueries(node, this.catalog.queryProps(node.component)).length) {
         // A query is not shown until its whole line arrives. A custom piece can show without it: it is not removed.
         return this.catalog.ampliado ? this.lastGood(text) : new Map();
@@ -1394,7 +1394,7 @@ export class Flow {
     try {
       parsed = readLine(this.withComponent(this.withId(line, relative)));
       [relative, parent, atMargin] = this.locate(lineIndent, parsed.ident);
-      if (parsed.tipo !== 'alta') {
+      if (parsed.type !== 'alta') {
         throw new LineError('En una pantalla nueva sólo van líneas de nodo (para borrar, la vista tiene que existir).',
           parsed.ident);
       }
@@ -1435,7 +1435,7 @@ export class Flow {
       titulo = this.titleAbove(parsed, parent, atMargin);
       const texts: StrayText[] = [];
       const dropped: RemovedValue[] = [];
-      node = nodeFromLine(parsed, this.catalog, this.tabla, { reparaciones: this.repairs, tolerate: this.tolerant, notifyProps: partials(this.compat), ifInSchema: !partials(this.compat), textos: texts, dropped });
+      node = nodeFromLine(parsed, this.catalog, this.table, { repairs: this.repairs, tolerate: this.tolerant, notifyProps: partials(this.compat), ifInSchema: !partials(this.compat), texts, dropped });
       for (const q of dropped) this.dropped.push({ ...q, line: this.n, source: strip(line) });
       this.strayTexts.set(node.id, texts);
       this.hasTexts = this.hasTexts || texts.length > 0;
@@ -1458,7 +1458,7 @@ export class Flow {
       }
     } catch (exc) {
       if (!(exc instanceof LineError)) throw exc;
-      if (this.compat !== '1.0' && parsed === null && looksLikeProse(line, this.tabla)) {
+      if (this.compat !== '1.0' && parsed === null && looksLikeProse(line, this.table)) {
         this.base = previousBase;
         this.repairs.push(`Línea ${this.n}: se descarta texto dentro del bloque.`);
         this.tree = tree;
@@ -1467,7 +1467,7 @@ export class Flow {
       this.diagnostics.push(diag(this.n, exc.ident, exc.reason));
       if (this.first === null) this.first = '';
       if (exc.ident === 'root' || ROOT_LINE.test(strip(line))) this.root_rejected = true;
-      if (parsed !== null && parsed.tipo === 'alta' && !this.nodes.has(parsed.ident)) {
+      if (parsed !== null && parsed.type === 'alta' && !this.nodes.has(parsed.ident)) {
         for (const h of parsed.children) this.add(this.rejected_children, h);
       }
       if (this.compat !== '1.0' && parsed === null) for (const h of childrenFromText(line)) this.add(this.rejected_children, h);
@@ -1536,7 +1536,7 @@ export class Flow {
     const owner = [...this.implicit].find(([, children]) => children.includes(id))?.[0];
     if (owner === undefined || this.at_margin.has(id) || [...this.nodes.values()].some((n) => childrenOf(n).includes(id))) return false;
     if (parsed.component !== before.component) return true;
-    const card = this.tabla.get(before.component);
+    const card = this.table.get(before.component);
     const keys = [card?.positional, 'name', 'title', 'text', 'label'].filter((k): k is string => typeof k === 'string');
     const value = (k: string) => (k === card?.positional && parsed.has_positional ? parsed.positional : parsed.props[k]);
     const common = keys.filter((k) => value(k) !== undefined && before.props?.[k] !== undefined);
@@ -1548,7 +1548,7 @@ export class Flow {
   /** What waited inside `id` while its line was invalid goes after it, if it ends up a component without children. */
   private evictChildren(id: string): void {
     const children = this.implicit.get(id);
-    if (!children?.length || this.tabla.get(this.nodes.get(id)!.component)?.children !== false) return;
+    if (!children?.length || this.table.get(this.nodes.get(id)!.component)?.children !== false) return;
     this.remove(this.implicit, id);
     const list = [...this.implicit].find(([, others]) => others.includes(id));
     const parent = list?.[0] ?? [...this.nodes.values()].find((n) => childrenOf(n).includes(id))?.id ?? null;
@@ -1587,10 +1587,10 @@ export class Flow {
     const [, ident, quoted, comp, rest] = m;
     let fresh: string;
     let note: string;
-    if (comp !== undefined && this.tabla.has(comp) && (!rest || isSpace(rest[0]))) {
+    if (comp !== undefined && this.table.has(comp) && (!rest || isSpace(rest[0]))) {
       fresh = `${ident} ${comp} ${quoted}${rest}`;
       note = `${ident}: ${comp} iba detrás del texto.`;
-    } else if (comp === undefined && !strip(rest) && this.tabla.has('Card')) {
+    } else if (comp === undefined && !strip(rest) && this.table.has('Card')) {
       fresh = `${ident} Card ${quoted}`;
       note = `${ident}: sin componente; con su texto, se lee como Card.`;
     } else {
@@ -1604,7 +1604,7 @@ export class Flow {
   private withId(line: string, relative: number): string {
     const text = strip(line);
     const comp = matchAt(COMP, text, 0);
-    if (relative <= 0 || !comp || !this.tabla.has(comp[0]) || (end(comp) < text.length && !' \t"'.includes(text[end(comp)]))) {
+    if (relative <= 0 || !comp || !this.table.has(comp[0]) || (end(comp) < text.length && !' \t"'.includes(text[end(comp)]))) {
       return line;
     }
     const base = comp[0].toLowerCase();
@@ -1663,7 +1663,7 @@ export class Flow {
   private attachedChildren(node: UINode, nodes: Map<string, UINode>, namedBy: Map<string, string | null>, extra: [string, string] | null): string[] {
     const owned = this.implicit.get(node.id) ?? [];
     const list = extra?.[0] === node.id ? [...owned, extra[1]] : owned;
-    if (!list.length || this.tabla.get(node.component)?.children === false) return [];
+    if (!list.length || this.table.get(node.component)?.children === false) return [];
     return list.filter((h) => !namedBy.has(h) && (!this.syntaxGaps.has(h) || nodes.has(h))
       && (this.indented || !this.at_margin.has(h)));
   }
@@ -1675,14 +1675,14 @@ export class Flow {
     const tree: Tree = { children: new Map(), level: new Map(), wholeLists: new Set(), withList: new Set(), namedBy };
     const visit = (id: string, level: number) => {
       const node = nodes.get(id)!;
-      const vistos: string[] = [];
-      tree.children.set(id, vistos);
+      const seenIds: string[] = [];
+      tree.children.set(id, seenIds);
       tree.level.set(id, level);
       const all = [...childrenOf(node), ...this.attachedChildren(node, nodes, namedBy, extra)];
       if (all.length || hasOwn(node, 'children')) tree.withList.add(id);
       for (const child of all) {
         if (!nodes.has(child) || tree.children.has(child) || level >= this.catalog.max_profundidad) return;
-        vistos.push(child);
+        seenIds.push(child);
         visit(child, level + 1);
       }
       tree.wholeLists.add(id);
@@ -1692,7 +1692,7 @@ export class Flow {
   }
 
   /** Where a newly arriving node appears in `tree`: inside whom, or '' if not seen yet. Null if something else changes. */
-  private slotOf(tree: Tree, node: UINode, parent: string | null): { en: string; entero: boolean } | '' | null {
+  private slotOf(tree: Tree, node: UINode, parent: string | null): { en: string; whole: boolean } | '' | null {
     const { id } = node;
     if (id === 'root' || tree.children.has(id)) return null;
     const propios = childrenOf(node);
@@ -1703,26 +1703,26 @@ export class Flow {
     if (namer === null) return null;
     const en = namer ?? parent;
     if (en === null) return '';
-    const vistos = tree.children.get(en);
-    if (vistos === undefined || tree.level.get(en)! >= this.catalog.max_profundidad) return vistos === undefined ? '' : null;
+    const seenIds = tree.children.get(en);
+    if (seenIds === undefined || tree.level.get(en)! >= this.catalog.max_profundidad) return seenIds === undefined ? '' : null;
     const owner = this.nodes.get(en)!;
     if (namer === undefined) {
-      if (this.tabla.get(owner.component)?.children === false) return null;
-      return tree.wholeLists.has(en) ? { en, entero: true } : '';
+      if (this.table.get(owner.component)?.children === false) return null;
+      return tree.wholeLists.has(en) ? { en, whole: true } : '';
     }
     // It is in another's `>` list: it is seen if it is exactly the missing one, and the next is missing too or there
     // are no more.
     const list = childrenOf(owner);
-    if (list[vistos.length] !== id) return '';
-    const following = list[vistos.length + 1];
-    if (following !== undefined) return this.nodes.has(following) ? null : { en, entero: false };
-    return this.attachedChildren(owner, this.nodes, tree.namedBy, null).length ? null : { en, entero: true };
+    if (list[seenIds.length] !== id) return '';
+    const following = list[seenIds.length + 1];
+    if (following !== undefined) return this.nodes.has(following) ? null : { en, whole: false };
+    return this.attachedChildren(owner, this.nodes, tree.namedBy, null).length ? null : { en, whole: true };
   }
 
-  private extendTree(tree: Tree, node: UINode, slot: { en: string; entero: boolean } | ''): void {
+  private extendTree(tree: Tree, node: UINode, slot: { en: string; whole: boolean } | ''): void {
     for (const h of childrenOf(node)) tree.namedBy.set(h, node.id);
     if (slot === '') return;
-    const { en, entero: whole } = slot;
+    const { en, whole } = slot;
     tree.children.get(en)!.push(node.id);
     tree.withList.add(en);
     if (whole) tree.wholeLists.add(en);
@@ -1745,7 +1745,7 @@ export class Flow {
       this.published.set(node.id, node);
     };
     const cutMidId: UINode | undefined = this.provisional.values().next().value;
-    const { tree: tree, touched: touched } = this;
+    const { tree, touched } = this;
     this.touched = [];
     if (tree !== null && (!cutMidId || (!touched.length && !this.wasAttached(cutMidId.id)))) {
       const slot = cutMidId ? this.slotOf(tree, cutMidId, this.provisional_parent) : '';
@@ -1883,8 +1883,8 @@ export class Flow {
 
   /** 1.5: the values that were removed and are still not on the screen. */
   droppedValues(): Array<RemovedValue & { line: number; source: string }> {
-    const vistos = new Map((this.result?.[0] ?? []).map((node) => [node.id, node]));
-    return this.dropped.filter(({ id, prop, line }) => this.nodeLines.get(id) === line && vistos.has(id) && !hasOwn(vistos.get(id)!.props ?? {}, prop));
+    const seenIds = new Map((this.result?.[0] ?? []).map((node) => [node.id, node]));
+    return this.dropped.filter(({ id, prop, line }) => this.nodeLines.get(id) === line && seenIds.has(id) && !hasOwn(seenIds.get(id)!.props ?? {}, prop));
   }
 
   /** 1.5: the nodes that hang from two slots or from none. The line of whoever carries them is requested. `request`
@@ -1921,12 +1921,12 @@ export class Flow {
         if (error instanceof LineError) continue;
         throw error;
       }
-      if (line.tipo !== 'alta' || !this.tabla.get(node.component)?.children) continue;
+      if (line.type !== 'alta' || !this.table.get(node.component)?.children) continue;
       const previousOnes = childrenOf(node);
       const mentioned = unique([...line.children, ...fix.filter((l) => l.parent === id).map((l) => l.id)]);
       const owner = (h: string) => parents.get(h)?.parent === id;
-      const vale = (h: string) => h !== id && h !== 'root' && (owner(h) || (!publishedNodes.has(h) && (this.nodes.has(h) || writtenProps.has(h))));
-      const children = mentioned.filter(vale);
+      const accepts = (h: string) => h !== id && h !== 'root' && (owner(h) || (!publishedNodes.has(h) && (this.nodes.has(h) || writtenProps.has(h))));
+      const children = mentioned.filter(accepts);
       const firm = previousOnes.filter(owner);
       const list = firm.every((h) => children.includes(h)) ? children : [...firm, ...children.filter((h) => !firm.includes(h))];
       if (!pyEq(list, previousOnes)) output.set(id, list);
@@ -1990,7 +1990,7 @@ export class Flow {
     const publishedNodes = new Map(publishedBefore.map((node) => [node.id, node]));
     const publishedParents = locations(publishedNodes.values());
     const rejected = this.rejectedChildren();
-    const fix = fixedLines(joinLines(text, this.catalog, this.tabla).lineas);
+    const fix = fixedLines(joinLines(text, this.catalog, this.table).lines);
     const recovered = new Map<string, UINode>();
     const errors = new Map<string, Diagnostic>();
     // Tree-dependent repairs may modify props. They work on a copy of the creation.
@@ -2004,7 +2004,7 @@ export class Flow {
       && !(child === 'root');
     const read = (id: string, raw: string): void => {
       const line = readLine(this.withComponent(raw));
-      if (line.tipo !== 'alta') throw new LineError('Un reintento lleva la línea entera del nodo.', id);
+      if (line.type !== 'alta') throw new LineError('Un reintento lleva la línea entera del nodo.', id);
       const original = rejected.get(id);
       const writtenIds = line.children.filter((h) => canHold(id, h));
       const previousOnes = (original?.children ?? []).filter((h) => canHold(id, h));
@@ -2018,8 +2018,8 @@ export class Flow {
         const notes: string[] = [];
         const texts: StrayText[] = [];
         try {
-          const node = nodeFromLine({ ...line, children, operator: children.length ? '>' : null }, this.catalog, this.tabla,
-            { reparaciones: notes, tolerate: this.tolerant, notifyProps: partials(this.compat), ifInSchema: !partials(this.compat), textos: texts });
+          const node = nodeFromLine({ ...line, children, operator: children.length ? '>' : null }, this.catalog, this.table,
+            { repairs: notes, tolerate: this.tolerant, notifyProps: partials(this.compat), ifInSchema: !partials(this.compat), texts });
           this.strayTexts.set(id, texts);
           for (const note of notes) if (!this.repairs.includes(note)) this.repairs.push(note);
           recovered.set(id, node);
@@ -2064,7 +2064,7 @@ export class Flow {
     for (let following = true; following;) {
       following = false;
       const named = new Set([...[...recovered.values()].flatMap(childrenOf), ...[...lists.values()].flat()]);
-      for (const [id, { raw, parent: parent }] of added) {
+      for (const [id, { raw, parent }] of added) {
         const isAttached = parent !== null && recovered.has(parent);
         if (!named.has(id) && !isAttached) continue;
         added.delete(id);
@@ -2094,8 +2094,8 @@ export class Flow {
     }
     if (!recovered.size && !lists.size) return [publishedBefore, originals.map((error) => errors.get(error.id ?? '') ?? error)];
     const order = (id: string) => pendingLines.get(id)?.line ?? this.nodeLines.get(id) ?? Infinity;
-    this.nodes = new Map([...this.nodes].map(([id, node], i) => ({ id, nodo: node, line: order(id), i }))
-      .sort((a, b) => (a.line === b.line ? a.i - b.i : a.line - b.line)).map(({ id, nodo: node }) => [id, node]));
+    this.nodes = new Map([...this.nodes].map(([id, node], i) => ({ id, node, line: order(id), i }))
+      .sort((a, b) => (a.line === b.line ? a.i - b.i : a.line - b.line)).map(({ id, node }) => [id, node]));
     const firstLine = this.rejections.get(1)?.id;
     if (this.first === '' && !publishedNodes.size && firstLine && recovered.has(firstLine)) this.first = firstLine;
     this.diagnostics = this.diagnostics.flatMap((error) => {
@@ -2125,14 +2125,14 @@ export function fixedValues(nodes: Map<string, UINode>, ids: string[], reply: st
   compat: ReaderCompatibility): [Map<string, UINode>, string[]] {
   const output = new Map<string, UINode>();
   const notes: string[] = [];
-  const { lineas: lines } = joinLines(reply, catalog, cards(catalog), true, (id) => nodes.has(id));
+  const { lines } = joinLines(reply, catalog, cards(catalog), true, (id) => nodes.has(id));
   for (const { id, raw } of fixedLines(lines)) {
     const before = nodes.get(id);
     if (!before || !ids.includes(id) || output.has(id)) continue;
     const [change] = applyChangeBlock(nodes, strip(raw), catalog, compat, true);
-    const fresh = change?.nodos.get(id);
+    const fresh = change?.nodes.get(id);
     if (!change || !fresh || fresh.component !== before.component) continue;
-    notes.push(...change.avisos);
+    notes.push(...change.notices);
     const { props: _, ...rest } = before;
     const node: UINode = fresh.props ? { ...rest, props: fresh.props } : rest;
     if (!pyEq(before, node)) output.set(id, node);
@@ -2143,10 +2143,10 @@ export function fixedValues(nodes: Map<string, UINode>, ids: string[], reply: st
 /** A rejected change keeps its accepted lines and only replaces those flagged by the reader. */
 export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostics: Diagnostic[], catalog: CatalogCore,
   compat: ReaderCompatibility) {
-  const tabla = cards(catalog);
+  const table = cards(catalog);
   const isKnown = (id: string) => nodes.has(id);
   const join = (x: string) => {
-    const { lineas: lines } = joinLines(x, catalog, tabla, true, partials(compat) ? isKnown : undefined);
+    const { lines } = joinLines(x, catalog, table, true, partials(compat) ? isKnown : undefined);
     return extended(compat) ? quoteNumbers(lines, isKnown) : lines;
   };
   const lines = join(text);
@@ -2160,7 +2160,7 @@ export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostic
     if (id) positions.set(id, index + 1);
     try {
       const line = readLine(raw);
-      if (line.tipo !== 'alta') continue;
+      if (line.type !== 'alta') continue;
       writtenChildren.set(line.ident, line.children);
       structure.set(line.ident, { id: line.ident, component: line.component!, children: line.children });
     } catch (error) {
@@ -2215,7 +2215,7 @@ export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostic
       const withList = (raw: string, parsed: Line, children: string[]): string => {
         const cut = parsed.operator ? raw.lastIndexOf(parsed.operator) : strip(raw).endsWith('>') ? raw.lastIndexOf('>') : raw.length;
         // In 1.3, `applyChangeBlock` puts new nodes hanging from a component without children after it.
-        const acceptsChildren = tabla.get(parsed.component ?? '')?.children !== false || (tolerant(compat) && children.every((h) => !nodes.has(h)));
+        const acceptsChildren = table.get(parsed.component ?? '')?.children !== false || (tolerant(compat) && children.every((h) => !nodes.has(h)));
         return strip(raw.slice(0, cut)) + (children.length && acceptsChildren ? ' > ' + children.join(',') : '');
       };
       const byIndent = (id: string) => fix.filter((l) => l.parent === id && isNew(l.id)).map((l) => l.id);
@@ -2224,9 +2224,9 @@ export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostic
         if (!slots?.length) continue;
         const [target, ...fragments] = slots;
         const parsed = read(raw);
-        if (!parsed || (parsed.tipo === 'baja' && !target.source?.startsWith('-'))) continue;
+        if (!parsed || (parsed.type === 'baja' && !target.source?.startsWith('-'))) continue;
         let fixedLine = strip(raw);
-        if (parsed.tipo === 'alta') {
+        if (parsed.type === 'alta') {
           const writtenIds = unique([...parsed.children, ...byIndent(id)]);
           const originals = writtenChildren.get(id);
           // The list that was read correctly rules: the fix can only reorder it or add new nodes. If the line was not
@@ -2250,18 +2250,18 @@ export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostic
       const strays = new Set([...pendingLines.map((l) => l.id), ...positions.keys()].filter((id) => !nodes.has(id)
         && (!attached.has(id) || completeLines.some((raw) => {
           const parent = read(raw);
-          return parent?.children.includes(id) && tabla.get(parent.component ?? '')?.children === false;
+          return parent?.children.includes(id) && table.get(parent.component ?? '')?.children === false;
         }))));
       for (const { id, raw } of fix) {
         if (requested.has(id) || isNew(id) || accepted.has(id)) continue;
         const parsed = read(raw);
-        if (parsed?.tipo !== 'alta') continue;
+        if (parsed?.type !== 'alta') continue;
         const writtenIds = unique([...parsed.children, ...fix.filter((l) => l.parent === id).map((l) => l.id)]);
         if (!writtenIds.some((h) => strays.has(h))) continue;
         const k = positions.has(id) ? positions.get(id)! - 1 : -1;
-        const current = k >= 0 ? completeLines[k] : toFlatLang([nodes.get(id)!], tabla);
+        const current = k >= 0 ? completeLines[k] : toFlatLang([nodes.get(id)!], table);
         const line = read(current);
-        if (line?.tipo !== 'alta') continue;
+        if (line?.type !== 'alta') continue;
         const children = fixedChildren(line.children, writtenIds.filter((h) => line.children.includes(h) || strays.has(h) || isNew(h)));
         accepted.set(id, k >= 0 ? k : completeLines.push('') - 1);
         completeLines[accepted.get(id)!] = withList(current, line, children);
@@ -2274,7 +2274,7 @@ export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostic
           if (!named.has(id) || accepted.has(id) || !isNew(id) || requested.has(id)) continue;
           const parsed = read(raw);
           const children = unique([...(parsed?.children ?? []), ...byIndent(id)]).filter(isNew);
-          accepted.set(id, completeLines.push(parsed?.tipo === 'alta' ? withList(raw, parsed, children) : strip(raw)) - 1);
+          accepted.set(id, completeLines.push(parsed?.type === 'alta' ? withList(raw, parsed, children) : strip(raw)) - 1);
           following = true;
         }
       }
@@ -2295,14 +2295,14 @@ export function indent(line: string): number {
 
 /** `lectura_de_cambio`: `plano`, `pantalla` (the whole screen from root with indent) or `ambiguo`. */
 export function changeReading(lines: Iterable<string>, catalog: CatalogCore, compat: ReaderCompatibility, nodes?: Map<string, UINode>):
-  { tipo: 'plano' } | { tipo: 'pantalla'; rota?: boolean } | { tipo: 'ambiguo'; line: number; id: string | null } {
-  const tabla = compat !== '1.0' ? cards(catalog) : null;
+  { type: 'plano' } | { type: 'pantalla'; rota?: boolean } | { type: 'ambiguo'; line: number; id: string | null } {
+  const table = compat !== '1.0' ? cards(catalog) : null;
   const rows: Array<{ level: number; parsed: Line | null; line: number; id: string | null }> = [];
   let line = 0;
   const isKnown = partials(compat) && nodes ? (id: string) => nodes.has(id) : undefined;
-  const joinedLines = tabla ? joinLines([...lines].join('\n'), catalog, tabla, true, isKnown).lineas : [...lines];
+  const joinedLines = table ? joinLines([...lines].join('\n'), catalog, table, true, isKnown).lines : [...lines];
   // With partial lines the indent only says whom a new piece hangs from, except in a screen written from root.
-  if (isKnown && !/^\s*root\s+[A-Z]/.test(joinedLines[0] ?? '') && hasPartials(joinedLines, isKnown, catalog)) return { tipo: 'plano' };
+  if (isKnown && !/^\s*root\s+[A-Z]/.test(joinedLines[0] ?? '') && hasPartials(joinedLines, isKnown, catalog)) return { type: 'plano' };
   for (const rawLine of joinedLines) {
     if (!strip(rawLine)) continue;
     line++;
@@ -2313,39 +2313,39 @@ export function changeReading(lines: Iterable<string>, catalog: CatalogCore, com
       id = parsed.ident;
     } catch (exc) {
       if (!(exc instanceof LineError)) throw exc;
-      if (tabla && looksLikeProse(rawLine, tabla)) continue;
+      if (table && looksLikeProse(rawLine, table)) continue;
       parsed = null;
       id = exc.ident;
     }
     rows.push({ level: indent(rawLine), parsed, line, id });
   }
-  if (!rows.length) return { tipo: 'plano' };
+  if (!rows.length) return { type: 'plano' };
   const base = rows[0].level;
-  if (!rows.some(({ level: level }) => level > base)) return { tipo: 'plano' };
+  if (!rows.some(({ level }) => level > base)) return { type: 'plano' };
   const firstLine = rows[0].parsed;
-  if (firstLine !== null && firstLine.tipo === 'alta' && firstLine.ident === 'root'
-    && rows.every(({ parsed: parsed }) => parsed !== null && parsed.tipo === 'alta' && !parsed.operator)) {
-    return { tipo: 'pantalla' };
+  if (firstLine !== null && firstLine.type === 'alta' && firstLine.ident === 'root'
+    && rows.every(({ parsed }) => parsed !== null && parsed.type === 'alta' && !parsed.operator)) {
+    return { type: 'pantalla' };
   }
   // The whole screen with some unreadable line: still a screen, and the fix asks only for those lines.
-  if (compat !== '1.0' && rows[0].id === 'root' && rows.filter(({ level: level }) => level === base).length === 1
-    && rows.every(({ parsed: parsed }) => parsed === null || (parsed.tipo === 'alta' && !parsed.operator))) {
-    return { tipo: 'pantalla', rota: true };
+  if (compat !== '1.0' && rows[0].id === 'root' && rows.filter(({ level }) => level === base).length === 1
+    && rows.every(({ parsed }) => parsed === null || (parsed.type === 'alta' && !parsed.operator))) {
+    return { type: 'pantalla', rota: true };
   }
   const stack: Array<[number, Line | null]> = [];
   for (const row of rows) {
-    const { parsed: parsed } = row;
+    const { parsed } = row;
     const s = Math.max(0, row.level - base);
     while (stack.length && stack[stack.length - 1][0] >= s) stack.pop();
     if (stack.length && s) {
       const parent = stack[stack.length - 1][1];
       if (parent === null || parsed === null || !parent.children.includes(parsed.ident)) {
-        return { tipo: 'ambiguo', line: row.line, id: row.id };
+        return { type: 'ambiguo', line: row.line, id: row.id };
       }
     }
     stack.push([s, parsed]);
   }
-  return { tipo: 'plano' };
+  return { type: 'plano' };
 }
 
 /** Implicit closing of a half line: the quoted text still open, and the brackets and braces. */
@@ -2401,10 +2401,10 @@ export function translate(text: string, catalog: CatalogCore): [UINode[], Diagno
 
 // -- atomic changes -----------------------------------------------------------------------------------------------
 export interface Change {
-  nodos: Map<string, UINode>;                    // the resulting screen
-  actualizados: UINode[];                        // the nodes that go in the `patch`
-  borrados: string[];
-  avisos: string[];
+  nodes: Map<string, UINode>;                    // the resulting screen
+  updated: UINode[];                        // the nodes that go in the `patch`
+  removed: string[];
+  notices: string[];
 }
 
 function parentsOf(nodes: Map<string, UINode>): Map<string, string[]> {
@@ -2420,15 +2420,15 @@ function parentsOf(nodes: Map<string, UINode>): Map<string, string[]> {
 
 /** The ids that get drawn: those hanging from `root`, and `root`. */
 function reachable(nodes: Map<string, UINode>): Set<string> {
-  const vistos = new Set<string>();
+  const seenIds = new Set<string>();
   const stack = ['root'];
   while (stack.length) {
     const ident = stack.pop()!;
-    if (vistos.has(ident) || !nodes.has(ident)) continue;
-    vistos.add(ident);
+    if (seenIds.has(ident) || !nodes.has(ident)) continue;
+    seenIds.add(ident);
     stack.push(...childrenOf(nodes.get(ident)));
   }
-  return vistos;
+  return seenIds;
 }
 
 function count(xs: string[], x: string): number {
@@ -2446,8 +2446,8 @@ export function singleParent(before: Map<string, UINode>, nodes: Map<string, UIN
   const rendered = reachable(nodes);
   const moved: Array<[string, string, string]> = [];
   const failures: Array<[string, string]> = [];
-  const visibles = new Map([...nodes].filter(([i]) => rendered.has(i)));
-  for (const [child, all] of parentsOf(visibles)) {
+  const visible = new Map([...nodes].filter(([i]) => rendered.has(i)));
+  for (const [child, all] of parentsOf(visible)) {
     const added = all.filter((p) => writtenIds.has(p));
     if (added.every((p) => count(added, p) <= count(childrenOf(before.get(p)), child))) continue;  // none of them is new to it
     if (added.length > 1) {
@@ -2462,16 +2462,16 @@ export function singleParent(before: Map<string, UINode>, nodes: Map<string, UIN
   }
   if (!failures.length) {
     for (const ident of sorted([...writtenIds].filter((i) => rendered.has(i)))) {
-      const vistos = new Set<string>();
+      const seenIds = new Set<string>();
       const stack = [...childrenOf(nodes.get(ident))];
-      while (stack.length && !vistos.has(ident)) {
+      while (stack.length && !seenIds.has(ident)) {
         const other = stack.pop()!;
-        if (!vistos.has(other) && nodes.has(other)) {
-          vistos.add(other);
+        if (!seenIds.has(other) && nodes.has(other)) {
+          seenIds.add(other);
           stack.push(...childrenOf(nodes.get(other)));
         }
       }
-      if (vistos.has(ident)) {
+      if (seenIds.has(ident)) {
         failures.push([ident, `${ident} queda dentro de sí mismo: un nodo no puede colgar de uno de los que lleva dentro.`]);
         break;                                   // the others in the same cycle would say the same
       }
@@ -2486,19 +2486,19 @@ export function applyChangeBlock(nodes: Map<string, UINode>, text: string, given
   const catalog = givenCatalog.paraCondiciones(extended(compat));
   if (partials(compat)) {
     const isKnown = (id: string) => nodes.has(id);
-    const { lineas: joinedLines, notes: notes } = joinLines(text, catalog, cards(catalog), true, isKnown);
+    const { lines: joinedLines, notes } = joinLines(text, catalog, cards(catalog), true, isKnown);
     const lines = extended(compat) ? quoteNumbers(joinedLines, isKnown) : joinedLines;
     if (!hasPartials(lines, isKnown, catalog)) {
       const result = applyJoinedChange(lines, nodes, catalog, compat);
-      result[0]?.avisos.unshift(...notes);
+      result[0]?.notices.unshift(...notes);
       if (result[0] !== null || !hasPartials(lines, isKnown, catalog, true)) return result;
     }
     return applyPartials(lines, notes, nodes, catalog, compat, repeated);
   }
   if (compat !== '1.0') {
-    const { lineas: lines, notes: notes } = joinLines(text, catalog, cards(catalog), true);
+    const { lines, notes } = joinLines(text, catalog, cards(catalog), true);
     const result = applyJoinedChange(lines, nodes, catalog, compat);
-    result[0]?.avisos.unshift(...notes);
+    result[0]?.notices.unshift(...notes);
     return result;
   }
   return applyJoinedChange(splitlines(text), nodes, catalog, compat);
@@ -2507,7 +2507,7 @@ export function applyChangeBlock(nodes: Map<string, UINode>, text: string, given
 /** A change with partial lines: resolved into whole lines and run through the usual reading. */
 function applyPartials(lines: string[], notes: string[], nodes: Map<string, UINode>, catalog: CatalogCore,
   compat: ReaderCompatibility, repeated: boolean): [Change | null, Diagnostic[]] {
-  const { texto: text, ids, lineOf: lineOf, avisos: notices, diagnosticos: diagnostics } = resolvePartials(lines, nodes, catalog, cards(catalog), repeated,
+  const { text, ids, lineOf, notices, diagnostics } = resolvePartials(lines, nodes, catalog, cards(catalog), repeated,
     extended(compat));
   const [change, others] = applyChangeBlockInternal(text, nodes, catalog, compat);
   const owned = others.map(({ line, id, message }): Diagnostic => {
@@ -2521,7 +2521,7 @@ function applyPartials(lines: string[], notes: string[], nodes: Map<string, UINo
     return [null, [...diagnostics, ...propios].sort((a, b) => (a.line ?? 0) - (b.line ?? 0))];
   }
   if (change === null) return [null, owned];
-  change.avisos.unshift(...notes, ...notices);
+  change.notices.unshift(...notes, ...notices);
   return [change, []];
 }
 
@@ -2534,8 +2534,8 @@ function applyJoinedChange(lines: string[], nodes: Map<string, UINode>, catalog:
     const without = applyChangeBlockInternal([...lines.slice(0, i), ...lines.slice(i + 1)].join('\n'), nodes, catalog, compat);
     const asRemoval = applyChangeBlockInternal([...lines.slice(0, i), '-' + ident, ...lines.slice(i + 1)].join('\n'), nodes,
       catalog, compat);
-    if (without[0] !== null && asRemoval[0] !== null && pyEq(without[0].nodos, asRemoval[0].nodos)) {
-      without[0].avisos.unshift(`${ident}: una línea con sólo el id; da lo mismo ignorarla que borrarlo, y se ignora.`);
+    if (without[0] !== null && asRemoval[0] !== null && pyEq(without[0].nodes, asRemoval[0].nodes)) {
+      without[0].notices.unshift(`${ident}: una línea con sólo el id; da lo mismo ignorarla que borrarlo, y se ignora.`);
       return without;
     }
   }
@@ -2546,11 +2546,11 @@ function applyJoinedChange(lines: string[], nodes: Map<string, UINode>, catalog:
  * those the same change removes or puts elsewhere. To empty a container, the line ends in `>` or they are removed with
  * `-id`. */
 function keepChildren(nodes: Map<string, UINode>, writtenIds: Map<string, UINode>, withoutList: Set<string>, removals: Set<string>,
-  tabla: Map<string, ComponentCard>, notices: string[]): void {
+  table: Map<string, ComponentCard>, notices: string[]): void {
   const placed = new Set([...writtenIds.values()].flatMap(childrenOf));
   for (const ident of withoutList) {
     const node = writtenIds.get(ident);
-    if (node === undefined || tabla.get(node.component)?.children === false) continue;
+    if (node === undefined || table.get(node.component)?.children === false) continue;
     const remaining = childrenOf(nodes.get(ident)).filter((h) => !placed.has(h) && !removals.has(h));
     if (!remaining.length) continue;
     writtenIds.set(ident, withChildren(node, remaining));
@@ -2560,7 +2560,7 @@ function keepChildren(nodes: Map<string, UINode>, writtenIds: Map<string, UINode
 
 function applyChangeBlockInternal(text: string, nodes: Map<string, UINode>, catalog: CatalogCore,
   compat: ReaderCompatibility): [Change | null, Diagnostic[]] {
-  const tabla = cards(catalog);
+  const table = cards(catalog);
   const diagnostics: Diagnostic[] = [];
   const notices: string[] = [];
   const latest = new Map<string, [number, UINode | null]>();   // id → (line, node; null if the last was a removal)
@@ -2585,25 +2585,25 @@ function applyChangeBlockInternal(text: string, nodes: Map<string, UINode>, cata
       for (const note of alias.check(line)) {
         if (!notices.includes(`${note}: los ids van en a-z, 0-9 y _.`)) notices.push(`${note}: los ids van en a-z, 0-9 y _.`);
       }
-      if (line.tipo === 'cambio') {
+      if (line.type === 'cambio') {
         throw new LineError('Un cambio es la línea entera del nodo («id Comp …», con todos sus hijos tras >), '
           + 'sin ~ ni +>.', line.ident);
       }
       withoutList.delete(line.ident);
       trailing.delete(line.ident);
-      if (tolerant(compat) && line.tipo === 'alta') {
+      if (tolerant(compat) && line.type === 'alta') {
         if (!line.operator && !line.empty_list) withoutList.add(line.ident);
-        if (line.operator === '>' && tabla.get(line.component ?? '')?.children === false && line.children.every((h) => !nodes.has(h))) {
+        if (line.operator === '>' && table.get(line.component ?? '')?.children === false && line.children.every((h) => !nodes.has(h))) {
           trailing.set(line.ident, line.children);
           line = { ...line, operator: null, children: [] };
         }
       }
       const texts: StrayText[] = [];
-      node = line.tipo === 'baja' ? null : nodeFromLine(line, catalog, tabla, { avisos: notices, tolerate: tolerant(compat), notifyProps: partials(compat), ifInSchema: !partials(compat), textos: texts });
+      node = line.type === 'baja' ? null : nodeFromLine(line, catalog, table, { notices, tolerate: tolerant(compat), notifyProps: partials(compat), ifInSchema: !partials(compat), texts });
       textsOf.set(line.ident, texts);
     } catch (exc) {
       if (!(exc instanceof LineError)) throw exc;
-      if (compat !== '1.0' && looksLikeProse(lineText, tabla)) {
+      if (compat !== '1.0' && looksLikeProse(lineText, table)) {
         notices.push(`Línea ${n}: se descarta texto dentro del bloque.`);
         continue;
       }
@@ -2624,7 +2624,7 @@ function applyChangeBlockInternal(text: string, nodes: Map<string, UINode>, cata
     if (node !== null) writtenIds.set(i, node);
     else removals.push([k, i]);
   }
-  if (withoutList.size) keepChildren(nodes, writtenIds, withoutList, new Set(removals.map(([, i]) => i)), tabla, notices);
+  if (withoutList.size) keepChildren(nodes, writtenIds, withoutList, new Set(removals.map(([, i]) => i)), table, notices);
   for (const [ident, texts] of textsOf) {
     for (const text of texts) {
       const node = writtenIds.get(ident);
@@ -2717,7 +2717,7 @@ function applyChangeBlockInternal(text: string, nodes: Map<string, UINode>, cata
   // 1.5: the change may leave a condition without its field or its option, also on a line it does not touch.
   if (extended(compat)) notices.push(...keepValidIfs(added, true, touched));
   const updated = [...added.keys()].filter((i) => touched.has(i) && !removed.includes(i)).map((i) => added.get(i)!);
-  return [{ nodos: added, actualizados: updated, borrados: removed.filter((i) => nodes.has(i)), avisos: notices }, []];
+  return [{ nodes: added, updated, removed: removed.filter((i) => nodes.has(i)), notices }, []];
 }
 
 // -- from screen to text ------------------------------------------------------------------------------------------
@@ -2728,10 +2728,10 @@ function write(v: any): string {
 }
 
 /** `a_lang`: the nodes in PACAI UI Lang (in the given order), leaving out what the engine inherits. */
-export function toFlatLang(nodes: UINode[], tabla: Map<string, ComponentCard>): string {
+export function toFlatLang(nodes: UINode[], table: Map<string, ComponentCard>): string {
   const lines: string[] = [];
   for (const node of nodes) {
-    const card = tabla.get(node.component);
+    const card = table.get(node.component);
     if (card === undefined) throw new Error(`${node.component} no está en el catálogo.`);
     const props: Record<string, any> = { ...(truthy(node.props) ? node.props : {}) };
     for (const prop of Object.keys(card.inherits)) if (pyEq(props[prop] ?? null, { $: card.inherits[prop] })) delete props[prop];
@@ -2769,7 +2769,7 @@ export function inOrder(nodes: UINode[]): UINode[] {
 
 /** `a_lang_sangria`: the nodes with indent from `root`, without child lists. Without `root`, a vertical Stack wraps
  * them (those hanging from nobody, in their order). */
-export function toIndentedLang(nodes: UINode[], tabla: Map<string, ComponentCard>): string {
+export function toIndentedLang(nodes: UINode[], table: Map<string, ComponentCard>): string {
   const byId = new Map<string, UINode>();
   for (const n of nodes) byId.set(n.id, n);
   let root: UINode;
@@ -2785,7 +2785,7 @@ export function toIndentedLang(nodes: UINode[], tabla: Map<string, ComponentCard
   const put = (node: UINode, level: number) => {
     const withoutChildren: any = {};
     for (const k of Object.keys(node)) if (k !== 'children') withoutChildren[k] = (node as any)[k];
-    output.push('  '.repeat(level) + toFlatLang([withoutChildren], tabla));
+    output.push('  '.repeat(level) + toFlatLang([withoutChildren], table));
     for (const child of pyIter(truthy(node.children) ? node.children : [])) {
       if (byId.has(child)) put(byId.get(child)!, level + 1);
     }
@@ -2796,11 +2796,11 @@ export function toIndentedLang(nodes: UINode[], tabla: Map<string, ComponentCard
 
 // -- prompt --------------------------------------------------------------------------------------------------------
 /** The signature of each component, grouped in lines of `width` characters. */
-function signatures(tabla: Map<string, ComponentCard>, children: string, width: number): string[] {
+function signatures(table: Map<string, ComponentCard>, children: string, width: number): string[] {
   const lines: string[] = [];
-  for (const card of tabla.values()) {
+  for (const card of table.values()) {
     const text = card.component + (card.positional ? ` "${card.positional}"` : '')
-      + (card.resumen ? ' ' + card.resumen : '') + card.eventos.map((e) => ' @' + e + '={…}').join('')
+      + (card.summary ? ' ' + card.summary : '') + card.events.map((e) => ' @' + e + '={…}').join('')
       + (card.children ? children : '');
     // Python's `len` counts code points.
     if (lines.length && Array.from(lines[lines.length - 1]).length + 2 + Array.from(text).length <= width) {
@@ -2824,8 +2824,8 @@ const FORM_BUTTON = 'The text of a Form is the label of its submit button: it co
   + 'it you rewrite the line of the Form. ';
 
 /** `prompt_sangria`: the instructions to create a screen with indent, generated from the catalog. */
-export function indentPrompt(catalog: CatalogCore, tablaDada?: Map<string, ComponentCard>, width = 150, compat: ReaderCompatibility = '1.5'): string {
-  const tabla = tablaDada ?? cards(catalog);
+export function indentPrompt(catalog: CatalogCore, givenTable?: Map<string, ComponentCard>, width = 150, compat: ReaderCompatibility = '1.5'): string {
+  const table = givenTable ?? cards(catalog);
   const lines = [
     LANGUAGE,
     `New screen: a \`\`\`${LANG_FENCE} view=name block with one line per node, id Comp ["pos"] key=value …. The root `
@@ -2836,11 +2836,11 @@ export function indentPrompt(catalog: CatalogCore, tablaDada?: Map<string, Compo
     'IDs are literal [a-z][a-z0-9_]*, each one once; no prose or comments inside the block.',
     'Tree: a line further in is a child of the closest less indented line above it, and only the components marked '
     + '(takes children) accept them. Everything goes inside root, including the fields of a Form. '
-    + (tolerant(compat) && tabla.has('Form') ? FORM_BUTTON : '') + 'The id of a field '
+    + (tolerant(compat) && table.has('Form') ? FORM_BUTTON : '') + 'The id of a field '
     + 'does not repeat the id of a section or of another field: f_email Input "Email" name=email.',
   ];
   const inheritance = new Map<string, [string, string, string[]]>();
-  for (const card of tabla.values()) {
+  for (const card of table.values()) {
     for (const prop of Object.keys(card.inherits)) {
       const key = card.inherits[prop];
       const k = JSON.stringify([prop, key]);
@@ -2855,7 +2855,7 @@ export function indentPrompt(catalog: CatalogCore, tablaDada?: Map<string, Compo
     lines.push('Omit ' + props.join(' and ') + ': the engine sets ' + pairs.map(([p, c]) => `${p}=$${c}`).join(', ')
       + ' in ' + comps.join(', ') + '.');
   }
-  return [...lines, ...signatures(tabla, ' (takes children)', width)].join('\n');
+  return [...lines, ...signatures(table, ' (takes children)', width)].join('\n');
 }
 
 function cmpPair(a: [string, string, string[]], b: [string, string, string[]]): number {

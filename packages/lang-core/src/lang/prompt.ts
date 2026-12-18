@@ -45,12 +45,12 @@ function inEnglish(text: string): string {
 /** `Catalogo.manual()`: the part of the system prompt that explains to the model how to draw in this client. */
 export function manual(givenCatalog: CatalogCore, compat: ReaderCompatibility = '1.5'): string {
   const catalog = givenCatalog.paraCondiciones(extended(compat));
-  const tabla = cards(catalog);
+  const table = cards(catalog);
   const metric = Object.prototype.hasOwnProperty.call(catalog.propios, 'Metric');
   const nodes: UINode[] = catalog.ejemplos().map((n) => (n.id === 'fila' ? GRID_EXAMPLE : n));
   const block = nodes.length
     ? 'Example of a screen, one line per node (copy the form; the ids and texts are yours):\n'
-      + inEnglish(toIndentedLang(nodes, tabla)) + '\n'
+      + inEnglish(toIndentedLang(nodes, table)) + '\n'
     : '';
   // The figure is written out: Haiku copied `$clave` into `value`, with no data behind it.
   const numbers = metric
@@ -70,7 +70,7 @@ export function manual(givenCatalog: CatalogCore, compat: ReaderCompatibility = 
   return '\nScreens in the chat (ui profile): the client draws screens inside the conversation. Answer with a screen when the\n'
     + 'answer is a list, a table, something to choose or fill in, a chart, or something you are asked to show here; for a short\n'
     + 'answer write plain text. Do not create files to show something in the chat.\n'
-    + indentPrompt(catalog, tabla, undefined, compat) + '\n' + block
+    + indentPrompt(catalog, table, undefined, compat) + '\n' + block
     + `Actions: ${sorted(acciones).join(', ')}; at most one send per event. Input and Select `
     + 'store their value in name by themselves: do not give them @change (it only accepts set, written '
     + '{"set":{"key":value}}). with names fields (the name of an Input or Select), never values: to '

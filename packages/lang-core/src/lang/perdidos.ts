@@ -28,7 +28,7 @@ const QUOTE = /^\s*```\s*(?:text|txt|plaintext|markdown|md)\b/i;
 const CLOSING = /^\s*(?:`{1,}|~{3,}|:{3,}|\*{3})\s*$/;
 const ROOT = /^\s*root\s/;
 
-export type TextPart = { lost: boolean; texto: string };
+export type TextPart = { lost: boolean; text: string };
 
 /**
  * Separates the lost screens in a text. With `final: false`, what may still turn out to be one (`pending`) is not in the
@@ -41,17 +41,17 @@ export function separateLost(text: string, catalog: CatalogCore, isKnown: (id: s
   const put = (lost: boolean, chunk: string[]) => {
     const prior = parts[parts.length - 1];
     if (!chunk.length) return;
-    if (prior && prior.lost === lost && !lost) prior.texto += chunk.join('');
-    else parts.push({ lost, texto: chunk.join('') });
+    if (prior && prior.lost === lost && !lost) prior.text += chunk.join('');
+    else parts.push({ lost, text: chunk.join('') });
   };
   const hasTools = Object.keys(catalog.tools).length > 0;
   const node = (line: string) => isFenceNode(line, '1.0', catalog) || (hasTools && isFenceNode(line, '1.1', catalog));
   // The first line with text from each one. Back to front: a model may leave thousands of blank lines in a row.
-  const utiles = new Array<number>(lines.length + 1).fill(lines.length);
-  for (let k = lines.length - 1; k >= 0; k--) utiles[k] = strip(lines[k]) ? k : utiles[k + 1];
+  const useful = new Array<number>(lines.length + 1).fill(lines.length);
+  for (let k = lines.length - 1; k >= 0; k--) useful[k] = strip(lines[k]) ? k : useful[k + 1];
   for (let i = 0; i < lines.length;) {
     const line = lines[i];
-    const next = utiles[i + 1];
+    const next = useful[i + 1];
     const missing = next >= lines.length;
     if (HEADER.test(line) && !CANONICAL.test(line)) {
       let end = i + 1;

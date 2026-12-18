@@ -31,7 +31,7 @@ const expected = () => {
 describe('a reply that arrives cut', () => {
   it('between two lines: gives the notice, asks for what is missing and completes the screen', async () => {
     const cut = WHOLE.slice(0, WHOLE.indexOf('    nota'));
-    const { r, nodos: nodes, peticion: request, eventos: events, calls: calls } = await turn([cut, V + BODY.slice(BODY.indexOf('    saldo')) + '\n```']);
+    const { r, nodos: nodes, peticion: request, eventos: events, calls } = await turn([cut, V + BODY.slice(BODY.indexOf('    saldo')) + '\n```']);
     expect(calls).toBe(2);
     expect(r.applied[0]).toMatchObject({ view: 'v', errors: [CUT] });
     expect(r.retry!.applied[0]).toMatchObject({ view: 'v', errors: [] });
@@ -46,7 +46,7 @@ describe('a reply that arrives cut', () => {
       const chunk = BODY.slice(0, k);
       const line = (chunk.endsWith('\n') ? chunk.slice(0, -1) : chunk).lastIndexOf('\n') + 1;
       for (const rest of [BODY.slice(line), BODY]) {
-        const { nodos: nodes, calls: calls } = await turn([V + chunk, V + rest + '\n```']);
+        const { nodos: nodes, calls } = await turn([V + chunk, V + rest + '\n```']);
         expect([k, calls, nodes]).toEqual([k, 2, expected()]);
       }
     }
@@ -181,7 +181,7 @@ describe('an invalid value in a custom component', () => {
   const custom = (props: string) => screen(props).replace('"Correo"', 'label="Correo"');
 
   it('it is drawn without it and requested', async () => {
-    const { r, nodos: nodes, peticion: request, calls: calls } = await turn([custom('format=correo'), custom('format=email').replace('root Stack\n  ', '')]);
+    const { r, nodos: nodes, peticion: request, calls } = await turn([custom('format=correo'), custom('format=email').replace('root Stack\n  ', '')]);
     expect(calls).toBe(2);
     expect(r.applied[0]).toMatchObject({ errors: [] });
     expect(request).toContain("- Line 2, correo: format=\"correo\": 'correo' is not one of ['email', 'phone']");

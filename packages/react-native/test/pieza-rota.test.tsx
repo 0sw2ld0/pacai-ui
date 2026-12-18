@@ -25,10 +25,10 @@ it('a failing piece leaves a notice, the rest goes on, and it recovers once fixe
   const view = (values: number[]) => <PacaiScreen nodes={screen(values)} components={{ Barras }} view="cuenta" onRenderError={failure} />;
   let r!: ReactTestRenderer;
   act(() => { r = TestRenderer.create(view([1])); });
-  const visto = () => JSON.stringify(r.toJSON());
-  for (const text of ['Saldo', 'No se pudo mostrar esta parte.', 'Nota']) expect(visto()).toContain(text);
+  const seen = () => JSON.stringify(r.toJSON());
+  for (const text of ['Saldo', 'No se pudo mostrar esta parte.', 'Nota']) expect(seen()).toContain(text);
   expect(r.root.findAll((n) => (n.type as unknown) === 'Text' && n.props.accessibilityRole === 'alert')).toHaveLength(1);
   expect(failure.mock.calls).toEqual([[{ view: 'cuenta', id: 'barras', component: 'Barras', error: new Error('faltan valores') }]]);
   act(() => { r.update(view([1, 2])); });
-  expect(visto()).not.toContain('No se pudo mostrar');
+  expect(seen()).not.toContain('No se pudo mostrar');
 });

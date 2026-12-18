@@ -128,8 +128,8 @@ export function applyChange(screen: Record<string, UINode> | Map<string, UINode>
   const { version, compat } = readerOptions(options);
   const [change, diagnostics] = applyChangeBlock(asMap(screen), text, catalog.forVersion(version, extended(compat)), compat);
   if (change === null) return { ok: false, diagnostics };
-  return { ok: true, nodes: [...change.nodos.values()], updated: change.actualizados, removed: change.borrados,
-    notices: change.avisos, diagnostics };
+  return { ok: true, nodes: [...change.nodes.values()], updated: change.updated, removed: change.removed,
+    notices: change.notices, diagnostics };
 }
 
 /** `a_lang_sangria`: the nodes written with indent from `root`. `compat`: the reader revision that will read them. */
@@ -220,7 +220,7 @@ export type ScreenHistoryJSON = Array<{ ids: string[]; nodes: UINode[] }>;
 
 function historyToJSON(entry: View): ScreenHistoryJSON {
   return entry.historial.map((nodes, k) => {
-    const after = entry.historial[k + 1] ?? entry.nodos;
+    const after = entry.historial[k + 1] ?? entry.nodes;
     return { ids: [...nodes.keys()], nodes: [...nodes.values()].filter((node) => !pyEq(after.get(node.id) ?? null, node)) };
   });
 }
@@ -243,16 +243,16 @@ function historyFromJSON(json: ScreenHistoryJSON, nodes: Map<string, UINode>): V
 const VIEWS = new WeakMap<Screens, Views>();
 
 /** @internal The `Views` behind a `Screens`. */
-export function vistasDe(screens: Screens): Views {
+export function viewsOf(screens: Screens): Views {
   return VIEWS.get(screens)!;
 }
 
 /** @internal Applies the block and, in a conversation, saves the retry plan if needed. */
 export function applyBlock(screens: Screens, attrs: Attrs, lines: string[], retry = false, unclosed = false) {
   if (attrs.lang11 === true && screens.language !== '1.1') return { data: null, errors: [], repairs: [] };
-  const vistas = vistasDe(screens);
-  const [data, errors] = vistas.applyLang(attrs, lines, retry, unclosed);
-  return { data, errors, repairs: [...vistas.repairs] };
+  const viewSet = viewsOf(screens);
+  const [data, errors] = viewSet.applyLang(attrs, lines, retry, unclosed);
+  return { data, errors, repairs: [...viewSet.repairs] };
 }
 
 function copy<T>(x: T): T {
@@ -261,7 +261,7 @@ function copy<T>(x: T): T {
 
 /** `ui.Vistas`: the screens of a session. */
 export class Screens {
-  private readonly vistas: Views;
+  private readonly viewSet: Views;
   readonly language: LanguageVersion;
   readonly compat: ReaderCompatibility;
 
@@ -269,59 +269,59 @@ export class Screens {
     const { version, compat } = readerOptions(options, languageVersion(catalog));
     this.language = version;
     this.compat = compat;
-    this.vistas = new Views(catalog, compat);
-    VIEWS.set(this, this.vistas);
+    this.viewSet = new Views(catalog, compat);
+    VIEWS.set(this, this.viewSet);
   }
 
   get catalog(): CatalogCore {
-    return this.vistas.catalog;
+    return this.viewSet.catalog;
   }
 
   version(view: string): LanguageVersion | null {
-    const entry = this.vistas.get(view);
+    const entry = this.viewSet.get(view);
     return entry ? entry.version ?? '1.0' : null;
   }
 
   /** `ultima`: the last view that changed, or null. */
   get last(): string | null {
-    return this.vistas.last;
+    return this.viewSet.last;
   }
 
   /** The names of the views, in the order they were created. */
   views(): string[] {
-    return [...this.vistas.vistas.keys()];
+    return [...this.viewSet.views.keys()];
   }
 
   /** The revision of a view, or null if it does not exist. */
   rev(view: string): number | null {
-    return this.vistas.rev(view);
+    return this.viewSet.rev(view);
   }
 
   /** `resumen_lang`: the flat lines of the view in PACAI UI Lang (with `> hijos`), which the model reads to change
    * it. Throws an error if the view does not exist. */
   lines(view: string): string {
-    return this.vistas.langSummary(view);
+    return this.viewSet.langSummary(view);
   }
 
   /** The views (nodes, revision and state) and the last one that changed, as JSON. */
   toJSON(): ScreensJSON {
     return copy({
-      views: [...this.vistas.vistas].map(([view, v]) => ({ view, rev: v.rev, nodes: [...v.nodos.values()], state: v.estado, ...(v.version && { version: v.version }),
+      views: [...this.viewSet.views].map(([view, v]) => ({ view, rev: v.rev, nodes: [...v.nodes.values()], state: v.state, ...(v.version && { version: v.version }),
         ...(v.historial.length && { history: historyToJSON(v) }) })),
-      last: this.vistas.last,
+      last: this.viewSet.last,
     });
   }
 
   /** The screens saved by `toJSON`, with this catalog. */
   static fromJSON(catalog: CatalogCore, json: ScreensJSON, options?: LanguageVersion | ReaderOptions): Screens {
     const screens = new Screens(catalog, options);
-    const vistas = screens.vistas;
+    const viewSet = screens.viewSet;
     for (const v of copy(json.views)) {
       const nodes = new Map(v.nodes.map((n) => [n.id, n]));
-      vistas.vistas.set(v.view, { rev: v.rev, nodos: nodes, estado: v.state ?? {}, turn: null, ...(v.version && { version: v.version }),
+      viewSet.views.set(v.view, { rev: v.rev, nodes, state: v.state ?? {}, turn: null, ...(v.version && { version: v.version }),
         historial: partials(screens.compat) && v.history ? historyFromJSON(v.history, nodes) : [] });
     }
-    vistas.last = json.last ?? null;
+    viewSet.last = json.last ?? null;
     return screens;
   }
 
@@ -332,17 +332,17 @@ export class Screens {
 
   /** Whether `undo` has something to undo in that view (by default, the last one that changed). */
   canUndo(view: string | null = this.last): boolean {
-    return view !== null && (this.vistas.get(view)?.historial.length ?? 0) > 0;
+    return view !== null && (this.viewSet.get(view)?.historial.length ?? 0) > 0;
   }
 
   /** Restores the view to its state before its last change, with one more revision. Null if there is nothing to undo. */
   undo(view: string | null = this.last): ScreenUpdate | null {
-    return view === null ? null : this.vistas.undo(view);
+    return view === null ? null : this.viewSet.undo(view);
   }
 
   get(view: string): ScreenSnapshot | undefined {
-    const entry = this.vistas.get(view);
+    const entry = this.viewSet.get(view);
     if (entry === undefined) return undefined;
-    return { nodes: Object.fromEntries(entry.nodos), rev: entry.rev, state: entry.estado, ...(entry.version && { version: entry.version }) };
+    return { nodes: Object.fromEntries(entry.nodes), rev: entry.rev, state: entry.state, ...(entry.version && { version: entry.version }) };
   }
 }

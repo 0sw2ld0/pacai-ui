@@ -23,11 +23,11 @@ export const extended = (compat: ReaderCompatibility): boolean => partials(compa
 
 /** One line of a change. `entera`: the 1.0 line, with its component. */
 export type ChangeLine = { id: string } & (
-  | { tipo: 'undo' }
-  | { tipo: 'baja' }
-  | { tipo: 'fila'; fila: string | null; remove: boolean; rest: string }   // `fila` null: a new one
-  | { tipo: 'nodo'; rest: string }
-  | { tipo: 'entera'; raw: string }
+  | { type: 'undo' }
+  | { type: 'baja' }
+  | { type: 'fila'; row: string | null; remove: boolean; rest: string }   // `row` null: a new one
+  | { type: 'nodo'; rest: string }
+  | { type: 'entera'; raw: string }
 );
 
 const UNDO = /^undo[.;]?$/i;
@@ -55,24 +55,24 @@ function textOf(raw: string): string {
 }
 
 /** Takes `after=`, `before=` and `in=` out of a line. If there are several, the one that names the exact slot wins. */
-function extractSlot(text: string, customProps: Iterable<string>): { texto: string; slot: Slot | null } {
+function extractSlot(text: string, customProps: Iterable<string>): { text: string; slot: Slot | null } {
   const customSet = new Set(customProps);
-  const matches: Array<{ desde: number; hasta: number; placement: Placement; ref: string }> = [];
+  const matches: Array<{ start: number; end: number; placement: Placement; ref: string }> = [];
   for (const m of masked(text).matchAll(SLOT)) {
     if (customSet.has(m[2])) continue;
     const start = m.index! + m[1].length;
     const end = m.index! + m[0].length;
-    matches.push({ desde: start, hasta: end, placement: m[2] as Placement, ref: textOf(text.slice(start + m[2].length + 1, end)) });
+    matches.push({ start, end, placement: m[2] as Placement, ref: textOf(text.slice(start + m[2].length + 1, end)) });
   }
-  if (!matches.length) return { texto: text, slot: null };
+  if (!matches.length) return { text, slot: null };
   let clean = '';
   let k = 0;
-  for (const { desde: start, hasta: end } of matches) {
+  for (const { start, end } of matches) {
     clean += text.slice(k, start);
     k = end;
   }
-  const { placement: placement, ref } = matches.find((h) => h.placement !== 'in') ?? matches[0];
-  return { texto: strip(clean + text.slice(k)), slot: { placement: placement, ref } };
+  const { placement, ref } = matches.find((h) => h.placement !== 'in') ?? matches[0];
+  return { text: strip(clean + text.slice(k)), slot: { placement, ref } };
 }
 
 /** The props of a custom component: `after`, `before` and `in` can be one of them. */
@@ -84,28 +84,28 @@ function customPropsOf(component: string, catalog: CatalogCore): string[] {
 /** What kind of line it is, or null if it is not recognized. Does not check whether its values can be read. */
 export function classify(raw: string, isKnown: IsKnown): ChangeLine | null {
   const text = strip(raw);
-  if (UNDO.test(text) && !isKnown('undo')) return { tipo: 'undo', id: 'undo' };
+  if (UNDO.test(text) && !isKnown('undo')) return { type: 'undo', id: 'undo' };
   const row = ROW.exec(text);
   if (row) {
     const id = normalizeId(row[2].replace(/\.[A-Za-z_]\w*$/, ''));       // `estado.options[+]`: the prop is extra
     if (id === null) return null;
     const rest = strip(row[4]);
-    return { tipo: 'fila', id, fila: row[3] === '+' ? null : textOf(row[3]), rest, remove: row[1] !== undefined || REMOVE.test(rest) };
+    return { type: 'fila', id, row: row[3] === '+' ? null : textOf(row[3]), rest, remove: row[1] !== undefined || REMOVE.test(rest) };
   }
   if (text.startsWith('-')) {
     const id = normalizeId(strip(text.slice(1)));
-    return id === null ? null : { tipo: 'baja', id };
+    return id === null ? null : { type: 'baja', id };
   }
   const written = /^~?([^\s"=>[\]{}]+)(?=\s|$)/.exec(text);
   const id = written && normalizeId(written[1]);
   if (!id) return null;
   const rest = strip(text.slice(written[0].length));
-  if (COMPONENT.test(rest)) return { tipo: 'entera', id, raw: text.replace(/^~/, '') };
-  if (isKnown(id) && REMOVE.test(rest)) return { tipo: 'baja', id };
-  return (isKnown(id) && !rest) || VALUE_START.test(rest) ? { tipo: 'nodo', id, rest } : null;
+  if (COMPONENT.test(rest)) return { type: 'entera', id, raw: text.replace(/^~/, '') };
+  if (isKnown(id) && REMOVE.test(rest)) return { type: 'baja', id };
+  return (isKnown(id) && !rest) || VALUE_START.test(rest) ? { type: 'nodo', id, rest } : null;
 }
 
-function withSlot(line: Extract<ChangeLine, { tipo: 'entera' }>, catalog: CatalogCore): { texto: string; slot: Slot | null } {
+function withSlot(line: Extract<ChangeLine, { type: 'entera' }>, catalog: CatalogCore): { text: string; slot: Slot | null } {
   return extractSlot(line.raw, customPropsOf(splitWs(line.raw)[1], catalog));
 }
 
@@ -113,14 +113,14 @@ function withSlot(line: Extract<ChangeLine, { tipo: 'entera' }>, catalog: Catalo
 export function isPartial(raw: string, isKnown: IsKnown, catalog: CatalogCore): boolean {
   const line = classify(raw, isKnown);
   if (line === null) return false;
-  if (line.tipo === 'baja') return !strip(raw).startsWith('-');
-  if (line.tipo === 'nodo') return line.rest !== '';
-  return line.tipo !== 'entera' || withSlot(line, catalog).slot !== null;
+  if (line.type === 'baja') return !strip(raw).startsWith('-');
+  if (line.type === 'nodo') return line.rest !== '';
+  return line.type !== 'entera' || withSlot(line, catalog).slot !== null;
 }
 
 /** Whether the block is a partial change. `soloIds`: also if it has a node's id without saying what changes. */
-export function hasPartials(lines: string[], isKnown: IsKnown, catalog: CatalogCore, soloIds = false): boolean {
-  return lines.some((raw) => isPartial(raw, isKnown, catalog) || (soloIds && isKnown(strip(raw))));
+export function hasPartials(lines: string[], isKnown: IsKnown, catalog: CatalogCore, idsOnly = false): boolean {
+  return lines.some((raw) => isPartial(raw, isKnown, catalog) || (idsOnly && isKnown(strip(raw))));
 }
 
 /** Whether the values of a partial line can be read, without looking at the catalog. */
@@ -128,9 +128,9 @@ export function isReadable(raw: string, isKnown: IsKnown, catalog: CatalogCore):
   const line = classify(raw, isKnown);
   if (line === null) return false;
   try {
-    if (line.tipo === 'fila' && !line.remove) cells(line.rest);
-    if (line.tipo === 'nodo') readLine(`x X ${line.rest}`);
-    if (line.tipo === 'entera') readLine(withSlot(line, catalog).texto);
+    if (line.type === 'fila' && !line.remove) cells(line.rest);
+    if (line.type === 'nodo') readLine(`x X ${line.rest}`);
+    if (line.type === 'entera') readLine(withSlot(line, catalog).text);
     return true;
   } catch (error) {
     if (error instanceof LineError) return false;
@@ -170,12 +170,12 @@ function numberForName(node: UINode, positional: string, line: Line): string | n
 
 /** How many `undo` lines open the block. */
 export function undoCount(lines: string[], isKnown: IsKnown): number {
-  const n = lines.findIndex((raw) => classify(raw, isKnown)?.tipo !== 'undo');
+  const n = lines.findIndex((raw) => classify(raw, isKnown)?.type !== 'undo');
   return n < 0 ? lines.length : n;
 }
 
 // -- rows ---------------------------------------------------------------------------------------------------------------
-interface Rows { prop: string; filas: any[]; columns: Array<{ key: string; label?: string }>; closedColumns: boolean }
+interface Rows { prop: string; rows: any[]; columns: Array<{ key: string; label?: string }>; closedColumns: boolean }
 
 const FIELDS: Record<string, [string, string[]]> = { List: ['items', ['id', 'title', 'subtitle']], Select: ['options', ['value', 'label']] };
 
@@ -191,13 +191,13 @@ function rowsOf(node: UINode): Rows {
   const rows: any[] = props[prop];
   const columns = node.component === 'Table' ? (Array.isArray(props.columns) ? props.columns : [])
     : [...new Set([...(FIELDS[node.component]?.[1] ?? []), ...rows.flatMap((f) => Object.keys(f))])].map((key) => ({ key }));
-  return { prop, filas: rows, columns, closedColumns: node.component === 'Table' };
+  return { prop, rows, columns, closedColumns: node.component === 'Table' };
 }
 
 const normalized = (x: unknown): string => String(x).trim().toLowerCase();
 
 /** The row with that key: by the first column, by the others and by any value. It has to be exactly one. */
-function findRow(id: string, { filas: rows, columns: columns }: Rows, key: string): any {
+function findRow(id: string, { rows, columns }: Rows, key: string): any {
   const probes: Array<(row: any) => boolean> = [];
   for (const equals of [(v: unknown) => String(v) === key, (v: unknown) => normalized(v) === normalized(key)]) {
     for (const { key } of columns) probes.push((f) => hasKey(f, key) && equals(f[key]));
@@ -216,18 +216,18 @@ function findRow(id: string, { filas: rows, columns: columns }: Rows, key: strin
 }
 
 /** The values of a row line: `col="x" otra=2`, or a JSON object. */
-function cells(rest: string): { valores: Record<string, any>; texto: Line | null } {
+function cells(rest: string): { values: Record<string, any>; text: Line | null } {
   if (rest.startsWith('{')) {
     try {
-      const valores: unknown = JSON.parse(rest);
-      if (isObj(valores)) return { valores: valores as Record<string, any>, texto: null };
+      const values: unknown = JSON.parse(rest);
+      if (isObj(values)) return { values: values as Record<string, any>, text: null };
     } catch { /* carry on as a line */ }
   }
   const line = readLine(`x Fila ${rest}`);
-  if (line.leftover !== null || line.children.length || line.empty_list || Object.keys(line.eventos).length) {
+  if (line.leftover !== null || line.children.length || line.empty_list || Object.keys(line.events).length) {
     throw new LineError('Una fila sólo lleva columna="valor".');
   }
-  return { valores: line.props, texto: line };
+  return { values: line.props, text: line };
 }
 
 /** A cell keeps the type of its column. */
@@ -242,17 +242,17 @@ function asColumnType(value: any, sample: any, writtenKey: string, rest: string)
 // -- the change -----------------------------------------------------------------------------------------------------------
 export interface Resolved {
   /** The whole lines of the touched nodes. */
-  texto: string;
+  text: string;
   /** The id of each one. */
   ids: string[];
   /** The last line of the block that touched each node. */
   lineOf: Map<string, number>;
-  avisos: string[];
-  diagnosticos: Diagnostic[];
+  notices: string[];
+  diagnostics: Diagnostic[];
 }
 
 /** A node while the change is being resolved. `head`: its line as it was written, without the children. */
-interface Piece { nodo: UINode; head: string | null; literal: string | null }
+interface Piece { node: UINode; head: string | null; literal: string | null }
 
 const childrenOf = (node: UINode | undefined): string[] => node?.children ?? [];
 
@@ -260,12 +260,12 @@ const childrenOf = (node: UINode | undefined): string[] => node?.children ?? [];
  * Resolves the lines of a change, in order, on a copy of the screen. `repeated`: it is the fix; what was already as
  * requested is no longer an error. `ampliado`: with the 1.5 rules.
  */
-export function resolvePartials(lines: string[], nodes: Map<string, UINode>, catalog: CatalogCore, tabla: Map<string, ComponentCard>,
+export function resolvePartials(lines: string[], nodes: Map<string, UINode>, catalog: CatalogCore, table: Map<string, ComponentCard>,
   repeated = false, ampliado = false): Resolved {
-  const piezas = new Map<string, Piece>([...nodes].map(([id, node]) => [id, { nodo: deepCopy(node), head: null, literal: null }]));
+  const piezas = new Map<string, Piece>([...nodes].map(([id, node]) => [id, { node: deepCopy(node), head: null, literal: null }]));
   const created = new Set(lines.flatMap((raw) => {
     const line = classify(raw, (id) => nodes.has(id));
-    return line?.tipo === 'entera' ? [line.id] : [];
+    return line?.type === 'entera' ? [line.id] : [];
   }));
   const isKnown: IsKnown = (id) => nodes.has(id) || created.has(id);
   const touched = new Set<string>();
@@ -277,7 +277,7 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
   const pendingLines: Array<{ n: number; id: string; slot: Slot }> = [];
   const byIndent: Array<{ n: number; id: string; parent: string }> = [];
   const levels: Array<[number, string]> = [];
-  const unmoved: Array<{ n: number; id: string; nota: string }> = [];
+  const unmoved: Array<{ n: number; id: string; note: string }> = [];
   let placed = 0;
 
   const notify = (note: string) => {
@@ -288,7 +288,7 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     if (direct || !lineOf.has(id)) lineOf.set(id, n);
   };
   const parentOf = (id: string): UINode | undefined => {
-    for (const { nodo: node } of piezas.values()) if (childrenOf(node).includes(id)) return node;
+    for (const { node } of piezas.values()) if (childrenOf(node).includes(id)) return node;
     return undefined;
   };
   const putChildren = (node: UINode, children: string[], n: number, direct = false) => {
@@ -297,19 +297,19 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     touch(node.id, n, direct);
   };
   const detach = (id: string, n: number, exceptId?: string) => {
-    for (const { nodo: node } of [...piezas.values()]) {
+    for (const { node } of [...piezas.values()]) {
       if (node.id !== exceptId && childrenOf(node).includes(id)) putChildren(node, childrenOf(node).filter((h) => h !== id), n);
     }
   };
   const isInside = (id: string, root: string): boolean => {
-    const vistos = new Set<string>();
+    const seenIds = new Set<string>();
     const stack = [root];
     while (stack.length) {
       const other = stack.pop()!;
       if (other === id) return true;
-      if (vistos.has(other)) continue;
-      vistos.add(other);
-      stack.push(...childrenOf(piezas.get(other)?.nodo));
+      if (seenIds.has(other)) continue;
+      seenIds.add(other);
+      stack.push(...childrenOf(piezas.get(other)?.node));
     }
     return false;
   };
@@ -322,10 +322,10 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
   };
 
   /** Puts a node in its slot. Returns false if it cannot be done yet, and null if it was already there. */
-  function place(id: string, { placement: placement, ref: written }: Slot, n: number): boolean | null {
+  function place(id: string, { placement, ref: written }: Slot, n: number): boolean | null {
     const ref = normalizeId(written);
     if (ref === id) throw new LineError(`${id} no puede ir junto a sí mismo.`, id);
-    const target = ref === null ? undefined : piezas.get(ref)?.nodo;
+    const target = ref === null ? undefined : piezas.get(ref)?.node;
     if (ref === null || target === undefined) {
       if (ref !== null && created.has(ref)) return false;
       throw new LineError(`${written} no está en la pantalla.`, id);
@@ -334,7 +334,7 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     let parent = placement === 'in' ? target : parentOf(ref);
     let glued: 'after' | 'before' | null = placement === 'in' ? null : placement;
     let first = false;
-    if (placement === 'in' && tabla.get(target.component)?.children === false) {
+    if (placement === 'in' && table.get(target.component)?.children === false) {
       notify(`${id}: ${ref} es un ${target.component} y no lleva hijos; va detrás.`);
       parent = parentOf(ref);
       glued = 'after';
@@ -364,13 +364,13 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     if (placement === false) pendingLines.push({ n, id, slot });
     if (placement !== null) placed++;
     if (placement !== null || !shift) return;
-    unmoved.push({ n, id, nota: `${id}: ya está ${slot.placement === 'in' ? 'dentro de' : slot.placement === 'after' ? 'detrás de' : 'delante de'} ${slot.ref}` });
+    unmoved.push({ n, id, note: `${id}: ya está ${slot.placement === 'in' ? 'dentro de' : slot.placement === 'after' ? 'detrás de' : 'delante de'} ${slot.ref}` });
   }
 
   /** Why a node is not valid, or null. */
   const reason = (node: UINode): string | null => {
     try {
-      nodeFromLine(readLine(toFlatLang([node], tabla)), catalog, tabla, { avisos: [] });
+      nodeFromLine(readLine(toFlatLang([node], table)), catalog, table, { notices: [] });
       return null;
     } catch (error) {
       if (error instanceof LineError) return error.reason;
@@ -389,11 +389,11 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     if (piece === undefined) {
       throw new LineError(`${id} no está en la pantalla. Si es nuevo, escribe su línea entera, con su componente y su sitio.`, id);
     }
-    const { nodo: node } = piece;
-    const card = tabla.get(node.component);
+    const { node } = piece;
+    const card = table.get(node.component);
     if (card === undefined) throw new LineError(`${node.component} no está en el catálogo.`, id);
     // `card > a,b after=x`: the slot can come after the list.
-    const { texto: text, slot: slot } = extractSlot(written, customPropsOf(node.component, catalog));
+    const { text, slot } = extractSlot(written, customPropsOf(node.component, catalog));
     if (!text && !slot) throw new LineError(`${id}: la línea no dice qué cambia.`, id);
     const withoutEvents: string[] = [];
     let rest = text;
@@ -443,8 +443,8 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     }
     if (Object.keys(props).length) node.props = props;
     else delete node.props;
-    if (withoutEvents.length || Object.keys(line.eventos).length) {
-      const events: Record<string, any> = { ...node.events, ...line.eventos };
+    if (withoutEvents.length || Object.keys(line.events).length) {
+      const events: Record<string, any> = { ...node.events, ...line.events };
       for (const event of withoutEvents) delete events[event];
       if (Object.keys(events).length) node.events = events;
       else delete node.events;
@@ -457,22 +457,22 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     if (slot) locate(id, slot, n, !text);
   }
 
-  function writeWhole(line: Extract<ChangeLine, { tipo: 'entera' }>, n: number, parent: string | null): void {
-    const { texto: text, slot: slot } = withSlot(line, catalog);
+  function writeWhole(line: Extract<ChangeLine, { type: 'entera' }>, n: number, parent: string | null): void {
+    const { text, slot } = withSlot(line, catalog);
     const parsed = readLine(text);
     const { ident: id } = parsed;
-    const card = tabla.get(parsed.component ?? '');
-    const before = piezas.get(id)?.nodo;
+    const card = table.get(parsed.component ?? '');
+    const before = piezas.get(id)?.node;
     const node: UINode = { id, component: parsed.component! };
     const props: Record<string, any> = {};
     if (parsed.has_positional && card?.positional) setKey(props, card.positional, parsed.positional);
     const writtenProps = readCondition(parsed.props, card);
     for (const k of Object.keys(writtenProps)) setKey(props, k, writtenProps[k]);
     if (Object.keys(props).length) node.props = props;
-    if (Object.keys(parsed.eventos).length) node.events = parsed.eventos;
+    if (Object.keys(parsed.events).length) node.events = parsed.events;
     if (childrenOf(before).length) node.children = [...childrenOf(before)];
     const cut = parsed.operator ? text.lastIndexOf(parsed.operator) : parsed.empty_list ? text.lastIndexOf('>') : text.length;
-    const piece: Piece = { nodo: node, head: strip(text.slice(0, cut)), literal: null };
+    const piece: Piece = { node, head: strip(text.slice(0, cut)), literal: null };
     piezas.set(id, piece);
     if (parsed.operator || parsed.empty_list) writtenChildren(node, parsed, n);
     if (parsed.operator || !childrenOf(node).length) piece.literal = text;
@@ -481,48 +481,48 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     else if (before === undefined && parent !== null) byIndent.push({ n, id, parent });
   }
 
-  function changeRow(line: Extract<ChangeLine, { tipo: 'fila' }>, n: number): void {
+  function changeRow(line: Extract<ChangeLine, { type: 'fila' }>, n: number): void {
     const { id } = line;
     const piece = piezas.get(id);
     if (piece === undefined) throw new LineError(`${id} no está en la pantalla.`, id);
-    const { nodo: node } = piece;
+    const { node } = piece;
     const data = rowsOf(node);
-    const rows = [...data.filas];
+    const rows = [...data.rows];
     const save = () => {
       node.props = { ...node.props, [data.prop]: rows };
       piece.head = piece.literal = null;
       touch(id, n);
     };
     if (line.remove) {
-      if (line.fila === null) throw new LineError('Di qué fila se quita: id["fila"] remove.', id);
-      rows.splice(rows.indexOf(findRow(id, data, line.fila)), 1);
+      if (line.row === null) throw new LineError('Di qué fila se quita: id["fila"] remove.', id);
+      rows.splice(rows.indexOf(findRow(id, data, line.row)), 1);
       save();
       return;
     }
     const keys = data.columns.map((c) => c.key);
-    const { texto: text, slot: slot } = line.rest.startsWith('{') ? { texto: line.rest, slot: null } : extractSlot(line.rest, keys);
+    const { text, slot } = line.rest.startsWith('{') ? { text: line.rest, slot: null } : extractSlot(line.rest, keys);
     if (slot?.placement === 'in') throw new LineError('El sitio de una fila se dice con after="fila" o before="fila".', id);
-    const { valores, texto: parsed } = cells(text);
+    const { values, text: parsed } = cells(text);
     if (parsed?.has_positional) {
       const key = { List: 'title', Select: 'label' }[node.component];
       if (!key) throw new LineError(`Nombra la columna: ${keys.join(', ')}.`, id);
-      if (!hasKey(valores, key)) setKey(valores, key, parsed.positional);
+      if (!hasKey(values, key)) setKey(values, key, parsed.positional);
     }
     const added: Record<string, any> = {};
     const writtenProps = new Map<string, string>();
-    for (const k of Object.keys(valores)) {
+    for (const k of Object.keys(values)) {
       const column = keys.includes(k) ? k : (data.columns.find((c) => normalized(c.key) === normalized(k))
         ?? data.columns.find((c) => c.label !== undefined && normalized(c.label).replace(/\s+/g, '_') === normalized(k)))?.key;
-      if (column === undefined && data.closedColumns && !data.filas.some((f) => hasKey(f, k)) && k !== 'id') {
+      if (column === undefined && data.closedColumns && !data.rows.some((f) => hasKey(f, k)) && k !== 'id') {
         throw new LineError(`${id} no tiene la columna ${k} (tiene ${keys.join(', ')}).`, id);
       }
-      setKey(added, column ?? k, valores[k]);
+      setKey(added, column ?? k, values[k]);
       writtenProps.set(column ?? k, k);
     }
     const typed = (k: string, row: any) => asColumnType(added[k],
-      hasKey(row, k) && row[k] !== null ? row[k] : data.filas.find((f) => hasKey(f, k) && f[k] !== null)?.[k], writtenProps.get(k)!, text);
+      hasKey(row, k) && row[k] !== null ? row[k] : data.rows.find((f) => hasKey(f, k) && f[k] !== null)?.[k], writtenProps.get(k)!, text);
     let row: any;
-    if (line.fila === null) {
+    if (line.row === null) {
       row = {};
       const order = [...keys.filter((k) => hasKey(added, k)), ...Object.keys(added).filter((k) => !keys.includes(k))];
       for (const k of order) if (added[k] !== null) setKey(row, k, typed(k, {}));
@@ -535,16 +535,16 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
       if (node.component === 'Select' && !hasKey(row, 'value')) row = { value: String(row.label ?? ''), ...row };
       if (!slot) rows.push(row);
     } else {
-      const old = findRow(id, data, line.fila);
+      const old = findRow(id, data, line.row);
       if (!Object.keys(added).length && !slot) {
-        throw new LineError(`${id}["${line.fila}"]: la línea no dice qué cambia. Para quitar la fila, ${id}["${line.fila}"] remove.`, id);
+        throw new LineError(`${id}["${line.row}"]: la línea no dice qué cambia. Para quitar la fila, ${id}["${line.row}"] remove.`, id);
       }
       row = { ...old };
       for (const k of Object.keys(added)) {
         if (added[k] === null) delete row[k];
         else setKey(row, k, typed(k, old));
       }
-      if (Object.keys(added).length && pyEq(row, old)) notify(`${id}["${line.fila}"]: ya estaba así.`);
+      if (Object.keys(added).length && pyEq(row, old)) notify(`${id}["${line.row}"]: ya estaba así.`);
       rows[rows.indexOf(old)] = row;
     }
     if (slot) {
@@ -577,35 +577,35 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     if (line === null) {
       const several = strip(raw).startsWith('-') ? strip(raw).split(',').map((b) => normalizeId(strip(strip(b).replace(/^-/, '')))) : [];
       if (several.length > 1 && several.every((id) => id !== null)) for (const id of several) removals.set(id!, n);
-      else if (looksLikeProse(raw, tabla)) notify(`Línea ${n}: se descarta texto dentro del bloque.`);
+      else if (looksLikeProse(raw, table)) notify(`Línea ${n}: se descarta texto dentro del bloque.`);
       else attempt(n, normalizeId(splitWs(raw)[0]), () => { readLine(raw); throw new LineError('No entiendo la línea.'); });
       continue;
     }
-    if (line.tipo === 'nodo' || line.tipo === 'entera') {
+    if (line.type === 'nodo' || line.type === 'entera') {
       levels.push([level, line.id]);
       if (removals.delete(line.id)) notify(`${line.id}: se borra y se vuelve a escribir; se queda.`);
     }
     attempt(n, line.id, () => {
-      if (line.tipo === 'undo') throw new LineError('undo sólo vale en la primera línea del bloque.');
-      if (line.tipo === 'baja') removals.set(line.id, n);
-      if (line.tipo === 'fila') changeRow(line, n);
-      if (line.tipo === 'nodo') changeNode(line.id, line.rest, n);
-      if (line.tipo === 'entera') writeWhole(line, n, parent);
+      if (line.type === 'undo') throw new LineError('undo sólo vale en la primera línea del bloque.');
+      if (line.type === 'baja') removals.set(line.id, n);
+      if (line.type === 'fila') changeRow(line, n);
+      if (line.type === 'nodo') changeNode(line.id, line.rest, n);
+      if (line.type === 'entera') writeWhole(line, n, parent);
     });
   }
   for (let remaining = -1; pendingLines.length && pendingLines.length !== remaining;) {
     remaining = pendingLines.length;
-    for (const { n, id, slot: slot } of pendingLines.splice(0)) {
+    for (const { n, id, slot } of pendingLines.splice(0)) {
       attempt(n, id, () => {
-        if (place(id, slot, n) === false) pendingLines.push({ n, id, slot: slot });
+        if (place(id, slot, n) === false) pendingLines.push({ n, id, slot });
       });
     }
   }
-  for (const { n, id, slot: slot } of pendingLines) diagnostics.push({ line: n, id, message: `${slot.ref} no tiene sitio en la pantalla.` });
-  for (const { n, id, parent: parent } of byIndent) if (!parentOf(id)) attempt(n, id, () => { place(id, { placement: 'in', ref: parent }, n); });
+  for (const { n, id, slot } of pendingLines) diagnostics.push({ line: n, id, message: `${slot.ref} no tiene sitio en la pantalla.` });
+  for (const { n, id, parent } of byIndent) if (!parentOf(id)) attempt(n, id, () => { place(id, { placement: 'in', ref: parent }, n); });
   // A move that moves nothing is usually half of another one. If the block already placed something, that was the
   // change.
-  for (const { n, id, nota: note } of unmoved) {
+  for (const { n, id, note } of unmoved) {
     if (repeated || placed) notify(`${note}.`);
     else diagnostics.push({ line: n, id, message: `${note}; si hay que cambiar el orden, mueve la otra pieza.` });
   }
@@ -623,7 +623,7 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
   const output: string[] = [];
   const ids: string[] = [];
   for (const id of touched) {
-    const { nodo: node, head: head, literal } = piezas.get(id)!;
+    const { node, head, literal } = piezas.get(id)!;
     if (!isInside(id, 'root')) {
       const n = lineOf.get(id) ?? null;
       if (!nodes.has(id) && !removals.has(id) && !badOnes.has(n)) {
@@ -634,14 +634,14 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     const children = childrenOf(node);
     let writtenKey = literal;
     if (writtenKey === null) {
-      const without = head ?? toFlatLang([{ ...node, children: [] }], tabla);
+      const without = head ?? toFlatLang([{ ...node, children: [] }], table);
       writtenKey = without + (children.length ? ' > ' + children.join(',') : childrenOf(nodes.get(id)).length ? ' >' : '');
     }
     output.push(writtenKey);
     ids.push(id);
   }
   diagnostics.sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
-  return { texto: output.join('\n'), ids, lineOf, avisos: notices, diagnosticos: diagnostics };
+  return { text: output.join('\n'), ids, lineOf, notices, diagnostics };
 }
 
 // -- the fix --------------------------------------------------------------------------------------------------------------
@@ -664,14 +664,14 @@ export function partialFix(lines: string[], diagnostics: Diagnostic[], isKnown: 
       const goodLines = lines.map((raw, k) => (errors.has(k + 1) ? null : raw));
       const givenOnes = new Set(goodLines.filter((raw) => raw !== null).map((raw) => strip(raw!)));
       const added = join(reply).filter((raw) => !givenOnes.has(strip(raw)) && classify(raw, isKnown) !== null);
-      const fixedLines = new Map<string | null, Array<ChangeLine['tipo']>>();
-      for (const raw of added) fixedLines.set(idOf(raw), [...(fixedLines.get(idOf(raw)) ?? []), classify(raw, isKnown)!.tipo]);
+      const fixedLines = new Map<string | null, Array<ChangeLine['type']>>();
+      for (const raw of added) fixedLines.set(idOf(raw), [...(fixedLines.get(idOf(raw)) ?? []), classify(raw, isKnown)!.type]);
       // A line the reply does not touch stays as it was. So does a new node's line if only its slot arrives.
       const nextLines = requested.map(([n]) => lines[n - 1]).filter((raw) => {
         const id = idOf(raw);
         if (id === null) return !added.length;
         const type = fixedLines.get(id)?.shift();
-        return type === undefined || (type === 'nodo' && classify(raw, isKnown)?.tipo === 'entera');
+        return type === undefined || (type === 'nodo' && classify(raw, isKnown)?.type === 'entera');
       });
       const k = requested.length ? requested[0][0] - 1 : lines.length;
       return [...goodLines.slice(0, k), ...nextLines, ...added, ...goodLines.slice(k)].filter((raw) => raw !== null).join('\n');

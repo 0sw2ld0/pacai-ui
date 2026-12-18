@@ -1,4 +1,4 @@
-import { applyBlock, splitMessage, vistasDe } from '../lang/api.ts';
+import { applyBlock, splitMessage, viewsOf } from '../lang/api.ts';
 import type { MessagePart, Screens } from '../lang/api.ts';
 import { JSON_BLOCK, LOST_BLOCK, LOST_COPY, separateLost, isJson } from '../lang/perdidos.ts';
 import { extended, partials } from '../lang/parcial.ts';
@@ -29,21 +29,21 @@ export type RenderedMessagePart =
 export function parseMessage(text: string, screens: Screens): RenderedMessagePart[] {
   const parts: RenderedMessagePart[] = [];
   const lostParts: RenderedMessagePart[] = [];
-  vistasDe(screens).startReply();
-  const stray = vistasDe(screens).strayChange(text);
+  viewsOf(screens).startReply();
+  const stray = viewsOf(screens).strayChange(text);
   const chunks: MessagePart[] = stray ? [{ type: 'ui', ...stray }]
     : splitMessage(text, screens.catalog, { version: screens.language, compat: screens.compat });
   // The fence of the last block was not closed: the reply was cut and part of the screen may be missing.
-  const open = !stray && splitWithState(text, true, screens.language === '1.1', true, screens.catalog, screens.compat).abierto;
+  const open = !stray && splitWithState(text, true, screens.language === '1.1', true, screens.catalog, screens.compat).open;
   for (const part of chunks) {
     if (part.type === 'text') {
-      const { parts: partes } = partials(screens.compat) ? separateLost(part.text, screens.catalog, (id) => vistasDe(screens).knows(id))
-        : { parts: [{ lost: false, texto: part.text }] };
-      for (const { lost: lost, texto: text } of partes) {
+      const { parts: textParts } = partials(screens.compat) ? separateLost(part.text, screens.catalog, (id) => viewsOf(screens).knows(id))
+        : { parts: [{ lost: false, text: part.text }] };
+      for (const { lost, text } of textParts) {
         if (lost) {
           lostParts.push({ type: 'error', errors: [LOST_BLOCK], repairs: [] });
           parts.push(lostParts[lostParts.length - 1]);
-        } else if (text.trim()) parts.push({ type: 'text', text: text });
+        } else if (text.trim()) parts.push({ type: 'text', text });
       }
       continue;
     }

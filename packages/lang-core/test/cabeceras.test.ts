@@ -15,7 +15,7 @@ async function turn(replies: string[], step = 1, options: { retry?: boolean; com
   const events: ConversationEvent[] = [];
   const r = await conv.say('¿Qué compré?', { onEvent: (e) => events.push(e) });
   const prose = events.map((e) => (e.type === 'text' ? e.delta : '')).join('');
-  return { conv, r, eventos: events, prose: prose, calls: n };
+  return { conv, r, eventos: events, prose, calls: n };
 }
 
 describe('malformed headers', () => {
@@ -47,16 +47,16 @@ describe('malformed headers', () => {
     const marker = /^[`~]+/.exec(header)![0];
     const text = `Aquí va:\n${header}\n${BODY}\n${marker}\nListo.`;
     for (const step of [1, 7, text.length]) {
-      const { conv, r, prose: prose, calls: calls, eventos: events } = await turn([text], step);
+      const { conv, r, prose, calls, eventos: events } = await turn([text], step);
       expect(calls).toBe(1);
-      expect(r.applied).toMatchObject([{ view: view, errors: [], repairs: [expect.stringContaining(`view=${view}`)] }]);
+      expect(r.applied).toMatchObject([{ view, errors: [], repairs: [expect.stringContaining(`view=${view}`)] }]);
       expect(Object.keys(conv.screens.get(view)!.nodes)).toEqual(['root', 'title', 'total']);
       expect(prose).toBe('Aquí va:\nListo.');
       expect(events.some((e) => e.type === 'screen' && e.partial)).toBe(true);
       const stream = new PacaiStream(catalog, { fenced: true });
       for (let i = 0; i < text.length; i += step) stream.push(text.slice(i, i + step));
       stream.close();
-      expect(stream.snapshot).toMatchObject({ text: 'Aquí va:\nListo.', diagnostics: [], attrs: { view: view } });
+      expect(stream.snapshot).toMatchObject({ text: 'Aquí va:\nListo.', diagnostics: [], attrs: { view } });
       expect(stream.snapshot.nodes).toHaveLength(3);
     }
   });
@@ -94,7 +94,7 @@ describe('malformed headers', () => {
     'pacai es un formato.\nSe escribe por líneas.',
   ])('stays text and nothing is requested: %s', async (text) => {
     for (const step of [1, text.length]) {
-      const { r, prose: prose, calls: calls } = await turn([text], step);
+      const { r, prose, calls } = await turn([text], step);
       expect(calls).toBe(1);
       expect(r.applied).toEqual([]);
       expect(prose).toBe(text);
@@ -103,7 +103,7 @@ describe('malformed headers', () => {
 
   it("compat: '1.3' changes nothing", async () => {
     const text = block('```pacai-ui-lang view= compras');
-    const { r, prose: prose, calls: calls } = await turn([text], 1, { compat: '1.3' });
+    const { r, prose, calls } = await turn([text], 1, { compat: '1.3' });
     expect([r.applied, prose, calls]).toEqual([[], text, 1]);
   });
 });
@@ -119,7 +119,7 @@ describe('unrecognized block', () => {
     ['sin valla', BODY],
   ])('%s: gives a notice, asks for the screen once and does not show it raw', async (_, bad) => {
     for (const step of [1, 7, bad.length]) {
-      const { conv, r, eventos: events, prose: prose, calls: calls } = await turn(['Va:\n' + bad, good], step);
+      const { conv, r, eventos: events, prose, calls } = await turn(['Va:\n' + bad, good], step);
       expect(calls).toBe(2);
       expect(prose).toBe('Va:\n');
       expect(r.applied).toMatchObject([{ view: null, data: null, errors: [expect.stringContaining('no se reconoce la cabecera')] }]);
@@ -143,7 +143,7 @@ describe('unrecognized block', () => {
 
   it('does not insist if the fix is not recognized either', async () => {
     const bad = block('`pacai-ui-lang view=compras');
-    const { r, calls: calls, conv } = await turn([bad, bad]);
+    const { r, calls, conv } = await turn([bad, bad]);
     expect(calls).toBe(2);
     expect(r.retry!.applied).toMatchObject([{ data: null }]);
     expect(conv.retryRequest).toBeNull();
@@ -152,7 +152,7 @@ describe('unrecognized block', () => {
   it('a stray copy after the good screen is set aside without asking for it', async () => {
     const text = good + '\nListo.\n' + BODY;
     for (const step of [1, text.length]) {
-      const { r, prose: prose, calls: calls } = await turn([text], step);
+      const { r, prose, calls } = await turn([text], step);
       expect(calls).toBe(1);
       expect(prose).toBe('Listo.\n');
       expect(r.applied).toMatchObject([{ view: 'compras', errors: [], repairs: [expect.stringContaining('repite una pantalla')] }]);
@@ -167,7 +167,7 @@ describe('unrecognized block', () => {
   });
 
   it('with retry: false it only gives a notice', async () => {
-    const { r, calls: calls } = await turn([BODY], 1, { retry: false });
+    const { r, calls } = await turn([BODY], 1, { retry: false });
     expect(calls).toBe(1);
     expect(r.applied).toMatchObject([{ data: null, errors: [expect.any(String)] }]);
   });
@@ -204,7 +204,7 @@ describe('screen in JSON', () => {
   it.each([['con cierre', JSON_UI], ['cortada', JSON_UI.slice(0, 40)], ['con una lista', '```pacai-ui\n\n[{"id":"root"}]\n```']])(
     '%s: gives a notice in all three readers, without asking for anything', async (_, text) => {
       for (const step of [1, text.length]) {
-        const { r, eventos: events, prose: prose, calls: calls } = await turn([text], step);
+        const { r, eventos: events, prose, calls } = await turn([text], step);
         expect(calls).toBe(1);
         expect(r.applied).toEqual([{ view: null, data: null, errors: [notice], repairs: [] }]);
         expect(events.filter((e) => e.type === 'rejected')).toHaveLength(1);
@@ -218,7 +218,7 @@ describe('screen in JSON', () => {
     });
 
   it('a pacai-ui fence with neither JSON nor a node is requested once, not left as an empty message', async () => {
-    const { r, calls: calls, conv } = await turn(['```pacai-ui view=compras\nraiz Pila\n```', block('```pacai-ui-lang view=compras')]);
+    const { r, calls, conv } = await turn(['```pacai-ui view=compras\nraiz Pila\n```', block('```pacai-ui-lang view=compras')]);
     expect(calls).toBe(2);
     expect(r.applied).toEqual([{ view: null, data: null, errors: [expect.stringContaining('no se reconoce la cabecera')], repairs: [] }]);
     expect(conv.screens.last).toBe('compras');
@@ -226,7 +226,7 @@ describe('screen in JSON', () => {
 
   it('next to a screen that can be read, it ends up in its repairs', async () => {
     const text = `${block('```pacai-ui-lang view=compras')}\n${JSON_UI}`;
-    const { r, calls: calls } = await turn([text]);
+    const { r, calls } = await turn([text]);
     expect(calls).toBe(1);
     expect(r.applied).toMatchObject([{ view: 'compras', errors: [], repairs: [expect.stringContaining('se descarta')] }]);
     expect(parseMessage(text, new Screens(catalog))).toMatchObject([{ type: 'ui', view: 'compras', repairs: [expect.stringContaining('se descarta')] }]);

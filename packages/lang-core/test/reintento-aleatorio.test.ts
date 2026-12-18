@@ -103,10 +103,10 @@ describe('random patch retry', () => {
       const originals = indent ? withIndent(root) : [flatten(root)[0], ...z.shuffle(flatten(root).slice(1))].map(flat);
       const { nodes, diagnostics } = parse(originals.join('\n'), catalog);
       expect(diagnostics).toEqual([]);
-      const { broken: rotas, texto: text } = corrupt(originals, z);
+      const { broken, texto: text } = corrupt(originals, z);
       withFailure(seed, () => ({ originales: originals, texto: text }), () => {
         const conv = new PacaiConversation({ catalog, model: async () => '' });
-        const blocks = check(conv, text, rotas, originals, nodes, z);
+        const blocks = check(conv, text, broken, originals, nodes, z);
         const client = new Map<string, UINode>();
         for (const { data } of blocks) {
           if (data?.op === 'replace') client.clear();
@@ -144,7 +144,7 @@ describe('random patch retry', () => {
       const originals = z.shuffle(flatten(fresh).filter((n) => before.get(n.id) !== flat(n)).map(flat));
       if (!originals.length) continue;
       done++;
-      const { broken: rotas, texto: text } = corrupt(originals, z);
+      const { broken, texto: text } = corrupt(originals, z);
       withFailure(seed, () => ({ base, originales: originals, texto: text }), () => {
         const valid = new PacaiConversation({ catalog, model: async () => '' });
         valid.receiveAssistant(block(base));
@@ -152,7 +152,7 @@ describe('random patch retry', () => {
         const conv = new PacaiConversation({ catalog, model: async () => '' });
         conv.receiveAssistant(block(base));
         const expected = Object.values(valid.screens.get('v')!.nodes);
-        const [before] = check(conv, text, rotas, originals, expected, rng(seed));
+        const [before] = check(conv, text, broken, originals, expected, rng(seed));
         expect(before.data).toBeNull();           // a change is atomic: nothing is applied until the fix is valid
       });
     }
@@ -165,8 +165,8 @@ describe('random patch retry', () => {
       const root = tree(z);
       const indent = z.r() < 0.5;
       const originals = indent ? withIndent(root) : flatten(root).map(flat);
-      const { broken: rotas, texto: text } = corrupt(originals, z);
-      const requested = originals.filter((l) => rotas.has(idOf(l)));
+      const { broken, texto: text } = corrupt(originals, z);
+      const requested = originals.filter((l) => broken.has(idOf(l)));
       const turn = (compat: '1.0' | '1.2', answer: string[]) => {
         const conv = new PacaiConversation({ catalog, compat, retry: true, model: async () => '' });
         conv.receiveAssistant(block(text));
@@ -207,8 +207,8 @@ describe('random patch retry', () => {
       withFailure(seed, () => ({ originales: originals, texto: text }), () => {
         const reader = new StreamParser(catalog);
         const whole = text.join('\n');
-        const vistos = new Map<string, UINode>();
-        for (let i = 0; i < whole.length; i += 5) for (const p of reader.push(whole.slice(i, i + 5))) for (const n of p) vistos.set(n.id, n);
+        const seenIds = new Map<string, UINode>();
+        for (let i = 0; i < whole.length; i += 5) for (const p of reader.push(whole.slice(i, i + 5))) for (const n of p) seenIds.set(n.id, n);
         const final = reader.close();
         expect(final.diagnostics).toEqual([]);
         expect(byId(final.nodes)).toEqual(byId(nodes));
@@ -326,11 +326,11 @@ describe('random patch retry', () => {
         expect(r.errors).toEqual([]);
         const custom = flatten(root).find((n) => n.children && n !== root);
         if (custom) expect(conv.receiveAssistant(block([de(custom.line)]))[0].errors).toEqual([]);
-        const visto = JSON.stringify(screen(conv));
+        const seen = JSON.stringify(screen(conv));
         const latest = texts.at(-1);
-        for (const n of flatten(root)) expect(visto).toContain(`"${n.id}"`);
-        for (const text of texts) if (text === latest || !custom) expect(visto).toContain(`"${text}"`);
-        if (visto.includes('_value"')) insideCount++;
+        for (const n of flatten(root)) expect(seen).toContain(`"${n.id}"`);
+        for (const text of texts) if (text === latest || !custom) expect(seen).toContain(`"${text}"`);
+        if (seen.includes('_value"')) insideCount++;
         const reader = new StreamParser(catalog);
         const whole = lines.join('\n') + '\n';
         for (let i = 0; i < whole.length;) {

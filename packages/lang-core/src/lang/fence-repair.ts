@@ -47,8 +47,8 @@ export function isFenceNode(line: string, version: LanguageVersion, catalog?: Ca
   try {
     const current = (catalog ?? (base = base ?? new CatalogCore())).forVersion(version);
     const node = readLine(line);
-    if (node.tipo !== 'alta') return false;
-    nodeFromLine(node, current, cards(current), { reparaciones: [] });
+    if (node.type !== 'alta') return false;
+    nodeFromLine(node, current, cards(current), { repairs: [] });
     return true;
   } catch (error) {
     if (error instanceof LineError) return false;

@@ -67,13 +67,13 @@ function closes(line: string, marker: string): boolean {
 /** `ui.partir`: chunks of the model's text, `text` or `ui` (attributes and lines). An unclosed fence runs to the
  * end. With `lang`, a ```pacai-ui-lang fence carries `lang: true` in its attributes. */
 export function split(text: string, lang = true, v11 = true, catalog?: CatalogCore, compat: ReaderCompatibility = '1.5'): Chunk[] {
-  return splitWithState(text, lang, v11, true, catalog, compat).trozos;
+  return splitWithState(text, lang, v11, true, catalog, compat).chunks;
 }
 
 /** `split` plus whether the last `ui` chunk is still open (its fence was not closed): what a reader of the reply
  * needs while it arrives. Same pass as `split`, line by line and without looking ahead. */
 export function splitWithState(text: string, lang = true, v11 = true, final = false, givenCatalog?: CatalogCore, compat: ReaderCompatibility = '1.5'):
-  { trozos: Chunk[]; abierto: boolean; pending: boolean } {
+  { chunks: Chunk[]; open: boolean; pending: boolean } {
   const catalog = givenCatalog?.paraCondiciones(extended(compat));
   const chunks: Chunk[] = [];
   let currentText: string[] = [];
@@ -202,7 +202,7 @@ export function splitWithState(text: string, lang = true, v11 = true, final = fa
       t.attrs.fenceRepair = `pacai-ui → pacai-ui-lang${typeof t.attrs.view === 'string' ? ` view=${t.attrs.view}` : ''}`;
     }
   }
-  return { trozos: chunks, abierto: open, pending: repairable !== null && !final };
+  return { chunks, open, pending: repairable !== null && !final };
 }
 
 export interface ScreenUpdate {
@@ -219,8 +219,8 @@ export interface ScreenUpdate {
 export interface View {
   version?: LanguageVersion;
   rev: number;
-  nodos: Map<string, UINode>;
-  estado: ScreenState;
+  nodes: Map<string, UINode>;
+  state: ScreenState;
   /** 1.4: how the view was before each of its latest changes, oldest to newest. */
   historial: Array<Map<string, UINode>>;
   /** The latest model reply that changed it. */
@@ -239,7 +239,7 @@ export interface ViewRetry {
 
 /** `ui.Vistas` with PACAI UI Lang: the session's screens, their revision, their nodes and their initial state. */
 export class Views {
-  vistas = new Map<string, View>();
+  views = new Map<string, View>();
   last: string | null = null;              // the last view that changed
   repairs: string[] = [];               // what the engine repaired in the last block
   retryPlan: ViewRetry | null = null;
@@ -258,13 +258,13 @@ export class Views {
   }
 
   rev(name: string): number | null {
-    return this.vistas.get(name)?.rev ?? null;
+    return this.views.get(name)?.rev ?? null;
   }
 
   private newName(): string {
     let name = 'pantalla';
     let n = 1;
-    while (this.vistas.has(name) && this.vistas.get(name)!.nodos.size) {
+    while (this.views.has(name) && this.views.get(name)!.nodes.size) {
       n++;
       name = `pantalla_${n}`;
     }
@@ -272,50 +272,50 @@ export class Views {
   }
 
   /** 1.4: the view of a partial change, from the ids it names. Undefined if the block is not one. */
-  private unnamedPartialView(lines: string[], vivas: string[]): string | null | undefined {
-    if (!partials(this.compat) || !vivas.length) return undefined;
-    const last = this.last !== null && vivas.includes(this.last) ? this.last : null;
+  private unnamedPartialView(lines: string[], live: string[]): string | null | undefined {
+    if (!partials(this.compat) || !live.length) return undefined;
+    const last = this.last !== null && live.includes(this.last) ? this.last : null;
     if (undoCount(lines, () => false)) return last;
-    const isKnown = (id: string) => vivas.some((v) => this.vistas.get(v)!.nodos.has(id));
+    const isKnown = (id: string) => live.some((v) => this.views.get(v)!.nodes.has(id));
     const classified = lines.map((raw) => [raw, classify(raw, isKnown)] as const);
-    if (!classified.every(([raw, l]) => l !== null && (l.tipo === 'baja' || isPartial(raw, isKnown, this.catalog)))) return undefined;
-    const added = new Set(classified.filter(([, l]) => l!.tipo === 'entera').map(([, l]) => l!.id));
+    if (!classified.every(([raw, l]) => l !== null && (l.type === 'baja' || isPartial(raw, isKnown, this.catalog)))) return undefined;
+    const added = new Set(classified.filter(([, l]) => l!.type === 'entera').map(([, l]) => l!.id));
     const ids = classified.map(([, l]) => l!.id).filter((id) => !added.has(id));
-    const matches = ids.length ? vivas.filter((v) => ids.every((id) => this.vistas.get(v)!.nodos.has(id))) : vivas;
+    const matches = ids.length ? live.filter((v) => ids.every((id) => this.views.get(v)!.nodes.has(id))) : live;
     return matches.length === 1 ? matches[0] : last !== null && matches.includes(last) ? last : undefined;
   }
 
   /** The view of a fenced block without `view=`, or null if it has more than one reading. */
   private unnamedView(lines: string[]): string | null {
-    const vivas = [...this.vistas].filter(([, v]) => v.nodos.size).map(([n]) => n);
-    if (!vivas.length) return this.newName();
-    const partial = this.unnamedPartialView(lines, vivas);
+    const live = [...this.views].filter(([, v]) => v.nodes.size).map(([n]) => n);
+    if (!live.length) return this.newName();
+    const partial = this.unnamedPartialView(lines, live);
     if (partial !== undefined) return partial;
-    if (vivas.length > 1) return null;
+    if (live.length > 1) return null;
     const writtenIds = new Set<string>();
     const children = new Set<string>();
     let legible = true;
     let removals = false;
-    const tabla = this.compat !== '1.0' ? cards(this.catalog) : null;
-    for (const line of tabla ? joinLines(lines.join('\n'), this.catalog, tabla, true).lineas : lines) {
+    const table = this.compat !== '1.0' ? cards(this.catalog) : null;
+    for (const line of table ? joinLines(lines.join('\n'), this.catalog, table, true).lines : lines) {
       let parsed;
       try {
         parsed = readLine(line);
       } catch (exc) {
         if (!(exc instanceof LineError)) throw exc;
-        if (tabla && looksLikeProse(line, tabla)) continue;
+        if (table && looksLikeProse(line, table)) continue;
         legible = false;
         if (exc.ident) writtenIds.add(exc.ident);
         continue;
       }
-      removals = removals || parsed.tipo === 'baja';
+      removals = removals || parsed.type === 'baja';
       writtenIds.add(parsed.ident);
       for (const h of parsed.children) children.add(h);
     }
     const whole = writtenIds.has('root') && !removals && [...children].every((h) => writtenIds.has(h));
-    const nodes = this.vistas.get(vivas[0])!.nodos;
+    const nodes = this.views.get(live[0])!.nodes;
     const knownIds = [...writtenIds, ...children].some((i) => i !== 'root' && nodes.has(i));
-    if (knownIds && !whole) return vivas[0];
+    if (knownIds && !whole) return live[0];
     return whole && legible && !knownIds ? this.newName() : null;
   }
 
@@ -346,47 +346,47 @@ export class Views {
     }
     const name = hasKey(attrs, 'view') ? attrs.view : '';
     if (typeof name !== 'string' || !NAME.test(name)) {
-      const vivas = [...this.vistas].filter(([, v]) => v.nodos.size).map(([n]) => n);
+      const live = [...this.views].filter(([, v]) => v.nodes.size).map(([n]) => n);
       return [null, ['El bloque pacai-ui-lang necesita view=nombre ([a-z][a-z0-9_]*).'
-        + (vivas.length ? ' Ya hay: ' + vivas.slice(-5).join(', ') + '.' : '')]];
+        + (live.length ? ' Ya hay: ' + live.slice(-5).join(', ') + '.' : '')]];
     }
     if (hasKey(attrs, 'rev')) this.repairs.push(`rev=${String(attrs.rev)} ignorado: la revisión la pone el motor.`);
     if (attrs.sin_valla) this.repairs.push(`${partials(this.compat) ? 'Cambio' : 'Pantalla'} sin valla: se lee como PACAI UI Lang (view=${name}).`);
     if (attrs.reabierto) this.repairs.push(`El bloque de ${name} se volvió a abrir sin cerrarse: vale el último.`);
     const version: LanguageVersion = attrs.lang11 === true ? '1.1' : '1.0';
     const catalog = this.catalog.forVersion(version, extended(this.compat));
-    const view = this.vistas.get(name);
+    const view = this.views.get(name);
     if (view && (view.version ?? '1.0') !== version) {
       return [null, [`La vista ${name} conserva su versión de PACAI UI Lang.`]];
     }
-    const undone = view && partials(this.compat) ? undoCount(lines, (id) => view.nodos.has(id)) : 0;
+    const undone = view && partials(this.compat) ? undoCount(lines, (id) => view.nodes.has(id)) : 0;
     if (view && undone) {
       if (undone > view.historial.length) return [null, [`No hay ningún cambio que deshacer en ${name}.`]];
       lines = lines.slice(undone);
       if (!lines.length) return [this.undo(name, undone), []];
     }
     const text = lines.join('\n');
-    const base = view && undone ? view.historial[view.historial.length - undone] : view?.nodos;
-    const form = base?.size ? changeReading(lines, catalog, this.compat, base) : { tipo: 'plano' as const };
-    if (form.tipo === 'ambiguo') {
+    const base = view && undone ? view.historial[view.historial.length - undone] : view?.nodes;
+    const form = base?.size ? changeReading(lines, catalog, this.compat, base) : { type: 'plano' as const };
+    if (form.type === 'ambiguo') {
       const place = this.compat !== '1.0' ? `Línea ${form.line}${form.id ? ` (${form.id})` : ''}: ` : '';
       if (place) this.repairs.push(place + 'sangría ambigua en el cambio.');
       return [null, [place + 'En un cambio la sangría no cuenta: escribe cada línea al margen y, para tocar los hijos de '
         + 'un nodo, su línea entera con > y la lista completa. Para rehacer la pantalla entera, '
         + 'empieza por root y escríbela toda con su sangría.']];
     }
-    const cut = unclosed && extended(this.compat) && !undone ? cutOf(lines, catalog, view && ((id) => view.nodos.has(id))) : null;
-    if (cut && prepareRetry && form.tipo === 'pantalla') {
+    const cut = unclosed && extended(this.compat) && !undone ? cutOf(lines, catalog, view && ((id) => view.nodes.has(id))) : null;
+    if (cut && prepareRetry && form.type === 'pantalla') {
       // The previous screen stays until this one arrives whole.
       this.askForRest(name, cut, catalog, version, true);
       return [null, [CUT_BLOCK]];
     }
-    if (form.tipo === 'pantalla' && form.rota) return this.brokenScreen(name, text, catalog, version, prepareRetry);
-    if (form.tipo === 'pantalla') this.repairs.push(`${name} se escribió entera desde root con sangría: sustituye a la anterior.`);
-    if (view !== undefined && base?.size && form.tipo === 'plano') {
-      const publish = (change: Change) => (undone ? this.publishUndone(name, view, change.nodos, undone,
-        change.actualizados.length || change.borrados.length ? base : undefined)
-        : this.publishPatch(name, view, change.nodos, change.actualizados, change.borrados));
+    if (form.type === 'pantalla' && form.rota) return this.brokenScreen(name, text, catalog, version, prepareRetry);
+    if (form.type === 'pantalla') this.repairs.push(`${name} se escribió entera desde root con sangría: sustituye a la anterior.`);
+    if (view !== undefined && base?.size && form.type === 'plano') {
+      const publish = (change: Change) => (undone ? this.publishUndone(name, view, change.nodes, undone,
+        change.updated.length || change.removed.length ? base : undefined)
+        : this.publishPatch(name, view, change.nodes, change.updated, change.removed));
       const [change, diagnostics] = applyChangeBlock(base, text, catalog, this.compat);
       if (cut && prepareRetry) {
         // Not even what can be read: a half-written child list is missing pieces, and applying it would delete them.
@@ -395,16 +395,16 @@ export class Views {
       }
       if (change === null) {
         if (prepareRetry && this.compat !== '1.0') {
-          const { request, complete: complete } = changeRetry(base, text, diagnostics, catalog, this.compat);
+          const { request, complete } = changeRetry(base, text, diagnostics, catalog, this.compat);
           this.prepareRetry(name, request, (reply) => {
             const [fixed, errors] = applyChangeBlock(base, complete(reply), catalog, this.compat, true);
             if (!fixed) return { data: null, errors: errors.map(textOf), repairs: [] };
-            return { data: publish(fixed), errors: [], repairs: fixed.avisos };
+            return { data: publish(fixed), errors: [], repairs: fixed.notices };
           });
         }
         return [null, diagnostics.map(textOf)];
       }
-      this.repairs.push(...change.avisos);   // the last line for an id won: not an error
+      this.repairs.push(...change.notices);   // the last line for an id won: not an error
       return [publish(change), cut ? [CUT_BLOCK] : []];
     }
     const stream = new Flow(catalog, this.compat);
@@ -420,21 +420,21 @@ export class Views {
       const repairCount = stream.repairs.length;
       this.prepareRetry(name, stream.request(diagnostics) || stream.slotsRequest(diagnostics), (reply) => {
         const [recovered, errors] = stream.retry(reply);
-        const current = this.vistas.get(name);
-        const nodes = recovered.filter((node) => !pyEq(current?.nodos.get(node.id) ?? null, node));
+        const current = this.views.get(name);
+        const nodes = recovered.filter((node) => !pyEq(current?.nodes.get(node.id) ?? null, node));
         // 1.5: removing a child that did not exist from a list fixes the screen without changing what is shown.
         const data = !nodes.length && (errors.length || !current || !extended(this.compat)) ? null : current === undefined ? this.replace(name, recovered, version)
           : this.publishPatch(name, current, new Map(recovered.map((node) => [node.id, node])), nodes,
-            [...current.nodos.keys()].filter((id) => !recovered.some((node) => node.id === id)), false);
+            [...current.nodes.keys()].filter((id) => !recovered.some((node) => node.id === id)), false);
         return { data, errors: errors.map(textOf), repairs: stream.repairs.slice(repairCount) };
       });
     }
     const dropped = data && prepareRetry && extended(this.compat) && !diagnostics.length ? stream.droppedValues() : [];
     if (dropped.length) {
       this.prepareRetry(name, valuesRequest(dropped), (reply) => {
-        const current = this.vistas.get(name)!;
-        const [fixedNodes, notes] = fixedValues(current.nodos, dropped.map(({ id }) => id), reply, catalog, this.compat);
-        const nodes = new Map([...current.nodos].map(([id, node]) => [id, fixedNodes.get(id) ?? node]));
+        const current = this.views.get(name)!;
+        const [fixedNodes, notes] = fixedValues(current.nodes, dropped.map(({ id }) => id), reply, catalog, this.compat);
+        const nodes = new Map([...current.nodes].map(([id, node]) => [id, fixedNodes.get(id) ?? node]));
         return { data: this.publishPatch(name, current, nodes, [...fixedNodes.values()], [], false), errors: [], repairs: notes };
       });
     }
@@ -470,13 +470,13 @@ export class Views {
       const [nodes, diagnostics] = stream.close();
       const errors = [...diagnostics.map(textOf), ...(wasCut ? [CUT_BLOCK] : [])];
       const repairs = stream.repairs;
-      const current = this.vistas.get(name);
+      const current = this.views.get(name);
       const added = new Map(nodes.map((node) => [node.id, node]));
-      const visibles = rewrites || !current ? [] : [...current.nodos.keys()];
-      if (losesNodes(visibles, nodes, errors.length > 0) || (rewrites && errors.length)) return { data: null, errors: errors.length ? errors : [CUT_BLOCK], repairs };
+      const visible = rewrites || !current ? [] : [...current.nodes.keys()];
+      if (losesNodes(visible, nodes, errors.length > 0) || (rewrites && errors.length)) return { data: null, errors: errors.length ? errors : [CUT_BLOCK], repairs };
       const data = rewrites || !current ? this.replace(name, nodes, version)
-        : this.publishPatch(name, current, added, nodes.filter((node) => !pyEq(current.nodos.get(node.id) ?? null, node)),
-          visibles.filter((id) => !added.has(id)));
+        : this.publishPatch(name, current, added, nodes.filter((node) => !pyEq(current.nodes.get(node.id) ?? null, node)),
+          visible.filter((id) => !added.has(id)));
       return { data, errors, repairs };
     });
   }
@@ -485,15 +485,15 @@ export class Views {
   private askForChangeRest(name: string, cut: Cut, base: Map<string, UINode>, catalog: CatalogCore): void {
     const previousOnes = cut.settled.length ? applyChangeBlock(base, cut.settled.join('\n'), catalog, this.compat)[1].filter((d) => d.line !== null) : [];
     this.prepareRetry(name, cutRequest(cut, previousOnes.map(textOf)), (reply, wasCut) => {
-      const { texto: text, certain: certain } = completeCut(cut, reply);
+      const { text, certain } = completeCut(cut, reply);
       if (!certain) return { data: null, errors: [CUT_BLOCK], repairs: [] };
       const [change, changeErrors] = applyChangeBlock(base, text, catalog, this.compat, true);
       const errors = [...changeErrors.map(textOf), ...(wasCut ? [CUT_BLOCK] : [])];
-      const current = this.vistas.get(name);
+      const current = this.views.get(name);
       if (!change || !current) return { data: null, errors, repairs: [] };
-      const { nodos: nodes } = change;
-      return { data: this.publishPatch(name, current, nodes, [...nodes.values()].filter((n) => !pyEq(current.nodos.get(n.id) ?? null, n)),
-        [...current.nodos.keys()].filter((id) => !nodes.has(id))), errors, repairs: change.avisos };
+      const { nodes } = change;
+      return { data: this.publishPatch(name, current, nodes, [...nodes.values()].filter((n) => !pyEq(current.nodes.get(n.id) ?? null, n)),
+        [...current.nodes.keys()].filter((id) => !nodes.has(id))), errors, repairs: change.notices };
     });
   }
 
@@ -508,20 +508,20 @@ export class Views {
   private remember(view: View): void {
     const isOwn = this.turn !== null && view.turn === this.turn;
     view.turn = this.turn;
-    if (partials(this.compat) && view.nodos.size && !isOwn) view.historial = [...view.historial, view.nodos].slice(-MAX_HISTORY);
+    if (partials(this.compat) && view.nodes.size && !isOwn) view.historial = [...view.historial, view.nodes].slice(-MAX_HISTORY);
   }
 
   /** Returns the view to how it was `n` changes ago. Null if there are not that many. */
   undo(name: string, n = 1): ScreenUpdate | null {
-    const view = this.vistas.get(name);
+    const view = this.views.get(name);
     const before = view?.historial[view.historial.length - n];
     return view && before ? this.publishUndone(name, view, before, n) : null;
   }
 
   /** `base`: what was left after the undo, if the block also brings a change on top of it. */
   private publishUndone(name: string, view: View, nodes: Map<string, UINode>, n: number, base?: Map<string, UINode>): ScreenUpdate {
-    const updated = [...nodes.values()].filter((node) => !pyEq(view.nodos.get(node.id) ?? null, node));
-    const removed = [...view.nodos.keys()].filter((id) => !nodes.has(id));
+    const updated = [...nodes.values()].filter((node) => !pyEq(view.nodes.get(node.id) ?? null, node));
+    const removed = [...view.nodes.keys()].filter((id) => !nodes.has(id));
     view.historial = view.historial.slice(0, -n);
     if (base) view.historial.push(base);
     view.turn = base ? this.turn : null;      // after a bare undo, whatever comes next is another change
@@ -531,13 +531,13 @@ export class Views {
   private publishPatch(name: string, view: View, nodes: Map<string, UINode>, updated: UINode[], removed: string[],
     remember = true): ScreenUpdate {
     if (remember && (updated.length || removed.length)) this.remember(view);
-    view.nodos = nodes;
+    view.nodes = nodes;
     view.rev += 1;
     const data: ScreenUpdate = { view: name, op: 'patch', rev: view.rev, nodes: updated,
       ...(view.version === '1.1' && { version: view.version }) };
-    const state = initialIfState(view.nodos, view.estado);
+    const state = initialIfState(view.nodes, view.state);
     if (Object.keys(state).length) {
-      Object.assign(view.estado, state);
+      Object.assign(view.state, state);
       data.state = state;
     }
     if (removed.length) data.remove = removed;
@@ -547,19 +547,19 @@ export class Views {
 
   /** The end of a creation: the (already validated) nodes become the whole view, with one more revision. */
   replace(name: string, nodes: UINode[], version: LanguageVersion = '1.0'): ScreenUpdate {
-    let view = this.vistas.get(name);
+    let view = this.views.get(name);
     if (view === undefined) {
-      view = { rev: 0, nodos: new Map(), estado: {}, historial: [], turn: this.turn, ...(version === '1.1' && { version }) };
-      this.vistas.set(name, view);
+      view = { rev: 0, nodes: new Map(), state: {}, historial: [], turn: this.turn, ...(version === '1.1' && { version }) };
+      this.views.set(name, view);
     }
     this.remember(view);
-    view.nodos = new Map(nodes.map((n) => [n.id, n]));
+    view.nodes = new Map(nodes.map((n) => [n.id, n]));
     view.rev += 1;
     this.last = name;
-    const data: ScreenUpdate = { view: name, op: 'replace', rev: view.rev, nodes: nodes, alt: Views.summary(view), ...(version === '1.1' && { version }) };
-    const state = initialIfState(view.nodos, view.estado);
+    const data: ScreenUpdate = { view: name, op: 'replace', rev: view.rev, nodes, alt: Views.summary(view), ...(version === '1.1' && { version }) };
+    const state = initialIfState(view.nodes, view.state);
     if (Object.keys(state).length) {
-      Object.assign(view.estado, state);
+      Object.assign(view.state, state);
       data.state = state;
     }
     return data;
@@ -567,41 +567,41 @@ export class Views {
 
   /** 1.4: an unfenced text that is a change to the last view: all its lines are change lines and can be read. */
   strayChange(text: string): { attrs: Attrs; lines: string[] } | null {
-    const view = this.last === null ? undefined : this.vistas.get(this.last);
-    if (!partials(this.compat) || !view?.nodos.size || /```|~~~/.test(text)) return null;
-    const isKnown = (id: string) => view.nodos.has(id);
+    const view = this.last === null ? undefined : this.views.get(this.last);
+    if (!partials(this.compat) || !view?.nodes.size || /```|~~~/.test(text)) return null;
+    const isKnown = (id: string) => view.nodes.has(id);
     const lines = splitlines(text).filter((l) => strip(l)).map((l) => rstrip(l));
-    const vale = (raw: string) => {
+    const accepts = (raw: string) => {
       const line = classify(raw, isKnown);
-      if (line?.tipo === 'baja') return isKnown(line.id) && !/^-\s/.test(strip(raw));   // `- algo` may be a list
+      if (line?.type === 'baja') return isKnown(line.id) && !/^-\s/.test(strip(raw));   // `- algo` may be a list
       return line !== null && isPartial(raw, isKnown, this.catalog) && isReadable(raw, isKnown, this.catalog)
-        && (line.tipo === 'undo' || line.tipo === 'entera' || isKnown(line.id));
+        && (line.type === 'undo' || line.type === 'entera' || isKnown(line.id));
     };
-    if (!lines.length || !lines.every(vale)) return null;
+    if (!lines.length || !lines.every(accepts)) return null;
     return { attrs: { lang: true, view: this.last!, sin_valla: true, ...(view.version === '1.1' && { lang11: true }) }, lines };
   }
 
   /** Whether the last view has a node with that id. */
   knows(id: string): boolean {
-    return this.last !== null && (this.vistas.get(this.last)?.nodos.has(id) ?? false);
+    return this.last !== null && (this.views.get(this.last)?.nodes.has(id) ?? false);
   }
 
   get(name: string): View | undefined {
-    return this.vistas.get(name);
+    return this.views.get(name);
   }
 
   /** `resumen_lang`: what the model reads to change the view, its whole lines in PACAI UI Lang (without revision). */
   langSummary(name: string): string {
-    const view = this.vistas.get(name);
+    const view = this.views.get(name);
     if (view === undefined) throw new Error(`La vista ${name} no existe.`);
-    const nodes = [...view.nodos.values()];
+    const nodes = [...view.nodes.values()];
     return toFlatLang(extended(this.compat) ? inOrder(nodes) : nodes, cards(this.catalog));
   }
 
   /** `_resumen`: a screen's `alt`, with the titles, texts and labels (300 code points at most). */
   static summary(view: View): string {
     const texts: string[] = [];
-    for (const node of view.nodos.values()) {
+    for (const node of view.nodes.values()) {
       const p: any = node.props ?? {};
       for (const key of ['title', 'text', 'label']) {
         if (typeof p[key] === 'string') {

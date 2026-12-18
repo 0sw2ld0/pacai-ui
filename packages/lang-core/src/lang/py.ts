@@ -334,9 +334,9 @@ export function rawDecode(text: string, i: number): { value: any; end: number; i
       if (c === '\\') {
         const e = text[j + 1];
         if (e === undefined) throw new JsonError('Unterminated string');
-        const simples: Record<string, string> = { '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' };
-        if (e in simples) {
-          output += simples[e];
+        const simpleEscapes: Record<string, string> = { '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' };
+        if (e in simpleEscapes) {
+          output += simpleEscapes[e];
           j += 2;
           continue;
         }

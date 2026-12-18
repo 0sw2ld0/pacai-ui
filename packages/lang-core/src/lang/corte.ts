@@ -38,8 +38,8 @@ function readsAlone(line: string): boolean {
 
 /** Where an unclosed block was cut. Null if the end is not a screen line: the model went on with text or closed badly. */
 export function cutOf(lines: string[], catalog: CatalogCore, isKnown?: (id: string) => boolean): Cut | null {
-  const tabla = cards(catalog);
-  const { lineas: logicalLines } = joinLines(lines.join('\n'), catalog, tabla, true, isKnown);
+  const table = cards(catalog);
+  const { lines: logicalLines } = joinLines(lines.join('\n'), catalog, table, true, isKnown);
   const settled = logicalLines.filter((l) => strip(l));
   let last = settled.pop();
   // A value split across several lines that never finished is asked for whole, from its node.
@@ -47,7 +47,7 @@ export function cutOf(lines: string[], catalog: CatalogCore, isKnown?: (id: stri
   if (last === undefined || FENCE.test(splitlines(last).pop()!)) return null;
   // `late aft`: the start of a change line, not a sentence.
   const starts = splitWs(last).length <= 2 && isKnown?.(idOf(last));
-  if (!starts && looksLikeProse(last, tabla)) return null;
+  if (!starts && looksLikeProse(last, table)) return null;
   return { settled, last };
 }
 
@@ -64,23 +64,23 @@ export function cutRequest(cut: Cut, errors: string[] = []): string {
 
 /** The whole block: what was kept and what the model answered. `certain: false` if it did not rewrite the last line:
  * there is no way to know whether the one there is half-written. */
-export function completeCut({ settled: settled, last: last }: Cut, reply: string): { texto: string; certain: boolean } {
+export function completeCut({ settled, last }: Cut, reply: string): { text: string; certain: boolean } {
   const lines = splitlines(reply).filter((l) => strip(l) && !/^\s*(?:```|~~~|:::)/.test(l));
-  if (!lines.length) return { texto: [...settled, last].join('\n'), certain: false };
+  if (!lines.length) return { text: [...settled, last].join('\n'), certain: false };
   // It wrote everything again.
-  if (settled.length && idOf(lines[0]) === idOf(settled[0]) && idOf(lines[0]) !== idOf(last)) return { texto: lines.join('\n'), certain: true };
+  if (settled.length && idOf(lines[0]) === idOf(settled[0]) && idOf(lines[0]) !== idOf(last)) return { text: lines.join('\n'), certain: true };
   const id = idOf(last);
   const cutMidId = splitWs(last).length === 1;        // it was cut inside the id itself
   const isOwn = (l: string) => idOf(l) === id || (cutMidId && idOf(l).startsWith(id));
   const k = lines.findIndex(isOwn);
-  if (k < 0) return { texto: [...settled, ...(readsAlone(last) ? [last] : []), ...lines].join('\n'), certain: false };
+  if (k < 0) return { text: [...settled, ...(readsAlone(last) ? [last] : []), ...lines].join('\n'), certain: false };
   const ya = new Set(settled.map(idOf));
   const nextLines = lines.slice(0, k).every((l) => ya.has(idOf(l))) ? lines.slice(k) : lines;
   // The model may start over at the margin: the repeated line tells how far it shifted.
   const shift = indent(last) - indent(lines[k]);
   const shifted = shift > 0 ? nextLines.map((l) => ' '.repeat(shift) + l)
     : shift < 0 ? nextLines.map((l) => l.replace(new RegExp(`^[ \\t]{0,${-shift}}`), '')) : nextLines;
-  return { texto: [...settled, ...shifted].join('\n'), certain: true };
+  return { text: [...settled, ...shifted].join('\n'), certain: true };
 }
 
 function read(text: string, catalog: CatalogCore, compat: ReaderCompatibility): Flow {
@@ -96,12 +96,12 @@ export function cutErrors(cut: Cut, catalog: CatalogCore, compat: ReaderCompatib
 
 /** The screen with what was missing, not yet closed. */
 export function readCompleted(cut: Cut, reply: string, catalog: CatalogCore, compat: ReaderCompatibility): Flow {
-  return read(completeCut(cut, reply).texto, catalog, compat);
+  return read(completeCut(cut, reply).text, catalog, compat);
 }
 
 /** Whether the completed screen is worse than the one already shown: it is empty, or it lacks something and is not
  * another whole version. */
-export function losesNodes(visibles: string[], nodes: UINode[], withErrors: boolean): boolean {
+export function losesNodes(visible: string[], nodes: UINode[], withErrors: boolean): boolean {
   const ids = new Set(nodes.map((n) => n.id));
-  return !ids.size || (visibles.some((id) => !ids.has(id)) && (withErrors || ids.size < visibles.length));
+  return !ids.size || (visible.some((id) => !ids.has(id)) && (withErrors || ids.size < visible.length));
 }
