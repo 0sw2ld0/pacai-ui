@@ -1,21 +1,21 @@
 /**
- * Operaciones de texto, JSON y Unicode que conservan la semántica de Python fijada al definir la 1.0.
- * El comportamiento de PACAI UI Lang se verifica con los vectores del repositorio.
+ * Text, JSON and Unicode operations that keep the Python semantics fixed when 1.0 was defined.
+ * The behavior of PACAI UI Lang is checked against the repository's vectors.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-/** Los blancos de `str.isspace()` y de `\s` en un patrón `str` de Python (sin `﻿`, que JS sí cuenta, y con
- * `\x1c`–`\x1f` y `\x85`, que JS no cuenta). Para meter dentro de una clase `[...]` de una RegExp. */
+/** The whitespace of `str.isspace()` and of `\s` in a Python `str` pattern (without `﻿`, which JS does count, and
+ * with `\x1c`–`\x1f` and `\x85`, which JS does not). Meant to go inside a `[...]` class of a RegExp. */
 export const WS = '\\t\\n\\x0b\\x0c\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000';
 const RE_WS = new RegExp(`^[${WS}]$`);
 
-/** `c.isspace()` de un solo carácter. */
+/** `c.isspace()` for a single character. */
 export function isSpace(c: string | undefined): boolean {
   return c !== undefined && c.length > 0 && RE_WS.test(c);
 }
 
-/** `str.strip(chars)`; sin `chars`, los blancos de Python. */
+/** `str.strip(chars)`; without `chars`, Python's whitespace. */
 export function strip(s: string, chars?: string): string {
   return rstrip(lstrip(s, chars), chars);
 }
@@ -32,7 +32,7 @@ export function rstrip(s: string, chars?: string): string {
   return s.slice(0, j);
 }
 
-/** `str.split()` sin argumentos: trozos separados por blancos, sin vacíos. */
+/** `str.split()` with no arguments: chunks separated by whitespace, with no empty ones. */
 export function splitWs(s: string): string[] {
   const output: string[] = [];
   let current = '';
@@ -46,16 +46,16 @@ export function splitWs(s: string): string[] {
   return output;
 }
 
-const FINES = new Set(['\n', '\r', '\x0b', '\x0c', '\x1c', '\x1d', '\x1e', '\x85', ' ', ' ']);
+const LINE_ENDS = new Set(['\n', '\r', '\x0b', '\x0c', '\x1c', '\x1d', '\x1e', '\x85', ' ', ' ']);
 
-/** `str.splitlines(keepends)`: corta en \n, \r, \r\n, \v, \f, \x1c–\x1e, \x85,   y  . */
+/** `str.splitlines(keepends)`: cuts at \n, \r, \r\n, \v, \f, \x1c–\x1e, \x85,   and  . */
 export function splitlines(s: string, keepends = false): string[] {
   const output: string[] = [];
   let start = 0;
   let i = 0;
   while (i < s.length) {
     const c = s[i];
-    if (FINES.has(c)) {
+    if (LINE_ENDS.has(c)) {
       let end = i + 1;
       if (c === '\r' && s[i + 1] === '\n') end = i + 2;
       output.push(s.slice(start, keepends ? end : i));
@@ -67,19 +67,19 @@ export function splitlines(s: string, keepends = false): string[] {
   return output;
 }
 
-/** Los `n` primeros puntos de código de `s` desde el índice `i` (Python corta por puntos de código, no UTF-16). */
+/** The first `n` code points of `s` from index `i` (Python slices by code points, not UTF-16). */
 export function cpSlice(s: string, i: number, n: number): string {
   return Array.from(s.slice(i)).slice(0, n).join('');
 }
 
-/** `len(s)` de Python: puntos de código. */
+/** Python's `len(s)`: code points. */
 export function cpLen(s: string): number {
   let n = 0;
   for (const _ of s) n++;
   return n;
 }
 
-/** Compara dos textos como `sorted` de Python: por punto de código. */
+/** Compares two texts like Python's `sorted`: by code point. */
 export function cmpStr(a: string, b: string): number {
   const x = Array.from(a);
   const y = Array.from(b);
@@ -95,24 +95,25 @@ export function sorted(xs: Iterable<string>): string[] {
   return Array.from(xs).sort(cmpStr);
 }
 
-/** `ui.ascii_de`: NFKD sin marcas y lo que no es letra, cifra, `_` o `-` pasa a `_` (un punto de código, un `_`). */
-export function asciiDe(text: string, lowercase = false): string {
+/** `ui.ascii_de`: NFKD without marks, and anything that is not a letter, digit, `_` or `-` becomes `_` (one code
+ * point, one `_`). */
+export function asciiOf(text: string, lowercase = false): string {
   const plain = stripMarks(text, 'NFKD').replace(/[^A-Za-z0-9_-]/gu, '_');
   return lowercase ? plain.toLowerCase() : plain;
 }
 
-/** Quita las marcas combinantes tras normalizar. Python usa `unicodedata.combining(c) != 0`; aquí, `\p{Mn}`
- * (casi siempre coincide: sólo difiere en las pocas marcas Mn con clase combinante 0). */
+/** Removes combining marks after normalizing. Python uses `unicodedata.combining(c) != 0`; here, `\p{Mn}`
+ * (it almost always matches: it only differs on the few Mn marks with combining class 0). */
 export function stripMarks(text: string, form: 'NFD' | 'NFKD'): string {
   return text.normalize(form).replace(/\p{Mn}/gu, '');
 }
 
-// -- Valores JSON y verdad de Python -------------------------------------------------------------------------------
+// -- JSON values and Python truthiness -----------------------------------------------------------------------------
 export function isObj(x: unknown): x is Record<string, any> {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
 }
 
-/** La verdad de Python: None, False, 0, '' y los contenedores vacíos son falsos. */
+/** Python truthiness: None, False, 0, '' and empty containers are false. */
 export function truthy(x: unknown): boolean {
   if (x === null || x === undefined || x === false || x === 0 || x === '') return false;
   if (Array.isArray(x)) return x.length > 0;
@@ -122,7 +123,7 @@ export function truthy(x: unknown): boolean {
   return true;
 }
 
-/** `a == b` de Python entre valores JSON: True == 1, 1 == 1.0; dicts sin mirar el orden. */
+/** Python's `a == b` between JSON values: True == 1, 1 == 1.0; dicts regardless of order. */
 export function pyEq(a: any, b: any): boolean {
   if (a === b) return true;
   if (a === undefined) a = null;
@@ -149,13 +150,13 @@ export function pyEq(a: any, b: any): boolean {
   return false;
 }
 
-/** `x in lista` de Python. */
+/** Python's `x in lista`. */
 export function pyIn(x: any, xs: Iterable<any>): boolean {
   for (const y of xs) if (pyEq(x, y)) return true;
   return false;
 }
 
-/** `copy.deepcopy` de un valor JSON. */
+/** `copy.deepcopy` of a JSON value. */
 export function deepCopy<T>(x: T): T {
   if (Array.isArray(x)) return x.map(deepCopy) as unknown as T;
   if (x instanceof Map) return new Map(Array.from(x, ([k, v]) => [k, deepCopy(v)])) as unknown as T;
@@ -167,7 +168,7 @@ export function deepCopy<T>(x: T): T {
   return x;
 }
 
-/** Asigna una clave sin tocar el prototipo (una clave `__proto__` de un JSON es una clave más). */
+/** Sets a key without touching the prototype (a `__proto__` key in a JSON is just another key). */
 export function setKey(o: Record<string, any>, k: string, v: any): void {
   if (k === '__proto__') Object.defineProperty(o, k, { value: v, enumerable: true, writable: true, configurable: true });
   else o[k] = v;
@@ -177,22 +178,23 @@ export function hasKey(o: unknown, k: string): boolean {
   return isObj(o) && Object.prototype.hasOwnProperty.call(o, k);
 }
 
-/** Iterar como `for x in valor` de Python sobre un valor JSON: listas, claves de un dict o caracteres. */
+/** Iterates like Python's `for x in valor` over a JSON value: lists, a dict's keys or characters. */
 export function* pyIter(x: any): Generator<any> {
   if (Array.isArray(x)) yield* x;
   else if (isObj(x)) yield* Object.keys(x);
   else if (typeof x === 'string') yield* Array.from(x);
-  // Python fallaría con un número o un booleano (TypeError); aquí no da nada.
+  // Python would fail on a number or a boolean (TypeError); here it yields nothing.
 }
 
-// -- Números como los escribe Python -------------------------------------------------------------------------------
-/** `repr(float)` de Python (el más corto que vuelve al mismo número): fijo entre 1e-4 y 1e16, si no científico. */
+// -- Numbers as Python writes them ---------------------------------------------------------------------------------
+/** Python's `repr(float)` (the shortest that round-trips to the same number): fixed between 1e-4 and 1e16,
+ * otherwise scientific. */
 export function floatRepr(x: number): string {
   if (Number.isNaN(x)) return 'nan';
   if (x === Infinity) return 'inf';
   if (x === -Infinity) return '-inf';
   if (x === 0) return Object.is(x, -0) ? '-0.0' : '0.0';
-  const exp = x.toExponential(); // dígitos mínimos: "d.ddde±x"
+  const exp = x.toExponential(); // minimal digits: "d.ddde±x"
   const m = /^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(exp)!;
   const sign = m[1];
   const digits = m[2] + (m[3] ?? '');
@@ -210,13 +212,13 @@ export function floatRepr(x: number): string {
     }
     return sign + whole + '.' + (frac || '0');
   }
-  const mant = digits.length > 1 ? digits[0] + '.' + digits.slice(1) : digits;
+  const mantissa = digits.length > 1 ? digits[0] + '.' + digits.slice(1) : digits;
   const ee = Math.abs(e) < 10 ? '0' + Math.abs(e) : String(Math.abs(e));
-  return sign + mant + 'e' + (e < 0 ? '-' : '+') + ee;
+  return sign + mantissa + 'e' + (e < 0 ? '-' : '+') + ee;
 }
 
-/** Un número JSON como lo escribiría Python. JS no distingue 1 de 1.0: un entero se escribe como `int` (los JSON con
- * `1.0` escriben `1`; es la única diferencia conocida). */
+/** A JSON number as Python would write it. JS does not tell 1 from 1.0: an integer is written as an `int` (JSON with
+ * `1.0` writes `1`; it is the only known difference). */
 export function numRepr(x: number, isFloat = false): string {
   if (!isFloat && Number.isInteger(x)) return Number.isSafeInteger(x) ? String(x) : BigInt(x).toString();
   return floatRepr(x);
@@ -243,10 +245,10 @@ function writeString(s: string, ascii: boolean): string {
   return output + '"';
 }
 
-/** `json.dumps(valor, ensure_ascii=…, separators=…)`. Por defecto como Python: ASCII y `(', ', ': ')`. */
+/** `json.dumps(valor, ensure_ascii=…, separators=…)`. Defaults as in Python: ASCII and `(', ', ': ')`. */
 export function dumps(value: any, op: DumpsOptions = {}): string {
   const ascii = op.ensureAscii ?? true;
-  const [coma, dos] = op.separators ?? [', ', ': '];
+  const [itemSeparator, keySeparator] = op.separators ?? [', ', ': '];
   const ir = (v: any): string => {
     if (v === null || v === undefined) return 'null';
     if (v === true) return 'true';
@@ -258,19 +260,19 @@ export function dumps(value: any, op: DumpsOptions = {}): string {
       return numRepr(v);
     }
     if (typeof v === 'string') return writeString(v, ascii);
-    if (Array.isArray(v)) return '[' + v.map(ir).join(coma) + ']';
-    if (v instanceof Map) return '{' + Array.from(v, ([k, x]) => writeString(String(k), ascii) + dos + ir(x)).join(coma) + '}';
-    return '{' + Object.keys(v).map((k) => writeString(k, ascii) + dos + ir(v[k])).join(coma) + '}';
+    if (Array.isArray(v)) return '[' + v.map(ir).join(itemSeparator) + ']';
+    if (v instanceof Map) return '{' + Array.from(v, ([k, x]) => writeString(String(k), ascii) + keySeparator + ir(x)).join(itemSeparator) + '}';
+    return '{' + Object.keys(v).map((k) => writeString(k, ascii) + keySeparator + ir(v[k])).join(itemSeparator) + '}';
   };
   return ir(value);
 }
 
-/** `json.dumps` compacto y sin escapar lo que no es ASCII: `ensure_ascii=False, separators=(',', ':')`. */
+/** Compact `json.dumps` that does not escape non-ASCII: `ensure_ascii=False, separators=(',', ':')`. */
 export function dumpsCompact(value: any): string {
   return dumps(value, { ensureAscii: false, separators: [',', ':'] });
 }
 
-// -- repr y str ----------------------------------------------------------------------------------------------------
+// -- repr and str --------------------------------------------------------------------------------------------------
 const NON_PRINTABLE = /[\p{C}\p{Z}]/u;
 
 function reprString(s: string): string {
@@ -291,7 +293,7 @@ function reprString(s: string): string {
   return output + quote;
 }
 
-/** `repr(valor)` de Python para un valor JSON (los mensajes de jsonschema lo usan). */
+/** Python's `repr(valor)` for a JSON value (jsonschema's messages use it). */
 export function pyRepr(v: any): string {
   if (v === null || v === undefined) return 'None';
   if (v === true) return 'True';
@@ -303,7 +305,7 @@ export function pyRepr(v: any): string {
   return '{' + Object.keys(v).map((k) => reprString(k) + ': ' + pyRepr(v[k])).join(', ') + '}';
 }
 
-/** `str(valor)` de Python. */
+/** Python's `str(valor)`. */
 export function pyStr(v: any): string {
   return typeof v === 'string' ? v : pyRepr(v);
 }
@@ -313,9 +315,9 @@ export class JsonError extends Error {}
 
 const JSON_WHITESPACE = new Set([' ', '\t', '\n', '\r']);
 
-/** `json.JSONDecoder().raw_decode(texto, i)` (el escáner en C de CPython, `strict=True`): el valor que empieza justo
- * en `i` (sin saltar blancos), dónde acaba y si era un número con decimales o exponente (un `float` de Python).
- * Acepta NaN, Infinity y -Infinity como Python. `ErrorJson` si no se puede leer. */
+/** `json.JSONDecoder().raw_decode(texto, i)` (CPython's C scanner, `strict=True`): the value that starts exactly
+ * at `i` (without skipping whitespace), where it ends, and whether it was a number with decimals or an exponent (a
+ * Python `float`). Accepts NaN, Infinity and -Infinity like Python. `JsonError` if it cannot be read. */
 export function rawDecode(text: string, i: number): { value: any; end: number; isFloat: boolean } {
   let isFloat = false;
   const skip = (j: number) => {
@@ -323,7 +325,7 @@ export function rawDecode(text: string, i: number): { value: any; end: number; i
     return j;
   };
   const readString = (j: number): [string, number] => {
-    // j apunta justo después de la comilla de apertura.
+    // j points just past the opening quote.
     let output = '';
     for (;;) {
       if (j >= text.length) throw new JsonError('Unterminated string');
@@ -402,7 +404,7 @@ export function rawDecode(text: string, i: number): { value: any; end: number; i
     if (text.startsWith('NaN', j)) return [NaN, j + 3];
     if (text.startsWith('Infinity', j)) return [Infinity, j + 8];
     if (text.startsWith('-Infinity', j)) return [-Infinity, j + 9];
-    // Un número: -?(0|[1-9]\d*)(\.\d+)?([eE][-+]?\d+)?, sólo cifras ASCII.
+    // A number: -?(0|[1-9]\d*)(\.\d+)?([eE][-+]?\d+)?, ASCII digits only.
     let k = j;
     const isDigit = (p: number) => p < text.length && text[p] >= '0' && text[p] <= '9';
     if (text[k] === '-') k++;
@@ -432,7 +434,7 @@ export function rawDecode(text: string, i: number): { value: any; end: number; i
   return { value: v, end, isFloat };
 }
 
-/** Escapa un texto para meterlo en una RegExp (`re.escape`). */
+/** Escapes a text to put it in a RegExp (`re.escape`). */
 export function reEscape(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 }

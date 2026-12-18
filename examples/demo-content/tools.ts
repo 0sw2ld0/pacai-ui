@@ -54,7 +54,7 @@ export function createTicketDemo() {
         fail = false;
         throw new Error('Error simulado al consultar tickets.');
       }
-      return records.filter(({ estado }) => args.estado === 'todos' || args.estado === estado).map((record) => ({ ...record }));
+      return records.filter(({ estado: state }) => args.estado === 'todos' || args.estado === state).map((record) => ({ ...record }));
     }
     if (name !== 'cerrar_ticket') throw new Error('Herramienta desconocida.');
     const result = receipts.get(callId);

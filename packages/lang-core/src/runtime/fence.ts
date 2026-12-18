@@ -1,7 +1,7 @@
 /**
- * Separa, mientras llega, la respuesta de un modelo en su texto y el cuerpo del primer bloque ```` ```pacai-ui-lang ````,
- * para dárselo a `StreamParser` a trozos. Las mismas vallas que `ui.partir`: ```, ~~~, ::: y *** pegada al nombre.
- * Para el mensaje ya entero, `splitMessage` (lang-core) es la referencia.
+ * Splits a model's reply, as it arrives, into its text and the body of the first ```` ```pacai-ui-lang ```` block,
+ * to feed it to `StreamParser` in chunks. The same fences as `ui.partir`: ```, ~~~, ::: and *** attached to the name.
+ * For the whole message, `splitMessage` (lang-core) is the reference.
  */
 
 import type { ReaderCompatibility } from '../types.ts';
@@ -24,7 +24,7 @@ function closes(line: string, marker: string): boolean {
   return marker === '```' ? text === marker : closesLong(text, marker) || text.startsWith(marker);
 }
 
-/** Si una línea a medias todavía podría acabar siendo la valla que cierra. */
+/** Whether a half-written line could still turn out to be the closing fence. */
 function couldClose(partial: string, marker: string): boolean {
   const text = partial.trimStart();
   if (!text) return true;
@@ -35,9 +35,9 @@ export class FenceSplitter {
   private line = '';
   private marker: string | null = null;
   private done = false;
-  /** Si el bloque abierto es PACAI UI Lang (`pacai-ui-lang`) y no JSON (`pacai-ui`). */
+  /** Whether the open block is PACAI UI Lang (`pacai-ui-lang`) and not JSON (`pacai-ui`). */
   lang = false;
-  /** Tras `end`: si el bloque se quedó sin su valla de cierre. */
+  /** After `end`: whether the block was left without its closing fence. */
   cut = false;
   private ignoredMarker: string | null = null;
   private alias: { open: RegExpExecArray; text: string } | null = null;
@@ -58,7 +58,7 @@ export class FenceSplitter {
       if (ch === '\n') {
         this.endLine(events, true);
       } else if (this.marker !== null && !couldClose(this.line, this.marker)) {
-        // Dentro del bloque: lo que no puede ser la valla de cierre pasa ya, para dibujar mientras llega.
+        // Inside the block: whatever cannot be the closing fence goes through now, to draw while it arrives.
         events.push({ type: 'body', text: this.line });
         this.line = '';
         this.flushingLine = true;
@@ -67,7 +67,7 @@ export class FenceSplitter {
     return merge(events);
   }
 
-  /** El final del mensaje: lo que quedaba a medias. */
+  /** The end of the message: whatever was left half-written. */
   end(): FenceEvent[] {
     const events: FenceEvent[] = [];
     if (this.line) this.endLine(events, false);
@@ -87,7 +87,7 @@ export class FenceSplitter {
     return merge(events);
   }
 
-  // La línea en curso ya empezó a pasar al cuerpo: lo que llegue hasta el salto de línea también es cuerpo.
+  // The current line already started going into the body: whatever arrives up to the newline is body too.
   private flushingLine = false;
 
   private endLine(events: FenceEvent[], newline: boolean): void {
@@ -96,7 +96,7 @@ export class FenceSplitter {
     this.line = '';
     const bare = newline ? line.slice(0, -1) : line;
     if (this.compat !== '1.0' && !this.done && this.marker === null) {
-      // Una apertura canónica manda siempre: lo ignorado antes no puede tragarse la pantalla que viene después.
+      // A canonical opening always wins: what was ignored before cannot swallow the screen that comes after.
       const canonical = OPEN.exec(bare);
       if (canonical && !canonical[4] && (!canonical[3] || this.allow11)) {
         if (this.repaired) events.push({ type: 'text', text: this.repaired.text });

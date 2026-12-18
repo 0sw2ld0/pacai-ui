@@ -1,6 +1,6 @@
 /**
- * 1.5: un bloque que llegó sin su valla de cierre. La respuesta se cortó (límite de tokens, red, servidor) y puede faltar
- * parte de la pantalla: aquí se sabe qué se conserva, qué se le pide al modelo y cómo se junta lo que contesta.
+ * 1.5: a block that arrived without its closing fence. The reply was cut (token limit, network, server) and part of
+ * the screen may be missing: this decides what is kept, what is asked of the model and how its answer is joined.
  */
 import type { CatalogCore } from './catalog.ts';
 import { joinLines } from './partidas.ts';
@@ -11,22 +11,22 @@ import type { ReaderCompatibility, UINode } from '../types.ts';
 export const CUT_BLOCK = 'La respuesta se cortó antes de cerrar el bloque: puede faltar parte de la pantalla.';
 
 export interface Cut {
-  /** Las líneas que llegaron enteras. */
+  /** The lines that arrived whole. */
   settled: string[];
-  /** La última, que pudo quedarse a medias. Se pide otra vez: es por donde sigue la respuesta. */
+  /** The last one, which may be half-written. It is asked for again: it is where the reply continues. */
   last: string;
 }
 
 const CONTINUATION = /^\s*[[\]{}",]/;
 const FENCE = /```|~~~|:::/;
 
-/** El id con el que empieza una línea, también en un cambio (`-id`, `~id`, `tabla["fila"]`), o ''. */
-function idDe(line: string): string {
+/** The id a line starts with, also in a change (`-id`, `~id`, `tabla["fila"]`), or ''. */
+function idOf(line: string): string {
   const word = (splitWs(line)[0] ?? '').replace(/^[-~]/, '').replace(/\[.*$/, '');
   return normalizeId(word) ?? word;
 }
 
-function seLeeSola(line: string): boolean {
+function readsAlone(line: string): boolean {
   try {
     readLine(line);
     return true;
@@ -36,22 +36,22 @@ function seLeeSola(line: string): boolean {
   }
 }
 
-/** Dónde se cortó un bloque sin cerrar. Null si lo último no es una línea de la pantalla: el modelo siguió con texto o cerró mal. */
+/** Where an unclosed block was cut. Null if the end is not a screen line: the model went on with text or closed badly. */
 export function cutOf(lines: string[], catalog: CatalogCore, isKnown?: (id: string) => boolean): Cut | null {
   const tabla = cards(catalog);
   const { lineas: logicalLines } = joinLines(lines.join('\n'), catalog, tabla, true, isKnown);
   const settled = logicalLines.filter((l) => strip(l));
   let last = settled.pop();
-  // Un valor partido en varias líneas que no llegó a acabar se pide entero, desde su nodo.
+  // A value split across several lines that never finished is asked for whole, from its node.
   while (last !== undefined && CONTINUATION.test(last) && settled.length) last = `${settled.pop()!}\n${last}`;
   if (last === undefined || FENCE.test(splitlines(last).pop()!)) return null;
-  // `late aft`: el principio de una línea de un cambio, no una frase.
-  const starts = splitWs(last).length <= 2 && isKnown?.(idDe(last));
+  // `late aft`: the start of a change line, not a sentence.
+  const starts = splitWs(last).length <= 2 && isKnown?.(idOf(last));
   if (!starts && looksLikeProse(last, tabla)) return null;
   return { settled, last };
 }
 
-/** Lo que se le pide al modelo, una vez: seguir desde la última línea o, si antes hay líneas que no valen, el bloque entero. */
+/** What the model is asked, once: to continue from the last line or, if earlier lines are invalid, the whole block. */
 export function cutRequest(cut: Cut, errors: string[] = []): string {
   if (errors.length) {
     return 'Your last answer was cut off before the end of its block, and some of its lines are not valid. Write the whole block again, '
@@ -62,25 +62,25 @@ export function cutRequest(cut: Cut, errors: string[] = []): string {
     + `they would have had. If nothing is missing, write only that line. End the block with \`\`\`. The last line was:\n${cut.last}`;
 }
 
-/** El bloque entero: lo que se conservó y lo que contestó el modelo. `firme: false` si no volvió a escribir la última línea: no se sabe si
- * la que hay está a medias. */
-export function completeCut({ settled: fijas, last: ultima }: Cut, reply: string): { texto: string; certain: boolean } {
+/** The whole block: what was kept and what the model answered. `certain: false` if it did not rewrite the last line:
+ * there is no way to know whether the one there is half-written. */
+export function completeCut({ settled: settled, last: last }: Cut, reply: string): { texto: string; certain: boolean } {
   const lines = splitlines(reply).filter((l) => strip(l) && !/^\s*(?:```|~~~|:::)/.test(l));
-  if (!lines.length) return { texto: [...fijas, ultima].join('\n'), certain: false };
-  // Lo escribió todo otra vez.
-  if (fijas.length && idDe(lines[0]) === idDe(fijas[0]) && idDe(lines[0]) !== idDe(ultima)) return { texto: lines.join('\n'), certain: true };
-  const id = idDe(ultima);
-  const aMedias = splitWs(ultima).length === 1;        // se cortó en el propio id
-  const isOwn = (l: string) => idDe(l) === id || (aMedias && idDe(l).startsWith(id));
+  if (!lines.length) return { texto: [...settled, last].join('\n'), certain: false };
+  // It wrote everything again.
+  if (settled.length && idOf(lines[0]) === idOf(settled[0]) && idOf(lines[0]) !== idOf(last)) return { texto: lines.join('\n'), certain: true };
+  const id = idOf(last);
+  const cutMidId = splitWs(last).length === 1;        // it was cut inside the id itself
+  const isOwn = (l: string) => idOf(l) === id || (cutMidId && idOf(l).startsWith(id));
   const k = lines.findIndex(isOwn);
-  if (k < 0) return { texto: [...fijas, ...(seLeeSola(ultima) ? [ultima] : []), ...lines].join('\n'), certain: false };
-  const ya = new Set(fijas.map(idDe));
-  const nextLines = lines.slice(0, k).every((l) => ya.has(idDe(l))) ? lines.slice(k) : lines;
-  // El modelo puede volver a empezar al margen: la línea repetida dice cuánto se movió.
-  const shift = indent(ultima) - indent(lines[k]);
+  if (k < 0) return { texto: [...settled, ...(readsAlone(last) ? [last] : []), ...lines].join('\n'), certain: false };
+  const ya = new Set(settled.map(idOf));
+  const nextLines = lines.slice(0, k).every((l) => ya.has(idOf(l))) ? lines.slice(k) : lines;
+  // The model may start over at the margin: the repeated line tells how far it shifted.
+  const shift = indent(last) - indent(lines[k]);
   const shifted = shift > 0 ? nextLines.map((l) => ' '.repeat(shift) + l)
     : shift < 0 ? nextLines.map((l) => l.replace(new RegExp(`^[ \\t]{0,${-shift}}`), '')) : nextLines;
-  return { texto: [...fijas, ...shifted].join('\n'), certain: true };
+  return { texto: [...settled, ...shifted].join('\n'), certain: true };
 }
 
 function read(text: string, catalog: CatalogCore, compat: ReaderCompatibility): Flow {
@@ -89,17 +89,18 @@ function read(text: string, catalog: CatalogCore, compat: ReaderCompatibility): 
   return stream;
 }
 
-/** Las líneas de una pantalla cortada que no valen y no son la del corte. Los hijos que faltan no cuentan: aún no habían llegado. */
+/** A cut screen's invalid lines, other than the cut one. Missing children do not count: they had not arrived yet. */
 export function cutErrors(cut: Cut, catalog: CatalogCore, compat: ReaderCompatibility): string[] {
-  return cut.settled.length ? read(cut.settled.join('\n'), catalog, compat).cerrar()[1].filter((d) => d.line !== null).map(textOf) : [];
+  return cut.settled.length ? read(cut.settled.join('\n'), catalog, compat).close()[1].filter((d) => d.line !== null).map(textOf) : [];
 }
 
-/** La pantalla con lo que faltaba, sin cerrar. */
+/** The screen with what was missing, not yet closed. */
 export function readCompleted(cut: Cut, reply: string, catalog: CatalogCore, compat: ReaderCompatibility): Flow {
   return read(completeCut(cut, reply).texto, catalog, compat);
 }
 
-/** Si la pantalla completada es peor que la que ya se ve: no tiene nada, o le falta algo y no es otra versión entera. */
+/** Whether the completed screen is worse than the one already shown: it is empty, or it lacks something and is not
+ * another whole version. */
 export function losesNodes(visibles: string[], nodes: UINode[], withErrors: boolean): boolean {
   const ids = new Set(nodes.map((n) => n.id));
   return !ids.size || (visibles.some((id) => !ids.has(id)) && (withErrors || ids.size < visibles.length));

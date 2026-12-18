@@ -1,4 +1,4 @@
-// El lector sólo recorre lo que cambia. Tiene que publicar lo mismo que si recorriera la pantalla entera cada vez.
+// The reader only walks what changes. It has to publish the same as if it walked the whole screen every time.
 import { describe, expect, it } from 'vitest';
 import { createCatalog, parse } from '../src/index.ts';
 import { Flow } from '../src/lang/ui-lang.ts';
@@ -26,8 +26,8 @@ function screen({ num, de }: ReturnType<typeof rng>): string {
   return lines.join('\n') + '\n';
 }
 
-describe('lectura progresiva', () => {
-  it('publica lo mismo que recorriendo la pantalla entera en cada trozo', () => {
+describe('progressive reading', () => {
+  it('publishes the same as walking the whole screen on every chunk', () => {
     let shortcuts = 0;
     for (let seed = 1; seed <= 1200; seed++) {
       const r = rng(seed * 7919);
@@ -42,20 +42,20 @@ describe('lectura progresiva', () => {
         (whole as unknown as { tree: unknown }).tree = null;
         expect(fast.feed(chunk), text).toEqual(whole.feed(chunk));
       }
-      expect(fast.cerrar(), text).toEqual(whole.cerrar());
-      expect(fast.reparaciones).toEqual(whole.reparaciones);
+      expect(fast.close(), text).toEqual(whole.close());
+      expect(fast.repairs).toEqual(whole.repairs);
     }
     expect(shortcuts).toBeGreaterThan(5000);
   });
 
-  it('una línea partida que se completa deja el estado como si hubiera llegado entera', () => {
+  it('a split line that gets completed leaves the state as if it had arrived whole', () => {
     const whole = 'root Stack\n  a Card "A"\n    t Table columns=[{"key":"k"}] rows=[{"k":"1"}]\n  b Text "B"\n';
     const splitLine = whole.replace('] rows', ']\nrows');
-    const lee = (text: string) => { const f = new Flow(catalog); for (const c of text) f.feed(c); return f.cerrar(); };
-    expect(lee(splitLine)).toEqual(lee(whole));
+    const read = (text: string) => { const f = new Flow(catalog); for (const c of text) f.feed(c); return f.close(); };
+    expect(read(splitLine)).toEqual(read(whole));
   });
 
-  it('una pantalla del tamaño máximo, plana, anidada o con listas, se lee entera', () => {
+  it('a maximum-size screen, flat, nested or with lists, is read whole', () => {
     const n = 299;
     const ids = Array.from({ length: n }, (_, i) => `t${i}`);
     for (const text of ['root Stack\n' + ids.map((i) => `  ${i} Text "x"`).join('\n'), `root Stack > ${ids.join(',')}\n` + ids.map((i) => `${i} Text "x"`).join('\n'),
@@ -66,29 +66,29 @@ describe('lectura progresiva', () => {
   });
 });
 
-describe('si en un componente propio', () => {
-  const lee = (line: string, properties: Record<string, unknown> = {}, compat?: '1.3') => parse(
+describe('si in a custom component', () => {
+  const read = (line: string, properties: Record<string, unknown> = {}, compat?: '1.3') => parse(
     'root Stack\n  mes Select "Mes" name=mes options=[{"value":"ene","label":"Enero"},{"value":"feb","label":"Febrero"}]\n  ' + line + '\n',
     createCatalog({ components: { Barra: { positional: 'label',
       props: { type: 'object', properties: { label: { type: 'string' }, ...properties }, additionalProperties: false } } } }), { compat });
   const good = 'b Barra "Viaje" si={"$":"mes","es":"feb"}';
 
-  it('no hace falta declararla en un esquema estricto', () => {
-    expect(lee(good)).toMatchObject({ diagnostics: [], repairs: [] });
-    expect(lee(good).nodes[2].props).toEqual({ label: 'Viaje', si: { $: 'mes', es: 'feb' } });
+  it('does not need to be declared in a strict schema', () => {
+    expect(read(good)).toMatchObject({ diagnostics: [], repairs: [] });
+    expect(read(good).nodes[2].props).toEqual({ label: 'Viaje', si: { $: 'mes', es: 'feb' } });
   });
 
-  it('mal escrita se pide con su motivo, y las demás props siguen siendo estrictas', () => {
-    expect(lee('b Barra "Viaje" si=feb').diagnostics[0].message).toBe("'feb' is not of type 'object'");
-    expect(lee(good + ' color=red')).toMatchObject({ diagnostics: [], repairs: ['b: Barra no tiene color; se quita color="red".'] });
+  it('when miswritten it is requested with its reason, and the other props stay strict', () => {
+    expect(read('b Barra "Viaje" si=feb').diagnostics[0].message).toBe("'feb' is not of type 'object'");
+    expect(read(good + ' color=red')).toMatchObject({ diagnostics: [], repairs: ['b: Barra no tiene color; se quita color="red".'] });
   });
 
-  it('si el esquema la declara, manda él', () => {
-    expect(lee(good, { si: { type: 'string' } }).diagnostics).toHaveLength(1);
-    expect(lee(good, { si: { type: 'object' } }).diagnostics).toEqual([]);
+  it('if the schema declares it, the schema wins', () => {
+    expect(read(good, { si: { type: 'string' } }).diagnostics).toHaveLength(1);
+    expect(read(good, { si: { type: 'object' } }).diagnostics).toEqual([]);
   });
 
-  it("compat: '1.3' la sigue rechazando", () => {
-    expect(lee(good, {}, '1.3').diagnostics[0].message).toContain("'si' was unexpected");
+  it("compat: '1.3' still rejects it", () => {
+    expect(read(good, {}, '1.3').diagnostics[0].message).toContain("'si' was unexpected");
   });
 });

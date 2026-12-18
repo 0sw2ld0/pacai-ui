@@ -5,12 +5,12 @@ import { Button, Form, Input, Select } from './fields.tsx';
 import { Card, Stack } from './layout.tsx';
 import type { PacaiComponents } from '@pacai-ui/react-shared';
 
-/** Los 12 componentes del catálogo base y `Metric`. */
+/** The 12 components of the base catalog and `Metric`. */
 export const BASE_COMPONENTS: PacaiComponents = {
   Stack, Card, Text, Table, List, Button, Form, Input, Select, Chart, Image, Code, Metric,
 };
 
-/** Los que admiten hijos (`ui.CON_HIJOS`). Un componente propio siempre los recibe. */
+/** The ones that accept children (`ui.CON_HIJOS`). A custom component always receives them. */
 export { CONTAINERS } from '@pacai-ui/react-shared';
 
 export { Stack, Card, Text, Table, List, Button, Form, Input, Select, Chart, Image, Code, Metric };

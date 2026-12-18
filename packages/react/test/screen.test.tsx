@@ -12,7 +12,7 @@ const node = (id: string, component: string, fields: Partial<UINode> = {}): UINo
   id, component, ...fields,
 });
 
-it('dibuja un Stack y títulos de texto con elementos DOM, y deja que la app sustituya componentes', () => {
+it('draws a Stack and text titles with DOM elements, and lets the app replace components', () => {
   const nodes = [
     node('root', 'Stack', { props: { direction: 'grid', gap: 'large' }, children: ['title', 'custom', 'missing'] }),
     node('title', 'Text', { props: { text: '<strong>Hola</strong>', style: 'title' } }),
@@ -30,7 +30,7 @@ it('dibuja un Stack y títulos de texto con elementos DOM, y deja que la app sus
   expect(container.querySelector('[aria-hidden=true]')).toBeTruthy();
 });
 
-it('ofrece una acción en Card y la expansión del detalle como controles independientes', () => {
+it('offers an action in Card and the detail expansion as independent controls', () => {
   const send = vi.fn();
   render(<PacaiScreen nodes={[node('root', 'Card', {
     props: { title: 'Informe', detail: 'Detalle', tags: ['nuevo'] }, events: { press: { send: 'show' } },
@@ -44,7 +44,7 @@ it('ofrece una acción en Card y la expansión del detalle como controles indepe
   expect(send).toHaveBeenCalledWith(expect.objectContaining({ name: 'show' }), 'Pulsé «Informe»');
 });
 
-it('sólo envía la acción de la fila o tarjeta pulsable más interna', () => {
+it('only sends the action of the innermost pressable row or card', () => {
   const send = vi.fn<(action: PacaiAction) => void>();
   render(<PacaiScreen onAction={send} nodes={[
     node('root', 'Card', { props: { subtitle: 'Exterior' }, children: ['table', 'inner'],
@@ -61,7 +61,7 @@ it('sólo envía la acción de la fila o tarjeta pulsable más interna', () => {
   expect(send.mock.calls.map(([action]) => action.name)).toEqual(['row', 'row', 'inner', 'outer']);
 });
 
-it('combina Select, Input, si, filter y search y envía la fila original de una Table escrita a mano', () => {
+it('combines Select, Input, si, filter and search and sends the original row of a hand-written Table', () => {
   const send = vi.fn();
   const row = { id: 'T1', title: 'Login', priority: 'high' };
   const nodes = [
@@ -94,7 +94,7 @@ it('combina Select, Input, si, filter y search y envía la fila original de una 
   }, 'Elegí «T1 · high · Login»');
 });
 
-it('mantiene List y listitem y envía el id desde un botón real', () => {
+it('keeps List and listitem and sends the id from a real button', () => {
   const send = vi.fn();
   render(<PacaiScreen nodes={[node('root', 'List', {
     props: { items: [{ id: 'one', title: 'Comprar', subtitle: 'Hoy' }] },
@@ -105,7 +105,7 @@ it('mantiene List y listitem y envía el id desde un botón real', () => {
   expect(send).toHaveBeenCalledWith(expect.objectContaining({ event: 'item_press', item: 'one' }), 'Elegí «one»');
 });
 
-it('muestra vacío un Select opcional sin valor y envía la primera opción al elegirla', () => {
+it('shows an optional Select without a value as empty and sends the first option when it is chosen', () => {
   const send = vi.fn<(action: PacaiAction) => void>();
   const change = vi.fn();
   render(<PacaiScreen onAction={send} onStateChange={change} nodes={[
@@ -126,7 +126,7 @@ it('muestra vacío un Select opcional sin valor y envía la primera opción al e
   expect(send.mock.calls.map(([action]) => action.values)).toEqual([{ x: null }, { x: 'a' }]);
 });
 
-it('envía un Form válido, aplica set antes de send y evita el doble envío pendiente', async () => {
+it('submits a valid Form, applies set before send and prevents a double submit while pending', async () => {
   let finish!: () => void;
   const send = vi.fn(() => new Promise<void>((done) => { finish = done; }));
   render(<PacaiScreen view="report" rev={3} onAction={send} nodes={[
@@ -155,7 +155,7 @@ it('envía un Form válido, aplica set antes de send y evita el doble envío pen
   expect(submit.disabled).toBe(false);
 });
 
-it.each([['bar', 'rect'], ['line', 'polyline'], ['pie', 'path']])('dibuja Chart %s en SVG accesible', (kind, mark) => {
+it.each([['bar', 'rect'], ['line', 'polyline'], ['pie', 'path']])('draws Chart %s as accessible SVG', (kind, mark) => {
   render(<PacaiScreen nodes={[node('root', 'Chart', {
     props: { kind, labels: ['Enero'], series: [{ name: 'Ventas', values: [8] }] },
   })]} />);
@@ -163,7 +163,7 @@ it.each([['bar', 'rect'], ['line', 'polyline'], ['pie', 'path']])('dibuja Chart 
   expect(graphic.querySelector(`svg ${mark}`)?.namespaceURI).toBe('http://www.w3.org/2000/svg');
 });
 
-it('dibuja Image con alt y usa ese texto si se bloquean imágenes remotas', () => {
+it('draws Image with alt and uses that text if remote images are blocked', () => {
   const nodes = [node('root', 'Image', { props: { src: 'https://example.test/logo.png', alt: 'Logo' } })];
   const { rerender } = render(<PacaiScreen nodes={nodes} />);
   expect(screen.getByRole('img', { name: 'Logo' }).getAttribute('src')).toBe('https://example.test/logo.png');
@@ -172,14 +172,14 @@ it('dibuja Image con alt y usa ese texto si se bloquean imágenes remotas', () =
   expect(screen.getByText('Logo')).toBeTruthy();
 });
 
-it('dibuja Code como texto y conserva sus saltos de línea', () => {
+it('draws Code as text and keeps its line breaks', () => {
   const code = 'const a = 1;\n<a>';
   const { container } = render(<PacaiScreen nodes={[node('root', 'Code', { props: { language: 'ts', code } })]} />);
   expect(container.querySelector('pre > code')?.textContent).toBe(code);
   expect(container.querySelector('a')).toBeNull();
 });
 
-it('publica una pantalla parcial desde una valla dividida y la termina al cerrar', () => {
+it('publishes a partial screen from a split fence and finishes it on close', () => {
   const { result } = renderHook(() => usePacaiStream(catalog, { fenced: true }));
   const push = result.current.push;
   act(() => { push('Voy.\n``'); });
@@ -198,7 +198,7 @@ it('publica una pantalla parcial desde una valla dividida y la termina al cerrar
   expect(result.current.push).toBe(push);
 });
 
-it('usa el lector 1.2 por defecto y respeta la compatibilidad en el hook de streaming', () => {
+it('uses the 1.2 reader by default and honors the compatibility in the streaming hook', () => {
   const text = '```pacai-ui-es view=demo root Stack\n  title Text "Hola"\n```';
   const normal = renderHook(() => usePacaiStream(catalog, { fenced: true }));
   const legacy = renderHook(() => usePacaiStream(catalog, { fenced: true, compat: '1.0' }));
@@ -214,7 +214,7 @@ it('usa el lector 1.2 por defecto y respeta la compatibilidad en el hook de stre
   expect(legacy.result.current.text).toBe(text);
 });
 
-it('dibuja PacaiMessage con prosa y vistas y aplica cada mensaje una sola vez', () => {
+it('draws PacaiMessage with prose and views and applies each message only once', () => {
   const screens = new Screens(catalog);
   const first = 'Mira.\n```pacai-ui-lang view=demo\nroot Text "Primero"\n```\n';
   const patch = '```pacai-ui-lang view=demo\nroot Text "Segundo"\n```\n';
@@ -228,7 +228,7 @@ it('dibuja PacaiMessage con prosa y vistas y aplica cada mensaje una sola vez', 
   expect(screens.rev('demo')).toBe(2);
 });
 
-it('aplica dos mensajes iguales si llevan su messageId, y un cambio sin valla', () => {
+it('applies two equal messages if they carry their messageId, and a change without a fence', () => {
   const screens = new Screens(catalog);
   const fence = (text: string) => '```pacai-ui-lang view=demo\n' + text + '\n```';
   const { rerender } = render(<PacaiMessage messageId={1} text={fence('root Text "Uno"')} screens={screens} />);
@@ -242,7 +242,7 @@ it('aplica dos mensajes iguales si llevan su messageId, y un cambio sin valla', 
   expect(screens.rev('demo')).toBe(5);
 });
 
-it('si: escribir en un Input numérico enseña u oculta la pieza', () => {
+it('si: typing in a numeric Input shows or hides the piece', () => {
   const { nodes, diagnostics, repairs } = parse(`root Stack
   monto Input "Monto" name=monto kind=number
   aviso Text "Necesita aprobación" si={"$":"monto","desde":500,"hasta":1000}

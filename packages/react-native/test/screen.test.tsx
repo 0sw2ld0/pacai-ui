@@ -17,7 +17,7 @@ function render(props: PacaiScreenProps): ReactTestRenderer {
   return renderer;
 }
 
-/** Todo el texto que se ve, en orden. */
+/** All the visible text, in order. */
 function texts(renderer: ReactTestRenderer): string[] {
   return renderer.root.findAll((n) => is(n, 'Text') || is(n, 'SvgText'))
     .filter((n) => !n.findAll((c) => c !== n && (is(c, 'Text') || is(c, 'SvgText'))).length)
@@ -55,7 +55,7 @@ const TICKETS: UINode[] = [
 ];
 
 describe('PacaiScreen', () => {
-  it('dibuja su catálogo en un entorno sin Object.hasOwn', () => {
+  it('draws its catalog in an environment without Object.hasOwn', () => {
     const hasOwn = Object.hasOwn;
     let renderer: ReactTestRenderer;
     try {
@@ -72,7 +72,7 @@ describe('PacaiScreen', () => {
     act(() => renderer.unmount());
   });
 
-  it('dibuja desde root y filtra la tabla con filter y search', () => {
+  it('draws from root and filters the table with filter and search', () => {
     const r = render({ nodes: TICKETS });
     expect(texts(r)).toContain('Open tickets');
     expect(texts(r)).toEqual(expect.arrayContaining(['T-1', 'T-2', 'T-3']));
@@ -86,7 +86,7 @@ describe('PacaiScreen', () => {
     expect(texts(r)).toContain('Sin resultados');
   });
 
-  it('row_press manda la fila entera en item, con el resumen de la web', () => {
+  it('row_press sends the whole row in item, with the same summary as the web', () => {
     const onAction = vi.fn();
     const r = render({ nodes: TICKETS, onAction, view: 'tickets', rev: 3 });
     press(r, 'Id: T-2, Title: Typo on pricing page, Priority: Low');
@@ -97,7 +97,7 @@ describe('PacaiScreen', () => {
     expect(summary).toBe('Elegí «T-2 · Low · Typo on pricing page»');
   });
 
-  it('combina argumentos de la fila y de un Select con nombres distintos', async () => {
+  it('combines arguments from the row and from a Select with different names', async () => {
     const str = { type: 'string' };
     const catalog = createCatalog({ tools: { assign: { kind: 'mutation', description: 'Asignar',
       inputSchema: { type: 'object', properties: { id: str, assignee: str },
@@ -118,7 +118,7 @@ describe('PacaiScreen', () => {
     act(() => r.unmount());
   });
 
-  it('un componente propio con dos consultas: carga, valor, cambio del Select y error', async () => {
+  it('a custom component with two queries: loading, value, Select change and error', async () => {
     const str = { type: 'string' };
     const catalog = createCatalog({
       components: { Balance: { positional: 'label', queries: ['value', 'detail'], props: { type: 'object',
@@ -148,7 +148,7 @@ describe('PacaiScreen', () => {
     act(() => r.unmount());
   });
 
-  it('si: un panel por opción, empezando por la primera', () => {
+  it('si: one panel per option, starting with the first', () => {
     const nodes: UINode[] = [
       { id: 'root', component: 'Stack', children: ['quarter', 'q1', 'q2'] },
       { id: 'quarter', component: 'Select', props: { name: 'quarter', label: 'Quarter',
@@ -166,7 +166,7 @@ describe('PacaiScreen', () => {
     expect(texts(r)).not.toContain('$1.2M');
   });
 
-  it('si: escribir en un Input numérico enseña u oculta la pieza', () => {
+  it('si: typing in a numeric Input shows or hides the piece', () => {
     const { nodes, diagnostics, repairs } = parse(`root Stack
   monto Input "Monto" name=monto kind=number
   aviso Text "Necesita aprobación" si={"$":"monto","mayor":1000}
@@ -180,7 +180,7 @@ describe('PacaiScreen', () => {
     expect(seen).toEqual([false, false, true, false, true, false]);
   });
 
-  it('un Form no se envía hasta tener sus obligatorios, y manda los valores de with', () => {
+  it('a Form is not submitted until it has its required fields, and sends the values of with', () => {
     const onAction = vi.fn();
     const nodes: UINode[] = [
       { id: 'root', component: 'Form', props: { submit_label: 'Send' }, children: ['email', 'kind', 'msg', 'n'],
@@ -204,7 +204,7 @@ describe('PacaiScreen', () => {
     expect(onAction.mock.calls[0][1]).toBe('Envié el formulario «Send»');
   });
 
-  it('set cambia el estado, los enlaces lo leen y onStateChange lo recibe; un send sin with manda todo', () => {
+  it('set changes the state, links read it and onStateChange receives it; a send without with sends everything', () => {
     const onAction = vi.fn();
     const onStateChange = vi.fn();
     const nodes: UINode[] = [
@@ -222,7 +222,7 @@ describe('PacaiScreen', () => {
     expect(onAction.mock.calls[0][1]).toBe('Pulsé «Pick B»');
   });
 
-  it('con estado controlado no guarda nada por su cuenta', () => {
+  it('with controlled state it stores nothing on its own', () => {
     const onStateChange = vi.fn();
     const nodes: UINode[] = [
       { id: 'root', component: 'Stack', children: ['name', 'echo'] },
@@ -235,7 +235,7 @@ describe('PacaiScreen', () => {
     expect(texts(r)).toContain('Ana');
   });
 
-  it('item_press manda el id del elemento', () => {
+  it('item_press sends the item id', () => {
     const onAction = vi.fn();
     const nodes: UINode[] = [{ id: 'root', component: 'List', props: { items: [
       { id: 't1', title: 'Buy avocado', subtitle: 'today' }, { id: 't2', title: 'Call Ana' }] },
@@ -246,7 +246,7 @@ describe('PacaiScreen', () => {
     expect(onAction.mock.calls[0][1]).toBe('Elegí «t2»');
   });
 
-  it('open_url sólo abre https', () => {
+  it('open_url only opens https', () => {
     opened.length = 0;
     const nodes: UINode[] = [
       { id: 'root', component: 'Stack', children: ['ok', 'bad'] },
@@ -263,7 +263,7 @@ describe('PacaiScreen', () => {
     expect(onOpenUrl).toHaveBeenCalledWith('https://example.org/docs');
   });
 
-  it('salta lo desconocido, lo que aún no llegó y los ciclos', () => {
+  it('skips the unknown, what has not arrived yet and cycles', () => {
     const nodes: UINode[] = [
       { id: 'root', component: 'Stack', children: ['a', 'later', 'weird', 'root'] },
       { id: 'a', component: 'Text', props: { text: 'Here' } },
@@ -272,13 +272,13 @@ describe('PacaiScreen', () => {
     const r = render({ nodes });
     expect(texts(r)).toEqual(['Here']);
     const withHoles = render({ nodes, placeholders: true });
-    // Un hueco por el hijo que falta (`later`); el desconocido no deja nada.
+    // One gap for the missing child (`later`); the unknown one leaves nothing.
     expect(withHoles.root.findAll((n) => is(n, 'View') && !n.props.children && Array.isArray(n.props.style)).length)
       .toBe(1);
     expect(render({ nodes: [] }).toJSON()).toBeNull();
   });
 
-  it('components añade piezas propias y sustituye las base', () => {
+  it('components adds custom pieces and replaces the base ones', () => {
     const Badge = ({ props, children }: PacaiComponentProps) => (
       <>{React.createElement('Badge', { label: props.label })}{children}</>
     );
@@ -292,7 +292,7 @@ describe('PacaiScreen', () => {
     expect(r.root.findByType('Loud' as never).props.children).toBe('HI');
   });
 
-  it('Card despliega su detalle sin llamar al agente y se pulsa entera', () => {
+  it('Card expands its detail without calling the agent and is pressable as a whole', () => {
     const onAction = vi.fn();
     const nodes: UINode[] = [{ id: 'root', component: 'Card', props: { title: 'Avocado', meta: 'today · fruit',
       tags: ['fruit'], detail: 'Up 3% this week.' }, events: { press: { send: 'open_product' } } }];
@@ -306,7 +306,7 @@ describe('PacaiScreen', () => {
     expect(onAction.mock.calls[0][0]).toMatchObject({ event: 'press', name: 'open_product' });
   });
 
-  it('Chart dibuja barras, líneas y tarta con una descripción accesible', () => {
+  it('Chart draws bars, lines and pie with an accessible description', () => {
     const chart = (kind: string): UINode[] => [{ id: 'root', component: 'Chart', props: { kind,
       labels: ['Jan', 'Feb', 'Mar'], series: [{ name: 'Sales', values: [3, 5, 2] }, { name: 'Costs', values: [1, 2, 1] }] } }];
     const bars = render({ nodes: chart('bar') });
@@ -320,7 +320,7 @@ describe('PacaiScreen', () => {
     expect(texts(pie)).toContain('Feb: 5');
   });
 
-  it('Image sólo con https o data:image; si no, su alt', () => {
+  it('Image only with https or data:image; otherwise, its alt', () => {
     const img = (src: string): UINode[] => [{ id: 'root', component: 'Image', props: { src, alt: 'A cat' } }];
     const ok = render({ nodes: img('https://example.org/cat.png') });
     expect(ok.root.findByType('Image' as never).props.accessibilityLabel).toBe('A cat');
@@ -328,7 +328,7 @@ describe('PacaiScreen', () => {
     expect(texts(render({ nodes: img('https://example.org/cat.png'), remoteImages: false }))).toEqual(['A cat']);
   });
 
-  it('Code y los estilos de Text', () => {
+  it('Code and the Text styles', () => {
     const r = render({ nodes: [
       { id: 'root', component: 'Stack', props: { direction: 'horizontal', gap: 'small' }, children: ['c', 'm'] },
       { id: 'c', component: 'Code', props: { code: 'print("hello")', language: 'python' } },
@@ -337,7 +337,7 @@ describe('PacaiScreen', () => {
     expect(texts(r)).toEqual(['python', 'print("hello")', 'Note']);
   });
 
-  it('mientras un send espera (onAction devuelve una promesa), los controles se desactivan', async () => {
+  it('while a send is pending (onAction returns a promise), the controls are disabled', async () => {
     let finish!: () => void;
     const onAction = vi.fn(() => new Promise<void>((ok) => { finish = ok; }));
     const nodes: UINode[] = [
@@ -356,7 +356,7 @@ describe('PacaiScreen', () => {
     expect(pressable(r, 'Save').props.disabled).toBe(false);
   });
 
-  it('un send en change se ignora (change sólo admite set)', () => {
+  it('a send in change is ignored (change only accepts set)', () => {
     const onAction = vi.fn();
     const nodes: UINode[] = [
       { id: 'root', component: 'Stack', children: ['f', 'echo'] },

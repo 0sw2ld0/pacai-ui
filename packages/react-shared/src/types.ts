@@ -6,46 +6,46 @@ import type { PacaiStrings, PacaiTheme } from './theme.ts';
 import type { PacaiAction } from '@pacai-ui/lang-core';
 export type { PacaiAction } from '@pacai-ui/lang-core';
 
-/** Lo que una pieza puede hacer con la pantalla. */
+/** What a piece can do with the screen. */
 export interface PacaiScreenApi {
   state: ScreenState;
   nodes: Readonly<Record<string, UINode>>;
   theme: PacaiTheme;
   strings: PacaiStrings;
-  /** El id del nodo cuyo `send` espera respuesta (mientras, los controles están desactivados), o null. */
+  /** The id of the node whose `send` is awaiting a response (meanwhile, the controls are disabled), or null. */
   pending: string | null;
-  /** Si se cargan imágenes `https:` (si no, se ve su `alt`). */
+  /** Whether `https:` images are loaded (if not, their `alt` is shown). */
   remoteImages: boolean;
-  /** Guarda un valor en el estado (lo que hacen `Input` y `Select` con su `name`) y lanza el `change` del nodo. */
+  /** Saves a value in the state (what `Input` and `Select` do with their `name`) and fires the node's `change`. */
   setValue(node: UINode, name: string, value: Json): void;
-  /** Ejecuta las acciones de un evento del nodo (`press`, `submit`, `row_press` con la fila…). */
+  /** Runs the actions of one of the node's events (`press`, `submit`, `row_press` with the row…). */
   emit(node: UINode, event: string, item?: Json, fromItem?: Json): void;
   tools?: {
     partial?: boolean;
     pendingPreviousRevision?: true;
     queries: Readonly<Record<string, QueryStatus>>;
     mutations: Readonly<Record<string, MutationStatus>>;
-    /** La consulta de un nodo: su estado y, si está lista, lo que recibe cada prop. Undefined si no lleva ninguna. */
+    /** A node's query: its status and, once ready, what each prop receives. Undefined if the node has none. */
     queryOf(node: UINode): NodeQuery | undefined;
     retry(node: string): void;
   };
-  /** Si el nodo se ve con el estado de ahora (`si`). */
+  /** Whether the node is shown with the current state (`si`). */
   isVisible(node: UINode): boolean;
-  /** Las filas de una `Table` o los elementos de una `List` que dejan ver `filter` y `search`. */
+  /** The rows of a `Table` or the items of a `List` that `filter` and `search` let through. */
   visibleRows(node: UINode): number[];
 }
 
-/** Lo que recibe el componente que dibuja una pieza. */
+/** What the component that renders a piece receives. */
 export interface PacaiComponentProps {
   node: UINode;
-  /** Las props del nodo con sus `{"$": "clave"}` ya leídos del estado (`si`, `filter` y `search` quedan tal cual). */
+  /** The node's props with their `{"$": "clave"}` read from the state (`si`, `filter` and `search` stay as is). */
   props: Record<string, Json | undefined>;
-  /** Los hijos ya dibujados, en orden (sólo en piezas con hijos). */
+  /** The already rendered children, in order (only in pieces with children). */
   children?: ReactNode;
   screen: PacaiScreenApi;
 }
 
 export type PacaiComponent = ComponentType<PacaiComponentProps>;
 
-/** Componentes propios (los del catálogo de la app) o sustitutos de los base, por nombre. */
+/** Custom components (those in the app's catalog) or replacements for the base ones, by name. */
 export type PacaiComponents = Record<string, PacaiComponent>;

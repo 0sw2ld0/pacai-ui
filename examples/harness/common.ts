@@ -1,8 +1,8 @@
-// Lo que comparten los dos ejemplos: el catálogo, cómo se imprimen los eventos y la acción de prueba.
+// What the two examples share: the catalog, how events are printed and the test action.
 import { createCatalog } from '@pacai-ui/lang-core';
 import type { ConversationEvent, PacaiConversation } from '@pacai-ui/lang-core';
 
-export const catalog = createCatalog();   // los 12 componentes base; añade aquí los propios de tu app
+export const catalog = createCatalog();   // the 12 base components; add your app's custom components here
 
 export function print(event: ConversationEvent): void {
   if (event.type === 'text') process.stdout.write(event.delta);
@@ -17,7 +17,7 @@ export function print(event: ConversationEvent): void {
   }
 }
 
-/** Pulsa el primer botón (o la primera fila de una tabla) de la última pantalla, como lo haría la app. */
+/** Presses the first button (or the first row of a table) on the last screen, as the app would. */
 export async function pressFirst(conv: PacaiConversation): Promise<void> {
   const view = conv.screens.last;
   const screen = view ? conv.screens.get(view) : undefined;

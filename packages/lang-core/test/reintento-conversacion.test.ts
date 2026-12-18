@@ -6,7 +6,7 @@ const catalog = createCatalog();
 const block = (body: string, view = 'panel') => '```pacai-ui-lang view=' + view + '\n' + body + '\n```';
 const FAILED = block('root Stack\n  a Text "A"\n  b Text');
 
-/** Contesta con cada respuesta en orden; una función puede lanzar. */
+/** Answers with each reply in order; a function may throw. */
 function conversation(replies: (string | (() => string))[], options: { retry?: boolean; compat?: '1.0' | '1.2' | '1.3' } = {}) {
   let calls = 0;
   const conv = new PacaiConversation({ catalog, ...options, model: async () => {
@@ -17,13 +17,13 @@ function conversation(replies: (string | (() => string))[], options: { retry?: b
 }
 const roles = (messages: ChatMessage[]) => messages.map((m) => m.role);
 
-describe('el reintento dentro de una conversación', () => {
-  it('un fallo de red al pedir la corrección conserva la primera respuesta y deja el historial limpio', async () => {
+describe('the retry within a conversation', () => {
+  it('a network failure while asking for the fix keeps the first reply and leaves the history clean', async () => {
     const networkError = new Error('sin red');
-    const { conv, calls: llamadas } = conversation([FAILED, () => { throw networkError; }, block('a Text "A2"')]);
+    const { conv, calls: calls } = conversation([FAILED, () => { throw networkError; }, block('a Text "A2"')]);
     const events: ConversationEvent[] = [];
     const turn = await conv.say('Hola', { onEvent: (e) => events.push(e) });
-    expect(llamadas()).toBe(2);
+    expect(calls()).toBe(2);
     expect(turn.retry).toMatchObject({ text: '', applied: [], error: networkError });
     expect(events[events.length - 1]).toMatchObject({ type: 'done', text: FAILED });
     expect(Object.keys(conv.screens.get('panel')!.nodes)).toEqual(['root', 'a']);
@@ -33,7 +33,7 @@ describe('el reintento dentro de una conversación', () => {
     expect(conv.screens.get('panel')!.nodes.a.props).toEqual({ text: 'A2' });
   });
 
-  it('cortar durante la corrección rechaza el turno sin dejar la petición en el historial', async () => {
+  it('aborting during the fix rejects the turn without leaving the request in the history', async () => {
     const cut = new AbortController();
     const { conv } = conversation([FAILED, () => { cut.abort(); throw new Error('cortado'); }]);
     const events: ConversationEvent[] = [];
@@ -42,25 +42,25 @@ describe('el reintento dentro de una conversación', () => {
     expect(roles(conv.messages).pop()).toBe('assistant');
   });
 
-  it('con compat 1.0 un fallo de red sigue rechazando el turno', async () => {
+  it('with compat 1.0 a network failure still rejects the turn', async () => {
     const { conv } = conversation([FAILED, () => { throw new Error('sin red'); }], { retry: true, compat: '1.0' });
     await expect(conv.say('Hola')).rejects.toThrow('sin red');
   });
 
-  it('retry: false hace una sola llamada', async () => {
-    const { conv, calls: llamadas } = conversation([FAILED], { retry: false });
+  it('retry: false makes a single call', async () => {
+    const { conv, calls: calls } = conversation([FAILED], { retry: false });
     expect((await conv.say('Hola')).retry).toBeUndefined();
-    expect(llamadas()).toBe(1);
+    expect(calls()).toBe(1);
   });
 
-  it('otro bloque de la misma vista anula la corrección pendiente', async () => {
-    const { conv, calls: llamadas } = conversation([FAILED + '\n' + block('a Text "A2"')]);
+  it('another block for the same view cancels the pending fix', async () => {
+    const { conv, calls: calls } = conversation([FAILED + '\n' + block('a Text "A2"')]);
     await conv.say('Hola');
-    expect(llamadas()).toBe(1);
+    expect(calls()).toBe(1);
     expect(conv.screens.get('panel')!.nodes.a.props).toEqual({ text: 'A2' });
   });
 
-  it('una pantalla entera con una línea ilegible no sustituye a la anterior hasta corregirse', () => {
+  it('a whole screen with an unreadable line does not replace the previous one until it is fixed', () => {
     const { conv } = conversation([]);
     conv.receiveAssistant(block('root Stack\n  a Text "A"'));
     const [rejected] = conv.receiveAssistant(block('root Stack\n  z Text "Z"\n  y Text "sin cerrar'));
@@ -73,40 +73,40 @@ describe('el reintento dentro de una conversación', () => {
   });
 });
 
-describe('líneas partidas', () => {
-  it('un texto partido al margen no pierde lo que sigue ni llama al modelo', async () => {
-    const { conv, calls: llamadas } = conversation([block('root Stack\n  t Text "Resumen\ndel mes" style=title\n  c Card "Metas"\n    x Text "Viaje"')]);
+describe('split lines', () => {
+  it('a text split at the margin loses nothing that follows and does not call the model', async () => {
+    const { conv, calls: calls } = conversation([block('root Stack\n  t Text "Resumen\ndel mes" style=title\n  c Card "Metas"\n    x Text "Viaje"')]);
     const turn = await conv.say('Hola');
-    expect(llamadas()).toBe(1);
+    expect(calls()).toBe(1);
     expect(turn.applied[0].errors).toEqual([]);
     expect(turn.applied[0].repairs).toEqual(['Línea 2 (t): iba partida en 2 líneas; se lee entera.']);
     expect(conv.screens.get('panel')!.nodes).toMatchObject({ root: { children: ['t', 'c'] }, t: { props: { text: 'Resumen del mes' } }, c: { children: ['x'] } });
   });
 
-  it('una línea que no completa bien a la anterior no la estropea', () => {
+  it('a line that does not properly complete the previous one does not spoil it', () => {
     const { conv } = conversation([]);
     const [r] = conv.receiveAssistant(block('root Stack\n  z Text "Z"\n  nope=1\n  y Text "Y"'));
     expect(r.errors).toHaveLength(1);
     expect(conv.screens.get('panel')!.nodes).toMatchObject({ z: { props: { text: 'Z' } }, y: { props: { text: 'Y' } } });
   });
 
-  it('una tabla escrita en varias líneas crece fila a fila', () => {
-    const lector = new StreamParser(catalog);
-    lector.push('root Stack\n  t Table columns=[{"key":"n","label":"N"}] rows=[\n');
-    const rows = ['{"n":1},\n', '{"n":2}\n', ']\n'].map((chunk) => lector.push(chunk).flat().find((n) => n.id === 't')?.props?.rows);
+  it('a table written over several lines grows row by row', () => {
+    const reader = new StreamParser(catalog);
+    reader.push('root Stack\n  t Table columns=[{"key":"n","label":"N"}] rows=[\n');
+    const rows = ['{"n":1},\n', '{"n":2}\n', ']\n'].map((chunk) => reader.push(chunk).flat().find((n) => n.id === 't')?.props?.rows);
     expect(rows).toEqual([[{ n: 1 }], [{ n: 1 }, { n: 2 }], undefined]);
-    expect(lector.close().diagnostics).toEqual([]);
+    expect(reader.close().diagnostics).toEqual([]);
   });
 
-  it('compat 1.0 no une líneas', () => {
-    const lector = new StreamParser(catalog, { compat: '1.0' });
-    lector.push('root Stack\n  t Text "Resumen\ndel mes"\n');
-    expect(lector.close().diagnostics.length).toBeGreaterThan(0);
+  it('compat 1.0 does not join lines', () => {
+    const reader = new StreamParser(catalog, { compat: '1.0' });
+    reader.push('root Stack\n  t Text "Resumen\ndel mes"\n');
+    expect(reader.close().diagnostics.length).toBeGreaterThan(0);
   });
 });
 
-describe('lo que se dibuja mientras llega', () => {
-  it('una mención de la valla no se come la pantalla siguiente', () => {
+describe('what is rendered while it arrives', () => {
+  it('a mention of the fence does not swallow the next screen', () => {
     for (const mention of ['```pacai-ui-lang``` es el formato.', '***pacai-ui-lang*** es el formato.', '```pacai-ui-es view=x\nEsto no es un nodo.']) {
       const text = mention + '\n\n' + block('root Text "Hola"');
       for (const step of [1, 7, text.length]) {
@@ -117,28 +117,28 @@ describe('lo que se dibuja mientras llega', () => {
     }
   });
 
-  it('un componente sin hijos no los tiene en ninguna lectura parcial', () => {
-    const lector = new StreamParser(catalog);
+  it('a component without children has none in any partial reading', () => {
+    const reader = new StreamParser(catalog);
     const body = 'root Stack\n  a Text "A"\n    b Button label=\n    c Text "C"\n  a Text "A2"\n    d Text "D"';
     for (const ch of body) {
-      for (const node of lector.push(ch).flat()) if (node.component === 'Text') expect(node.children).toBeUndefined();
+      for (const node of reader.push(ch).flat()) if (node.component === 'Text') expect(node.children).toBeUndefined();
     }
-    for (const node of lector.close().nodes) if (node.component === 'Text') expect(node.children).toBeUndefined();
+    for (const node of reader.close().nodes) if (node.component === 'Text') expect(node.children).toBeUndefined();
   });
 });
 
-describe('lectura 1.3', () => {
-  it('una prop que sobra no gasta una llamada ni pierde lo que hay dentro', async () => {
+describe('reading 1.3', () => {
+  it('a surplus prop does not spend a call or lose what is inside', async () => {
     const text = block('root Stack\n  p Card "Campañas" color=azul\n    x Text "X" style=gigante');
-    const { conv, calls: llamadas } = conversation([text]);
+    const { conv, calls: calls } = conversation([text]);
     const turn = await conv.say('Hola');
-    expect(llamadas()).toBe(1);
+    expect(calls()).toBe(1);
     expect(turn.applied[0]).toMatchObject({ errors: [], repairs: [
       'p: Card no tiene color; se quita color="azul".', 'x: style="gigante" no vale en Text; se quita.'] });
     expect(conv.screens.get('panel')!.nodes.p.children).toEqual(['x']);
   });
 
-  it('una acción o una condición mal escritas se siguen pidiendo', () => {
+  it('a badly written action or condition is still asked for', () => {
     for (const line of ['a Text "A" si={"$":"r","eu":"eu"}', 'a Button "A" href="https://ejemplo.com"', 'a Button "A" press="pagar"',
       'a Input "A" name=a kind=password', 'a Button "A" disabled=quizas', 'a Text "A" color=$tema']) {
       const { conv } = conversation([]);
@@ -147,14 +147,14 @@ describe('lectura 1.3', () => {
     }
   });
 
-  it('un valor a medias no se toma por malo mientras llega', () => {
-    const lector = new StreamParser(catalog);
-    const vistos = [...'root Stack\n  a Text "A" style=title\n'].flatMap((ch) => lector.push(ch).flat()).filter((n) => n.id === 'a');
+  it('a half-written value is not taken as bad while it arrives', () => {
+    const reader = new StreamParser(catalog);
+    const vistos = [...'root Stack\n  a Text "A" style=title\n'].flatMap((ch) => reader.push(ch).flat()).filter((n) => n.id === 'a');
     expect(vistos.map((n) => n.props)).toEqual([{ text: '' }, { text: 'A' }, { text: 'A', style: 'title' }]);
-    expect(lector.repairs).toEqual([]);
+    expect(reader.repairs).toEqual([]);
   });
 
-  it('dos piezas con el mismo id se conservan, y compat 1.2 mantiene la última', () => {
+  it('two pieces with the same id are both kept, and compat 1.2 keeps the last one', () => {
     const text = block('root Stack\n  hora Text "Jueves"\n  f Form "Guardar"\n    hora Input "Hora" name=hora');
     const fresh = conversation([]).conv;
     fresh.receiveAssistant(text);
@@ -164,7 +164,7 @@ describe('lectura 1.3', () => {
     expect(Object.keys(before.screens.get('panel')!.nodes).sort()).toEqual(['f', 'hora', 'root']);
   });
 
-  it('reescribir un formulario sin su lista no le quita los campos', () => {
+  it('rewriting a form without its list does not remove its fields', () => {
     const base = block('root Stack\n  f Form "Guardar"\n    a Input "A" name=a\n    b Input "B" name=b');
     const { conv } = conversation([]);
     conv.receiveAssistant(base);
@@ -177,11 +177,11 @@ describe('lectura 1.3', () => {
     expect(Object.keys(before.screens.get('panel')!.nodes)).toEqual(['root', 'f']);
   });
 
-  it('el manual sigue la revisión de la conversación', () => {
-    const frase = 'The text of a Form is the label of its submit button';
-    expect(conversation([]).conv.systemMessage.content).toContain(frase);
-    expect(conversation([], { compat: '1.2' }).conv.systemMessage.content).not.toContain(frase);
-    expect(systemPrompt(catalog, { compat: '1.2' })).not.toContain(frase);
-    expect(systemPrompt(createCatalog({ catalog: 'none', components: {} }))).not.toContain(frase);
+  it('the manual follows the conversation revision', () => {
+    const sentence = 'The text of a Form is the label of its submit button';
+    expect(conversation([]).conv.systemMessage.content).toContain(sentence);
+    expect(conversation([], { compat: '1.2' }).conv.systemMessage.content).not.toContain(sentence);
+    expect(systemPrompt(catalog, { compat: '1.2' })).not.toContain(sentence);
+    expect(systemPrompt(createCatalog({ catalog: 'none', components: {} }))).not.toContain(sentence);
   });
 });

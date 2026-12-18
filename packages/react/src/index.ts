@@ -8,7 +8,7 @@ export type { FenceEvent } from '@pacai-ui/lang-core';
 export { PacaiMessage, parseMessage } from './message.tsx';
 export type { MessagePart, PacaiMessageProps } from './message.tsx';
 export { BASE_COMPONENTS, CONTAINERS } from './components/index.ts';
-// Sin `export * as`: el preset de Babel del CLI de React Native no lo transforma (el de Expo sí).
+// No `export * as`: the Babel preset of the React Native CLI does not transform it (Expo's does).
 import * as PacaiComponentsBase from './components/index.ts';
 export { PacaiComponentsBase };
 export { actionSummary, cellText, isSafeImage, isSafeUrl, labelOf } from '@pacai-ui/lang-core';

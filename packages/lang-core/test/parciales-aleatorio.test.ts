@@ -1,4 +1,4 @@
-// Cambios parciales al azar: lo que se aplica es siempre una pantalla válida y deshacer devuelve la anterior.
+// Random partial changes: what gets applied is always a valid screen, and undo brings back the previous one.
 import { describe, expect, it } from 'vitest';
 import { PacaiConversation, createCatalog } from '../src/index.ts';
 import type { UINode } from '../src/index.ts';
@@ -53,8 +53,8 @@ function check(nodes: Record<string, UINode>) {
   expect([...vistos].sort()).toEqual(Object.keys(nodes).sort());
 }
 
-describe('cambios parciales al azar', () => {
-  it('deja siempre una pantalla válida y deshacer la devuelve', () => {
+describe('random partial changes', () => {
+  it('always leaves a valid screen, and undo brings it back', () => {
     let appliedBlocks = 0;
     for (let seed = 1; seed <= 1500; seed++) {
       const r = rng(seed * 7919);

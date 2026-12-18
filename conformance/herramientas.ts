@@ -15,7 +15,7 @@ export interface ToolRuntimeCase {
   proveedor?: boolean;
   cache?: ToolCacheOptions;
   pasos: RuntimeStep[];
-  /** Añade a cada paso lo que recibe cada prop con consulta. */
+  /** Adds to each step what each prop with a query receives. */
   valores?: boolean;
 }
 

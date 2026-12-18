@@ -15,7 +15,7 @@ function collect(chunks: string[]) {
 }
 
 describe('FenceSplitter', () => {
-  it('separa el texto y el cuerpo del bloque, con los atributos de la valla', () => {
+  it('separates the text and the body of the block, with the attributes of the fence', () => {
     const { events, text, body, splitter } = collect([MESSAGE]);
     expect(text).toBe('Here is your screen:\nAnything else?\n');
     expect(body).toBe('root Stack\n  t Text "Hi"\n');
@@ -24,7 +24,7 @@ describe('FenceSplitter', () => {
     expect(splitter.lang).toBe(true);
   });
 
-  it('carácter a carácter da lo mismo y el cuerpo pasa antes del salto de línea', () => {
+  it('character by character gives the same, and the body goes through before the line break', () => {
     const chars = [...MESSAGE];
     const { text, body } = collect(chars);
     expect(text).toBe('Here is your screen:\nAnything else?\n');
@@ -34,7 +34,7 @@ describe('FenceSplitter', () => {
     expect(splitter.push('root St')).toEqual([{ type: 'body', text: 'root St' }]);
   });
 
-  it('otras vallas, un bloque sin cerrar y el JSON', () => {
+  it('other fences, an unclosed block and the JSON', () => {
     expect(collect(['~~~pacai-ui-lang view=a\nroot Stack\n~~~\n']).body).toBe('root Stack\n');
     expect(collect(['```pacai-ui-lang view=a\nroot Stack']).body).toBe('root Stack');
     const json = collect(['```pacai-ui view=a\n{"id":"root"}\n```\n']);
@@ -42,7 +42,7 @@ describe('FenceSplitter', () => {
     expect(json.body).toBe('{"id":"root"}\n');
   });
 
-  it('un bloque de código cualquiera es texto', () => {
+  it('any other code block is text', () => {
     expect(collect(['```js\nx = 1\n```\n']).text).toBe('```js\nx = 1\n```\n');
   });
 });

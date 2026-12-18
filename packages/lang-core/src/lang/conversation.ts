@@ -1,6 +1,6 @@
 /**
- * PacaiConversation reúne los mensajes para el modelo y aplica sus respuestas a las pantallas.
- * El orden, la deduplicación del contexto y los textos del ciclo 1.0 están fijados en los vectores de conversaciones.
+ * PacaiConversation gathers the messages for the model and applies its replies to the screens.
+ * The order, the context deduplication and the texts of the 1.0 cycle are fixed by the conversation vectors.
  */
 
 import type { Json, LanguageVersion, ReaderCompatibility, ReaderOptions, UINode } from '../types.ts';
@@ -16,23 +16,23 @@ import { JSON_BLOCK, LOST_BLOCK, LOST_COPY, separateLost, isJson, canOpen } from
 import { FENCE_11 } from './tools.ts';
 import { LANG_FENCE, toFlatLang, inOrder, cards, textOf, tolerant } from './ui-lang.ts';
 
-// -- las piezas -----------------------------------------------------------------------------------------------------
+// -- the pieces -----------------------------------------------------------------------------------------------------
 
-/** `LINEA_IDIOMA`: va como mensaje de usuario aparte, justo después del mensaje (o de la acción) del usuario. */
+/** `LINEA_IDIOMA`: sent as a separate user message, right after the user's message (or action). */
 export const LANGUAGE_REMINDER = '(Write the texts of the screen in the language of the message above.)';
 
-/** `cabecera_de_pantalla`: la primera línea del contexto de pantalla. Se busca en el historial para no repetirlo. */
+/** `cabecera_de_pantalla`: the first line of the screen context. It is looked up in the history to avoid repeating it. */
 export function screenHeader(view: string, rev: number | null, version: LanguageVersion = '1.0'): string {
   return `Current screen (view=${view}, ${version === '1.1' ? 'PACAI UI Lang 1.1, ' : ''}rev ${rev === null ? 'None' : rev}), what you sent:`;
 }
 
-/** 1.3: junto a la pantalla y no en el manual, donde no servía. Sin esto, al reescribir una tabla entera el modelo traducía
- * sus títulos al idioma del mensaje o le ponía una acción que no tenía. */
+/** 1.3: next to the screen and not in the manual, where it did not help. Without this, when rewriting a whole table the
+ * model translated its titles into the language of the message or gave it an action it did not have. */
 const REST_UNCHANGED = '- In a line you write, change only what the message asks for and copy the rest from the screen above: its '
   + 'texts in the language they have, even if the message is in another one, and the same @events. If the line has no @event there, '
   + 'it has none here.\n';
 
-/** 1.4: cómo se escribe un cambio parcial. Va entero la primera vez; mientras siga en el historial basta el recordatorio. */
+/** 1.4: how to write a partial change. In full the first time; while it is still in the history, the reminder is enough. */
 const HOW_TO_CHANGE = 'How to change it: ';
 
 function partialChanges(view: string, fence: string): string {
@@ -61,10 +61,10 @@ function reminder(view: string, fence: string): string {
     + '-id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen.';
 }
 
-/** `pantalla_para_el_modelo`: lo que lee el modelo antes del mensaje del usuario cuando la pantalla cambió desde la
- * última vez que la vio: la pantalla entera, plana (con `> hijos`, ver `screenLines`), y cómo se cambia. `compat`: con
- * `1.0`, `1.2` o `1.3` sale el texto que tenían esos paquetes. `brief`: sólo el recordatorio, si el modelo ya leyó la
- * explicación en otro contexto de la misma conversación (1.4). */
+/** `pantalla_para_el_modelo`: what the model reads before the user's message when the screen changed since the last
+ * time it saw it: the whole screen, flat (with `> children`, see `screenLines`), and how to change it. `compat`: with
+ * `1.0`, `1.2` or `1.3` the output is the text those packages had. `brief`: only the reminder, if the model already read
+ * the explanation in another context of the same conversation (1.4). */
 export function screenContext(view: string, rev: number | null, lines: string, version: LanguageVersion = '1.0',
   compat: ReaderCompatibility = '1.5', options: { brief?: boolean } = {}): string {
   if (partials(compat)) {
@@ -84,8 +84,8 @@ export function screenContext(view: string, rev: number | null, lines: string, v
     + 'Use it only if the next message asks to change this screen.';
 }
 
-/** `ui_lang.resumen`: la línea entera de cada nodo en PACAI UI Lang, plana y con `> hijos`, sin lo que el motor
- * hereda. `compat`: la lectura que las va a leer; con la 1.5 van en el orden en que se ven. */
+/** `ui_lang.resumen`: the whole line of each node in PACAI UI Lang, flat and with `> children`, without what the engine
+ * inherits. `compat`: the reader that will read them; with 1.5 they go in the order they are seen. */
 export function screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog: CatalogCore,
   compat: ReaderCompatibility = '1.5'): string {
   const list = Array.isArray(nodes) ? nodes : nodes instanceof Map ? [...nodes.values()] : Object.values(nodes);
@@ -94,8 +94,8 @@ export function screenLines(nodes: UINode[] | Record<string, UINode> | Map<strin
 
 const shortHeader = (view: string, rev: number): string => `Current screen (view=${view}, rev ${rev}):`;
 
-/** 1.5: el contexto de una pantalla que el modelo ya leyó entera y que sólo tiene de nuevo lo que él mismo cambió. `order`: los hijos,
- * en su orden, de cada contenedor que ya no los tiene como en aquella pantalla. */
+/** 1.5: the context of a screen the model already read in full, whose only news is what the model itself changed. `order`: the
+ * children, in order, of each container that no longer has them as in that screen. */
 export function shortScreenContext(view: string, rev: number, version: LanguageVersion = '1.0',
   order: Record<string, readonly string[]> = {}): string {
   const lists = Object.entries(order).filter(([, children]) => children.length).map(([id, children]) => `${id} > ${children.join(',')}`);
@@ -104,10 +104,10 @@ export function shortScreenContext(view: string, rev: number, version: LanguageV
     + reminder(view, version === '1.1' ? FENCE_11 : LANG_FENCE);
 }
 
-/** Cuántos contextos cortos seguidos se mandan antes de repetir la pantalla entera. */
+/** How many short contexts in a row are sent before repeating the whole screen. */
 const SHORT_CONTEXTS_IN_A_ROW = 3;
 
-/** Una acción de pantalla, `pacai.ui.action/1`: lo que devuelve la app cuando el usuario pulsa o envía algo. */
+/** A screen action, `pacai.ui.action/1`: what the app returns when the user taps or submits something. */
 export interface ScreenActionData {
   view: string;
   rev: number;
@@ -118,9 +118,9 @@ export interface ScreenActionData {
   item?: Json;
 }
 
-/** `accion_para_el_modelo`: el mensaje de usuario que lee el modelo por una acción `send`. `texts`: lo que el usuario
- * ve escrito (la etiqueta del botón, la fila elegida…); `currentRev`: la revisión actual de la vista (null si no
- * existe); `screen`: si se da, las líneas de la vista, que van detrás. */
+/** `accion_para_el_modelo`: the user message the model reads for a `send` action. `texts`: what the user sees
+ * written (the button label, the chosen row…); `currentRev`: the current revision of the view (null if it does not
+ * exist); `screen`: if given, the lines of the view, which go after. */
 export function actionMessage(texts: string[], data: ScreenActionData, currentRev: number | null, screen = ''): string {
   const kept: Record<string, unknown> = {};
   for (const k of ['view', 'node', 'event', 'name', 'values', 'item'] as const) {
@@ -138,48 +138,48 @@ export function actionMessage(texts: string[], data: ScreenActionData, currentRe
     + (screen ? `\nPantalla ${data.view} ahora:\n${screen}` : '');
 }
 
-// -- la conversación ------------------------------------------------------------------------------------------------
+// -- the conversation -----------------------------------------------------------------------------------------------
 
 export interface ChatMessage { role: 'system' | 'user' | 'assistant'; content: string }
 
-/** Lo único que pone el arnés: llamar al modelo con estos mensajes (el de sistema, el primero) y devolver su texto,
- * a trozos o entero. */
+/** The only thing the harness provides: call the model with these messages (the system one first) and return its text,
+ * in chunks or whole. */
 export type ModelFunction =
   (messages: ChatMessage[], options: { signal?: AbortSignal }) => AsyncIterable<string> | Promise<string>;
 
-/** Una acción para `act`: el `data` de `pacai.ui.action/1` y, si se quiere, lo que el usuario vio escrito. */
+/** An action for `act`: the `data` of `pacai.ui.action/1` and, optionally, what the user saw written. */
 export interface ScreenAction extends ScreenActionData {
-  /** Los textos que acompañan la acción (por ejemplo «Abrir ticket: Login fails»). */
+  /** The texts that go with the action (for example «Abrir ticket: Login fails»). */
   texts?: string[];
-  /** Un texto único: se añade a `texts`. */
+  /** A single text: it is added to `texts`. */
   summary?: string;
 }
 
-/** Lo que pasó con cada bloque ```pacai-ui-lang de una respuesta. */
+/** What happened to each ```pacai-ui-lang block of a reply. */
 export interface AppliedBlock {
-  /** La vista del bloque (`view=`), o la que dedujo el motor; null si no se supo. */
+  /** The view of the block (`view=`), or the one the engine inferred; null if unknown. */
   view: string | null;
-  /** El cambio aplicado a `screens`, o null si el bloque entero se rechazó. */
+  /** The change applied to `screens`, or null if the whole block was rejected. */
   data: ScreenUpdate | null;
-  /** Los errores: las líneas que se descartaron o, con `data` null, por qué se rechazó el bloque. */
+  /** The errors: the lines that were discarded or, with `data` null, why the block was rejected. */
   errors: string[];
-  /** Lo que el motor arregló sin cambiar lo pedido. */
+  /** What the engine fixed without changing what was asked. */
   repairs: string[];
 }
 
 export type ConversationEvent =
-  /** Prosa del modelo (lo que no es una pantalla), según llega. */
+  /** Model prose (what is not a screen), as it arrives. */
   | { type: 'text'; delta: string }
-  /** Un cambio de pantalla. `partial: true`: un trozo de una pantalla nueva mientras se escribe (`patch` con la
-   * revisión que tendrá); al final llega siempre el cambio aplicado, `partial: false`. */
+  /** A screen change. `partial: true`: a chunk of a new screen while it is being written (`patch` with the
+   * revision it will have); the applied change always arrives at the end, `partial: false`. */
   | { type: 'screen'; update: ScreenUpdate; partial: boolean; errors: string[]; repairs: string[] }
-  /** Un bloque rechazado entero: si se pintó a trozos, la app lo retira. */
+  /** A whole rejected block: if it was painted in chunks, the app removes it. */
   | { type: 'rejected'; view: string | null; errors: string[]; repairs?: string[] }
-  /** Si hay un reintento pendiente, lo que se le pide al modelo para corregir el bloque. */
+  /** If a retry is pending, what the model is asked in order to fix the block. */
   | { type: 'retry'; request: string }
-  /** La respuesta se cortó (`signal`): no entra en el historial y lo pintado a trozos se retira. */
+  /** The reply was cut (`signal`): it does not enter the history and what was painted in chunks is removed. */
   | { type: 'aborted' }
-  /** Fin del turno. */
+  /** End of the turn. */
   | { type: 'done'; text: string; applied: AppliedBlock[] };
 
 export interface TurnOptions {
@@ -188,24 +188,24 @@ export interface TurnOptions {
 }
 
 export interface TurnResult {
-  /** El texto entero de la respuesta del modelo. */
+  /** The whole text of the model's reply. */
   text: string;
   applied: AppliedBlock[];
-  /** Si hizo falta pedir una corrección. `error`: la llamada falló y la pantalla se queda con la primera respuesta. */
+  /** Whether a fix had to be requested. `error`: the call failed and the screen keeps the first reply. */
   retry?: { request: string; text: string; applied: AppliedBlock[]; error?: unknown };
 }
 
 export interface ConversationOptions extends ReaderOptions {
   catalog: CatalogCore;
   model: ModelFunction;
-  /** Las instrucciones propias del arnés: van delante del prompt del formato, separadas por una línea en blanco. */
+  /** The harness's own instructions: they go before the format prompt, separated by a blank line. */
   system?: string;
-  /** Preámbulo, reglas y pantallas de ejemplo para el manual de PACAI UI Lang. */
+  /** Preamble, rules and example screens for the PACAI UI Lang manual. */
   promptOptions?: SystemPromptOptions;
-  /** Pedir al modelo, una vez, que corrija las líneas rechazadas. Activo por defecto en la revisión 1.2. */
+  /** Ask the model, once, to fix the rejected lines. On by default in revision 1.2. */
   retry?: boolean;
-  /** Mandar la pantalla entera tras cada cambio, en vez del contexto corto de la 1.5. Hace falta si el arnés le da al
-   * modelo menos historial que el de `messages`. */
+  /** Send the whole screen after each change, instead of the short 1.5 context. Needed if the harness gives the
+   * model less history than `messages`. */
   fullContext?: boolean;
 }
 
@@ -215,12 +215,12 @@ export interface ConversationJSON {
   screens: ScreensJSON;
 }
 
-/** Lo que hace falta para pedir el reintento de un bloque y aplicar la respuesta. */
+/** What is needed to request the retry of a block and apply the reply. */
 type Retry = ViewRetry | {
   request: string;
   view: string;
   version: LanguageVersion;
-  parser: StreamParser | null;          // un alta: el reintento rehace sus líneas; null: se reenvía el bloque
+  parser: StreamParser | null;          // a creation: the retry redoes its lines; null: the block is sent again
 };
 
 const MARKER = /```|~~~|:::|\*\*\*/;
@@ -230,7 +230,7 @@ function copy<T>(x: T): T {
   return JSON.parse(JSON.stringify(x)) as T;
 }
 
-/** El principio de una línea a medias que ya se puede dar por bueno: hasta antes de lo que puede ser una valla. */
+/** The start of a half-written line that can already be taken as good: up to what may be a fence. */
 function safePrefix(line: string): string {
   const m = MARKER.exec(line);
   return rstrip(m ? line.slice(0, m.index) : line.replace(FENCE_TAIL, ''));
@@ -241,45 +241,45 @@ function prose(chunks: Chunk[]): string {
 }
 
 /**
- * Lee la respuesta del modelo mientras llega: la prosa (sin las pantallas) y la primera pantalla nueva nodo a nodo,
- * como el `parcial` del motor. Lo que sale ya no se retira: una línea a medias que puede ser una valla espera.
+ * Reads the model's reply as it arrives: the prose (without the screens) and the first new screen node by node,
+ * like the engine's `parcial`. What goes out is never withdrawn: a half-written line that may be a fence waits.
  */
-class Lector {
-  texto = '';
-  private completeText = '';                  // hasta el último salto de línea
+class Reader {
+  text = '';
+  private completeText = '';                  // up to the last line break
   private read: ReturnType<typeof splitWithState> = { trozos: [], abierto: false, pending: false };
-  private sent = '';                   // la prosa que ya salió
+  private sent = '';                   // the prose already sent
   private stream: StreamParser | null = null;
-  private vista = '';
+  private view = '';
   private rev = 0;
   private version: LanguageVersion = '1.0';
-  private dado = '';                      // lo que ya se le dio al flujo
-  private body: { de: Chunk; texto: string; tail: string | null } | null = null;   // el bloque hasta la última línea completa
+  private given = '';                      // what was already given to the stream
+  private body: { de: Chunk; texto: string; tail: string | null } | null = null;   // the block up to the last complete line
   private uiEnded = false;
-  private clean: { trozos: Chunk[]; output: string; held: boolean } | null = null;   // de la última línea completa
+  private clean: { trozos: Chunk[]; output: string; held: boolean } | null = null;   // of the last complete line
 
   constructor(private readonly screens: Screens, private readonly emit: (e: ConversationEvent) => void) {}
 
   push(chunk: string): void {
-    this.texto += chunk;
-    const end = this.texto.lastIndexOf('\n') + 1;
+    this.text += chunk;
+    const end = this.text.lastIndexOf('\n') + 1;
     if (end !== this.completeText.length) {
-      this.completeText = this.texto.slice(0, end);
+      this.completeText = this.text.slice(0, end);
       this.read = splitWithState(this.completeText, true, this.screens.language === '1.1', false, this.screens.catalog, this.screens.compat);
     }
-    const aMedias = this.texto.slice(end);
-    if (this.mayBeChange(aMedias)) return;
-    this.prose(this.proseOf(this.read.trozos, this.read.abierto || this.read.pending ? '' : aMedias));
-    this.pantalla(aMedias);
+    const cutMidId = this.text.slice(end);
+    if (this.mayBeChange(cutMidId)) return;
+    this.prose(this.proseOf(this.read.trozos, this.read.abierto || this.read.pending ? '' : cutMidId));
+    this.screen(cutMidId);
   }
 
-  /** La prosa de lo que ha llegado. 1.4: sin las pantallas perdidas, y sin lo que todavía puede serlo. */
-  private proseOf(chunks: Chunk[], aMedias: string | null): string {
-    const safe = aMedias === null ? '' : safePrefix(aMedias);
+  /** The prose of what has arrived. 1.4: without the lost screens, and without what may still be one. */
+  private proseOf(chunks: Chunk[], cutMidId: string | null): string {
+    const safe = cutMidId === null ? '' : safePrefix(cutMidId);
     if (!partials(this.screens.compat)) return prose(chunks) + safe;
-    if (this.clean?.trozos !== chunks) this.clean = { trozos: chunks, ...this.withoutLost(chunks, aMedias === null) };
-    const { output: salida, held: retenido } = this.clean;
-    return retenido || (aMedias !== null && canOpen(aMedias)) ? salida : salida + safe;
+    if (this.clean?.trozos !== chunks) this.clean = { trozos: chunks, ...this.withoutLost(chunks, cutMidId === null) };
+    const { output: output, held: held } = this.clean;
+    return held || (cutMidId !== null && canOpen(cutMidId)) ? output : output + safe;
   }
 
   private withoutLost(chunks: Chunk[], final: boolean): { output: string; held: boolean } {
@@ -288,28 +288,28 @@ class Lector {
     for (const [k, t] of chunks.entries()) {
       if (t.type !== 'text') continue;
       const latest = k === chunks.length - 1;
-      const { partes, pending } = separateLost(t.text, this.screens.catalog, (id) => vistas.knows(id), final || !latest);
-      output += partes.map((p) => (p.lost ? '' : p.texto)).join('');
-      if (latest && (pending || partes[partes.length - 1]?.lost)) return { output, held: true };
+      const { parts, pending } = separateLost(t.text, this.screens.catalog, (id) => vistas.knows(id), final || !latest);
+      output += parts.map((p) => (p.lost ? '' : p.texto)).join('');
+      if (latest && (pending || parts[parts.length - 1]?.lost)) return { output, held: true };
     }
     return { output, held: false };
   }
 
-  /** 1.4: un cambio sin valla no es prosa. Mientras pueda serlo, espera; la primera línea que no lo es lo suelta. */
-  private mayBeChange(aMedias: string): boolean {
+  /** 1.4: a change without a fence is not prose. While it may be one, it waits; the first line that is not releases it. */
+  private mayBeChange(cutMidId: string): boolean {
     const vistas = vistasDe(this.screens);
     const ids = [...(this.screens.last === null ? [] : vistas.get(this.screens.last)!.nodos.keys()), 'undo'];
     if (this.screens.last === null || !partials(this.screens.compat) || this.sent) return false;
     if (strip(this.completeText)) return vistas.strayChange(this.completeText) !== null;
-    const firstLine = strip(aMedias).replace(/^[-~]/, '');
+    const firstLine = strip(cutMidId).replace(/^[-~]/, '');
     const id = /^[a-z0-9_]*/.exec(firstLine)![0];
     return id === firstLine ? ids.some((other) => other.startsWith(id)) : ids.includes(id) && /^[\s[]/.test(firstLine.slice(id.length));
   }
 
-  /** El final: la prosa que faltaba, con el texto entero. */
+  /** The end: the missing prose, with the whole text. */
   close(): void {
-    if (vistasDe(this.screens).strayChange(this.texto)) return;
-    this.prose(this.proseOf(split(this.texto, true, this.screens.language === '1.1', this.screens.catalog, this.screens.compat), null));
+    if (vistasDe(this.screens).strayChange(this.text)) return;
+    this.prose(this.proseOf(split(this.text, true, this.screens.language === '1.1', this.screens.catalog, this.screens.compat), null));
   }
 
   private prose(candidate: string): void {
@@ -319,7 +319,7 @@ class Lector {
     }
   }
 
-  private pantalla(aMedias: string): void {
+  private screen(cutMidId: string): void {
     if (this.uiEnded) return;
     const { trozos: chunks, abierto: open } = this.read;
     const k = chunks.findIndex((t) => t.type === 'ui' && t.attrs.lang === true);
@@ -327,34 +327,34 @@ class Lector {
     const block = chunks[k] as { type: 'ui'; attrs: Attrs; lines: string[] };
     if (this.stream === null) {
       const view = block.attrs.view;
-      // Sólo una pantalla nueva con su view=: un cambio publicaría un root sin los hijos que no repite.
+      // Only a new screen with its view=: a change would publish a root without the children it does not repeat.
       if (typeof view !== 'string' || !NAME.test(view) || Object.keys(this.screens.get(view)?.nodes ?? {}).length) {
         this.uiEnded = true;
         return;
       }
       this.version = block.attrs.lang11 === true ? '1.1' : '1.0';
       this.stream = new StreamParser(this.screens.catalog, { version: this.version, compat: this.screens.compat });
-      this.vista = view;
+      this.view = view;
       this.rev = (this.screens.rev(view) ?? 0) + 1;
     }
     const following = open && k === chunks.length - 1;
     if (this.body?.de !== block) this.body = { de: block, texto: block.lines.map((l) => l + '\n').join(''), tail: null };
-    const { texto: text, tail: dada } = this.body;
-    const tail = following && !MARKER.test(aMedias) ? safePrefix(aMedias) : '';
+    const { texto: text, tail: given } = this.body;
+    const tail = following && !MARKER.test(cutMidId) ? safePrefix(cutMidId) : '';
     if (!following) this.uiEnded = true;
-    // Entre dos saltos de línea sólo cambia la línea a medias: lo demás ya se comparó.
-    if (dada === null ? !(text + tail).startsWith(this.dado) : !tail.startsWith(dada)) {
-      this.uiEnded = true;                  // el bloque se volvió a abrir: espera al final
+    // Between two line breaks only the half-written line changes: the rest was already compared.
+    if (given === null ? !(text + tail).startsWith(this.given) : !tail.startsWith(given)) {
+      this.uiEnded = true;                  // the block was opened again: wait for the end
       return;
     }
-    const fresh = dada === null ? (text + tail).slice(this.dado.length) : tail.slice(dada.length);
-    this.dado = text + tail;
+    const fresh = given === null ? (text + tail).slice(this.given.length) : tail.slice(given.length);
+    this.given = text + tail;
     this.body.tail = tail;
     if (!fresh) return;
     for (const nodes of this.stream.push(fresh)) {
       if (!nodes.length) continue;
       this.emit({ type: 'screen', partial: true, errors: [], repairs: fenceRepairs(block.attrs),
-        update: { view: this.vista, op: 'patch', rev: this.rev, nodes: copy(nodes), ...(this.version === '1.1' && { version: this.version }) } });
+        update: { view: this.view, op: 'patch', rev: this.rev, nodes: copy(nodes), ...(this.version === '1.1' && { version: this.version }) } });
     }
   }
 }
@@ -367,11 +367,11 @@ function throwIfAborted(signal: AbortSignal | undefined): void {
 }
 
 /**
- * Una conversación con pantallas, sin interfaz y sin depender de ningún arnés: guarda el historial que ve el modelo y
- * las pantallas, y hace el ciclo entero. El núcleo (`prepareUser`, `prepareAction`, `receiveAssistant`) es puro y
- * síncrono; `say` y `act` lo envuelven con la llamada al modelo.
+ * A conversation with screens, with no UI and no dependency on any harness: it keeps the history the model sees and
+ * the screens, and runs the whole cycle. The core (`prepareUser`, `prepareAction`, `receiveAssistant`) is pure and
+ * synchronous; `say` and `act` wrap it with the call to the model.
  *
- * `messages` es el historial sin el mensaje de sistema; `modelMessages()` es lo que recibe el modelo, con él delante.
+ * `messages` is the history without the system message; `modelMessages()` is what the model receives, with it in front.
  */
 export class PacaiConversation {
   readonly catalog: CatalogCore;
@@ -382,10 +382,10 @@ export class PacaiConversation {
   messages: ChatMessage[] = [];
   screens: Screens;
   readonly fullContext: boolean;
-  private reintento: Retry | null = null;
-  /** La pantalla que el modelo leyó entera por última vez y la revisión a la que llegan sus cambios desde entonces. */
-  private vista: { de: Screens; nombre: string; cabecera: string; rev: number; shortCount: number;
-    /** Los hijos de cada nodo en la pantalla que leyó, y los nodos que los tienen de otra forma desde entonces. */
+  private retryPlan: Retry | null = null;
+  /** The screen the model last read in full and the revision its changes have reached since then. */
+  private view: { de: Screens; nombre: string; cabecera: string; rev: number; shortCount: number;
+    /** The children of each node in the screen it read, and the nodes that have them differently since then. */
     children: Map<string, string>; moved: Set<string> } | null = null;
 
   constructor(options: ConversationOptions) {
@@ -398,21 +398,21 @@ export class PacaiConversation {
     this.fullContext = options.fullContext ?? !extended(this.screens.compat);
   }
 
-  /** El mensaje de sistema: `system` (si se dio), una línea en blanco y `systemPrompt(catalog, promptOptions)`. */
+  /** The system message: `system` (if given), a blank line and `systemPrompt(catalog, promptOptions)`. */
   get systemMessage(): ChatMessage {
     const format = systemPrompt(this.catalog, { compat: this.screens.compat, ...this.promptOptions });
-    // El manual base empieza con un salto de línea: detrás de `system` se quita para dejar una línea en blanco.
+    // The base manual starts with a line break: after `system` it is removed to leave a blank line.
     return { role: 'system', content: this.system ? this.system.trimEnd() + '\n\n' + format.trimStart() : format };
   }
 
-  /** Lo que recibe el modelo: el mensaje de sistema y el historial. */
+  /** What the model receives: the system message and the history. */
   modelMessages(): ChatMessage[] {
     return [this.systemMessage, ...this.messages];
   }
 
-  // -- el núcleo puro ---------------------------------------------------------------------------------------------
+  // -- the pure core ----------------------------------------------------------------------------------------------
 
-  /** El contexto de la pantalla de `vista` (o la última que cambió), si el modelo no lo tiene ya con esa revisión. */
+  /** The context of the `view` screen (or the last one that changed), unless the model already has it at that revision. */
   private context(view: string | null): string {
     const name = view ?? this.screens.last;
     if (!name || this.screens.rev(name) === null) return '';
@@ -421,7 +421,7 @@ export class PacaiConversation {
     const header = screenHeader(name, rev, version);
     const read = (text: string): boolean => this.messages.some((m) => m.role === 'user' && m.content.includes(text));
     if (read(header)) return '';
-    const { vista: readView } = this;
+    const { view: readView } = this;
     const fence = `${HOW_TO_CHANGE}the same \`\`\`${version === '1.1' ? FENCE_11 : LANG_FENCE} view=`;
     const brief = this.messages.some((m) => m.role === 'user' && m.content.startsWith('Current screen (') && m.content.includes(fence));
     const whole = screenContext(name, rev, this.screens.lines(name), version, this.screens.compat, { brief });
@@ -429,19 +429,19 @@ export class PacaiConversation {
       && readView.rev === rev && read(readView.cabecera)) {
       if (read(shortHeader(name, rev))) return '';
       const nodes = this.screens.get(name)?.nodes ?? {};
-      // Uno que vuelve a su orden también va: otro contexto corto pudo decir lo contrario.
+      // One that goes back to its order is also sent: another short context may have said otherwise.
       for (const node of Object.values(nodes)) {
         if ((node.children ?? []).join() !== (readView.children.get(node.id) ?? '')) readView.moved.add(node.id);
       }
       const shortContext = shortScreenContext(name, rev, version,
         Object.fromEntries([...readView.moved].filter((id) => hasKey(nodes, id)).map((id) => [id, nodes[id]!.children ?? []])));
-      if (readView.shortCount < SHORT_CONTEXTS_IN_A_ROW && shortContext.length < whole.length) {   // una pantalla mínima ocupa menos entera
+      if (readView.shortCount < SHORT_CONTEXTS_IN_A_ROW && shortContext.length < whole.length) {   // a minimal screen is shorter in full
         readView.shortCount++;
         return shortContext;
       }
     }
     const children = new Map(Object.values(this.screens.get(name)?.nodes ?? {}).map((n) => [n.id, (n.children ?? []).join()]));
-    this.vista = rev === null ? null : { de: this.screens, nombre: name, cabecera: header, rev, shortCount: 0, children, moved: new Set() };
+    this.view = rev === null ? null : { de: this.screens, nombre: name, cabecera: header, rev, shortCount: 0, children, moved: new Set() };
     return whole;
   }
 
@@ -452,17 +452,17 @@ export class PacaiConversation {
     added.push({ role: 'user', content: text });
     added.push({ role: 'user', content: LANGUAGE_REMINDER });
     this.messages.push(...added);
-    this.reintento = null;
+    this.retryPlan = null;
     return added;
   }
 
-  /** Un mensaje del usuario: añade al historial el contexto de pantalla (si hace falta), el mensaje y la línea de
-   * idioma. Devuelve los mensajes añadidos. */
+  /** A user message: adds to the history the screen context (if needed), the message and the language line.
+   * Returns the added messages. */
   prepareUser(text: string): ChatMessage[] {
     return this.turn(text, null);
   }
 
-  /** Una acción de pantalla: igual que `prepareUser`, con el texto de `actionMessage` y el contexto de su vista. */
+  /** A screen action: like `prepareUser`, with the text of `actionMessage` and the context of its view. */
   prepareAction(action: ScreenAction): ChatMessage[] {
     const texts = [...(action.texts ?? []), ...(action.summary !== undefined ? [action.summary] : [])];
     const exists = this.screens.rev(action.view) !== null;
@@ -470,58 +470,58 @@ export class PacaiConversation {
     return this.turn(text, exists ? action.view : null);
   }
 
-  /** La respuesta entera del modelo: entra en el historial y cada bloque ```pacai-ui-lang se aplica a `screens`.
-   * Con `retry: true`, `retryRequest` dice después si hay que pedir una corrección. */
+  /** The model's whole reply: it enters the history and each ```pacai-ui-lang block is applied to `screens`.
+   * With `retry: true`, `retryRequest` then says whether a fix must be requested. */
   receiveAssistant(text: string): AppliedBlock[] {
     this.messages.push({ role: 'assistant', content: text });
-    this.reintento = null;
+    this.retryPlan = null;
     const appliedBlocks: AppliedBlock[] = [];
     const vistas = vistasDe(this.screens);
     vistas.startReply();
     const stray = vistas.strayChange(text);
     const blocks: Block[] = stray ? [stray] : splitMessageLang(text, this.screens);
-    const { vista: parsed } = this;
+    const { view: parsed } = this;
     const upToDate = parsed !== null && parsed.de === this.screens && this.screens.rev(parsed.nombre) === parsed.rev;
     const undoes = parsed !== null && blocks.some((b) => undoCount(b.lines, (id) => hasKey(this.screens.get(parsed.nombre)?.nodes ?? {}, id)) > 0);
     for (const chunk of blocks) {
       const view = typeof chunk.attrs.view === 'string' ? chunk.attrs.view : null;
       const creation = view !== null && !Object.keys(this.screens.get(view)?.nodes ?? {}).length;
-      // Otro bloque de la misma vista deja sin sentido la corrección del anterior: ya no es la misma revisión.
-      const sameView = this.screens.compat !== '1.0' && this.reintento !== null && this.reintento.view === view;
-      const prior: Retry | null = this.reintento;
-      if (sameView) this.reintento = null;
-      const r = applyBlock(this.screens, chunk.attrs, chunk.lines, this.retry && this.reintento === null, chunk.unclosed);
-      if (sameView && r.data === null) this.reintento = prior;
+      // Another block of the same view makes the fix of the previous one pointless: it is no longer the same revision.
+      const sameView = this.screens.compat !== '1.0' && this.retryPlan !== null && this.retryPlan.view === view;
+      const prior: Retry | null = this.retryPlan;
+      if (sameView) this.retryPlan = null;
+      const r = applyBlock(this.screens, chunk.attrs, chunk.lines, this.retry && this.retryPlan === null, chunk.unclosed);
+      if (sameView && r.data === null) this.retryPlan = prior;
       appliedBlocks.push({ view: r.data?.view ?? view, data: r.data, errors: r.errors, repairs: r.repairs });
-      if (this.retry && (r.errors.length || vistasDe(this.screens).reintento) && this.reintento === null) {
+      if (this.retry && (r.errors.length || vistasDe(this.screens).retryPlan) && this.retryPlan === null) {
         const version = chunk.attrs.lang11 === true ? '1.1' : '1.0';
         if (this.screens.compat !== '1.0') {
-          const plan = vistasDe(this.screens).reintento;
+          const plan = vistasDe(this.screens).retryPlan;
           const fence = version === '1.1' ? FENCE_11 : LANG_FENCE;
-          if (plan) this.reintento = { ...plan, request: `Use \`\`\`${fence} view=${plan.view}\n${plan.request}` };
-        } else this.reintento = this.prepareRetry10(view, creation, chunk.lines, r.errors, version);
+          if (plan) this.retryPlan = { ...plan, request: `Use \`\`\`${fence} view=${plan.view}\n${plan.request}` };
+        } else this.retryPlan = this.prepareRetry10(view, creation, chunk.lines, r.errors, version);
       }
     }
-    // El contexto corto sólo vale si la pantalla es la que el modelo leyó más un cambio suyo, tal como lo escribió.
+    // The short context only holds if the screen is the one the model read plus one change of its own, as it wrote it.
     if (parsed !== null && blocks.length) {
       const [single] = appliedBlocks;
       if (upToDate && !undoes && appliedBlocks.length === 1 && single!.data?.op === 'patch' && single!.data.view === parsed.nombre
         && !single!.errors.length && !single!.repairs.length) parsed.rev = single!.data.rev;
-      else this.vista = null;
+      else this.view = null;
     }
     const unread = stray ? null : unreadScreen(text, this.screens);
     if (unread !== null) {
-      this.vista = null;
+      this.view = null;
       const applied = appliedBlocks.filter((a) => a.data !== null).pop();
       if (applied) {
         applied.repairs.push(LOST_COPY);
         return appliedBlocks;
       }
       appliedBlocks.push({ view: null, data: null, errors: [unread], repairs: [] });
-      // Una en JSON sólo se avisa: la app decide si la pide otra vez.
-      if (unread === LOST_BLOCK && this.retry && this.reintento === null) {
+      // One in JSON only gets a notice: the app decides whether to ask for it again.
+      if (unread === LOST_BLOCK && this.retry && this.retryPlan === null) {
         const version = this.screens.language;
-        this.reintento = { view: '', parser: null, version, request: askForLostBlock(version, this.screens.last) };
+        this.retryPlan = { view: '', parser: null, version, request: askForLostBlock(version, this.screens.last) };
       }
     }
     return appliedBlocks;
@@ -541,28 +541,28 @@ export class PacaiConversation {
       + '\nVuelve a mandar el bloque entero, corregido.' };
   }
 
-  /** Con `retry: true`, tras `receiveAssistant`: lo que hay que pedirle al modelo (una vez), o null. */
+  /** With `retry: true`, after `receiveAssistant`: what to ask the model (once), or null. */
   get retryRequest(): string | null {
-    return this.reintento?.request ?? null;
+    return this.retryPlan?.request ?? null;
   }
 
-  /** Añade la petición de reintento al historial. Devuelve el mensaje añadido, o null si no hay nada que pedir. */
+  /** Adds the retry request to the history. Returns the added message, or null if there is nothing to ask. */
   prepareRetry(): ChatMessage | null {
-    if (this.reintento === null) return null;
-    const message: ChatMessage = { role: 'user', content: this.reintento.request };
+    if (this.retryPlan === null) return null;
+    const message: ChatMessage = { role: 'user', content: this.retryPlan.request };
     this.messages.push(message);
     return message;
   }
 
-  /** La respuesta al reintento. Un alta rehace sólo sus líneas (`StreamParser.retry`); un cambio rechazado se aplica
-   * como una respuesta más. No se pide otra vez. */
+  /** The reply to the retry. A creation redoes only its lines (`StreamParser.retry`); a rejected change is applied
+   * like one more reply. It is not asked again. */
   receiveRetry(text: string): AppliedBlock[] {
-    const retryPlan = this.reintento;
-    this.vista = null;
+    const retryPlan = this.retryPlan;
+    this.view = null;
     if (retryPlan === null) throw new Error('No hay ningún reintento pendiente.');
     if ('apply' in retryPlan) {
       this.messages.push({ role: 'assistant', content: text });
-      this.reintento = null;
+      this.retryPlan = null;
       const blocks = splitMessageLang(text, this.screens);
       const block = blocks.find((b) => b.attrs.view === retryPlan.view) ?? blocks.find((b) => !hasKey(b.attrs, 'view'));
       if (!block && blocks.length) {
@@ -573,11 +573,11 @@ export class PacaiConversation {
     }
     if (retryPlan.parser === null) {
       const appliedBlocks = this.receiveAssistant(text);
-      this.reintento = null;
+      this.retryPlan = null;
       return appliedBlocks;
     }
     this.messages.push({ role: 'assistant', content: text });
-    this.reintento = null;
+    this.retryPlan = null;
     const blocks = splitMessageLang(text, this.screens);
     const block = blocks.find((b) => b.attrs.view === retryPlan.view || !hasKey(b.attrs, 'view'));
     const lines = block ? block.lines : text.split('\n').filter((l) => strip(l));
@@ -586,40 +586,40 @@ export class PacaiConversation {
     const repairs = fenceRepairs(block?.attrs);
     if (!nodes.length) return [{ view: retryPlan.view, data: null, errors: errors, repairs }];
     const vistas = vistasDe(this.screens);
-    vistas.reparaciones = [...repairs, ...retryPlan.parser.repairs];
+    vistas.repairs = [...repairs, ...retryPlan.parser.repairs];
     const data = vistas.replace(retryPlan.view, nodes, retryPlan.version);
-    return [{ view: retryPlan.view, data, errors: errors, repairs: [...vistas.reparaciones] }];
+    return [{ view: retryPlan.view, data, errors: errors, repairs: [...vistas.repairs] }];
   }
 
-  // -- con el modelo ----------------------------------------------------------------------------------------------
+  // -- with the model ---------------------------------------------------------------------------------------------
 
-  /** Un mensaje del usuario: lo prepara, llama al modelo, emite lo que llega y aplica la respuesta. */
+  /** A user message: prepares it, calls the model, emits what arrives and applies the reply. */
   say(text: string, options: TurnOptions = {}): Promise<TurnResult> {
     this.prepareUser(text);
     return this.responder(options);
   }
 
-  /** Una acción de pantalla (`pacai.ui.action/1`): como `say`, con el texto de `actionMessage`. */
+  /** A screen action (`pacai.ui.action/1`): like `say`, with the text of `actionMessage`. */
   act(action: ScreenAction, options: TurnOptions = {}): Promise<TurnResult> {
     this.prepareAction(action);
     return this.responder(options);
   }
 
-  private async ask(options: TurnOptions, lector: Lector | null): Promise<string> {
+  private async ask(options: TurnOptions, reader: Reader | null): Promise<string> {
     const { signal } = options;
     throwIfAborted(signal);
     const output = this.model(this.modelMessages(), { signal });
     let text = '';
-    // Una promesa se reconoce por su `then` (no por `Symbol.asyncIterator`, que no todos los motores de JS tienen).
+    // A promise is recognized by its `then` (not by `Symbol.asyncIterator`, which not every JS engine has).
     if (typeof (output as Promise<string>).then === 'function') {
       text = await (output as Promise<string>);
       throwIfAborted(signal);
-      lector?.push(text);
+      reader?.push(text);
     } else {
       for await (const chunk of output as AsyncIterable<string>) {
         throwIfAborted(signal);
         text += chunk;
-        lector?.push(chunk);
+        reader?.push(chunk);
       }
     }
     throwIfAborted(signal);
@@ -628,15 +628,15 @@ export class PacaiConversation {
 
   private async responder(options: TurnOptions): Promise<TurnResult> {
     const emit = options.onEvent ?? (() => {});
-    const lector = new Lector(this.screens, emit);
+    const reader = new Reader(this.screens, emit);
     let text: string;
     try {
-      text = await this.ask(options, lector);
+      text = await this.ask(options, reader);
     } catch (exc) {
       if (options.signal?.aborted) emit({ type: 'aborted' });
       throw exc;
     }
-    lector.close();
+    reader.close();
     const applied = this.receiveAssistant(text);
     notify(applied, emit, this.screens.compat);
     const result: TurnResult = { text: text, applied };
@@ -648,11 +648,11 @@ export class PacaiConversation {
       try {
         other = await this.ask(options, null);
       } catch (exc) {
-        this.reintento = null;
-        if (this.screens.compat !== '1.0') this.messages.pop();   // la petición se queda sin respuesta: fuera del historial
+        this.retryPlan = null;
+        if (this.screens.compat !== '1.0') this.messages.pop();   // the request is left without a reply: out of the history
         if (options.signal?.aborted) emit({ type: 'aborted' });
         if (options.signal?.aborted || this.screens.compat === '1.0') throw exc;
-        // La primera respuesta ya está aplicada: el turno vale, sin la corrección.
+        // The first reply is already applied: the turn counts, without the fix.
         result.retry = { request, text: '', applied: [], error: exc };
         emit({ type: 'done', text: text, applied });
         return result;
@@ -665,14 +665,14 @@ export class PacaiConversation {
     return result;
   }
 
-  // -- guardar y recuperar ----------------------------------------------------------------------------------------
+  // -- save and restore -------------------------------------------------------------------------------------------
 
-  /** El historial (sin el mensaje de sistema) y las pantallas, para guardarlos. */
+  /** The history (without the system message) and the screens, to save them. */
   toJSON(): ConversationJSON {
     return { version: 1, messages: copy(this.messages), screens: this.screens.toJSON() };
   }
 
-  /** Una conversación guardada con `toJSON`. El catálogo, el modelo y las opciones se vuelven a dar. */
+  /** A conversation saved with `toJSON`. The catalog, the model and the options are given again. */
   static fromJSON(json: ConversationJSON, options: ConversationOptions): PacaiConversation {
     if (!isObj(json) || json.version !== 1) throw new Error('Conversación guardada desconocida.');
     const conversation = new PacaiConversation(options);
@@ -690,10 +690,10 @@ function notify(appliedBlocks: AppliedBlock[], emit: (e: ConversationEvent) => v
   }
 }
 
-/** `sinCerrar`: el texto se acabó sin la valla de cierre. */
+/** `unclosed`: the text ended without the closing fence. */
 interface Block { attrs: Attrs; lines: string[]; unclosed?: boolean }
 
-/** Los bloques ```pacai-ui-lang de una respuesta (los ```pacai-ui con JSON no se aplican aquí). */
+/** The ```pacai-ui-lang blocks of a reply (the ```pacai-ui ones with JSON are not applied here). */
 function splitMessageLang(text: string, screens: Screens): Block[] {
   const output: Block[] = [];
   const { trozos: chunks, abierto: open } = splitWithState(text, true, screens.language === '1.1', true, screens.catalog, screens.compat);
@@ -703,19 +703,19 @@ function splitMessageLang(text: string, screens: Screens): Block[] {
   return output;
 }
 
-/** 1.4: el aviso de una pantalla que no llegó a abrirse como bloque. 1.5: también el de una valla `pacai-ui`, que es la del JSON. */
+/** 1.4: the notice for a screen that never opened as a block. 1.5: also the one for a `pacai-ui` fence, which is the JSON one. */
 function unreadScreen(text: string, screens: Screens): string | null {
   if (!partials(screens.compat)) return null;
   const vistas = vistasDe(screens);
   const chunks = split(text, true, screens.language === '1.1', screens.catalog, screens.compat);
   if (chunks.some((t) => t.type === 'text'
-    && separateLost(t.text, screens.catalog, (id) => vistas.knows(id)).partes.some((p) => p.lost))) return LOST_BLOCK;
+    && separateLost(t.text, screens.catalog, (id) => vistas.knows(id)).parts.some((p) => p.lost))) return LOST_BLOCK;
   const jsonBlocks = extended(screens.compat) ? chunks.filter((t) => t.type === 'ui' && !t.attrs.lang && t.lines.length) : [];
   if (!jsonBlocks.length) return null;
   return jsonBlocks.some((t) => t.type === 'ui' && !isJson(t.lines.join('\n'))) ? LOST_BLOCK : JSON_BLOCK;
 }
 
-/** Lo que se le pide al modelo: el mismo bloque con una cabecera que se lea. */
+/** What the model is asked for: the same block with a header that can be read. */
 function askForLostBlock(version: LanguageVersion, last: string | null): string {
   return 'The screen in your last answer was not shown because the first line of its block could not be read. Write the same block '
     + `again. Its first line must be exactly:\n\`\`\`${version === '1.1' ? FENCE_11 : LANG_FENCE} view=name\n`

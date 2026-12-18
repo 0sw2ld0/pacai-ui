@@ -30,7 +30,7 @@ export function Chart({ props, screen }: PacaiComponentProps) {
       const share = Math.max(0, v) / total;
       const end = angle + share * Math.PI * 2;
       const large = end - angle > Math.PI ? 1 : 0;
-      // Una porción que es toda la tarta no se puede dibujar con un solo arco: dos medias.
+      // A slice that is the whole pie cannot be drawn with a single arc: use two halves.
       const d = share >= 0.9999
         ? `M${cx - r},${cy} A${r},${r} 0 1 1 ${cx + r},${cy} A${r},${r} 0 1 1 ${cx - r},${cy} Z`
         : `M${cx},${cy} L${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)} `

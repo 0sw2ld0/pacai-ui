@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { actionsOf, initialState, isVisible, plain, resolve, visibleRows } from '../src/runtime';
 import type { UINode } from '../src/types';
 
-// Datos compartidos por los casos de filtro y búsqueda de PACAI UI Lang 1.0.
+// Data shared by the PACAI UI Lang 1.0 filter and search cases.
 const COLUMNS = [{ key: 'ticket', label: 'Ticket' }, { key: 'priority', label: 'Priority' }, { key: 'n', label: 'N' }];
 const ROWS = [
   { ticket: '#1042 Cannot access account', priority: 'High', n: 3 },
   { ticket: '#1041 Refund status', priority: 'Normal', n: 1 },
   { ticket: '#1040 Checkout error', priority: 'High', n: 2 },
-  { ticket: '#1039 Café menu', priority: 'Low', n: 3 },   // en NFD: la búsqueda en NFC la encuentra
+  { ticket: '#1039 Café menu', priority: 'Low', n: 3 },   // in NFD: the NFC search finds it
 ];
 const ITEMS = [
   { id: 'a', title: 'Buy avocado', subtitle: 'today' },
@@ -57,30 +57,30 @@ describe('visibleRows (ui.filas_visibles)', () => {
     });
   }
 
-  it('sin los nodos de la pantalla no casa por etiqueta, pero sí por valor', () => {
+  it('without the screen nodes it does not match by label, but does match by value', () => {
     const node = table(byPrio);
     expect(visibleRows(node, { prio: 'high' })).toEqual([0, 2]);
     expect(visibleRows(node, { prio: 'h' })).toEqual([]);
   });
 
-  it('acepta los nodos como mapa', () => {
+  it('accepts the nodes as a map', () => {
     const nodes = { s: prio(), t: table(byPrio) };
     expect(visibleRows(nodes.t, { prio: 'low' }, nodes)).toEqual([3]);
   });
 
-  it('salta lo que no es una fila y unas filas que no son lista no dan ninguna', () => {
+  it('skips what is not a row, and rows that are not a list give none', () => {
     expect(visibleRows(table({ rows: [ROWS[0], 'x', null, [1], ROWS[1]] }), {})).toEqual([0, 4]);
     expect(visibleRows(table({ rows: { $: 'nada' } }), {})).toEqual([]);
     expect(visibleRows({ id: 'x', component: 'Text', props: { text: 'a' } }, {})).toEqual([]);
   });
 
-  it('un filter mal escrito no filtra', () => {
+  it('a malformed filter does not filter', () => {
     expect(visibleRows(table({ filter: { $: 'prio' } }), { prio: 'high' })).toEqual([0, 1, 2, 3]);
   });
 });
 
 describe('plain (ui._plano)', () => {
-  it('compara en NFC, sin bordes ni mayúsculas', () => {
+  it('compares in NFC, ignoring surrounding spaces and case', () => {
     expect(plain('  Café ')).toBe('café');
     expect(plain(3)).toBe('3');
     expect(plain(3.0)).toBe('3');
@@ -94,20 +94,20 @@ describe('plain (ui._plano)', () => {
 
 describe('resolve', () => {
   const state = { moneda: 'pen', n: 2, filas: [{ a: 1 }] };
-  it('lee un enlace del estado y null si falta', () => {
+  it('reads a state reference, and null if it is missing', () => {
     expect(resolve({ $: 'moneda' }, state)).toBe('pen');
     expect(resolve({ $: 'nada' }, state)).toBeNull();
   });
-  it('lee dentro de listas y objetos', () => {
+  it('reads inside lists and objects', () => {
     expect(resolve([{ $: 'n' }, 'x', { label: { $: 'moneda' } }], state)).toEqual([2, 'x', { label: 'pen' }]);
   });
-  it('si y filter no son enlaces', () => {
+  it('si and filter are not references', () => {
     const si = { $: 'mes', es: 'mar' };
     const filter = { $: 'prio', key: 'priority' };
     expect(resolve(si, { mes: 'x' })).toEqual(si);
     expect(resolve(filter, { prio: 'x' })).toEqual(filter);
   });
-  it('los escalares quedan igual', () => {
+  it('scalars stay the same', () => {
     expect(resolve('a', state)).toBe('a');
     expect(resolve(null, state)).toBeNull();
     expect(resolve(false, state)).toBe(false);
@@ -116,18 +116,18 @@ describe('resolve', () => {
 
 describe('isVisible (si)', () => {
   const node = (si: unknown): UINode => ({ id: 'p', component: 'Stack', props: { si } as never });
-  it('sin si se ve siempre', () => {
+  it('without si it is always shown', () => {
     expect(isVisible({ id: 'p', component: 'Stack' }, {})).toBe(true);
     expect(isVisible(node(undefined), {})).toBe(true);
   });
-  it('se ve sólo con el valor exacto, en NFC', () => {
+  it('is shown only with the exact value, in NFC', () => {
     expect(isVisible(node({ $: 'mes', es: 'mar' }), { mes: 'mar' })).toBe(true);
     expect(isVisible(node({ $: 'mes', es: 'mar' }), { mes: 'apr' })).toBe(false);
     expect(isVisible(node({ $: 'mes', es: 'mar' }), {})).toBe(false);
     expect(isVisible(node({ $: 'k', es: 'café' }), { k: 'café' })).toBe(true);
     expect(isVisible(node({ $: 'mes', es: 'mar' }), { mes: 'Mar' })).toBe(false);
   });
-  it('un si que no se puede leer no esconde', () => {
+  it('a si that cannot be read does not hide', () => {
     expect(isVisible(node('mar'), {})).toBe(true);
     expect(isVisible(node({ es: 'mar' }), {})).toBe(true);
   });
@@ -139,19 +139,19 @@ describe('initialState (ui_lang.estado_de_si)', () => {
   const other: UINode = { id: 'otro', component: 'Select', props: { name: 'otro', options: [{ value: 'a', label: 'A' }] } };
   const panel: UINode = { id: 'p', component: 'Text', props: { text: 'x', si: { $: 'mes', es: 'apr' } } };
 
-  it('sólo el Select del que depende un si, en su primera opción', () => {
+  it('only the Select a si depends on, set to its first option', () => {
     expect(initialState([mes, panel, other])).toEqual({ mes: 'mar' });
   });
-  it('lo que ya está en el estado no se toca', () => {
+  it('what is already in the state is not touched', () => {
     expect(initialState([mes, panel], { mes: 'apr' })).toEqual({});
   });
-  it('vacío si es required o no tiene opciones', () => {
+  it('empty if it is required or has no options', () => {
     const req = { ...mes, props: { ...mes.props, required: true } };
     expect(initialState([req, panel])).toEqual({ mes: '' });
     const empty = { ...mes, props: { name: 'mes', options: [] } };
     expect(initialState([empty, panel])).toEqual({ mes: '' });
   });
-  it('un Select múltiple no cuenta y gana el primero de cada nombre', () => {
+  it('a multiple Select does not count, and the first one with each name wins', () => {
     const multi = { ...mes, props: { ...mes.props, multiple: true } };
     expect(initialState([multi, panel])).toEqual({});
     const second = { ...mes, id: 'mes2', props: { ...mes.props, options: [{ value: 'jun', label: 'June' }] } };
@@ -160,7 +160,7 @@ describe('initialState (ui_lang.estado_de_si)', () => {
 });
 
 describe('actionsOf', () => {
-  it('siempre una lista', () => {
+  it('always a list', () => {
     expect(actionsOf({ send: 'x' })).toEqual([{ send: 'x' }]);
     expect(actionsOf([{ set: { a: 1 } }, { send: 'y', with: ['a'] }])).toHaveLength(2);
     expect(actionsOf(undefined)).toEqual([]);

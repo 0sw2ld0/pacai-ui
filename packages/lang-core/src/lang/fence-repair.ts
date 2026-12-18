@@ -6,7 +6,8 @@ import { FENCE_REPAIR_11 } from './tools.ts';
 import { LineError, cards, readLine, nodeFromLine } from './ui-lang.ts';
 
 type FenceAttrs = Record<string, string | boolean>;
-// El nombre acaba en un espacio o en el fin de línea: «***pacai-ui-lang*** es…» nombra el formato, no abre un bloque.
+// The name ends at a space or at the end of the line: «***pacai-ui-lang*** es…» names the format, it does not open
+// a block.
 const OPEN = /^\s*(```|~~~|:::|\*\*\*)(pacai-ui[A-Za-z0-9_.-]*)(?=\s|$)(.*)$/;
 const EXACT = new Set(['pacai-ui', 'pacai-ui-lang', 'pacai-ui-lang-1.1']);
 let base: CatalogCore | undefined;
@@ -26,7 +27,7 @@ export function repairedFence(line: string, catalog?: CatalogCore, allow11 = fal
   const pairs = /\s+([a-z_]+)=(\S+)/y;
   let end = 0;
   for (let pair = pairs.exec(tail); pair; pair = pairs.exec(tail)) {
-    // Conserva el mismo tratamiento de atributos que las aperturas canónicas.
+    // Keeps the same attribute handling as canonical openings.
     setKey(attrs, pair[1], pair[2]);
     end = pairs.lastIndex;
   }
@@ -55,7 +56,7 @@ export function isFenceNode(line: string, version: LanguageVersion, catalog?: Ca
   }
 }
 
-/** Cómo sigue una apertura que no es canónica: abre el bloque, espera a que la línea siguiente sea un nodo o trae el nodo pegado. */
+/** How a non-canonical opening continues: it opens the block, waits for the next line to be a node, or carries the node inline. */
 export interface TolerantOpening { fence: RepairedFence; mode: 'open' | 'wait' | 'inline' }
 
 const OPEN_14 = /^\s*(`{3,}[ \t]*|~{3,}[ \t]*|:{3,}[ \t]*|\*{3})(pacai[a-z0-9_.-]*)(?=[\s:,;{([]|$)([^`]*)$/i;
@@ -63,13 +64,13 @@ const LANG_NAME = /^pacai[-_.]?ui[-_.]?lang(?:[-_.]?1[.]1)?$/i;
 const ATTR = /^[\s:,;{([]*(view(?=\s*:)|[a-z_]+(?=\s*=))\s*[=:]\s*("[^"]*"|'[^']*'|“[^”]*”|«[^»]*»|[^\s"'“«,;{}()[\]]*)[\s,;})\]]*/i;
 const WORDS = /^[\p{L}\p{N}_-]+(?:\s+[\p{L}\p{N}_-]+)*$/u;
 
-/** El nombre de una vista tal como lo escribió el modelo, en `[a-z][a-z0-9_]*`: `"Mis compras"` → `mis_compras`. Null si no queda nada. */
+/** The name of a view as the model wrote it, in `[a-z][a-z0-9_]*`: `"Mis compras"` → `mis_compras`. Null if nothing is left. */
 export function viewName(text: string): string | null {
   const id = stripMarks(text, 'NFD').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   return !id ? null : /^[a-z]/.test(id) ? id : `view_${id}`;
 }
 
-/** 1.4: el `view=` de una apertura canónica, sin comillas, mayúsculas, tildes ni guiones. */
+/** 1.4: the `view=` of a canonical opening, without quotes, capitals, accents or hyphens. */
 export function plainView(attrs: FenceAttrs, compat: ReaderCompatibility): FenceAttrs {
   const view = attrs.view;
   if (!partials(compat) || typeof view !== 'string' || /^[a-z][a-z0-9_]*$/.test(view)) return attrs;
@@ -77,7 +78,7 @@ export function plainView(attrs: FenceAttrs, compat: ReaderCompatibility): Fence
   return name === null ? attrs : { ...attrs, view: name, fenceRepair: `view=${view} → view=${name}` };
 }
 
-/** 1.4: una cabecera del lenguaje con espacios, comillas, dos puntos, llaves o palabras de más. */
+/** 1.4: a language header with extra spaces, quotes, colons, braces or words. */
 function looseHeader(line: string, catalog?: CatalogCore, allow11 = false): TolerantOpening | null {
   const open = OPEN_14.exec(line.trimEnd());
   if (!open) return null;
@@ -85,7 +86,7 @@ function looseHeader(line: string, catalog?: CatalogCore, allow11 = false): Tole
   const quotes = written.trim();
   const marker = quotes.startsWith('`') ? quotes : quotes.slice(0, 3);
   const version = /1[.]1$/.test(name) && allow11 && catalog && Object.keys(catalog.tools).length ? '1.1' : '1.0';
-  // Un bloque 1.1 en una app sin herramientas sigue siendo texto, como con la cabecera canónica.
+  // A 1.1 block in an app without tools is still text, as with the canonical header.
   if (LANG_NAME.test(name) && /1[.]1$/.test(name) && version === '1.0') return null;
   const canonical = version === '1.1' ? 'pacai-ui-lang-1.1' : 'pacai-ui-lang';
   const attrs: FenceAttrs = {};
@@ -103,9 +104,9 @@ function looseHeader(line: string, catalog?: CatalogCore, allow11 = false): Tole
     rest = rest.slice(m[0].length);
   }
   const inline = Boolean(rest) && isFenceNode(rest, version, catalog);
-  // Un nodo pegado que no se lee no es parte del nombre: se deja como texto, y se pide de nuevo.
+  // An inline node that cannot be read is not part of the name: it is left as text, and requested again.
   if (!inline && rest.split(/\s+/).some((word) => (catalog ?? (base = base ?? new CatalogCore())).componentes().includes(word))) return null;
-  // `view=compras tarjeta` es un nombre con un espacio; `pacai-ui-lang compras`, un nombre sin `view=`.
+  // `view=compras tarjeta` is a name with a space; `pacai-ui-lang compras`, a name without `view=`.
   if (!inline && WORDS.test(rest) && (last === 'view' || last === '')) view = `${view} ${rest}`;
   const id = viewName(view);
   if (id !== null) attrs.view = id;
@@ -117,11 +118,11 @@ function looseHeader(line: string, catalog?: CatalogCore, allow11 = false): Tole
   if (inline) attrs.inlineNode = true;
   const fence: RepairedFence = { marker, attrs, inline: inline ? rest : '', version };
   if (inline) return { fence, mode: 'inline' };
-  // Con el nombre del lenguaje y su `view=` no hay duda. `***` también es negrita: espera a ver un nodo.
+  // With the language name and its `view=` there is no doubt. `***` is also bold: wait to see a node.
   return { fence, mode: LANG_NAME.test(name) && named && marker !== '***' ? 'open' : 'wait' };
 }
 
-/** La apertura no canónica de una línea, o null si es texto. */
+/** The non-canonical opening of a line, or null if it is text. */
 export function tolerantOpening(line: string, catalog: CatalogCore | undefined, allow11: boolean,
   compat: ReaderCompatibility): TolerantOpening | null {
   if (compat === '1.0') return null;
@@ -131,7 +132,7 @@ export function tolerantOpening(line: string, catalog: CatalogCore | undefined, 
   return partials(compat) ? looseHeader(line, catalog, allow11) : null;
 }
 
-/** Si una línea cierra un bloque abierto con cuatro comillas o más: valen las mismas o tres. */
+/** Whether a line closes a block opened with four or more backticks: the same ones or three are accepted. */
 export function closesLong(text: string, marker: string): boolean {
   return marker.length > 3 && marker.startsWith('`') && (text === marker || text === '```');
 }

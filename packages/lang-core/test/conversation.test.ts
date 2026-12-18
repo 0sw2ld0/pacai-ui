@@ -1,4 +1,4 @@
-/** `PacaiConversation` con un modelo falso: streaming, corte, reintento y guardar/recuperar. */
+/** `PacaiConversation` with a fake model: streaming, cut, retry and save/restore. */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,7 @@ const SCREEN = 'Here they are:\n```pacai-ui-lang view=tickets\nroot Stack direct
   + '  titulo Text "Open tickets" style=title\n'
   + '  lista Table columns=[{"key":"id","label":"Id"}] rows=[{"id":"T-1"}] @row_press={"send":"abrir"}\n```\nAnything else?';
 
-/** Un modelo que devuelve cada respuesta a trozos de `n` caracteres y apunta los mensajes que recibió. */
+/** A model that returns each reply in chunks of `n` characters and records the messages it received. */
 function fakeModel(replies: string[], n = 3): { model: ModelFunction; calls: ChatMessage[][] } {
   const calls: ChatMessage[][] = [];
   const model: ModelFunction = (messages) => {
@@ -32,8 +32,8 @@ function proseOf(text: string): string {
 }
 
 describe('PacaiConversation', () => {
-  it('envía las opciones del prompt junto con las instrucciones del arnés', async () => {
-    const { model, calls: llamadas } = fakeModel([SCREEN]);
+  it('sends the prompt options together with the harness instructions', async () => {
+    const { model, calls: calls } = fakeModel([SCREEN]);
     const promptOptions = {
       preamble: 'Estás en soporte.',
       rules: ['Muestra los tickets recientes primero.'],
@@ -42,20 +42,20 @@ describe('PacaiConversation', () => {
     const options = { catalog: cat, model, system: 'Help with tickets.', promptOptions };
     const conv = new PacaiConversation(options);
     await conv.say('Show my tickets');
-    expect(llamadas[0][0]).toEqual({
+    expect(calls[0][0]).toEqual({
       role: 'system', content: 'Help with tickets.\n\n' + systemPrompt(cat, promptOptions),
     });
     expect(PacaiConversation.fromJSON(conv.toJSON(), options).systemMessage).toEqual(conv.systemMessage);
   });
 
-  it('manda el sistema, el mensaje y la línea de idioma, y emite la prosa y la pantalla mientras llegan', async () => {
+  it('sends the system, the message and the language line, and emits prose and screen as they arrive', async () => {
     for (const n of [1, 2, 7, 1000]) {
-      const { model, calls: llamadas } = fakeModel([SCREEN], n);
+      const { model, calls: calls } = fakeModel([SCREEN], n);
       const conv = new PacaiConversation({ catalog: cat, model, system: 'You help with tickets.' });
       const events: ConversationEvent[] = [];
       const r = await conv.say('Show my tickets', { onEvent: (e) => events.push(e) });
 
-      expect(llamadas[0]).toEqual([
+      expect(calls[0]).toEqual([
         { role: 'system', content: 'You help with tickets.\n\n' + systemPrompt(cat).trimStart() },
         { role: 'user', content: 'Show my tickets' },
         { role: 'user', content: LANGUAGE_REMINDER },
@@ -65,14 +65,14 @@ describe('PacaiConversation', () => {
       expect(texts.join('')).not.toContain('`');
 
       const screens = events.filter((e) => e.type === 'screen') as Array<Extract<ConversationEvent, { type: 'screen' }>>;
-      const finales = screens.filter((e) => !e.partial);
-      expect(finales).toHaveLength(1);
-      expect(finales[0].update).toMatchObject({ view: 'tickets', op: 'replace', rev: 1 });
+      const finals = screens.filter((e) => !e.partial);
+      expect(finals).toHaveLength(1);
+      expect(finals[0].update).toMatchObject({ view: 'tickets', op: 'replace', rev: 1 });
       const partials = screens.filter((e) => e.partial);
       expect(partials.length).toBeGreaterThan(0);
       expect(partials.every((e) => e.update.op === 'patch' && e.update.rev === 1)).toBe(true);
-      expect(events.indexOf(partials[0])).toBeLessThan(events.indexOf(finales[0]));
-      // Los parciales cubren los tres nodos antes del final.
+      expect(events.indexOf(partials[0])).toBeLessThan(events.indexOf(finals[0]));
+      // The partials cover the three nodes before the final one.
       expect(new Set(partials.flatMap((e) => e.update.nodes.map((x) => x.id)))).toEqual(new Set(['root', 'titulo', 'lista']));
       expect(events.at(-1)).toEqual({ type: 'done', text: SCREEN, applied: r.applied });
 
@@ -82,7 +82,7 @@ describe('PacaiConversation', () => {
     }
   });
 
-  it('no suelta como prosa una valla que llega a media línea', async () => {
+  it('does not emit as prose a fence that arrives mid-line', async () => {
     const text = 'Mira: ```pacai-ui-lang view=a\nroot Text "Hola"\n```\nFin';
     const { model } = fakeModel([text], 1);
     const conv = new PacaiConversation({ catalog: cat, model });
@@ -92,7 +92,7 @@ describe('PacaiConversation', () => {
     expect(prose).toBe('Mira:\nFin');
   });
 
-  it('acepta un modelo que devuelve el texto entero', async () => {
+  it('accepts a model that returns the whole text', async () => {
     const conv = new PacaiConversation({ catalog: cat, model: async () => SCREEN });
     const events: ConversationEvent[] = [];
     const r = await conv.say('Show', { onEvent: (e) => events.push(e) });
@@ -101,29 +101,29 @@ describe('PacaiConversation', () => {
     expect(events.filter((e) => e.type === 'text').map((e) => (e as { delta: string }).delta).join('')).toBe(proseOf(SCREEN));
   });
 
-  it('una acción lleva la pantalla delante, no la repite y avisa si está desfasada', async () => {
-    const { model, calls: llamadas } = fakeModel([SCREEN, '```pacai-ui-lang view=tickets\ntitulo Text "T-1" style=title\n```', 'Ok', 'Ok']);
+  it('an action puts the screen first, does not repeat it and warns if it is out of date', async () => {
+    const { model, calls: calls } = fakeModel([SCREEN, '```pacai-ui-lang view=tickets\ntitulo Text "T-1" style=title\n```', 'Ok', 'Ok']);
     const conv = new PacaiConversation({ catalog: cat, model });
     await conv.say('Show');
     const action = { view: 'tickets', rev: 1, node: 'lista', event: 'row_press', name: 'abrir', values: {}, item: { id: 'T-1' } };
     await conv.act({ ...action, texts: ['T-1'] });
-    const second = llamadas[1].slice(-3);
+    const second = calls[1].slice(-3);
     expect(second[0].content.startsWith(screenHeader('tickets', 1) + '\nroot Stack direction=vertical gap=medium > titulo,lista\n')).toBe(true);
     expect(second[1].content).toBe('T-1\n\n[Acción en la pantalla] {"view": "tickets", "node": "lista", "event": "row_press", '
       + '"name": "abrir", "values": {}, "item": {"id": "T-1"}}');
     expect(second[2].content).toBe(LANGUAGE_REMINDER);
     expect(conv.screens.rev('tickets')).toBe(2);
 
-    await conv.act(action);                       // rev 1 cuando ya va por la 2
-    const third = llamadas[2].slice(-3);
+    await conv.act(action);                       // rev 1 when it is already at 2
+    const third = calls[2].slice(-3);
     expect(third[0].content.startsWith('Current screen (view=tickets, rev 2): the one above')).toBe(true);
     expect(third[1].content).toContain('Ojo: el usuario tenía delante la revisión 1 de la pantalla y ya va por la 2');
 
-    await conv.say('Thanks');                     // la rev 2 ya está en el historial
-    expect(llamadas[3].slice(-2).map((m) => m.content)).toEqual(['Thanks', LANGUAGE_REMINDER]);
+    await conv.say('Thanks');                     // rev 2 is already in the history
+    expect(calls[3].slice(-2).map((m) => m.content)).toEqual(['Thanks', LANGUAGE_REMINDER]);
   });
 
-  it('se corta con signal: emite aborted, rechaza y no guarda la respuesta', async () => {
+  it('stops on signal: emits aborted, rejects and does not save the reply', async () => {
     const control = new AbortController();
     const model: ModelFunction = (_m, { signal }) => (async function* chunks() {
       yield 'Hola ';
@@ -138,30 +138,30 @@ describe('PacaiConversation', () => {
     expect(conv.messages.map((m) => m.role)).toEqual(['user', 'user']);
   });
 
-  it('sin retry, un bloque rechazado se avisa y no se pide nada más', async () => {
-    const { model, calls: llamadas } = fakeModel(['```pacai-ui-lang view=mala\nroot Banana\n```']);
+  it('without retry, a rejected block gives a notice and nothing else is requested', async () => {
+    const { model, calls: calls } = fakeModel(['```pacai-ui-lang view=mala\nroot Banana\n```']);
     const conv = new PacaiConversation({ catalog: cat, model, retry: false });
     const events: ConversationEvent[] = [];
     const r = await conv.say('x', { onEvent: (e) => events.push(e) });
-    expect(llamadas).toHaveLength(1);
+    expect(calls).toHaveLength(1);
     expect(r.retry).toBeUndefined();
     expect(events.find((e) => e.type === 'rejected')).toEqual({ type: 'rejected', view: 'mala',
       errors: ['línea 1 (root): Banana no está en el catálogo.', '(root): Falta root.'] });
     expect(conv.retryRequest).toBeNull();
   });
 
-  it('con retry, un alta con una línea mala pide sólo esa línea, una vez, y aplica la corrección', async () => {
+  it('with retry, a creation with a bad line asks only for that line, once, and applies the fix', async () => {
     const creation = '```pacai-ui-lang view=panel\nroot Stack\n  a Text "A"\n  b Banana "B"\n```';
-    const { model, calls: llamadas } = fakeModel([creation, '```pacai-ui-lang view=panel\nroot Stack\n  a Text "A"\n  b Text "B"\n```']);
+    const { model, calls: calls } = fakeModel([creation, '```pacai-ui-lang view=panel\nroot Stack\n  a Text "A"\n  b Text "B"\n```']);
     const conv = new PacaiConversation({ catalog: cat, model, compat: '1.0', retry: true });
     const events: ConversationEvent[] = [];
     const r = await conv.say('x', { onEvent: (e) => events.push(e) });
-    expect(llamadas).toHaveLength(2);
+    expect(calls).toHaveLength(2);
     expect(r.applied[0].data?.rev).toBe(1);
     expect(r.applied[0].errors.length).toBeGreaterThan(0);
     expect(r.retry?.request).toMatch(/^Reescribe el bloque entero de PACAI UI Lang/);
     expect(r.retry?.request).toContain('Banana');
-    expect(llamadas[1].at(-1)).toEqual({ role: 'user', content: r.retry?.request });
+    expect(calls[1].at(-1)).toEqual({ role: 'user', content: r.retry?.request });
     expect(r.retry?.applied[0].data).toMatchObject({ view: 'panel', op: 'replace', rev: 2 });
     expect(r.retry?.applied[0].errors).toEqual([]);
     expect(Object.keys(conv.screens.get('panel')!.nodes)).toEqual(['root', 'a', 'b']);
@@ -169,8 +169,8 @@ describe('PacaiConversation', () => {
     expect(conv.messages.map((m) => m.role)).toEqual(['user', 'user', 'assistant', 'user', 'assistant']);
   });
 
-  it('con retry, un cambio rechazado se pide entero y la respuesta se aplica como otra cualquiera', async () => {
-    const { model, calls: llamadas } = fakeModel([SCREEN, '```pacai-ui-lang view=tickets\ntitulo Banana "x"\n```',
+  it('with retry, a rejected change is requested whole and the reply is applied like any other', async () => {
+    const { model, calls: calls } = fakeModel([SCREEN, '```pacai-ui-lang view=tickets\ntitulo Banana "x"\n```',
       '```pacai-ui-lang view=tickets\ntitulo Text "Arreglado"\n```']);
     const conv = new PacaiConversation({ catalog: cat, model, compat: '1.0', retry: true });
     await conv.say('Show');
@@ -178,28 +178,28 @@ describe('PacaiConversation', () => {
     expect(r.applied[0].data).toBeNull();
     expect(r.retry?.request).toMatch(/^El motor rechazó el bloque: .*\nVuelve a mandar el bloque entero, corregido\.$/s);
     expect(r.retry?.applied[0].data).toMatchObject({ op: 'patch', rev: 2 });
-    expect(llamadas).toHaveLength(3);
+    expect(calls).toHaveLength(3);
   });
 
-  it('toJSON y fromJSON guardan el historial y las pantallas', async () => {
+  it('toJSON and fromJSON save the history and the screens', async () => {
     const { model } = fakeModel([SCREEN]);
     const conv = new PacaiConversation({ catalog: cat, model });
     await conv.say('Show');
     const saved = JSON.parse(JSON.stringify(conv));
     expect(saved.version).toBe(1);
-    const { model: other, calls: llamadas } = fakeModel(['Ok']);
+    const { model: other, calls: calls } = fakeModel(['Ok']);
     const recovered = PacaiConversation.fromJSON(saved, { catalog: cat, model: other });
     expect(recovered.messages).toEqual(conv.messages);
     expect(recovered.screens.toJSON()).toEqual(conv.screens.toJSON());
     expect(recovered.screens.lines('tickets')).toBe(conv.screens.lines('tickets'));
     await recovered.say('Next');
-    // El modelo no ha visto la pantalla todavía con su cabecera: va delante.
-    expect(llamadas[0].slice(-3)[0].content.startsWith(screenHeader('tickets', 1))).toBe(true);
-    // Y la conversación original no se tocó.
+    // The model has not seen the screen with its header yet: it goes first.
+    expect(calls[0].slice(-3)[0].content.startsWith(screenHeader('tickets', 1))).toBe(true);
+    // And the original conversation was not touched.
     expect(conv.messages).toHaveLength(3);
   });
 
-  it('la prosa que sale a trozos es la del texto entero, troceado como sea', async () => {
+  it('the prose emitted in chunks matches the whole text, however it is split', async () => {
     const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'conformance', 'vectores');
     const texts: string[] = [SCREEN, 'a ``` b\n```pacai-ui-lang view=z\nroot Text "1"\n', 'x ~~~pacai-ui-lang view=q\nroot Text "q"\n~~~\ny',
       'Uno: dos ::: tres\n**negrita**\n```js\nconst a = 1;\n```\nfin'];

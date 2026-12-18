@@ -1,18 +1,18 @@
 /**
- * Tiempo de ejecución de pacai.ui/1 para renderizadores. La especificación 1.0 describe el estado, las
- * referencias, la visibilidad y los filtros en sus secciones 4 y 5.
+ * pacai.ui/1 runtime for renderers. The 1.0 specification describes state, references, visibility and filters in
+ * its sections 4 and 5.
  */
 import type { Action, Json, ScreenState, UINode } from './types.ts';
 import { ORDER, ORDER_KEYS, dateOf, numberOf } from './runtime/condition.ts';
 
-/** Los nodos de una pantalla, como lista o como mapa id → nodo. */
+/** The nodes of a screen, as a list or as an id → node map. */
 export type NodeCollection = UINode[] | Record<string, UINode> | Map<string, UINode>;
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** `{"$": "clave"}` y nada más: un enlace al estado. `si` (`$` y `es`) y `filter` (`$` y `key`) no lo son. */
+/** `{"$": "clave"}` and nothing else: a link to the state. `si` (`$` and `es`) and `filter` (`$` and `key`) are not. */
 export function isRef(value: unknown): value is { $: string } {
   return isObject(value) && typeof value.$ === 'string' && Object.keys(value).length === 1;
 }
@@ -24,14 +24,14 @@ function nodeList(nodes: NodeCollection | undefined | null): UINode[] {
   return Object.values(nodes);
 }
 
-/** Lee un valor del estado mediante un enlace directo, sin recorrer listas ni objetos. */
+/** Reads a value from the state through a direct link, without walking lists or objects. */
 function read(value: unknown, state: ScreenState): unknown {
   return isRef(value) ? state[value.$] : value;
 }
 
 /**
- * Un valor con sus enlaces `{"$": "clave"}` leídos del estado, también dentro de listas y objetos. Una clave que
- * el estado no tiene se lee como `null`.
+ * A value with its `{"$": "clave"}` links read from the state, also inside lists and objects. A key the state does
+ * not have reads as `null`.
  */
 export function resolve(value: Json, state: ScreenState): Json {
   if (isRef(value)) return state[value.$] ?? null;
@@ -44,21 +44,22 @@ export function resolve(value: Json, state: ScreenState): Json {
   return value;
 }
 
-/** Igualdad de `si`: los textos en NFC (`café` precompuesto y `cafe`+U+0301 son lo mismo); lo demás, idéntico. */
+/** Equality for `si`: texts in NFC (precomposed `café` and `cafe`+U+0301 are the same); everything else, identical. */
 function sameValue(a: unknown, b: unknown): boolean {
   if (typeof a === 'string' && typeof b === 'string') return a.normalize('NFC') === b.normalize('NFC');
   return a === b;
 }
 
-/** Si el campo guarda ese valor. Un número se compara como número: el estado puede tenerlo como texto. */
+/** Whether the field holds that value. A number is compared as a number: the state may hold it as text. */
 function storesValue(value: unknown, expected: unknown): boolean {
   return typeof expected === 'number' ? numberOf(value) === expected : sameValue(value, expected);
 }
 
 /**
- * Si se ve el nodo (con sus hijos) según su `si`, que lee `state[$]`: `es` y `no` lo comparan con un texto o un número; `mayor`,
- * `menor`, `desde` y `hasta`, con números o fechas, y se cumplen todos. Con el campo vacío o con un valor que no se
- * puede comparar sólo se cumple `no`. Sin `si`, o con uno que no se puede leer, se ve siempre.
+ * Whether the node (with its children) is shown according to its `si`, which reads `state[$]`: `es` and `no` compare
+ * it with a text or a number; `mayor`, `menor`, `desde` and `hasta`, with numbers or dates, and all must hold. With an
+ * empty field or a value that cannot be compared, only `no` holds. Without `si`, or with one that cannot be read, it is
+ * always shown.
  */
 export function isVisible(node: UINode, state: ScreenState): boolean {
   const si = node.props?.si;
@@ -76,8 +77,8 @@ export function isVisible(node: UINode, state: ScreenState): boolean {
 }
 
 /**
- * Un valor de fila o de estado como texto que se compara: NFC, sin espacios en los bordes y en
- * minúsculas; los booleanos `true`/`false`; los enteros sin decimales. Lo que no es escalar, vacío.
+ * A row or state value as comparable text: NFC, trimmed and lowercase; booleans as `true`/`false`; integers
+ * without decimals. Anything that is not a scalar, empty.
  */
 export function plain(value: unknown): string {
   let text: string;
@@ -92,16 +93,16 @@ export function plain(value: unknown): string {
 }
 
 /**
- * Los índices de las filas de una `Table` (`rows`) o de los elementos de una `List` (`items`) que se ven con el
- * estado:
+ * The indices of the rows of a `Table` (`rows`) or of the items of a `List` (`items`) that are shown with the
+ * state:
  *
- * - `filter={"$":"k","key":"col"}` (sólo `Table`): la fila se ve si su columna `col` vale lo que guarda `k`, o la
- *   etiqueta de esa opción en el `Select` de `name` k (para eso hacen falta los `nodes` de la pantalla). Sin nada
- *   elegido (vacío, null o lista vacía) se ven todas; con varias elegidas, las que valen cualquiera.
- * - `search={"$":"k"}` (`Table` y `List`): la fila se ve si el texto de `k` está dentro de alguna de sus columnas
- *   (en una `List`, del `title` o del `subtitle`). Vacío: todas.
+ * - `filter={"$":"k","key":"col"}` (`Table` only): the row is shown if its `col` column equals what `k` holds, or the
+ *   label of that option in the `Select` whose `name` is k (that needs the screen's `nodes`). With nothing chosen
+ *   (empty, null or an empty list) all are shown; with several chosen, those that match any of them.
+ * - `search={"$":"k"}` (`Table` and `List`): the row is shown if the text of `k` is inside one of its columns
+ *   (in a `List`, the `title` or the `subtitle`). Empty: all.
  *
- * Se compara con `plain`.
+ * Compared with `plain`.
  */
 export function visibleRows(node: UINode, state: ScreenState, nodes?: NodeCollection): number[] {
   const props = node.props ?? {};
@@ -152,10 +153,10 @@ export function visibleRows(node: UINode, state: ScreenState, nodes?: NodeCollec
 }
 
 /**
- * Un `Select` del que depende un `si` parte de su primera opción si aún no tiene valor en `state`.
- * Parte de un valor vacío si es `required` o no tiene opciones. Sólo cuenta el primer
- * `Select` de una sola opción que escribe cada clave. Un `Input` no tiene valor de partida: sin nada escrito, sus
- * condiciones de orden no se cumplen. Devuelve sólo las claves nuevas: lo que ya está en `state` no se toca.
+ * A `Select` that a `si` depends on starts from its first option if it has no value in `state` yet.
+ * It starts from an empty value if it is `required` or has no options. Only the first single-choice
+ * `Select` that writes each key counts. An `Input` has no starting value: with nothing typed, its
+ * ordering conditions do not hold. Returns only the new keys: what is already in `state` is left alone.
  */
 export function initialState(nodes: NodeCollection, state: ScreenState = {}): ScreenState {
   const list = nodeList(nodes);
@@ -181,7 +182,7 @@ export function initialState(nodes: NodeCollection, state: ScreenState = {}): Sc
   return out;
 }
 
-/** Las acciones de un evento, siempre como lista (en `events` puede ir una sola o varias, en orden). */
+/** The actions of an event, always as a list (`events` can hold one or several, in order). */
 export function actionsOf(spec: Action | Action[] | null | undefined): Action[] {
   if (spec === null || spec === undefined) return [];
   return Array.isArray(spec) ? spec : [spec];

@@ -29,7 +29,7 @@ const filters = createCatalog({ tools: {
 const select = (values: string[]) => `selector Select name=estado options=${JSON.stringify(values.map((value) => ({ value })))}`;
 const query = (name: string) => `tabla Table columns=[{"key":"id"}] rows={"tool":"${name}","args":{"estado":{"$":"estado"}}}`;
 
-it('omite sólo referencias directas vacías opcionales y deja las obligatorias en espera', () => {
+it('omits only empty optional direct references and leaves required ones waiting', () => {
   const descriptor = { tool: 'optional', args: { estado: { $: 'estado' } } };
   const optional = filters.tools.optional.inputSchema;
   const selects = new Map([['estado', true]]);
@@ -43,7 +43,7 @@ it('omite sólo referencias directas vacías opcionales y deja las obligatorias 
     .toEqual({ estado: [''] });
 });
 
-it('diagnostica opciones incompatibles con línea e id en un alta y al cambiar cualquiera de los nodos', () => {
+it('diagnoses incompatible options with line and id in a creation and when either node changes', () => {
   const screen = (values: string[], tool: string) => ['root Stack > selector,tabla', select(values), query(tool)].join('\n');
   expect(parse(screen(['', 'open', 'closed'], 'optional'), filters, '1.1').diagnostics).toEqual([]);
   expect(parse(screen(['open', 'other'], 'optional'), filters, '1.1').diagnostics).toEqual([
@@ -60,7 +60,7 @@ it('diagnostica opciones incompatibles con línea e id en un alta y al cambiar c
   expect(nodes.get('selector')?.props?.options).toEqual([{ value: '' }, { value: 'open' }]);
 });
 
-it('sólo repara una lista de submit con una clave sobrante y un argumento obligatorio sin fuente', () => {
+it('only repairs a submit list with one surplus key and one required argument without a source', () => {
   const form = (keys: string[]) => `root Form @submit={"call":"cerrar","with":${JSON.stringify(keys)}}\n  ticket Input name=ticket_id`;
   const repaired = parse(form(['ticket_id']), catalog, '1.1');
   expect(repaired.diagnostics).toEqual([]);
@@ -80,7 +80,7 @@ it('sólo repara una lista de submit con una clave sobrante y un argumento oblig
   expect(result.nodes[0].events?.submit).toEqual({ call: 'cerrar', with: { motivo: 'motivo', id: 'ticket_id' } });
 });
 
-it('enseña el descriptor entero, el filtro remoto y el formulario mapeado en el prompt 1.1', () => {
+it('shows the whole descriptor, the remote filter and the mapped form in the 1.1 prompt', () => {
   const prompt = systemPrompt(filters);
   expect(prompt).toContain('series={"tool":"weekly_volume"');
   expect(prompt).toContain('"status":{"$":"estado"}');
@@ -90,7 +90,7 @@ it('enseña el descriptor entero, el filtro remoto y el formulario mapeado en el
   expect(prompt).toContain('Input "Ticket ID" name=ticket_id');
 });
 
-it('contrasta las consultas enlazadas con las consultas que toman valores fijos del encargo', () => {
+it('contrasts bound queries with queries that take fixed values from the request', () => {
   const prompt = systemPrompt(filters);
   expect(prompt).toContain('Use only component names declared in this catalog.');
   expect(prompt).toContain('Put values the user fixes in the request directly in query args as literals.');
@@ -106,7 +106,7 @@ it('contrasta las consultas enlazadas con las consultas que toman valores fijos 
   ] });
 });
 
-it('repara ambos tipos de referencia, respeta $$ y diagnostica las claves inválidas con su línea e id', () => {
+it('repairs both kinds of reference, respects $$ and diagnoses invalid keys with their line and id', () => {
   for (const ref of ['$descripción', { $: 'descripción' }]) {
     const result = parse(table(ref), catalog, '1.1');
     expect(result.diagnostics).toEqual([]);
@@ -121,7 +121,7 @@ it('repara ambos tipos de referencia, respeta $$ y diagnostica las claves invál
     .toMatchObject({ args: { estado: '$$descripción' } });
 });
 
-it('repara las claves with y fromItem de call y conserva literal el nombre de la columna', () => {
+it('repairs the with and fromItem keys of call and keeps the column name literal', () => {
   const button = parse('root Button "Cerrar" @press={"call":"cerrar","with":["íd"]}', catalog, '1.1');
   expect(button.diagnostics).toEqual([]);
   expect(button.nodes[0].events?.press).toEqual({ call: 'cerrar', with: ['id'] });
@@ -132,7 +132,7 @@ it('repara las claves with y fromItem de call y conserva literal el nombre de la
     .toContainEqual(expect.objectContaining({ line: 1, id: 'root', message: expect.stringContaining('Argumentos inválidos en call') }));
 });
 
-it('mapea argumentos a claves ASCII de estado, conserva el mapa al escribir y valida cada fuente', () => {
+it('maps arguments to ASCII state keys, keeps the map when writing and validates each source', () => {
   const form = 'root Form @submit={"call":"cerrar","with":{"id":"identificación"}}\n  ident Input name=identificación';
   const parsed = parse(form, catalog, '1.1');
   expect(parsed.diagnostics).toEqual([]);
@@ -151,7 +151,7 @@ it('mapea argumentos a claves ASCII de estado, conserva el mapa al escribir y va
   expect(parse(form, catalog).diagnostics).not.toEqual([]);
 });
 
-it('usa la versión de cada ejemplo y documenta los argumentos de call en el manual', () => {
+it('uses each example version and documents the call arguments in the manual', () => {
   const source = table('$estado');
   const prompt = systemPrompt(catalog, { examples: [source, block(source), block(source, '1.0'), block('root Text "Hola"', '1.0')] });
   const examples = prompt.split('Application screen examples:\n')[1];
@@ -170,7 +170,7 @@ it('usa la versión de cada ejemplo y documenta los argumentos de call en el man
 const aliasBlock = (body: string) => block(body).replace('pacai-ui-lang-1.1', 'pacai-ui-1.1');
 const fenceRepair = 'pacai-ui-1.1 → pacai-ui-lang-1.1';
 
-it('repara la valla abreviada en el lector, en un alta, en un cambio y en el stream dividido', () => {
+it('repairs the short fence in the reader, in a creation, in a change and in the split stream', () => {
   const body = table('abierto');
   const source = aliasBlock('\n' + body);
   const attrs = { view: 'demo', lang: true, lang11: true, alias11: true };
@@ -208,7 +208,7 @@ it('repara la valla abreviada en el lector, en un alta, en un cambio y en el str
 });
 
 it.each(['\n  {"profile":"pacai.ui/1.1"}', '\n  [{"id":"root"}]', '\n '])(
-  'deja como texto una valla abreviada vacía o con cuerpo JSON (%s)',
+  'leaves a short fence that is empty or has a JSON body as text (%s)',
   async (body) => {
     const source = aliasBlock(body) + '\n' + block('root Text "Después"');
     const parts = splitMessage(source, catalog);
@@ -226,7 +226,7 @@ it.each(['\n  {"profile":"pacai.ui/1.1"}', '\n  [{"id":"root"}]', '\n '])(
   },
 );
 
-it('emite la reparación de la valla en los eventos parciales y finales de PacaiConversation', async () => {
+it('emits the fence repair in the partial and final events of PacaiConversation', async () => {
   const source = aliasBlock('root Text "Hola"');
   const events: ConversationEvent[] = [];
   const conversation = new PacaiConversation({ catalog, version: '1.1',
@@ -239,7 +239,7 @@ it('emite la reparación de la valla en los eventos parciales y finales de Pacai
   expect(events.some((e) => e.type === 'text')).toBe(false);
 });
 
-it('mantiene la valla 1.1 como texto salvo habilitación por catálogo o versión explícita', async () => {
+it('keeps the 1.1 fence as text unless enabled by the catalog or an explicit version', async () => {
   const text = block('root Text "Hola"');
   const base = createCatalog();
   const screens = new Screens(base);
@@ -261,7 +261,7 @@ it('mantiene la valla 1.1 como texto salvo habilitación por catálogo o versió
   expect(events).not.toContain('screen');
 });
 
-it('usa la versión de la valla aunque el stream esté habilitado para 1.1', () => {
+it('uses the fence version even if the stream is enabled for 1.1', () => {
   const stream = new PacaiStream(catalog, { fenced: true, version: '1.1' });
   stream.push(block(table('$estado'), '1.0'));
   expect(stream.close().diagnostics.length).toBeGreaterThan(0);
@@ -271,7 +271,7 @@ it('usa la versión de la valla aunque el stream esté habilitado para 1.1', () 
   expect(stream.snapshot.nodes[0].props?.rows).toMatchObject({ tool: 'tickets' });
 });
 
-it('publica el descriptor sólo después de recibir toda su línea', () => {
+it('publishes the descriptor only after receiving its whole line', () => {
   const reader = new StreamParser(catalog, '1.1');
   const text = table('$estado');
   for (const character of text) {
@@ -281,7 +281,7 @@ it('publica el descriptor sólo después de recibir toda su línea', () => {
   expect(reader.push('\n').flat()[0].props?.rows).toMatchObject({ args: { estado: { $: 'estado' } } });
 });
 
-it('actualiza la consulta si la reparación del filtro renombra el Select', () => {
+it('updates the query if the filter repair renames the Select', () => {
   const text = ['root Stack', '  selector Select name=prio options=[{"value":"open"}]',
     '  form Form', '    campo Input name=prio',
     `  ${table('$prio').replace('root Table', 'tabla Table')} filter={"$":"prio","key":"estado"}`,
@@ -292,7 +292,7 @@ it('actualiza la consulta si la reparación del filtro renombra el Select', () =
   expect(nodes.find((node) => node.id === 'tabla')?.props?.rows).toMatchObject({ args: { estado: { $: 'prio_filtro' } } });
 });
 
-it('valida ciclos, referencias a la raíz, format y claves admisibles de entrada', () => {
+it('validates cycles, references to the root, format and allowed input keys', () => {
   const withSchema = (outputSchema: ToolSpec['outputSchema']) =>
     createCatalog({ tools: { tickets: { ...tools.tickets, outputSchema } } });
   expect(() => withSchema({ $ref: '#/$defs/a', $defs: { a: { $ref: '#/$defs/b' }, b: { $ref: '#/$defs/a' } } })).toThrow();
@@ -306,7 +306,7 @@ it('valida ciclos, referencias a la raíz, format y claves admisibles de entrada
   } } })).toThrow();
 });
 
-it('el runtime usa sintaxis de asignación disponible en ES2020', () => {
+it('the runtime uses assignment syntax available in ES2020', () => {
   const source = readFileSync(new URL('../src/runtime/tools.ts', import.meta.url), 'utf8');
   expect(source).not.toMatch(/\|\|=|&&=|\?\?=/);
 });

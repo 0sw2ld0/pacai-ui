@@ -8,13 +8,13 @@ import { chartDescription, seriesOf } from '@pacai-ui/react-shared';
 export { chartDescription, seriesOf } from '@pacai-ui/react-shared';
 
 const HEIGHT = 180;
-// En la web, el texto de un SVG no hereda la fuente de la página.
+// On the web, the text of an SVG does not inherit the page's font.
 const SVG_FONT = Platform.select({ web: 'system-ui, -apple-system, "Segoe UI", sans-serif', default: undefined });
 const AXIS = 24;
 
 /**
- * `Chart`: bar, line o pie, con `react-native-svg` y sin más dependencias. El mismo dibujo que la demo web: las
- * barras agrupadas por etiqueta, una línea por serie y la tarta con la primera serie y su leyenda al lado.
+ * `Chart`: bar, line or pie, with `react-native-svg` and no other dependencies. The same drawing as the web demo:
+ * bars grouped by label, one line per series and the pie with the first series and its legend beside it.
  */
 export function Chart({ props, screen }: PacaiComponentProps) {
   const { colors, fontFamily } = screen.theme;
@@ -38,7 +38,7 @@ export function Chart({ props, screen }: PacaiComponentProps) {
       const share = Math.max(0, v) / total;
       const end = angle + share * Math.PI * 2;
       const large = end - angle > Math.PI ? 1 : 0;
-      // Una porción que es toda la tarta no se puede dibujar con un solo arco: dos medias.
+      // A slice that is the whole pie cannot be drawn with a single arc: use two halves.
       const d = share >= 0.9999
         ? `M${cx - r},${cy} A${r},${r} 0 1 1 ${cx + r},${cy} A${r},${r} 0 1 1 ${cx - r},${cy} Z`
         : `M${cx},${cy} L${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)} `

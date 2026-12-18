@@ -13,47 +13,47 @@ import type { ToolStatusProps } from './tools.ts';
 export const CONTAINERS: ReadonlySet<string> = new Set(['Stack', 'Card', 'Form']);
 
 export interface SharedScreenProps {
-  /** Los nodos `pacai.ui/1` de la pantalla, como lista o como mapa id → nodo. Se dibuja desde `root`. */
+  /** The screen's `pacai.ui/1` nodes, as a list or as an id → node map. Rendering starts from `root`. */
   nodes: UINode[] | Readonly<Record<string, UINode>>;
   version?: LanguageVersion;
-  /** Una revisión parcial puede dibujarse, pero todavía no tiene efectos. */
+  /** A partial revision can be rendered, but it has no effects yet. */
   partial?: boolean;
-  /** El catálogo con el que se leyó la pantalla. Sus `queries` dicen qué componentes propios admiten consultas. */
+  /** The catalog the screen was read with. Its `queries` say which custom components accept queries. */
   catalog?: Pick<Catalog, 'tools'> | (Pick<Catalog, 'tools'> & QueryCatalog);
   toolProvider?: ToolProvider;
-  /** Cambia esta identidad al cambiar la sesión del proveedor. */
+  /** Change this identity when the provider's session changes. */
   toolSession?: string | number;
   toolCache?: ToolCacheOptions;
-  /** Estado controlado. Sin él, la pantalla guarda el suyo (empezando por `defaultState`). */
+  /** Controlled state. Without it, the screen keeps its own (starting from `defaultState`). */
   state?: ScreenState;
   defaultState?: ScreenState;
-  /** Cada cambio del estado (escribir en un campo, una acción `set`), con el estado entero. */
+  /** Every state change (typing in a field, a `set` action), with the whole state. */
   onStateChange?: (state: ScreenState) => void;
   /**
-   * Un `send`: el `data` de `pacai.ui.action/1` y su resumen legible. Si devuelve una promesa, los controles se
-   * desactivan hasta que termine (perfil-ui §5: evita el doble envío).
+   * A `send`: the `data` of `pacai.ui.action/1` and its readable summary. If it returns a promise, the controls are
+   * disabled until it settles (perfil-ui §5: prevents double sending).
    */
   onAction?: (action: PacaiAction, summary: string) => void | Promise<unknown>;
-  /** Abre un enlace `https:` de `open_url`. El renderer elige cómo abrirlo por defecto. */
+  /** Opens an `https:` link from `open_url`. The renderer chooses how to open it by default. */
   onOpenUrl?: (url: string) => void;
   /**
-   * Una pieza falló al dibujarse. En su sitio se ve `strings.failed` y el resto de la pantalla sigue. Si la pieza
-   * falla igual al volver a dibujarse, no avisa otra vez.
+   * A piece failed to render. Its slot shows `strings.failed` and the rest of the screen carries on. If the piece
+   * fails the same way when rendered again, it does not notify again.
    */
   onRenderError?: (error: PacaiRenderError) => void;
-  /** El nombre de la vista y su revisión, que vuelven en cada acción. */
+  /** The view's name and its revision, which come back with every action. */
   view?: string;
   rev?: number;
-  /** `light`, `dark`, `auto` (el del sistema, por defecto) o un tema propio (`createTheme`). */
+  /** `light`, `dark`, `auto` (the system's, by default) or a custom theme (`createTheme`). */
   theme?: 'light' | 'dark' | 'auto' | PacaiTheme | PacaiThemeOverride;
-  /** Componentes propios del catálogo de la app (o sustitutos de los base), por nombre. */
+  /** Custom components from the app's catalog (or replacements for the base ones), by name. */
   components?: PacaiComponents;
   strings?: Partial<PacaiStrings>;
-  /** Un hueco gris donde va un hijo que aún no llegó (útil mientras la pantalla llega por trozos). */
+  /** A gray gap where a child that has not arrived yet goes (useful while the screen arrives in chunks). */
   placeholders?: boolean;
-  /** Si se cargan imágenes `https:`. Sin ellas, se ve su `alt`. Por defecto, sí. */
+  /** Whether `https:` images are loaded. Without them, their `alt` is shown. Yes by default. */
   remoteImages?: boolean;
-  /** Etiqueta accesible de la pantalla entera (el `alt` de la vista). */
+  /** Accessible label for the whole screen (the view's `alt`). */
   accessibilityLabel?: string;
 }
 
@@ -84,7 +84,7 @@ export function useScreenApi(props: SharedScreenProps, theme: PacaiTheme, openUr
 
   const [internal, setInternal] = useState<ScreenState>(() => defaultState ?? {});
   const base = controlled ?? internal;
-  // Un Select del que depende un `si` empieza en su primera opción (ui_lang.estado_de_si); sin pisar lo que hay.
+  // A Select that a `si` depends on starts at its first option (ui_lang.estado_de_si); existing values are kept.
   const state = useMemo(() => ({ ...initialState(list, base), ...base }), [list, base]);
   const textKey = useRef<string | undefined>(undefined);
   const { runtime, status, active, queryOf } = useScreenTools(props, map, state, textKey);
@@ -129,7 +129,7 @@ export function useScreenApi(props: SharedScreenProps, theme: PacaiTheme, openUr
       } else if ('open_url' in action) {
         if (isSafeUrl(action.open_url)) onOpenUrl(action.open_url);
       } else if ('send' in action && typeof action.send === 'string') {
-        // `change` sólo admite `set` (perfil-ui §5): un send ahí gastaría un turno por tecla.
+        // `change` only accepts `set` (perfil-ui §5): a send there would spend a turn per keystroke.
         if (event === 'change' || pendingRef.current !== null || runtime.getSnapshot().pending !== null) continue;
         const { data, summary } = prepareScreenAction(node, event, action, working, strings, { view, rev, item });
         const result = onAction?.(data, summary);

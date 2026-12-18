@@ -1,6 +1,6 @@
 /**
- * Genera el manual de PACAI UI Lang que recibe el modelo, con ejemplos escritos con el catálogo.
- * Los vectores de prompts fijan el texto exacto de la 1.0.
+ * Generates the PACAI UI Lang manual the model receives, with examples written with the catalog.
+ * The prompt vectors pin the exact text of 1.0.
  */
 import type { ReaderCompatibility, UINode } from '../types.ts';
 import { CatalogCore, GRID_EXAMPLE } from './catalog.ts';
@@ -8,7 +8,7 @@ import { extended } from './parcial.ts';
 import { sorted } from './py.ts';
 import { toIndentedLang, cards, indentPrompt } from './ui-lang.ts';
 
-// Los textos de los ejemplos, en inglés para el prompt (un ejemplo en español invitaba a escribir en español).
+// The example texts, in English for the prompt (an example in Spanish invited the model to write in Spanish).
 const EN_EXAMPLES: Array<[string, string]> = [['Sube un 3 % esta semana.', 'Up 3% this week.'], ['hoy · fruta', 'today · fruit'],
   ['Precios por kilo', 'Prices per kilo'], ['Login falla', 'Login fails'],
   ['Comprar palta', 'Buy avocado'], ['"Título"', '"Title"'], ['"hoy"', '"today"'], ['"Guardar"', '"Save"'],
@@ -19,13 +19,13 @@ const EN_EXAMPLES: Array<[string, string]> = [['Sube un 3 % esta semana.', 'Up 3
   ['["ene","feb"]', '["Jan","Feb"]'], ['Tickets abiertos', 'Open tickets'],
   ['12 más que ayer', '12 more than yesterday']];
 
-const VISTAS = 'Views: si={"$":"key","es":"value"} on any node shows it, with its children, only while that Select stores '
+const VIEWS = 'Views: si={"$":"key","es":"value"} on any node shows it, with its children, only while that Select stores '
   + 'value. ';
-/** 1.5: las condiciones, en inglés como el resto del lenguaje, y con números y fechas. */
+/** 1.5: the conditions, in English like the rest of the language, and with numbers and dates. */
 const CONDITIONS = 'Views: if={"$":"key","is":"value"} on any node shows it, with its children, only while that Select stores value. '
   + 'With "not" instead of "is" it shows for every other value. For a number or date Input use is, not, gt, lt, gte, lte: '
   + 'if={"$":"amount","gte":500,"lte":1000}, or "YYYY-MM-DD" for dates. ';
-const paneles = (condition: string) => `For a month, quarter, period or region selector, give each option its own Stack with ${condition} and that `
+const panels = (condition: string) => `For a month, quarter, period or region selector, give each option its own Stack with ${condition} and that `
   + "option's figures, so choosing it changes what is shown.\n";
 
 function content(metric: boolean): string {
@@ -36,13 +36,13 @@ function content(metric: boolean): string {
     + 'of that column. Never link to example.com or a made-up address: leave that button out.\n';
 }
 
-/** `en_ingles`: cambia cada texto de ejemplo por su versión en inglés (`str.replace`: todas las apariciones). */
-function enIngles(text: string): string {
+/** `en_ingles`: replaces each example text with its English version (`str.replace`: every occurrence). */
+function inEnglish(text: string): string {
   for (const [es, en] of EN_EXAMPLES) text = text.split(es).join(en);
   return text;
 }
 
-/** `Catalogo.manual()`: la parte del prompt de sistema que explica al modelo cómo dibujar en este cliente. */
+/** `Catalogo.manual()`: the part of the system prompt that explains to the model how to draw in this client. */
 export function manual(givenCatalog: CatalogCore, compat: ReaderCompatibility = '1.5'): string {
   const catalog = givenCatalog.paraCondiciones(extended(compat));
   const tabla = cards(catalog);
@@ -50,9 +50,9 @@ export function manual(givenCatalog: CatalogCore, compat: ReaderCompatibility = 
   const nodes: UINode[] = catalog.ejemplos().map((n) => (n.id === 'fila' ? GRID_EXAMPLE : n));
   const block = nodes.length
     ? 'Example of a screen, one line per node (copy the form; the ids and texts are yours):\n'
-      + enIngles(toIndentedLang(nodes, tabla)) + '\n'
+      + inEnglish(toIndentedLang(nodes, tabla)) + '\n'
     : '';
-  // La cifra va escrita: Haiku copiaba `$clave` en `value`, sin datos detrás.
+  // The figure is written out: Haiku copied `$clave` into `value`, with no data behind it.
   const numbers = metric
     ? 'Figures: Metric shows any figure (money, percentages, counts, dates), written in value as text '
       + '(value="1,284"); $key only reads what an Input or Select stores, so never use it for a figure.\n'
@@ -78,6 +78,6 @@ export function manual(givenCatalog: CatalogCore, compat: ReaderCompatibility = 
     + 'the item. open_url opens only https:// links (never tel: or mailto:): write a phone number or an '
     + 'email as text, not as a button. '
     + 'options, labels and series are never empty. Plain text, no HTML or markdown in the nodes. At '
-    + `most ${catalog.max_nodos} nodes.\n` + numbers + filters + (catalog.base ? (extended(compat) ? CONDITIONS + paneles('if') : VISTAS + paneles('si')) : '')
+    + `most ${catalog.max_nodos} nodes.\n` + numbers + filters + (catalog.base ? (extended(compat) ? CONDITIONS + panels('if') : VIEWS + panels('si')) : '')
     + content(metric);
 }

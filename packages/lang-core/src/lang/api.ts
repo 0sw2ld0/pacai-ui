@@ -1,5 +1,5 @@
 /**
- * API pública de PACAI UI Lang sobre el catálogo, el lector, el generador de prompt y la sesión. Véase API.md.
+ * Public PACAI UI Lang API over the catalog, the reader, the prompt generator and the session. See API.md.
  */
 import type { CatalogDeclaration, Diagnostic, LanguageVersion, ReaderCompatibility, ReaderOptions, ScreenState, UINode } from '../types.ts';
 import { CatalogCore, targetErrors } from './catalog.ts';
@@ -9,20 +9,20 @@ import type { Cut } from './corte.ts';
 import { extended, partials } from './parcial.ts';
 import { CANONICAL_QUERY_NOTE, FENCE_11, FENCE_ALIAS_11, toolPrompt } from './tools.ts';
 import { manual } from './prompt.ts';
-import { Vistas, split } from './session.ts';
+import { Views, split } from './session.ts';
 import type { Attrs, ScreenUpdate, Chunk, View } from './session.ts';
 import { Flow, toIndentedLang, applyChangeBlock, cards } from './ui-lang.ts';
 
 export type { ScreenUpdate };
 export type MessagePart = Chunk;
 
-/** El catálogo: los 12 componentes base (salvo `catalog: 'none'`) más los propios, con PACAI UI Lang. */
+/** The catalog: the 12 base components (except with `catalog: 'none'`) plus the custom ones, with PACAI UI Lang. */
 export class Catalog extends CatalogCore {
   components(): string[] {
     return this.componentes();
   }
 
-  /** `errores_del_nodo`: los errores de un nodo `pacai.ui/1` en este catálogo. */
+  /** `errores_del_nodo`: the errors of a `pacai.ui/1` node in this catalog. */
   nodeErrors(node: unknown, version: LanguageVersion = '1.0'): string[] {
     return this.forVersion(version).erroresDelNodo(node);
   }
@@ -37,7 +37,7 @@ export function createCatalog(declaration?: CatalogDeclaration): Catalog {
   return new Catalog(declaration);
 }
 
-/** Comprueba que el resultado JSON se pueda dibujar en el destino de una consulta de un componente base. */
+/** Checks that the JSON result can be drawn in the target of a base component's query. */
 export function toolDestinationErrors(component: string, value: unknown): string[] {
   return targetErrors(component, value);
 }
@@ -49,10 +49,10 @@ function readerOptions(input?: LanguageVersion | ReaderOptions, fallback: Langua
   return { version: input?.version ?? fallback, compat: input?.compat ?? '1.5' };
 }
 
-/** `ui_lang.Flujo`: un alta que llega por trozos. */
+/** `ui_lang.Flujo`: a creation that arrives in chunks. */
 export class StreamParser {
   private stream: Flow;
-  private texto = '';
+  private text = '';
   private cut: Cut | null = null;
 
   constructor(catalog: CatalogCore, options?: LanguageVersion | ReaderOptions) {
@@ -60,36 +60,37 @@ export class StreamParser {
     this.stream = new Flow(catalog.forVersion(version, extended(compat)), compat);
   }
 
-  /** Las publicaciones nuevas que deja este trozo: cada una, la lista de nodos de un `patch`. */
+  /** The new publications this chunk produces: each one is the node list of a `patch`. */
   push(chunk: string): UINode[][] {
-    this.texto += chunk;
+    this.text += chunk;
     return this.stream.feed(chunk);
   }
 
-  /** `cut: true`: el texto se acabó sin la valla de cierre. Se avisa, y `retryRequest` y `retry` piden y añaden lo que falta. */
+  /** `cut: true`: the text ended without the closing fence. A notice is given, and `retryRequest` and `retry` ask for
+   * and append what is missing. */
   close(options?: { cut?: boolean }): ParseResult {
-    const [nodes, diagnostics] = this.stream.cerrar();
-    this.cut = options?.cut && extended(this.stream.compat) ? cutOf(splitlines(this.texto), this.stream.catalogo) : null;
+    const [nodes, diagnostics] = this.stream.close();
+    this.cut = options?.cut && extended(this.stream.compat) ? cutOf(splitlines(this.text), this.stream.catalog) : null;
     if (this.cut) return { nodes, diagnostics: [...diagnostics, { line: null, id: null, message: CUT_BLOCK }] };
     return { nodes, diagnostics };
   }
 
-  /** Lo que el motor arregló sin cambiar lo pedido. */
+  /** What the engine repaired without changing what was asked for. */
   get repairs(): string[] {
-    return this.stream.reparaciones;
+    return this.stream.repairs;
   }
 
-  /** Lo que se le pide al modelo para corregir los diagnósticos, una vez. */
+  /** What the model is asked, once, to fix the diagnostics. */
   retryRequest(diagnostics: Diagnostic[]): string {
-    return this.cut ? cutRequest(this.cut, cutErrors(this.cut, this.stream.catalogo, this.stream.compat)) : this.stream.peticion(diagnostics);
+    return this.cut ? cutRequest(this.cut, cutErrors(this.cut, this.stream.catalog, this.stream.compat)) : this.stream.request(diagnostics);
   }
 
-  /** Las líneas que manda el modelo tras `retryRequest` (una sola vez). */
+  /** The lines the model sends after `retryRequest` (only once). */
   retry(text: string): ParseResult {
     if (this.cut) {
-      const before = this.stream.cerrar();
-      const stream = readCompleted(this.cut, text, this.stream.catalogo, this.stream.compat);
-      const [nodes, diagnostics] = stream.cerrar();
+      const before = this.stream.close();
+      const stream = readCompleted(this.cut, text, this.stream.catalog, this.stream.compat);
+      const [nodes, diagnostics] = stream.close();
       this.cut = null;
       const notice = { line: null, id: null, message: CUT_BLOCK };
       if (losesNodes(before[0].map((n) => n.id), nodes, diagnostics.length > 0)) return { nodes: before[0], diagnostics: [...diagnostics, notice] };
@@ -101,7 +102,7 @@ export class StreamParser {
   }
 }
 
-/** `traducir`: un alta completa de una vez. */
+/** `traducir`: a whole creation at once. */
 export function parse(text: string, catalog: CatalogCore, options?: LanguageVersion | ReaderOptions): ParseResult & { repairs: string[] } {
   const { version, compat } = readerOptions(options);
   return readWhole(text, new Flow(catalog.forVersion(version, extended(compat)), compat));
@@ -109,8 +110,8 @@ export function parse(text: string, catalog: CatalogCore, options?: LanguageVers
 
 function readWhole(text: string, stream: Flow): ParseResult & { repairs: string[] } {
   stream.feed(text.endsWith('\n') ? text : text + '\n');
-  const [nodes, diagnostics] = stream.cerrar();
-  return { nodes, diagnostics, repairs: [...stream.reparaciones] };
+  const [nodes, diagnostics] = stream.close();
+  return { nodes, diagnostics, repairs: [...stream.repairs] };
 }
 
 export type ChangeResult =
@@ -121,7 +122,7 @@ function asMap(screen: Record<string, UINode> | Map<string, UINode>): Map<string
   return screen instanceof Map ? screen : new Map(Object.entries(screen));
 }
 
-/** `aplicar_cambio`: un bloque de cambios contra una pantalla, entero o nada. La pantalla no se toca. */
+/** `aplicar_cambio`: a block of changes against a screen, all or nothing. The screen itself is not modified. */
 export function applyChange(screen: Record<string, UINode> | Map<string, UINode>, text: string, catalog: CatalogCore,
   options?: LanguageVersion | ReaderOptions): ChangeResult {
   const { version, compat } = readerOptions(options);
@@ -131,23 +132,23 @@ export function applyChange(screen: Record<string, UINode> | Map<string, UINode>
     notices: change.avisos, diagnostics };
 }
 
-/** `a_lang_sangria`: los nodos escritos con sangría desde `root`. `compat`: la lectura que los va a leer. */
+/** `a_lang_sangria`: the nodes written with indent from `root`. `compat`: the reader revision that will read them. */
 export function toLang(nodes: UINode[], catalog: CatalogCore, compat: ReaderCompatibility = '1.5'): string {
   return toIndentedLang(nodes, cards(catalog.paraCondiciones(extended(compat))));
 }
 
 export interface SystemPromptOptions {
-  /** Texto que va delante del manual del formato. */
+  /** Text placed before the format manual. */
   preamble?: string;
-  /** Reglas de la app que se añaden después del manual. */
+  /** App rules appended after the manual. */
   rules?: readonly string[];
-  /** Pantallas completas en PACAI UI Lang. Se omiten si dan diagnósticos o requieren reparaciones. */
+  /** Full screens in PACAI UI Lang. They are skipped if they produce diagnostics or need repairs. */
   examples?: readonly string[];
-  /** La revisión de lectura: con `1.0` o `1.2` sale el manual que tenían esos paquetes. `PacaiConversation` pasa la suya. */
+  /** The reader revision: `1.0` or `1.2` gives the manual those packages had. `PacaiConversation` passes its own. */
   compat?: ReaderCompatibility;
 }
 
-/** `Catalogo.manual()` con PACAI UI Lang y las instrucciones opcionales de la app. */
+/** `Catalogo.manual()` with PACAI UI Lang and the app's optional instructions. */
 export function systemPrompt(catalog: CatalogCore, options?: SystemPromptOptions): string {
   const fenceRule = Object.keys(catalog.tools).length
     ? `\nPACAI UI Lang 1.1 with tools: open the block exactly with \`\`\`${FENCE_11} view=name. `
@@ -167,7 +168,7 @@ export function systemPrompt(catalog: CatalogCore, options?: SystemPromptOptions
     if (fenced && (!block.attrs.lang || block.attrs.alias11 === true || parts.some((part) => part !== block &&
       (part.type === 'ui' || part.text.trim())))) continue;
     const version = fenced ? block.attrs.lang11 === true ? '1.1' : '1.0' : languageVersion(catalog);
-    // La lectura 1.0 es la más estricta. Con la 1.5 también valen los ejemplos que usan sus condiciones.
+    // The 1.0 reader is the strictest. With 1.5, examples that use its conditions are valid too.
     const revisions: ReaderCompatibility[] = withQueries ? ['1.0', '1.5'] : ['1.0'];
     const read = revisions.map((compat) => readWhole(fenced ? block.lines.join('\n') : example,
       new Flow(catalog.forVersion(version, withQueries), compat)))
@@ -207,14 +208,14 @@ export function splitMessage(text: string, input?: Pick<CatalogCore, 'tools'> | 
 
 export interface ScreenSnapshot { version?: LanguageVersion; nodes: Record<string, UINode>; rev: number; state: ScreenState }
 
-/** Las pantallas de una sesión, para guardarlas (`Screens.toJSON`) y recuperarlas (`Screens.fromJSON`). */
+/** The screens of a session, to save them (`Screens.toJSON`) and restore them (`Screens.fromJSON`). */
 export interface ScreensJSON {
   views: Array<{ version?: LanguageVersion; view: string; rev: number; nodes: UINode[]; state: ScreenState; history?: ScreenHistoryJSON }>;
   last: string | null;
 }
 
-/** Lo que hace falta para deshacer los últimos cambios de una vista, del más viejo al más nuevo: los ids que tenía, en su
- * orden, y sólo los nodos que no son iguales en el paso siguiente. */
+/** What is needed to undo the last changes of a view, from oldest to newest: the ids it had, in their order, and only
+ * the nodes that are not equal in the next step. */
 export type ScreenHistoryJSON = Array<{ ids: string[]; nodes: UINode[] }>;
 
 function historyToJSON(entry: View): ScreenHistoryJSON {
@@ -238,29 +239,29 @@ function historyFromJSON(json: ScreenHistoryJSON, nodes: Map<string, UINode>): V
   return output;
 }
 
-// Las `Vistas` de cada `Screens`, para `PacaiConversation` (no forma parte de la API pública).
-const VISTAS = new WeakMap<Screens, Vistas>();
+// The `Views` of each `Screens`, for `PacaiConversation` (not part of the public API).
+const VIEWS = new WeakMap<Screens, Views>();
 
-/** @internal Las `Vistas` que hay detrás de un `Screens`. */
-export function vistasDe(screens: Screens): Vistas {
-  return VISTAS.get(screens)!;
+/** @internal The `Views` behind a `Screens`. */
+export function vistasDe(screens: Screens): Views {
+  return VIEWS.get(screens)!;
 }
 
-/** @internal Aplica el bloque y, en conversación, guarda el plan de reintento si hace falta. */
+/** @internal Applies the block and, in a conversation, saves the retry plan if needed. */
 export function applyBlock(screens: Screens, attrs: Attrs, lines: string[], retry = false, unclosed = false) {
   if (attrs.lang11 === true && screens.language !== '1.1') return { data: null, errors: [], repairs: [] };
   const vistas = vistasDe(screens);
   const [data, errors] = vistas.applyLang(attrs, lines, retry, unclosed);
-  return { data, errors, repairs: [...vistas.reparaciones] };
+  return { data, errors, repairs: [...vistas.repairs] };
 }
 
 function copy<T>(x: T): T {
   return JSON.parse(JSON.stringify(x)) as T;
 }
 
-/** `ui.Vistas`: las pantallas de una sesión. */
+/** `ui.Vistas`: the screens of a session. */
 export class Screens {
-  private readonly vistas: Vistas;
+  private readonly vistas: Views;
   readonly language: LanguageVersion;
   readonly compat: ReaderCompatibility;
 
@@ -268,12 +269,12 @@ export class Screens {
     const { version, compat } = readerOptions(options, languageVersion(catalog));
     this.language = version;
     this.compat = compat;
-    this.vistas = new Vistas(catalog, compat);
-    VISTAS.set(this, this.vistas);
+    this.vistas = new Views(catalog, compat);
+    VIEWS.set(this, this.vistas);
   }
 
   get catalog(): CatalogCore {
-    return this.vistas.catalogo;
+    return this.vistas.catalog;
   }
 
   version(view: string): LanguageVersion | null {
@@ -281,28 +282,28 @@ export class Screens {
     return entry ? entry.version ?? '1.0' : null;
   }
 
-  /** `ultima`: la última vista que cambió, o null. */
+  /** `ultima`: the last view that changed, or null. */
   get last(): string | null {
     return this.vistas.last;
   }
 
-  /** Los nombres de las vistas, en el orden en que se crearon. */
+  /** The names of the views, in the order they were created. */
   views(): string[] {
     return [...this.vistas.vistas.keys()];
   }
 
-  /** La revisión de una vista, o null si no existe. */
+  /** The revision of a view, or null if it does not exist. */
   rev(view: string): number | null {
     return this.vistas.rev(view);
   }
 
-  /** `resumen_lang`: las líneas planas de la vista en PACAI UI Lang (con `> hijos`), lo que lee el modelo para
-   * cambiarla. Lanza un error si la vista no existe. */
+  /** `resumen_lang`: the flat lines of the view in PACAI UI Lang (with `> hijos`), which the model reads to change
+   * it. Throws an error if the view does not exist. */
   lines(view: string): string {
     return this.vistas.langSummary(view);
   }
 
-  /** Las vistas (nodos, revisión y estado) y la última que cambió, como JSON. */
+  /** The views (nodes, revision and state) and the last one that changed, as JSON. */
   toJSON(): ScreensJSON {
     return copy({
       views: [...this.vistas.vistas].map(([view, v]) => ({ view, rev: v.rev, nodes: [...v.nodos.values()], state: v.estado, ...(v.version && { version: v.version }),
@@ -311,7 +312,7 @@ export class Screens {
     });
   }
 
-  /** Las pantallas que guardó `toJSON`, con este catálogo. */
+  /** The screens saved by `toJSON`, with this catalog. */
   static fromJSON(catalog: CatalogCore, json: ScreensJSON, options?: LanguageVersion | ReaderOptions): Screens {
     const screens = new Screens(catalog, options);
     const vistas = screens.vistas;
@@ -324,19 +325,19 @@ export class Screens {
     return screens;
   }
 
-  /** `aplicar_lang`: el `data` del bloque (null si no quedó nada válido), los errores y las reparaciones. */
+  /** `aplicar_lang`: the block's `data` (null if nothing valid was left), the errors and the repairs. */
   apply(attrs: Attrs, lines: string[]): { data: ScreenUpdate | null; errors: string[]; repairs: string[] } {
     return applyBlock(this, attrs, lines);
   }
 
-  /** Si `undo` tiene algo que deshacer en esa vista (por defecto, la última que cambió). */
+  /** Whether `undo` has something to undo in that view (by default, the last one that changed). */
   canUndo(view: string | null = this.last): boolean {
     return view !== null && (this.vistas.get(view)?.historial.length ?? 0) > 0;
   }
 
-  /** Deja la vista como estaba antes de su último cambio, con una revisión más. Null si no hay nada que deshacer. */
+  /** Restores the view to its state before its last change, with one more revision. Null if there is nothing to undo. */
   undo(view: string | null = this.last): ScreenUpdate | null {
-    return view === null ? null : this.vistas.deshacer(view);
+    return view === null ? null : this.vistas.undo(view);
   }
 
   get(view: string): ScreenSnapshot | undefined {

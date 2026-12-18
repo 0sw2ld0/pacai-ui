@@ -28,11 +28,11 @@ const expected = () => {
   return s.screens.get('v')!.nodes;
 };
 
-describe('una respuesta que llega cortada', () => {
-  it('entre dos líneas: avisa, pide lo que falta y completa la pantalla', async () => {
+describe('a reply that arrives cut', () => {
+  it('between two lines: gives the notice, asks for what is missing and completes the screen', async () => {
     const cut = WHOLE.slice(0, WHOLE.indexOf('    nota'));
-    const { r, nodos: nodes, peticion: request, eventos: events, calls: llamadas } = await turn([cut, V + BODY.slice(BODY.indexOf('    saldo')) + '\n```']);
-    expect(llamadas).toBe(2);
+    const { r, nodos: nodes, peticion: request, eventos: events, calls: calls } = await turn([cut, V + BODY.slice(BODY.indexOf('    saldo')) + '\n```']);
+    expect(calls).toBe(2);
     expect(r.applied[0]).toMatchObject({ view: 'v', errors: [CUT] });
     expect(r.retry!.applied[0]).toMatchObject({ view: 'v', errors: [] });
     expect(nodes).toEqual(expected());
@@ -41,34 +41,34 @@ describe('una respuesta que llega cortada', () => {
     expect(events.filter((e) => e.type !== 'text' && !(e.type === 'screen' && e.partial)).map((e) => e.type)).toEqual(['screen', 'retry', 'screen', 'done']);
   });
 
-  it('en cualquier punto se completa igual, siga donde siga o vuelva a escribirla entera', async () => {
+  it('at any point it completes the same, whether the reply goes on where it stopped or writes it all again', async () => {
     for (let k = BODY.indexOf('caja') + 4; k < BODY.length; k++) {
       const chunk = BODY.slice(0, k);
       const line = (chunk.endsWith('\n') ? chunk.slice(0, -1) : chunk).lastIndexOf('\n') + 1;
       for (const rest of [BODY.slice(line), BODY]) {
-        const { nodos: nodes, calls: llamadas } = await turn([V + chunk, V + rest + '\n```']);
-        expect([k, llamadas, nodes]).toEqual([k, 2, expected()]);
+        const { nodos: nodes, calls: calls } = await turn([V + chunk, V + rest + '\n```']);
+        expect([k, calls, nodes]).toEqual([k, 2, expected()]);
       }
     }
   });
 
-  it('lo que sigue al margen se vuelve a meter donde estaba la última línea', async () => {
+  it('what goes on at the margin is put back where the last line was', async () => {
     const cut = V + 'root Stack\n  caja Card "Caja"\n    saldo Text "Sal';
     const { nodos: nodes } = await turn([cut, V + 'saldo Text "Saldo: 120"\nnota Text "Al día"\n```']);
     expect(nodes!.caja.children).toEqual(['saldo', 'nota']);
   });
 
-  it('una pantalla completa a la que sólo le falta la valla queda igual y sin errores', async () => {
+  it('a complete screen missing only the fence stays the same, without errors', async () => {
     const { r, nodos: nodes, eventos: events } = await turn([V + BODY, V + BODY.slice(BODY.indexOf('  ver')) + '\n```']);
     expect(nodes).toEqual(expected());
     expect(r.retry!.applied[0]).toMatchObject({ errors: [], data: { op: 'patch', nodes: [] } });
     expect(events.some((e) => e.type === 'rejected')).toBe(false);
   });
 
-  it('si la corrección no sirve o también se corta, queda lo que ya se veía y el aviso', async () => {
+  it('if the fix does not work or is also cut, what was already shown stays, with the notice', async () => {
     const cut = WHOLE.slice(0, WHOLE.indexOf('    nota'));
-    for (const mala of ['No puedo.', V + '```', V + 'root Stack\n  otra Text "X"\n```']) {
-      const { r, nodos: nodes } = await turn([cut, mala]);
+    for (const bad of ['No puedo.', V + '```', V + 'root Stack\n  otra Text "X"\n```']) {
+      const { r, nodos: nodes } = await turn([cut, bad]);
       expect(Object.keys(nodes!)).toEqual(['root', 'caja', 'saldo']);
       expect([...r.applied[0].errors, ...r.retry!.applied[0].errors]).toContain(CUT);
     }
@@ -77,15 +77,15 @@ describe('una respuesta que llega cortada', () => {
     expect(r.retry!.applied[0].errors).toContain(CUT);
   });
 
-  it('con una línea anterior que no vale pide el bloque entero', async () => {
+  it('with an earlier invalid line it asks for the whole block', async () => {
     const { peticion: request, nodos: nodes } = await turn([V + 'root Stack\n  a Nada "x"\n  caja Card "Caja"\n    saldo Te', WHOLE]);
     expect(request).toContain('Write the whole block again');
     expect(request).toContain('Nada no está en el catálogo');
     expect(nodes).toEqual(expected());
   });
 
-  it('un cambio a medias no se aplica hasta tenerlo entero', async () => {
-    // La lista de root se cortó: aplicarla borraría `ver`.
+  it('a half-written change is not applied until it is whole', async () => {
+    // The list of root was cut: applying it would delete `ver`.
     const { r, nodos: nodes, conv } = await turn([V + 'saldo "Saldo: 90"\nroot Stack > caja', V + 'root Stack > caja,ver,fin\nfin Text "Fin"\n```'], WHOLE);
     expect(r.applied[0]).toMatchObject({ data: null, errors: [CUT] });
     expect(nodes!.root.children).toEqual(['caja', 'ver', 'fin']);
@@ -94,25 +94,25 @@ describe('una respuesta que llega cortada', () => {
     expect(conv.screens.get('v')!.nodes).toEqual(expected());
   });
 
-  it('un cambio cortado cuya corrección falla deja la pantalla como estaba', async () => {
+  it('a cut change whose fix fails leaves the screen as it was', async () => {
     const { nodos: nodes } = await turn([V + 'root Stack > caja', 'Perdón.'], WHOLE);
     expect(nodes!.root.children).toContain('ver');
   });
 
-  it('una pantalla entera sobre otra no la sustituye mientras esté cortada', async () => {
+  it('a whole screen over another does not replace it while it is cut', async () => {
     const other = V + 'root Stack\n  x Text "X"\n  y Te';
     expect((await turn([other, 'Perdón.'], WHOLE)).nodos).toEqual(expected());
     expect(Object.keys((await turn([other, V + '  y Text "Y"\n```'], WHOLE)).nodos!)).toEqual(['root', 'x', 'y']);
   });
 
-  it('no es un corte: texto detrás de la pantalla, o una valla mal escrita', async () => {
+  it('not a cut: text after the screen, or a misspelled fence', async () => {
     for (const end of ['\nListo, aquí tienes la pantalla.', '\n-```']) {
       const { r } = await turn([V + BODY + end]);
       expect(JSON.stringify(r)).not.toContain(CUT);
     }
   });
 
-  it('retry: false avisa sin pedir nada; compat 1.4 sigue igual', async () => {
+  it('retry: false gives the notice without asking for anything; compat 1.4 stays the same', async () => {
     const cut = WHOLE.slice(0, WHOLE.indexOf('    nota'));
     const without = await turn([cut], undefined, { retry: false });
     expect([without.calls, without.r.applied[0].errors]).toEqual([1, [CUT]]);
@@ -120,7 +120,7 @@ describe('una respuesta que llega cortada', () => {
     expect([old.calls, old.r.applied[0].errors]).toEqual([1, []]);
   });
 
-  it('PacaiStream, StreamParser y parseMessage también avisan', () => {
+  it('PacaiStream, StreamParser and parseMessage also give the notice', () => {
     const cut = WHOLE.slice(0, WHOLE.indexOf('    nota'));
     const s = new PacaiStream(catalog, { fenced: true });
     for (const c of cut) s.push(c);
@@ -139,23 +139,23 @@ describe('una respuesta que llega cortada', () => {
   });
 });
 
-describe('piezas fuera de su sitio', () => {
+describe('pieces out of their slot', () => {
   const flat = (lines: string) => V + lines + '\n```';
 
-  it('quitar de la lista un hijo que no existe arregla la pantalla, sin rechazo', async () => {
+  it('removing from the list a child that does not exist fixes the screen, without a rejection', async () => {
     const { r, nodos: nodes, eventos: events } = await turn([flat('root Stack > a,falta\na Text "A"'), flat('root Stack > a')]);
     expect(r.retry!.applied[0]).toMatchObject({ errors: [], data: { op: 'patch', nodes: [] } });
     expect(events.some((e) => e.type === 'rejected')).toBe(false);
     expect(nodes!.root.children).toEqual(['a']);
   });
 
-  it('cambiarlo por otro nuevo también vale', async () => {
+  it('replacing it with a new one also works', async () => {
     const { r, nodos: nodes } = await turn([flat('root Stack > falta,a\na Text "A"'), flat('root Stack > b,a\nb Text "B"')]);
     expect(r.retry!.applied[0].errors).toEqual([]);
     expect(nodes!.root.children).toEqual(['b', 'a']);
   });
 
-  it('una pieza suelta se pide y se coloca', async () => {
+  it('a stray piece is requested and placed', async () => {
     const { nodos: nodes, peticion: request, r } = await turn([flat('root Stack > a\na Text "A"\nz Card "Z" > y\ny Text "Y"'), flat('root Stack > a,z')]);
     expect(request).toContain('- z is not in any > list');
     expect(request).not.toContain('- y ');
@@ -163,40 +163,40 @@ describe('piezas fuera de su sitio', () => {
     expect(Object.keys(nodes!)).toEqual(['root', 'a', 'z', 'y']);
   });
 
-  it('una pieza en dos sitios: se pide la lista que sobra', async () => {
+  it('a piece in two slots: the extra list is requested', async () => {
     const { nodos: nodes, peticion: request, r } = await turn([flat('root Stack > a\na Card "A" > b\nb Card "B" > a'), flat('b Card "B"')]);
     expect(request).toContain('write the line of b without a');
     expect(r.retry!.applied[0].errors).toEqual([]);
     expect(nodes!.b.children ?? []).toEqual([]);
   });
 
-  it('la corrección no puede soltar piezas que ya se ven ni cambiar otras props', async () => {
+  it('the fix cannot drop pieces already shown or change other props', async () => {
     const { nodos: nodes } = await turn([flat('root Stack gap=small > a,c,falta\na Text "A"\nc Text "C"'), flat('root Stack gap=large > a')]);
     expect(nodes!.root).toMatchObject({ props: { gap: 'small' }, children: ['a', 'c'] });
   });
 });
 
-describe('un valor que no vale en un componente propio', () => {
+describe('an invalid value in a custom component', () => {
   const screen = (props: string) => V + `root Stack\n  correo Field "Correo" ${props}\n` + '```';
   const custom = (props: string) => screen(props).replace('"Correo"', 'label="Correo"');
 
-  it('se dibuja sin él y se pide', async () => {
-    const { r, nodos: nodes, peticion: request, calls: llamadas } = await turn([custom('format=correo'), custom('format=email').replace('root Stack\n  ', '')]);
-    expect(llamadas).toBe(2);
+  it('it is drawn without it and requested', async () => {
+    const { r, nodos: nodes, peticion: request, calls: calls } = await turn([custom('format=correo'), custom('format=email').replace('root Stack\n  ', '')]);
+    expect(calls).toBe(2);
     expect(r.applied[0]).toMatchObject({ errors: [] });
     expect(request).toContain("- Line 2, correo: format=\"correo\": 'correo' is not one of ['email', 'phone']");
     expect(nodes!.correo.props).toEqual({ label: 'Correo', format: 'email' });
   });
 
-  it('si la corrección no sirve o falla la red, la pieza se queda', async () => {
-    for (const mala of ['No.', custom('format=otro'), V + 'correo Text "X"\n```']) {
-      const { nodos: nodes, r } = await turn([custom('format=correo'), mala]);
+  it('if the fix does not work or the network fails, the piece stays', async () => {
+    for (const bad of ['No.', custom('format=otro'), V + 'correo Text "X"\n```']) {
+      const { nodos: nodes, r } = await turn([custom('format=correo'), bad]);
       expect(nodes!.correo).toMatchObject({ component: 'Field', props: { label: 'Correo' } });
       expect(r.applied[0].repairs.join()).toContain('se quita');
     }
   });
 
-  it('lo que es sólo aspecto, o una prop que no existe, no gasta otra llamada', async () => {
+  it('what is only appearance, or a prop that does not exist, does not spend another call', async () => {
     expect((await turn([custom('tone=rojo')])).calls).toBe(1);
     expect((await turn([custom('color=azul')])).calls).toBe(1);
     expect((await turn([V + 'root Stack\n  a Button "A" variant=enorme\n```'])).calls).toBe(1);

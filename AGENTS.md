@@ -30,6 +30,14 @@ también mientras llega, y lo convierte en nodos JSON. La app dibuja `pacai.ui/1
   en TypeScript y se fijan con casos y vectores de la nueva versión. Cualquier cambio de formato, prompt o mensaje
   de diagnóstico requiere permiso del dueño antes de implementarlo.
 
+## Idioma
+
+- El código va en inglés: nombres, comentarios y títulos de las pruebas.
+- Siguen en español la documentación (`README`, `API.md`, `spec/`), los commits, los PR y este archivo.
+- No se traducen: la API pública ya publicada (incluidos sus pocos nombres en español, por compatibilidad), las palabras
+  del formato, las claves JSON de vectores, catálogos y estado guardado, los datos de las pruebas ni los textos que ven la
+  app o el modelo. Cambiar esos textos es cambiar un mensaje y necesita permiso del dueño.
+
 ## Antes de hacer commit
 
 - En la raíz: `npm test`, `npm run typecheck` y `npm run build`. La CI de GitHub hace lo mismo.

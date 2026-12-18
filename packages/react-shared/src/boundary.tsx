@@ -1,19 +1,19 @@
 import { Component } from 'react';
 import type { ReactNode } from 'react';
 
-/** Una pieza que lanzó un error al dibujarse. */
+/** A piece that threw an error while rendering. */
 export interface PacaiRenderError {
-  /** La vista de la pantalla, si se conoce. */
+  /** The screen's view, if known. */
   view?: string;
-  /** El id del nodo. */
+  /** The node's id. */
   id: string;
-  /** El componente del nodo. */
+  /** The node's component. */
   component: string;
   error: unknown;
 }
 
 interface Props {
-  /** De qué depende el dibujo de la pieza. Si algo cambia después de un fallo, se prueba otra vez. */
+  /** What the piece's rendering depends on. If something changes after a failure, it is tried again. */
   deps: readonly unknown[];
   fallback: ReactNode;
   onError: (error: unknown) => void;
@@ -24,12 +24,12 @@ interface State { failed: boolean }
 
 const text = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-/** Aísla una pieza: si falla al dibujarse, el resto de la pantalla y de la app siguen. */
+/** Isolates a piece: if it fails to render, the rest of the screen and the app carry on. */
 export class PieceBoundary extends Component<Props, State> {
   state: State = { failed: false };
   /**
-   * El último fallo avisado. Si la pieza se prueba otra vez y falla igual, no avisa: una app que guarda el aviso en su
-   * estado vuelve a dibujar la pantalla, y avisar de nuevo sería un bucle.
+   * The last reported failure. If the piece is tried again and fails the same way, it does not report: an app that
+   * keeps the notice in its state renders the screen again, and reporting again would be a loop.
    */
   private reported: string | null = null;
 

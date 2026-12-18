@@ -1,14 +1,14 @@
-// PacaiConversation con el SDK oficial de OpenAI (chat.completions en streaming).
-// OPENAI_API_KEY=… npx tsx openai.ts   (OPENAI_MODEL, opcional; OPENAI_BASE_URL sirve para cualquier API compatible)
+// PacaiConversation with the official OpenAI SDK (streaming chat.completions).
+// OPENAI_API_KEY=… npx tsx openai.ts   (OPENAI_MODEL, optional; OPENAI_BASE_URL works for any compatible API)
 import OpenAI from 'openai';
 import { PacaiConversation } from '@pacai-ui/lang-core';
 import type { ModelFunction } from '@pacai-ui/lang-core';
 import { catalog, pressFirst, print } from './common';
 
-const client = new OpenAI();   // lee OPENAI_API_KEY (y OPENAI_BASE_URL) del entorno
+const client = new OpenAI();   // reads OPENAI_API_KEY (and OPENAI_BASE_URL) from the environment
 const modelName = process.env.OPENAI_MODEL ?? 'gpt-4.1-mini';
 
-// Lo único que pone el arnés: los mensajes entran tal cual y sale el texto a trozos.
+// The only thing the harness adds: messages go in as they are and the text comes out in chunks.
 const model: ModelFunction = async function* (messages, { signal }) {
   const stream = await client.chat.completions.create({ model: modelName, messages, stream: true }, { signal });
   for await (const chunk of stream) {

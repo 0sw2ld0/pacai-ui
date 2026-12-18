@@ -1,23 +1,23 @@
 /**
- * Líneas de nodo que llegan partidas en varias (lectura 1.2).
+ * Node lines that arrive split across several lines (1.2 reader).
  *
- * Una cadena o un JSON abiertos siguen en las líneas de después, estén al margen o con sangría, hasta que se cierran o
- * empieza otro nodo. Una línea que sólo trae props, un texto o la lista de hijos completa la anterior. Lo que no se
- * puede unir queda como una sola línea rechazada, para que la corrección la sustituya entera.
+ * An open string or JSON goes on in the following lines, at the margin or indented, until it is closed or another node
+ * starts. A line that only brings props, a text or the child list completes the previous one. What cannot be joined
+ * stays as a single rejected line, so that the fix replaces it whole.
  */
 import type { CatalogCore } from './catalog.ts';
 import { splitWs, splitlines, strip } from './py.ts';
 import { LineError, closeTail, readLine, nodeFromLine, normalizeId } from './ui-lang.ts';
 import type { ComponentCard } from './ui-lang.ts';
-import { classify, seLee } from './parcial.ts';
+import { classify, isReadable } from './parcial.ts';
 
-/** Una línea de nodo con las líneas escritas que ocupa. */
+/** A node line with the written lines it takes up. */
 export interface LogicalLine {
   raw: string;
   n: number;
-  /** Completa la línea lógica anterior, que deja de contar. */
+  /** Completes the previous logical line, which no longer counts. */
   replaces: boolean;
-  /** Se unió y se lee. */
+  /** It was joined and can be read. */
   joined: boolean;
 }
 
@@ -34,30 +34,30 @@ const BULLET = /^(?:[-*•]|\d+[.)])\s/;
 
 const TRAILING_COMMA = /\s>[^"{}[\]=]*,\s*$/;
 const open = (text: string): boolean => closeTail(text) !== text || TRAILING_COMMA.test(text);
-/** Si lo que queda abierto es una cadena, y no sólo una lista o un objeto. */
+/** Whether what is left open is a string, and not just a list or an object. */
 const inString = (text: string): boolean => /^\\?"/.test(closeTail(text).slice(text.length));
 
-/** Une un trozo a lo que va delante. Dentro de una cadena, el corte es un espacio; en código, una viñeta o tras una línea
- * en blanco es un salto de línea. */
+/** Joins a chunk to what comes before. Inside a string, the cut is a space; in code, a bullet or after a blank line it
+ * is a line break. */
 function glue(before: string, chunk: string, blanks: number): string {
   const left = before.trimEnd();
   if (!inString(before)) return left + ' ' + strip(chunk);
   if (splitWs(before)[1] === 'Code') return left + '\\n'.repeat(blanks + 1) + chunk.trimEnd();
   const right = strip(chunk);
   if (blanks || BULLET.test(right)) return left + '\\n'.repeat(blanks + 1) + right;
-  const junto = right.startsWith('"') || (left.endsWith('"') && !left.endsWith('\\"'));
-  return left + (junto ? '' : ' ') + right;
+  const glued = right.startsWith('"') || (left.endsWith('"') && !left.endsWith('\\"'));
+  return left + (glued ? '' : ' ') + right;
 }
 
 export class LineAssembler {
   private previous: LogicalLine | null = null;
   private pending: Pending | null = null;
 
-  /** `conocido`: los ids de la pantalla, si se leen las líneas parciales de un cambio (1.4). */
+  /** `isKnown`: the ids of the screen, if the partial lines of a change are being read (1.4). */
   constructor(private readonly catalog: CatalogCore, private readonly tabla: Map<string, ComponentCard>, private readonly withRemovals = false,
     private readonly isKnown?: (id: string) => boolean) {}
 
-  /** La línea que todavía no se ha cerrado, con lo que lleva. */
+  /** The line that is not closed yet, with what it has so far. */
   get open(): string | null {
     return this.pending?.raw ?? null;
   }
@@ -70,14 +70,14 @@ export class LineAssembler {
     }
     if (this.pending) {
       if (this.starts(line)) {
-        const strayLines = this.cerrar();
+        const strayLines = this.close();
         return [...strayLines, ...this.put(line)];
       }
-      const { pending: espera } = this;
-      espera.raw = glue(espera.raw, line, espera.gaps);
-      espera.trozos.push(line);
-      espera.blanks.push(espera.gaps);
-      espera.gaps = 0;
+      const { pending: pending } = this;
+      pending.raw = glue(pending.raw, line, pending.gaps);
+      pending.trozos.push(line);
+      pending.blanks.push(pending.gaps);
+      pending.gaps = 0;
       return this.resolver();
     }
     if (this.previous && (CONTINUATION.test(line) || (OPEN_LIST.test(this.previous.raw) && IDS.test(line))) && this.starts(this.previous.raw)) {
@@ -91,31 +91,31 @@ export class LineAssembler {
     return [this.emit(line)];
   }
 
-  /** Suelta lo que esperaba sin haberse cerrado. */
-  cerrar(): LogicalLine[] {
-    const { pending: espera, previous: previa } = this;
+  /** Releases what was waiting without being closed. */
+  close(): LogicalLine[] {
+    const { pending: pending, previous: previous } = this;
     this.pending = null;
-    if (!espera) return [];
-    const { onPrevious: sobre, trozos: chunks, blanks: vacias } = espera;
-    if (sobre && this.lee(previa!.raw, true)) return chunks.map((chunk) => this.emit(chunk));
-    let raw = sobre ? previa!.raw : chunks[0];
-    let k = sobre ? 0 : 1;
+    if (!pending) return [];
+    const { onPrevious: onPrevious, trozos: chunks, blanks: blanks } = pending;
+    if (onPrevious && this.read(previous!.raw, true)) return chunks.map((chunk) => this.emit(chunk));
+    let raw = onPrevious ? previous!.raw : chunks[0];
+    let k = onPrevious ? 0 : 1;
     while (k < chunks.length && !this.maybeNode(chunks[k])) {
-      raw = glue(raw, chunks[k], vacias[k]);
+      raw = glue(raw, chunks[k], blanks[k]);
       k++;
     }
-    const firstLine = k ? [this.emit(raw, (sobre ? previa!.n : 0) + k, sobre)] : [];
+    const firstLine = k ? [this.emit(raw, (onPrevious ? previous!.n : 0) + k, onPrevious)] : [];
     return [...firstLine, ...chunks.slice(k).map((chunk) => this.emit(chunk))];
   }
 
   private resolver(): LogicalLine[] {
-    const { raw, onPrevious: sobre, trozos: chunks } = this.pending!;
+    const { raw, onPrevious: onPrevious, trozos: chunks } = this.pending!;
     if (open(raw)) return [];
-    // Completar una línea que ya valía no puede estropearla.
-    if (!this.lee(raw, sobre && this.lee(this.previous!.raw, true))) return this.cerrar();
-    const n = (sobre ? this.previous!.n : 0) + chunks.length;
+    // Completing a line that was already valid cannot break it.
+    if (!this.read(raw, onPrevious && this.read(this.previous!.raw, true))) return this.close();
+    const n = (onPrevious ? this.previous!.n : 0) + chunks.length;
     this.pending = null;
-    return [this.emit(raw, n, sobre, true)];
+    return [this.emit(raw, n, onPrevious, true)];
   }
 
   private emit(raw: string, n = 1, replaces = false, joined = false): LogicalLine {
@@ -123,8 +123,8 @@ export class LineAssembler {
     return this.previous;
   }
 
-  private lee(raw: string, withCatalog: boolean): boolean {
-    if (this.isKnown && classify(raw, this.isKnown)) return seLee(raw, this.isKnown, this.catalog);
+  private read(raw: string, withCatalog: boolean): boolean {
+    if (this.isKnown && classify(raw, this.isKnown)) return isReadable(raw, this.isKnown, this.catalog);
     try {
       const line = readLine(raw);
       if (withCatalog) nodeFromLine(line, this.catalog, this.tabla, { reparaciones: [] });
@@ -139,7 +139,7 @@ export class LineAssembler {
     return this.tabla.has(word) || [...this.tabla.keys()].some((name) => name.toLowerCase() === word);
   }
 
-  /** Una línea que abre otro nodo, aunque tenga errores. Un trozo de texto no lo parece. */
+  /** A line that opens another node, even if it has errors. A chunk of text does not look like one. */
   private starts(line: string): boolean {
     const text = strip(line);
     if (/^(?:~[a-z]|root(?:\s+[A-Z]|$))/.test(text) || (this.withRemovals && REMOVALS.test(text))) return true;
@@ -149,7 +149,7 @@ export class LineAssembler {
     }
     const [id, component = ''] = splitWs(text);
     const rest = text.slice(id.length).trimStart();
-    if (this.tabla.has(id) && /^["$]/.test(rest)) return true;         // un componente sin id
+    if (this.tabla.has(id) && /^["$]/.test(rest)) return true;         // a component without an id
     if (normalizeId(id) === null) return false;
     if (NO_COMPONENT.test(text)) return true;
     const tail = rest.slice(component.length);
@@ -157,18 +157,18 @@ export class LineAssembler {
     return this.tabla.has(component) || (strip(tail) !== '' && (COMPONENT.test(component) || this.isComponent(component)));
   }
 
-  /** Un trozo que no se unió y puede ser un nodo mal escrito: se queda con su propio diagnóstico. */
+  /** A chunk that was not joined and may be a misspelled node: it keeps its own diagnostic. */
   private maybeNode(line: string): boolean {
     const [id, component = '', ...rest] = splitWs(line);
     return normalizeId(id) !== null && (this.isComponent(component) || (!rest.length && COMPONENT.test(component)));
   }
 }
 
-export function joinNote(line: LogicalLine, numero: number): string {
-  return `Línea ${numero} (${normalizeId(splitWs(line.raw)[0]) ?? '?'}): iba partida en ${line.n} líneas; se lee entera.`;
+export function joinNote(line: LogicalLine, number: number): string {
+  return `Línea ${number} (${normalizeId(splitWs(line.raw)[0]) ?? '?'}): iba partida en ${line.n} líneas; se lee entera.`;
 }
 
-/** Las líneas de un texto entero, ya unidas. */
+/** The lines of a whole text, already joined. */
 export function joinLines(text: string, catalog: CatalogCore, tabla: Map<string, ComponentCard>, withRemovals = false,
   isKnown?: (id: string) => boolean): { lineas: string[]; notes: string[] } {
   const assembler = new LineAssembler(catalog, tabla, withRemovals, isKnown);
@@ -180,7 +180,7 @@ export function joinLines(text: string, catalog: CatalogCore, tabla: Map<string,
     }
   };
   for (const line of splitlines(text)) save(assembler.put(line));
-  save(assembler.cerrar());
+  save(assembler.close());
   return { lineas: logicalLines.map(({ raw }) => raw),
     notes: logicalLines.flatMap((line, i) => (line.joined ? [joinNote(line, i + 1)] : [])) };
 }

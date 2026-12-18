@@ -1,5 +1,5 @@
-// Un react-native mínimo para las pruebas en Node: cada pieza es un elemento anfitrión con su nombre, para leer el
-// árbol con react-test-renderer sin Metro, Babel ni un simulador.
+// A minimal react-native for the tests in Node: each piece is a host element with its name, to read the
+// tree with react-test-renderer without Metro, Babel or a simulator.
 import React from 'react';
 
 type Props = Record<string, unknown> & { children?: React.ReactNode };

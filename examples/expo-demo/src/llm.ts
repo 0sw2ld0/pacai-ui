@@ -6,9 +6,9 @@ export type { LlmConfig } from '../../demo-content/model.ts';
 
 declare const process: { env: Record<string, string | undefined> };
 
-/** La configuración del modelo, o null si no está puesta. */
+/** The model configuration, or null if it is not set. */
 export function llmConfig(): LlmConfig | null {
-  // Expo sólo sustituye las variables escritas así, enteras: process.env.EXPO_PUBLIC_…
+  // Expo only substitutes variables written like this, in full: process.env.EXPO_PUBLIC_…
   const url = process.env.EXPO_PUBLIC_PACAI_LLM_URL;
   const model = process.env.EXPO_PUBLIC_PACAI_LLM_MODEL;
   const apiKey = process.env.EXPO_PUBLIC_PACAI_LLM_KEY;

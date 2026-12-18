@@ -10,17 +10,17 @@ export { parseMessage } from '@pacai-ui/lang-core';
 export type { RenderedMessagePart as MessagePart } from '@pacai-ui/lang-core';
 
 export interface PacaiMessageProps extends Omit<PacaiScreenProps, 'nodes' | 'view' | 'rev' | 'state' | 'version' | 'catalog' | 'partial' | 'defaultState'> {
-  /** El mensaje entero del modelo. */
+  /** The model's whole message. */
   text: string;
-  /** El id del mensaje en la conversación. Sin él, dos mensajes con el mismo texto (por ejemplo, dos `undo`) se aplican como uno. */
+  /** The message id in the conversation. Without it, two messages with the same text (say, two `undo`) apply as one. */
   messageId?: string | number;
-  /** Las pantallas de la conversación (`new Screens(catalog)`, una por conversación). */
+  /** The conversation's screens (`new Screens(catalog)`, one per conversation). */
   screens: Screens;
 }
 
 /**
- * Un mensaje del modelo dibujado: su texto y sus pantallas, cada una con su estado. Cada mensaje se aplica a `screens`
- * una sola vez, en el orden en que se dibujan los mensajes.
+ * A rendered model message: its text and its screens, each with its state. Each message is applied to `screens`
+ * only once, in the order the messages are rendered.
  */
 export function PacaiMessage({ text, messageId, screens, ...screenProps }: PacaiMessageProps) {
   const parts = useMessageParts(text, screens, messageId);

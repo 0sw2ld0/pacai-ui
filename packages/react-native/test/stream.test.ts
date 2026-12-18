@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-// Necesita el lector de lang-core (StreamParser); mientras el núcleo no lo exporte, se salta.
+// Needs the lang-core reader (StreamParser); while the core does not export it, it is skipped.
 const ready = existsSync(fileURLToPath(new URL('../../lang-core/src/index.ts', import.meta.url)));
 
 const SCREEN = [
@@ -13,11 +13,11 @@ const SCREEN = [
   '',
 ].join('\n');
 
-describe.skipIf(!ready)('PacaiStream (con el StreamParser de lang-core)', async () => {
+describe.skipIf(!ready)('PacaiStream (with the lang-core StreamParser)', async () => {
   const core = ready ? await import('@pacai-ui/lang-core') : null;
   const { PacaiStream } = await import('../src/usePacaiStream');
 
-  it('a trozos crece y al cerrar queda la foto final', () => {
+  it('grows in chunks and leaves the final snapshot on close', () => {
     const catalog = core!.createCatalog();
     const stream = new PacaiStream(catalog);
     const sizes: number[] = [];
@@ -33,7 +33,7 @@ describe.skipIf(!ready)('PacaiStream (con el StreamParser de lang-core)', async 
     expect(stream.snapshot.nodeMap.root.children).toEqual(['title', 'q', 'list']);
   });
 
-  it('con fenced lee el bloque dentro de la respuesta entera', () => {
+  it('with fenced it reads the block inside the whole reply', () => {
     const stream = new PacaiStream(core!.createCatalog(), { fenced: true });
     const answer = 'Sure:\n```pacai-ui-lang view=tickets\n' + SCREEN + '```\nDone.\n';
     for (const ch of answer) stream.push(ch);
@@ -43,7 +43,7 @@ describe.skipIf(!ready)('PacaiStream (con el StreamParser de lang-core)', async 
     expect(stream.snapshot.nodes).toHaveLength(4);
   });
 
-  it('parseMessage aplica cada bloque a Screens', async () => {
+  it('parseMessage applies each block to Screens', async () => {
     const { parseMessage } = await import('../src/message');
     const screens = new core!.Screens(core!.createCatalog());
     const parts = parseMessage('Sure:\n```pacai-ui-lang view=tickets\n' + SCREEN + '```\n', screens);

@@ -1,4 +1,4 @@
-/** Colores, tamaños y espaciados con los que se dibuja una pantalla. El agente dice qué hay; el aspecto es del cliente. */
+/** Colors, sizes and spacing used to draw a screen. The agent says what is there; the look belongs to the client. */
 export interface PacaiTheme {
   dark: boolean;
   colors: {
@@ -10,7 +10,7 @@ export interface PacaiTheme {
     accent: string;
     accentText: string;
     danger: string;
-    /** Un color por serie de `Chart` (se repiten si hay más series). */
+    /** One color per `Chart` series (they repeat if there are more series). */
     series: string[];
   };
   gap: { none: number; small: number; medium: number; large: number };
@@ -18,9 +18,9 @@ export interface PacaiTheme {
   fontSize: { body: number; title: number; subtitle: number; caption: number; metric: number };
   fontFamily?: string;
   monoFontFamily: string;
-  /** Ancho mínimo de cada tarjeta en un `Stack direction=grid`. */
+  /** Minimum width of each card in a `Stack direction=grid`. */
   gridMinWidth: number;
-  /** Ancho mínimo de cada columna de una `Table` (la tabla se desplaza en horizontal si no cabe). */
+  /** Minimum width of each column of a `Table` (the table scrolls horizontally if it does not fit). */
   columnMinWidth: number;
 }
 
@@ -33,7 +33,7 @@ const base = {
   columnMinWidth: 110,
 };
 
-/** El tema claro, con el verde alfalfa de la demo web. */
+/** The light theme, with the alfalfa green of the web demo. */
 export const lightTheme: PacaiTheme = {
   ...base,
   dark: false,
@@ -66,14 +66,14 @@ export const darkTheme: PacaiTheme = {
   },
 };
 
-/** Lo que se puede cambiar de un tema: cualquier parte, con los colores sueltos. */
+/** What can be changed in a theme: any part, with colors one by one. */
 export type PacaiThemeOverride = Partial<Omit<PacaiTheme, 'colors' | 'gap' | 'fontSize'>> & {
   colors?: Partial<PacaiTheme['colors']>;
   gap?: Partial<PacaiTheme['gap']>;
   fontSize?: Partial<PacaiTheme['fontSize']>;
 };
 
-/** Un tema a partir de otro con algunos valores cambiados. */
+/** A theme based on another one, with some values changed. */
 export function createTheme(override: PacaiThemeOverride = {}, from: PacaiTheme = lightTheme): PacaiTheme {
   return {
     ...from,
@@ -84,7 +84,7 @@ export function createTheme(override: PacaiThemeOverride = {}, from: PacaiTheme 
   };
 }
 
-/** Un color `#rrggbb` con transparencia (0–1). Otro formato de color se devuelve tal cual. */
+/** A `#rrggbb` color with transparency (0–1). Any other color format is returned as is. */
 export function withAlpha(color: string, alpha: number): string {
   if (!/^#[0-9a-f]{6}$/i.test(color)) return color;
   const a = Math.round(Math.min(1, Math.max(0, alpha)) * 255).toString(16).padStart(2, '0');

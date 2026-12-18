@@ -1,6 +1,6 @@
-// PacaiConversation con el AI SDK de Vercel (`streamText`), con cualquier proveedor.
+// PacaiConversation with the Vercel AI SDK (`streamText`), with any provider.
 // AI_MODEL=openai/gpt-4.1-mini AI_GATEWAY_API_KEY=… npx tsx ai-sdk.ts
-// Con un proveedor instalado (@ai-sdk/anthropic, @ai-sdk/openai…), cambia `model: modelId` por su modelo.
+// With a provider installed (@ai-sdk/anthropic, @ai-sdk/openai…), replace `model: modelId` with its model.
 import { streamText } from 'ai';
 import { PacaiConversation } from '@pacai-ui/lang-core';
 import type { ModelFunction } from '@pacai-ui/lang-core';
@@ -8,7 +8,7 @@ import { catalog, pressFirst, print } from './common';
 
 const modelId = process.env.AI_MODEL ?? 'openai/gpt-4.1-mini';
 
-// El mensaje de sistema va en `instructions`; el resto, como mensajes.
+// The system message goes in `instructions`; the rest, as messages.
 const model: ModelFunction = (messages, { signal }) => {
   const [system, ...rest] = messages;
   const result = streamText({

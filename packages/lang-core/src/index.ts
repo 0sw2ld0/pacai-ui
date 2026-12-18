@@ -1,4 +1,4 @@
-// La API de @pacai-ui/lang-core (ver API.md).
+// The @pacai-ui/lang-core API (see API.md).
 export * from './types.ts';
 export {
   Catalog, StreamParser, Screens, applyChange, createCatalog, parse, splitMessage, systemPrompt, toLang, toolDestinationErrors,

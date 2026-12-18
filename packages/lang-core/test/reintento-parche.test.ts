@@ -19,13 +19,13 @@ const heading = 'root Stack direction=vertical gap=medium\n  title Text "Service
 const footer = '\n    after Text "You can review and export the details from this panel." style=caption\n'
   + '  end Button "Download this report" variant=secondary @press={"send":"download_report"}';
 
-describe('recuperación 1.1 con un modelo fijo', () => {
+describe('1.1 recovery with a fixed model', () => {
   it.each([
-    ['prop ausente', 'target Text', 'target Text "Status: available"'],
-    ['componente desconocido', 'target UnknownWidget "Filter records"', 'target Button "Filter records"'],
-    ['línea partida ilegible', 'target Table columns=[\n    {"key":"name" "label":"Name"}] rows=[]',
+    ['missing prop', 'target Text', 'target Text "Status: available"'],
+    ['unknown component', 'target UnknownWidget "Filter records"', 'target Button "Filter records"'],
+    ['unreadable split line', 'target Table columns=[\n    {"key":"name" "label":"Name"}] rows=[]',
       'target Table columns=[{"key":"name","label":"Name"}] rows=[]'],
-  ])('%s restaura la pantalla original y mide el coste del intercambio', async (testCase, failure, fix) => {
+  ])('%s restores the original screen and measures the cost of the exchange', async (testCase, failure, fix) => {
     const body = heading + '    ' + failure + footer;
     const full = heading + '    ' + fix + footer;
     const fixed = block(fix);
@@ -43,7 +43,7 @@ describe('recuperación 1.1 con un modelo fijo', () => {
     expect(Object.values(conv.screens.get('panel')!.nodes)).toEqual(parse(full, catalog, '1.1').nodes);
     expect(events.filter((event) => event.type === 'retry')).toHaveLength(1);
 
-    // El reintento histórico, todavía accesible en 1.0, usaba esta misma rama para altas 1.1 con sangría.
+    // The historical retry, still reachable in 1.0, used this same branch for indented 1.1 creations.
     const legacy = new StreamParser(catalog, { version: '1.1', compat: '1.0' });
     legacy.push(body);
     const oldRequest = legacy.retryRequest(legacy.close().diagnostics)
@@ -56,7 +56,7 @@ describe('recuperación 1.1 con un modelo fijo', () => {
     console.info(testCase, { antes: before, después: after });
   });
 
-  it('ignora cambios a nodos válidos y conserva hijos de un contenedor rechazado', () => {
+  it('ignores changes to valid nodes and keeps the children of a rejected container', () => {
     const parser = new StreamParser(catalog, '1.1');
     parser.push('root Stack > first,broken,last\nfirst Text "First"\nbroken Unknown > detail\n  detail Text "Detail"\nlast Text "Last"');
     const { nodes, diagnostics } = parser.close();
@@ -69,7 +69,7 @@ describe('recuperación 1.1 con un modelo fijo', () => {
     expect(result.nodes[1]).toBe(nodes[1]);
   });
 
-  it('rechaza un reintento para otra vista o para una revisión que ya cambió', () => {
+  it('rejects a retry for another view or for a revision that already changed', () => {
     const conv = new PacaiConversation({ catalog, retry: true, model: async () => '' });
     const body = 'root Stack\n  item Text';
     conv.receiveAssistant(block(body));
@@ -82,7 +82,7 @@ describe('recuperación 1.1 con un modelo fijo', () => {
     expect(conv.screens.rev('fresh')).toBe(2);
   });
 
-  it('publica la primera revisión si el primer intento dejó la raíz fuera', () => {
+  it('publishes the first revision if the first attempt left the root out', () => {
     const conv = new PacaiConversation({ catalog, retry: true, model: async () => '' });
     const source = 'root Stack\n  detail Text "Detail"';
     expect(conv.receiveAssistant(block(source.replace('root Stack', 'root Unknown')))[0].data).toBeNull();
@@ -91,7 +91,7 @@ describe('recuperación 1.1 con un modelo fijo', () => {
     expect(Object.values(conv.screens.get('panel')!.nodes)).toEqual(parse(source, catalog, '1.1').nodes);
   });
 
-  it('un cambio plano rechazado conserva la línea original del padre y las líneas válidas pendientes', () => {
+  it('a rejected flat change keeps the original line of the parent and the pending valid lines', () => {
     const conv = new PacaiConversation({ catalog, retry: true, model: async () => '' });
     conv.receiveAssistant(block('root Stack > title,keep\ntitle Text "Original"\nkeep Text "Keep"'));
     conv.receiveAssistant(block('root Stack > title,item,keep\ntitle Text "New title"\nitem Text'));
@@ -105,8 +105,8 @@ describe('recuperación 1.1 con un modelo fijo', () => {
   });
 });
 
-describe('lector 1.2 por defecto con y sin herramientas', () => {
-  it.each(testCases.filter((testCase) => testCase.original !== undefined))('$nombre recupera la pantalla original', async (testCase) => {
+describe('default 1.2 reader with and without tools', () => {
+  it.each(testCases.filter((testCase) => testCase.original !== undefined))('$nombre recovers the original screen', async (testCase) => {
     const version = testCase.version as LanguageVersion;
     const catalog = createCatalog(version === '1.1' ? { tools: herramientas as Record<string, ToolSpec> } : undefined);
     const responses = [testCase.texto!, ...(testCase.reintento === undefined ? [] : [testCase.reintento])];
@@ -133,7 +133,7 @@ describe('lector 1.2 por defecto con y sin herramientas', () => {
     }
   });
 
-  it('mantiene la compatibilidad elegida al restaurar pantallas y conversaciones', () => {
+  it('keeps the chosen compatibility when restoring screens and conversations', () => {
     const catalog = createCatalog();
     const text = '```pacai-ui-es view=demo\nroot Text "Hola"\n```';
     const legacyOptions = { catalog, compat: '1.0' as const, model: async () => '' };
@@ -146,7 +146,7 @@ describe('lector 1.2 por defecto con y sin herramientas', () => {
     expect(splitMessage(text, { catalog })[0].type).toBe('ui');
   });
 
-  it.each(['1.0', '1.1'] as const)('applyChange descarta prosa con sintaxis %s y conserva el modo histórico', (version) => {
+  it.each(['1.0', '1.1'] as const)('applyChange discards prose with %s syntax and keeps the historical mode', (version) => {
     const base = new Map(parse('root Text "Antes"', catalog, { version }).nodes.map((node) => [node.id, node]));
     const change = 'Here is the updated title.\nroot Text "Después"';
     expect(applyChange(base, change, catalog, { version })).toMatchObject({
@@ -155,7 +155,7 @@ describe('lector 1.2 por defecto con y sin herramientas', () => {
     expect(applyChange(base, change, catalog, { version, compat: '1.0' })).toMatchObject({ ok: false, diagnostics: [{ line: 1 }] });
   });
 
-  it('ubica la sangría conflictiva en un cambio rechazado', () => {
+  it('locates the conflicting indent in a rejected change', () => {
     const screens = new Screens(catalog);
     const attrs = { view: 'demo', lang: true };
     screens.apply(attrs, ['root Stack > a,b', 'a Text "A"', 'b Text "B"']);
@@ -166,13 +166,13 @@ describe('lector 1.2 por defecto con y sin herramientas', () => {
   });
 });
 
-describe('reparaciones de lectura', () => {
+describe('reading repairs', () => {
   it.each([
     ['pacai-ui-es', 'root Stack', '1.0', 'pacai-ui-es → pacai-ui-lang'],
     ['pacai-ui-lang2-1.1', 'root List items={"tool":"list_items","args":{}}', '1.1', 'pacai-ui-lang2-1.1 → pacai-ui-lang-1.1'],
     ['pacai-ui-lang2-1.1', 'root Stack', '1.0', 'pacai-ui-lang2-1.1 → pacai-ui-lang'],
     ['pacai-ui-lang', 'root Stack', '1.0', 'El primer nodo iba pegado a la valla.'],
-  ] as const)('lee %s en el mensaje y en el stream con valla', (name, root, version, note) => {
+  ] as const)('reads %s in the message and in the fenced stream', (name, root, version, note) => {
     const inline = name === 'pacai-ui-lang';
     const source = '```' + name + ' view=demo' + (inline ? ' ' : '\n\n') + root + '\n```';
     const current = version === '1.1' ? catalog : createCatalog();
@@ -186,7 +186,7 @@ describe('reparaciones de lectura', () => {
   });
 
   it.each(['Use this as prose.', '{"root":1}', '[{"id":"root"}]', 'root Text', 'root Unknown', ''])
-  ('mantiene como texto una valla cuyo primer contenido útil no es un nodo válido (%s)', (content) => {
+  ('keeps as text a fence whose first useful content is not a valid node (%s)', (content) => {
     const source = '```pacai-ui-es view=demo\n' + content + '\n```';
     expect(splitMessage(source, catalog)).toEqual([{ type: 'text', text: source }]);
     const stream = new PacaiStream(catalog, { fenced: true });
@@ -195,7 +195,7 @@ describe('reparaciones de lectura', () => {
     expect(stream.snapshot).toMatchObject({ nodes: [], repairs: [], text: source });
   });
 
-  it('descarta prosa sin reintento y muestra el padre elegido para una sangría ambigua', async () => {
+  it('discards prose without a retry and shows the parent chosen for an ambiguous indent', async () => {
     const source = block('root Stack > left,right,note\n  left Card "Left"\n    note Text "Note"\n'
       + '  This is the next section.\n  right Card "Right"\n     details Text "Details"');
     const conv = new PacaiConversation({ catalog, retry: true, model: async () => source });
@@ -206,7 +206,7 @@ describe('reparaciones de lectura', () => {
     expect(conv.screens.get('panel')!.nodes).toMatchObject({ root: { children: ['left', 'right', 'note'] }, right: { children: ['details'] } });
   });
 
-  it('la prosa sangrada antes de root no determina la sangría del árbol', () => {
+  it('indented prose before root does not determine the indent of the tree', () => {
     const body = 'root Stack\n  label Text "Visible"';
     const expected = parse(body, catalog, '1.1');
     expect(parse('    Here is your screen.\n' + body, catalog, '1.1')).toEqual({ ...expected,

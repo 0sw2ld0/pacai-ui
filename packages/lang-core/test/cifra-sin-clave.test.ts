@@ -1,4 +1,4 @@
-// Una cifra sin clave sobre una pieza con valor (spec/ui-lang-1.5.md, «Una cifra sin clave»).
+// A number without a key on a piece with a value (spec/ui-lang-1.5.md, «Una cifra sin clave»).
 import { expect, it } from 'vitest';
 import { PacaiConversation, applyChange, createCatalog, parse } from '../src/index.ts';
 import type { ReaderCompatibility } from '../src/index.ts';
@@ -27,7 +27,7 @@ it.each([
   ['saldo "4345.5" tone=warning', 'saldo value=4345.5', 'saldo label="4345.5"'],
   ['ventas "S/ 1,300"', 'ventas value="S/ 1,300"', 'ventas label="S/ 1,300"'],
   ['ventas 1,300', 'ventas value="1,300"', 'ventas label="1,300"'],
-])('%s no pisa el nombre: se pide con las dos formas', (line, value, name) => {
+])('%s does not overwrite the name: it is requested with both forms', (line, value, name) => {
   const change = runChange(line);
   expect(change.ok).toBe(false);
   if (change.ok) return;
@@ -38,20 +38,20 @@ it.each([
 });
 
 it.each([
-  ['anio "2026"', 'anio', { label: '2026', value: 10 }],                        // el nombre ya era una cifra
+  ['anio "2026"', 'anio', { label: '2026', value: 10 }],                        // the name was already a number
   ['saldo "Saldo 2026"', 'saldo', { label: 'Saldo 2026', value: 4820.5 }],
-  ['saldo "2026" value=9', 'saldo', { label: '2026', value: 9 }],                // el valor va dicho
+  ['saldo "2026" value=9', 'saldo', { label: '2026', value: 9 }],                // the value is given
   ['saldo label="2026"', 'saldo', { label: '2026', value: 4820.5 }],
   ['nota "12"', 'nota', { text: '12' }],
   ['nota 12', 'nota', { text: '12' }],
-  ['resumen "2026"', 'resumen', { title: '2026', subtitle: 'Hoy' }],             // no hay ningún valor que cambiar
+  ['resumen "2026"', 'resumen', { title: '2026', subtitle: 'Hoy' }],             // there is no value to change
   ['monto "20"', 'monto', { label: '20' }],
-])('%s cambia el texto', (line, id, props) => {
+])('%s changes the text', (line, id, props) => {
   const change = runChange(line);
   expect(change.ok && change.nodes.find((n) => n.id === id)!.props).toMatchObject(props);
 });
 
-it('hasta la 1.4 se lee como antes', () => {
+it('up to 1.4 it is read as before', () => {
   for (const compat of ['1.0', '1.2', '1.3', '1.4'] as const) {
     const change = runChange('saldo 4345.5', compat);
     if (change.ok) expect(change.nodes.find((n) => n.id === 'saldo')!.props).toMatchObject({ label: 'Saldo disponible', value: 4820.5 });
@@ -66,7 +66,7 @@ it.each([
   ['insiste con el nombre', 'saldo label="4345.5"', { label: '4345.5', value: 4820.5 }],
   ['repite lo mismo', 'saldo 4345.5', { label: 'Saldo disponible', value: 4820.5 }],
   ['no contesta', '', { label: 'Saldo disponible', value: 4820.5 }],
-])('la corrección: el modelo %s', async (_, reply, props) => {
+])('the fix: the model %s', async (_, reply, props) => {
   const replies = [block(SCREEN), block('saldo 4345.5'), block(reply)];
   const conv = new PacaiConversation({ catalog, model: async () => replies.shift()! });
   await conv.say('Mi saldo.');

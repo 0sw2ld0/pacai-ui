@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import { parseMessage } from '@pacai-ui/lang-core';
 import type { RenderedMessagePart as MessagePart, Screens } from '@pacai-ui/lang-core';
 
-// `parseMessage` cambia `screens` (sube la revisión): cada mensaje se aplica una sola vez, aunque se dibuje muchas. Sin `id`,
-// dos mensajes con el mismo texto son el mismo.
+// `parseMessage` changes `screens` (it bumps the revision): each message is applied only once, even if it is drawn many
+// times. Without `id`, two messages with the same text are the same message.
 const parsed = new WeakMap<Screens, Map<string, MessagePart[]>>();
 
 function parseOnce(text: string, screens: Screens, id?: string | number): MessagePart[] {

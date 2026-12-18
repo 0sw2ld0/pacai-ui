@@ -11,8 +11,9 @@ function isRow(value: unknown): value is Row {
 }
 
 /**
- * `Table`: cabecera y filas, con `filter` y `search` aplicados (`visibleRows`). Con `row_press`, cada fila se pulsa
- * y la acción lleva la fila entera en `item`. Si tiene filas y el filtro no deja ver ninguna, dice «Sin resultados».
+ * `Table`: header and rows, with `filter` and `search` applied (`visibleRows`). With `row_press`, each row can be
+ * pressed and the action carries the whole row in `item`. If it has rows and the filter hides them all, it says
+ * «Sin resultados».
  */
 export function Table({ node, props, screen }: PacaiComponentProps) {
   const { colors, fontSize, columnMinWidth } = screen.theme;
@@ -72,7 +73,7 @@ export function Table({ node, props, screen }: PacaiComponentProps) {
   );
 }
 
-/** `List`: elementos con título y subtítulo, con `search`. Con `item_press`, la acción lleva el `id` en `item`. */
+/** `List`: items with title and subtitle, with `search`. With `item_press`, the action carries the `id` in `item`. */
 export function List({ node, props, screen }: PacaiComponentProps) {
   const { colors, fontSize } = screen.theme;
   const items = Array.isArray(props.items) ? props.items : [];

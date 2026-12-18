@@ -12,7 +12,7 @@ import { runtimeVector } from './herramientas.ts';
 import type { ToolRuntimeCase } from './herramientas.ts';
 
 export const CASES = fileURLToPath(new URL('./casos/', import.meta.url));
-export const VECTORES = fileURLToPath(new URL('./vectores/', import.meta.url));
+export const VECTOR_SETS = fileURLToPath(new URL('./vectores/', import.meta.url));
 export const REFERENCE_1_0 = 'AlfalfaCode 0.102.2 (71bded922d3f)';
 export const FILES_1_0 = [
   'altas.json', 'cambios.json', 'conversaciones.json', 'prompts.json', 'pruebas-del-motor.json', 'sesiones.json',
@@ -22,10 +22,10 @@ export const HISTORICAL_FILES: readonly string[] = [...FILES_1_0, ...FILES_1_1].
 export const FILES_1_2: readonly string[] = [...HISTORICAL_FILES, 'recuperacion-1.2.json'].sort();
 export const FILES_1_3: readonly string[] = [...FILES_1_2, 'tolerancia-1.3.json'].sort();
 export const FILES_1_4: readonly string[] = [...FILES_1_3, 'cabeceras-1.4.json', 'cambios-parciales-1.4.json', 'si-propios-1.4.json'].sort();
-export const VECTORES_1_2 = join(VECTORES, '1.2');
-export const VECTORES_1_3 = join(VECTORES, '1.3');
-export const VECTORES_1_4 = join(VECTORES, '1.4');
-export const VECTORES_1_5 = join(VECTORES, '1.5');
+export const VECTORES_1_2 = join(VECTOR_SETS, '1.2');
+export const VECTORES_1_3 = join(VECTOR_SETS, '1.3');
+export const VECTORES_1_4 = join(VECTOR_SETS, '1.4');
+export const VECTORES_1_5 = join(VECTOR_SETS, '1.5');
 const REFERENCE_TS = 'PACAI UI Lang · @pacai-ui/lang-core';
 const REFERENCE_1_2 = 'PACAI UI Lang 1.2 · @pacai-ui/lang-core';
 const REFERENCE_1_3 = 'PACAI UI Lang 1.3 · @pacai-ui/lang-core';
@@ -33,7 +33,7 @@ const REFERENCE_1_4 = 'PACAI UI Lang 1.4 · @pacai-ui/lang-core';
 const REFERENCE_1_5 = 'PACAI UI Lang 1.5 · @pacai-ui/lang-core';
 const METRIC = JSON.parse(readFileSync(new URL('../spec/catalogos/metric.json', import.meta.url), 'utf8')) as CatalogDeclaration['components'];
 
-// `correccion`: lo que contesta el modelo a la petición que deja la respuesta anterior.
+// `correccion`: what the model answers to the request left by the previous reply.
 type ConversationCaseEvent = { tipo: 'usuario' | 'modelo' | 'correccion'; texto: string }
   | { tipo: 'accion'; data: ScreenActionData; textos?: string[] };
 
@@ -76,21 +76,21 @@ function creation(testCase: Extract<Case, { tipo: 'alta' }>, cat: Catalog, compa
   const stream = new StreamParser(cat, { version: testCase.version, compat });
   stream.push(text.endsWith('\n') ? text : text + '\n');
   const { nodes, diagnostics } = stream.close();
-  // El reintento puede añadir reparaciones. El vector conserva las del alta original.
+  // The retry may add repairs. The vector keeps those of the original creation.
   const repairs = [...stream.repairs];
   const request = diagnostics.length ? stream.retryRequest(diagnostics) || null : null;
 
   function byChunks(chunks: string[]) {
-    const lector = new StreamParser(cat, { version: testCase.version, compat });
-    const publications = chunks.map((chunk) => lector.push(chunk));
-    const final = lector.close();
+    const reader = new StreamParser(cat, { version: testCase.version, compat });
+    const publications = chunks.map((chunk) => reader.push(chunk));
+    const final = reader.close();
     return { trozos: chunks, publicaciones: publications, nodos: final.nodes, diagnosticos: final.diagnostics.map(diag) };
   }
 
-  // El tamaño histórico se cuenta en puntos de código Unicode.
-  const caracteres = [...text];
+  // The historical size is counted in Unicode code points.
+  const characters = [...text];
   const chunksOfSeven: string[] = [];
-  for (let n = 0; n < caracteres.length; n += 7) chunksOfSeven.push(caracteres.slice(n, n + 7).join(''));
+  for (let n = 0; n < characters.length; n += 7) chunksOfSeven.push(characters.slice(n, n + 7).join(''));
   const por_lineas = byChunks(text.split('\n').map((line) => line + '\n'));
   const por_trozos_7 = byChunks(chunksOfSeven);
   const repeated = retryPlan == null ? null : stream.retry(retryPlan);
@@ -151,7 +151,7 @@ function generate(testCase: Case, compat: ReaderCompatibility) {
     case 'conversacion': return conversation(testCase, cat, compat);
     case 'reintento_conversacion': {
       const conv = new PacaiConversation({ catalog: cat, version: testCase.version, compat, model: async () => '' });
-      const inicial = conv.receiveAssistant(testCase.texto);
+      const initial = conv.receiveAssistant(testCase.texto);
       const request = conv.prepareRetry()?.content ?? null;
       const applied = request === null || testCase.reintento === undefined ? [] : conv.receiveRetry(testCase.reintento);
       if (testCase.original !== undefined && compat !== '1.0') {
@@ -161,12 +161,12 @@ function generate(testCase: Case, compat: ReaderCompatibility) {
           JSON.stringify(final[0].nodes) !== JSON.stringify(original.nodes) || (final[0].version ?? '1.0') !== testCase.version) {
           throw new Error(`la vista final difiere del original: ${testCase.nombre}`);
         }
-        const errors = request === null ? inicial.flatMap((block) => block.errors) : applied.flatMap((block) => block.errors);
+        const errors = request === null ? initial.flatMap((block) => block.errors) : applied.flatMap((block) => block.errors);
         if (errors.length || (request !== null) !== (testCase.reintento !== undefined)) {
           throw new Error(`recuperación incompleta: ${testCase.nombre}`);
         }
       }
-      return { inicial, peticion: request, aplicado: applied, pantallas: conv.screens.toJSON() };
+      return { inicial: initial, peticion: request, aplicado: applied, pantallas: conv.screens.toJSON() };
     }
     case 'compatibilidad': return { lector10: splitMessage(testCase.texto, '1.0', { compat }), lector11: splitMessage(testCase.texto, '1.1', { compat }),
       catalogo: splitMessage(testCase.texto, cat, { compat }), sinCatalogo: splitMessage(testCase.texto, { compat }) };
@@ -221,9 +221,9 @@ async function main() {
     nombre: name, data: await generateGroup(join(values.testCases, name), compat),
   })));
   mkdirSync(values.output, { recursive: true });
-  for (const { nombre: name, data: datos } of groups) {
-    writeFileSync(join(values.output, name), serializeGroup(datos), { flag: 'wx' });
-    console.log(`${name}: ${datos.vectores.length}`);
+  for (const { nombre: name, data: data } of groups) {
+    writeFileSync(join(values.output, name), serializeGroup(data), { flag: 'wx' });
+    console.log(`${name}: ${data.vectores.length}`);
   }
 }
 

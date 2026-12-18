@@ -39,7 +39,7 @@ function ButtonView({ label, variant, disabled, waiting, onPress, theme, hint }:
   );
 }
 
-/** `Button`: primary, secondary (por defecto) o danger. Se desactiva con `disabled` o mientras un `send` espera. */
+/** `Button`: primary, secondary (default) or danger. Disabled by `disabled` or while a `send` is pending. */
 export function Button({ node, props, screen }: PacaiComponentProps) {
   const variant: Variant = props.variant === 'primary' || props.variant === 'danger' ? props.variant : 'secondary';
   return (
@@ -56,7 +56,7 @@ export function Button({ node, props, screen }: PacaiComponentProps) {
   );
 }
 
-/** `Form`: sus campos y el botón de enviar, que espera a que estén los obligatorios que se ven. */
+/** `Form`: its fields and the submit button, which waits until the visible required fields are filled in. */
 export function Form({ node, props, children, screen }: PacaiComponentProps) {
   const missing = missingRequired(node, screen);
   const label = textOf(props.submit_label) || screen.strings.submit;
@@ -98,8 +98,8 @@ function asText(value: Json | undefined): string {
 }
 
 /**
- * `Input`: text, number, multiline, email o date. Guarda lo que escribe el usuario en `state[name]`: un `number`
- * como número en cuanto se lee como tal (como la demo web), y una fecha como texto AAAA-MM-DD.
+ * `Input`: text, number, multiline, email or date. Saves what the user types in `state[name]`: a `number`
+ * as a number as soon as it reads as one (like the web demo), and a date as YYYY-MM-DD text.
  */
 export function Input({ node, props, screen }: PacaiComponentProps) {
   const { colors, fontSize, radius } = screen.theme;
@@ -107,7 +107,7 @@ export function Input({ node, props, screen }: PacaiComponentProps) {
   const kind = typeof props.kind === 'string' ? props.kind : 'text';
   const label = textOf(props.label) || name;
   const value = screen.state[name];
-  // El borrador: «1.» o «-» todavía no son un número, pero hay que dejar escribirlos.
+  // The draft: «1.» or «-» are not numbers yet, but the user must be able to type them.
   const [draft, setDraft] = useState(asText(value));
   useEffect(() => {
     if (kind !== 'number' || Number(draft) !== value) setDraft(asText(value));
@@ -148,9 +148,9 @@ export function Input({ node, props, screen }: PacaiComponentProps) {
 }
 
 /**
- * `Select`: las opciones como píldoras (sin dependencias nativas). Una sola elegida, o varias con `multiple`. Con
- * `required` empieza sin ninguna y el `Form` no se envía hasta elegir; sin `required`, si no hay nada guardado se
- * ve elegida la primera, como en la web y en la app de Mac.
+ * `Select`: the options as pills (no native dependencies). A single choice, or several with `multiple`. With
+ * `required` it starts with none and the `Form` is not sent until one is chosen; without `required`, if nothing is
+ * saved the first one shows as chosen, as on the web and in the Mac app.
  */
 export function Select({ node, props, screen }: PacaiComponentProps) {
   const { colors, fontSize } = screen.theme;

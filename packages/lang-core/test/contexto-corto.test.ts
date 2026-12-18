@@ -12,14 +12,14 @@ function fresh(options: Partial<ConversationOptions> = {}): PacaiConversation {
   return conv;
 }
 
-/** Qué contexto lleva el siguiente mensaje: la pantalla entera, la línea corta o nada. */
+/** Which context the next message carries: the whole screen, the short line or nothing. */
 function context(conv: PacaiConversation, text = 'Change it.'): 'entero' | 'corto' | 'nada' {
   const [first, ...rest] = conv.prepareUser(text);
   if (rest.length === 1) return 'nada';
   return first!.content.includes('what you sent:') ? 'entero' : 'corto';
 }
 
-test('tras tres contextos cortos vuelve la pantalla entera', () => {
+test('after three short contexts the whole screen comes back', () => {
   const conv = fresh();
   const vistos: string[] = [];
   for (let k = 0; k < 9; k++) {
@@ -29,7 +29,7 @@ test('tras tres contextos cortos vuelve la pantalla entera', () => {
   expect(vistos).toEqual(['entero', 'corto', 'corto', 'corto', 'entero', 'corto', 'corto', 'corto', 'entero']);
 });
 
-test('el contexto corto dice la revisión y cómo se cambia, sin la pantalla', () => {
+test('the short context gives the revision and how to change it, without the screen', () => {
   const conv = fresh();
   context(conv);
   conv.receiveAssistant(change('note "Two"'));
@@ -39,7 +39,7 @@ test('el contexto corto dice la revisión y cómo se cambia, sin la pantalla', (
   expect(shortContext!.content).not.toContain('Two');
 });
 
-test('una respuesta sin pantalla no repite el contexto', () => {
+test('a reply without a screen does not repeat the context', () => {
   const conv = fresh();
   context(conv);
   conv.receiveAssistant('It is the clinic.');
@@ -56,7 +56,7 @@ test.each([
   ['deshacer', 'undo'],
   ['otra vista', '```pacai-ui-lang view=other\nroot Stack\n  a Text "A"\n```'],
   ['dos bloques', change('note "Two"') + '\n' + change('title "Three"')],
-])('vuelve la pantalla entera tras %s', (_, text) => {
+])('the whole screen comes back after %s', (_, text) => {
   const conv = fresh();
   context(conv);
   conv.receiveAssistant(change('note "First"'));
@@ -66,7 +66,7 @@ test.each([
   expect(context(conv)).toBe('entero');
 });
 
-test('vuelve la pantalla entera tras una corrección', () => {
+test('the whole screen comes back after a fix', () => {
   const conv = fresh();
   context(conv);
   conv.receiveAssistant(change('title "Two"\nsave after=nowhere'));
@@ -75,7 +75,7 @@ test('vuelve la pantalla entera tras una corrección', () => {
   expect(context(conv)).toBe('entero');
 });
 
-test('vuelve la pantalla entera si la app la cambia, la restaura o recorta el historial', () => {
+test('the whole screen comes back if the app changes it, restores it or trims the history', () => {
   const list = () => {
     const conv = fresh();
     context(conv);
@@ -101,7 +101,7 @@ test('vuelve la pantalla entera si la app la cambia, la restaura o recorta el hi
   expect(context(trimmed)).toBe('entero');
 });
 
-test('una acción sobre otra vista manda esa vista entera', () => {
+test('an action on another view sends that whole view', () => {
   const conv = fresh();
   context(conv);
   conv.receiveAssistant('```pacai-ui-lang view=other\nroot Stack\n  a Text "A"\n```');
@@ -109,7 +109,7 @@ test('una acción sobre otra vista manda esa vista entera', () => {
   expect(first!.content).not.toContain('view=other');
 });
 
-test('una pantalla que ocupa menos que el contexto corto va entera', () => {
+test('a screen shorter than the short context is sent whole', () => {
   const conv = new PacaiConversation({ catalog: createCatalog(), model: async () => '' });
   conv.receiveAssistant('```pacai-ui-lang view=clinic\nroot Stack\n  note Text "One"\n```');
   context(conv);
@@ -117,7 +117,7 @@ test('una pantalla que ocupa menos que el contexto corto va entera', () => {
   expect(context(conv)).toBe('entero');
 });
 
-test('fullContext y la lectura 1.4 mandan siempre la pantalla entera', () => {
+test('fullContext and the 1.4 reader always send the whole screen', () => {
   for (const options of [{ fullContext: true }, { compat: '1.4' }] as const) {
     const conv = fresh(options);
     for (let k = 0; k < 3; k++) {
@@ -127,10 +127,10 @@ test('fullContext y la lectura 1.4 mandan siempre la pantalla entera', () => {
   }
 });
 
-// El orden: una pieza movida cambia cuál es la última, y el modelo no lo tiene escrito en ningún sitio.
+// The order: a moved piece changes which one is last, and the model does not have that written anywhere.
 const shortContext = (conv: PacaiConversation): string => conv.prepareUser('Again.')[0]!.content;
 
-test('el contexto corto da el orden de lo que cambió de sitio, y sólo de eso', () => {
+test('the short context gives the order of what changed slot, and only of that', () => {
   const conv = fresh();
   context(conv);
   conv.receiveAssistant(change('title "Our clinic"'));
@@ -139,7 +139,7 @@ test('el contexto corto da el orden de lo que cambió de sitio, y sólo de eso',
   expect(shortContext(conv)).toContain('all applied.\nThe order now:\nroot > title,hours,save,note\n\nTo change it');
 });
 
-test('el orden sigue diciéndose en los contextos cortos siguientes, también si vuelve a ser el de antes', () => {
+test('the order is still given in the following short contexts, even if it goes back to the previous one', () => {
   const conv = fresh();
   context(conv);
   conv.receiveAssistant(change('hours after=title'));
@@ -150,7 +150,7 @@ test('el orden sigue diciéndose en los contextos cortos siguientes, también si
   expect(shortContext(conv)).toContain('root > title,save,note,hours\n');
 });
 
-test('el orden incluye los contenedores nuevos y olvida los borrados', () => {
+test('the order includes the new containers and forgets the removed ones', () => {
   const conv = fresh();
   context(conv);
   conv.receiveAssistant(change('extra Card "Extra" in=root\nnote in=extra'));
@@ -161,7 +161,7 @@ test('el orden incluye los contenedores nuevos y olvida los borrados', () => {
   expect(after).not.toContain('extra');
 });
 
-test('la pantalla entera vuelve a ser el punto de partida del orden', () => {
+test('the whole screen becomes the starting point of the order again', () => {
   const conv = fresh();
   context(conv);
   conv.receiveAssistant(change('hours after=title'));
@@ -174,7 +174,7 @@ test('la pantalla entera vuelve a ser el punto de partida del orden', () => {
   expect(shortContext(conv)).not.toContain('The order now');
 });
 
-test('in=root pone una pieza al final de la pantalla', () => {
+test('in=root puts a piece at the end of the screen', () => {
   const conv = fresh();
   conv.receiveAssistant(change('hours after=title'));
   expect(conv.receiveAssistant(change('end Text "End" in=root'))[0]!.errors).toEqual([]);
@@ -184,7 +184,7 @@ test('in=root pone una pieza al final de la pantalla', () => {
 
 const lines = (conv: ReturnType<typeof fresh>): string[] => conv.screens.lines('clinic').split('\n').map((l) => l.split(' ')[0]!);
 
-test('1.5: las líneas de la pantalla van en el orden en que se ve, no en el que se crearon', () => {
+test('1.5: the screen lines follow the order in which it is shown, not the order they were created in', () => {
   const conv = fresh();
   expect(lines(conv)).toEqual(['root', 'title', 'save', 'note', 'hours']);
   conv.receiveAssistant(change('hours after=title\nnew Text "New" after=title'));
@@ -195,7 +195,7 @@ test('1.5: las líneas de la pantalla van en el orden en que se ve, no en el que
   expect(lines(conv)).toEqual(['root', 'title', 'hours', 'new', 'save', 'note']);
 });
 
-test('las líneas conservan todas las piezas, también sin root, sueltas o en círculo', () => {
+test('the lines keep all the pieces, also without root, stray or in a cycle', () => {
   const text = (id: string, children?: string[]) => ({ id, component: children ? 'Card' : 'Text', props: {}, ...(children && { children }) });
   const ids = (nodes: ReturnType<typeof text>[]) => screenLines(nodes, createCatalog()).split('\n').map((l) => l.split(' ')[0]);
   expect(ids([text('b'), text('a', ['c', 'b']), text('c'), text('d')])).toEqual(['a', 'c', 'b', 'd']);
@@ -203,7 +203,7 @@ test('las líneas conservan todas las piezas, también sin root, sueltas o en c�
   expect(ids([text('a', ['b']), text('b', ['a'])])).toEqual(['a', 'b']);
 });
 
-test('con la lectura 1.4 las líneas siguen en el orden en que se crearon', () => {
+test('with the 1.4 reader the lines stay in the order they were created in', () => {
   const nodes = [{ id: 'root', component: 'Stack', children: ['b', 'a'] }, { id: 'a', component: 'Text', props: { text: 'A' } }, { id: 'b', component: 'Text', props: { text: 'B' } }];
   expect(screenLines(nodes, createCatalog(), '1.4')).toBe('root Stack > b,a\na Text "A"\nb Text "B"');
   expect(screenLines(nodes, createCatalog())).toBe('root Stack > b,a\nb Text "B"\na Text "A"');

@@ -6,7 +6,7 @@ import type { UINode } from '@pacai-ui/lang-core';
 import { englishStrings, PacaiMessage, PacaiScreen } from '../src/index.ts';
 import type { PacaiComponentProps, PacaiRenderError } from '../src/index.ts';
 
-// React escribe en la consola cada error que atrapa una barrera.
+// React writes to the console every error a boundary catches.
 beforeEach(() => { vi.spyOn(console, 'error').mockImplementation(() => {}); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
@@ -23,7 +23,7 @@ const screenFor = (values: number[]): UINode[] => [
 ];
 const components = { Barras };
 
-it('una pieza que falla deja un aviso en su sitio y el resto de la pantalla y de la app', () => {
+it('a failing piece leaves a notice in its slot and keeps the rest of the screen and of the app', () => {
   const failure = vi.fn<(e: PacaiRenderError) => void>();
   const { container } = render(<main><h1>Chat</h1><PacaiScreen nodes={screenFor([1])} components={components} view="cuenta" onRenderError={failure} /></main>);
   expect(container.textContent).toBe('ChatSaldoNo se pudo mostrar esta parte.Nota');
@@ -31,14 +31,14 @@ it('una pieza que falla deja un aviso en su sitio y el resto de la pantalla y de
   expect(failure.mock.calls).toEqual([[{ view: 'cuenta', id: 'barras', component: 'Barras', error: new Error('Faltan valores: 1 de 2') }]]);
 });
 
-it('no necesita onRenderError y el aviso se puede cambiar', () => {
+it('does not need onRenderError and the notice can be changed', () => {
   const { rerender } = render(<PacaiScreen nodes={screenFor([1])} components={components} strings={englishStrings} />);
   expect(screen.getByRole('alert').textContent).toBe('This part could not be shown.');
   rerender(<PacaiScreen nodes={screenFor([1])} components={components} strings={{ failed: 'Sin gráfica' }} />);
   expect(screen.getByRole('alert').textContent).toBe('Sin gráfica');
 });
 
-it('se recupera cuando llega una corrección y sólo avisa otra vez de un fallo distinto', () => {
+it('recovers when a fix arrives and only reports a different failure again', () => {
   const failure = vi.fn();
   const view = (values: number[]) => <PacaiScreen nodes={screenFor(values)} components={components} onRenderError={failure} />;
   const { rerender } = render(view([1]));
@@ -58,7 +58,7 @@ it('se recupera cuando llega una corrección y sólo avisa otra vez de un fallo 
 it.each([
   ['al dibujarse', Barras],
   ['al montar', () => { useEffect(() => { throw new Error('tarde'); }, []); return <p>tarde</p>; }],
-])('una app que guarda en su estado un fallo %s no entra en un bucle', (_, Piece) => {
+])('an app that stores a failure %s in its state does not enter a loop', (_, Piece) => {
   let renderCount = 0;
   function App() {
     const [failures, setFailures] = useState<string[]>([]);
@@ -71,7 +71,7 @@ it.each([
   expect(renderCount).toBeLessThan(6);
 });
 
-it('un contenedor, la raíz y un error al montar también quedan aislados', () => {
+it('a container, the root and an error on mount are also isolated', () => {
   const Caja = () => { throw new Error('caja'); };
   const Tarde = () => { useEffect(() => { throw new Error('tarde'); }, []); return <p>tarde</p>; };
   const nodes: UINode[] = [
@@ -88,7 +88,7 @@ it('un contenedor, la raíz y un error al montar también quedan aislados', () =
   expect(container.textContent).toBe('No se pudo mostrar esta parte.');
 });
 
-it('al cambiar el estado se prueba otra vez, y los demás campos no pierden lo escrito', () => {
+it('when the state changes it is tried again, and the other fields keep what was typed', () => {
   const Cuenta = ({ screen: s }: PacaiComponentProps) => { if (s.state.nombre !== 'Ana') throw new Error('sin nombre'); return <p>Hola Ana</p>; };
   render(<PacaiScreen components={{ Cuenta }} nodes={[
     { id: 'root', component: 'Stack', children: ['nombre', 'cuenta'] },
@@ -103,7 +103,7 @@ it('al cambiar el estado se prueba otra vez, y los demás campos no pierden lo e
   expect(screen.getByRole('textbox')).toBe(field);
 });
 
-it('PacaiMessage pasa el aviso con la vista y enseña el de una pantalla en JSON', () => {
+it('PacaiMessage passes the notice with the view and shows the one for a screen in JSON', () => {
   const schema = { type: 'object', properties: {} };
   const catalog = createCatalog({ components: { Rota: { schema, description: 'x' } } as never });
   const failure = vi.fn();

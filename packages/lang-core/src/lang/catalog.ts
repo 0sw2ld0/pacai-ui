@@ -1,13 +1,13 @@
 /**
- * Catálogo de componentes de PACAI UI Lang, validación contra pacai.ui/1 y normalización de ids y acciones.
- * La especificación y los vectores de este repositorio fijan el comportamiento del catálogo.
+ * PACAI UI Lang component catalog, validation against pacai.ui/1 and normalization of ids and actions.
+ * The specification and the vectors in this repository define the catalog's behavior.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { CatalogDeclaration, LanguageVersion, ToolSpec, UINode } from '../types.ts';
 import esquemaUi from './pacai-ui-1.schema.json' with { type: 'json' };
 import { ORDER_KEYS, dateOf } from '../runtime/condition.ts';
-import { asciiDe, floatRepr, hasKey, isObj, pyIter, sorted, strip, truthy } from './py.ts';
+import { asciiOf, floatRepr, hasKey, isObj, pyIter, sorted, strip, truthy } from './py.ts';
 import { NO_RESULT, nodeQueries, queryField, queryProp, toolDeclarations, toolNode } from './tools.ts';
 import { Validator } from './schema.ts';
 
@@ -20,7 +20,7 @@ export const EVENTS: Record<string, string[]> = {
   Select: ['change'],
 };
 
-// Un ejemplo por componente base para el prompt (el orden de las claves es el de Python: sale así en el prompt).
+// One example per base component for the prompt (key order follows Python: it comes out like this in the prompt).
 export const BASE_EXAMPLES: Record<string, UINode[]> = {
   Stack: [{ id: 'fila', component: 'Stack', props: { direction: 'horizontal', gap: 'small' }, children: ['guardar', 'cancelar'] }],
   Card: [{ id: 'palta', component: 'Card', props: { title: 'Palta', meta: 'hoy · fruta', tags: ['fruta'], detail: 'Sube un 3 % esta semana.' },
@@ -51,31 +51,31 @@ export const BASE_EXAMPLES: Record<string, UINode[]> = {
 };
 export const GRID_EXAMPLE: UINode = { id: 'tarjetas', component: 'Stack', props: { direction: 'grid', gap: 'small' }, children: ['palta'] };
 
-export { asciiDe } from './py.ts';
+export { asciiOf } from './py.ts';
 
 function normalizeAction(action: any, version: LanguageVersion): any {
   if (!isObj(action)) return action;
   const output: Record<string, any> = { ...action };
-  if (typeof output.send === 'string') output.send = asciiDe(output.send, true);
-  if (Array.isArray(output.with)) output.with = output.with.map((k: any) => (typeof k === 'string' ? asciiDe(k) : k));
+  if (typeof output.send === 'string') output.send = asciiOf(output.send, true);
+  if (Array.isArray(output.with)) output.with = output.with.map((k: any) => (typeof k === 'string' ? asciiOf(k) : k));
   if (version === '1.1' && Object.prototype.hasOwnProperty.call(output, 'call') && isObj(output.with)) {
     output.with = Object.fromEntries(Object.entries(output.with)
-      .map(([arg, key]) => [arg, typeof key === 'string' ? asciiDe(key) : key]));
+      .map(([arg, key]) => [arg, typeof key === 'string' ? asciiOf(key) : key]));
   }
   if (version === '1.1' && Object.prototype.hasOwnProperty.call(output, 'call') && isObj(output.fromItem)) {
-    const entries = Object.entries(output.fromItem).map(([arg, field]) => [asciiDe(arg), field] as const);
-    // Conserva el mapa inválido si dos argumentos colisionan. La validación lo rechazará.
+    const entries = Object.entries(output.fromItem).map(([arg, field]) => [asciiOf(arg), field] as const);
+    // Keeps the invalid map if two arguments collide. Validation will reject it.
     if (new Set(entries.map(([key]) => key)).size === entries.length) output.fromItem = Object.fromEntries(entries);
   }
   if (isObj(output.set)) {
     const set: Record<string, any> = {};
-    for (const k of Object.keys(output.set)) set[asciiDe(k)] = output.set[k];
+    for (const k of Object.keys(output.set)) set[asciiOf(k)] = output.set[k];
     output.set = set;
   }
   return output;
 }
 
-/** `ui.eventos_en_ascii`: los nombres de `send`, `with` y `set` en ASCII. */
+/** `ui.eventos_en_ascii`: the names in `send`, `with` and `set` in ASCII. */
 export function asciiEvents(events: Record<string, any>, version: LanguageVersion = '1.0'): Record<string, any> {
   const output: Record<string, any> = {};
   for (const event of Object.keys(events)) {
@@ -85,7 +85,7 @@ export function asciiEvents(events: Record<string, any>, version: LanguageVersio
   return output;
 }
 
-/** `ui._plano`: un valor como texto que se compara (NFC, sin bordes, en minúsculas; enteros sin decimales). */
+/** `ui._plano`: a value as comparable text (NFC, trimmed, lowercase; integers without decimals). */
 export function plain(value: any): string {
   let text: string;
   if (value === null || value === undefined) return '';
@@ -99,32 +99,32 @@ export function plain(value: any): string {
 }
 
 const VALIDATORS = new Map<string, Validator>();
-// El esquema publicado es el de la 1.5. Cómo se combinan los operadores lo explica `erroresDeSi`, en vez de su `anyOf`.
+// The published schema is the 1.5 one. `ifErrors` explains how the operators combine, instead of its `anyOf`.
 const { anyOf: _combinations, ...SI } = esquemaUi.$defs.si;
-/** `si` hasta la 1.4: sólo `es`. */
-const SI_SOLO_ES = { type: 'object', properties: { $: SI.properties.$, es: { type: 'string' } }, required: ['$', 'es'], additionalProperties: false };
+/** `si` up to 1.4: only `es`. */
+const IF_EQUALS_ONLY = { type: 'object', properties: { $: SI.properties.$, es: { type: 'string' } }, required: ['$', 'es'], additionalProperties: false };
 
-/** `ui.errores_de`: los errores de `dato` contra `$defs/<definicion>` del esquema, en el orden de Python. Con `soloEs`, el
- * `si` de ese esquema es el de las lecturas hasta la 1.4. */
+/** `ui.errores_de`: the errors of `value` against the schema's `$defs/<definition>`, in Python's order. With `soloEs`,
+ * that schema's `si` is the one for readings up to 1.4. */
 export function definitionErrors(definition: string, value: any, soloEs = false): string[] {
   const key = (soloEs ? '1.4 ' : '') + definition;
   let v = VALIDATORS.get(key);
   if (!v) {
-    const $defs = { ...esquemaUi.$defs, si: soloEs ? SI_SOLO_ES : SI };
+    const $defs = { ...esquemaUi.$defs, si: soloEs ? IF_EQUALS_ONLY : SI };
     v = new Validator({ ...(esquemaUi as any), $defs, $ref: '#/$defs/' + definition });
     VALIDATORS.set(key, v);
   }
-  return v.errores(value);
+  return v.errors(value);
 }
 
-/** Los errores de un resultado en el destino de un componente base: `rows`, `items` o `series`. */
+/** The errors of a result in the target of a base component: `rows`, `items` or `series`. */
 export function targetErrors(component: string, value: unknown): string[] {
   const prop = queryProp(component);
   if (!prop || !Array.isArray(value)) return ['La consulta debe devolver una lista para este componente.'];
   return definitionErrors(`base_props/${component}/properties/${prop}`, value);
 }
 
-/** `queries` de un componente propio: nombres únicos de props de su esquema. `si` es del lenguaje. */
+/** `queries` of a custom component: unique names of props in its schema. `si` belongs to the language. */
 function checkQueries(name: string, spec: any): void {
   if (!isObj(spec) || spec.queries === undefined) return;
   const failure = (reason: string): never => { throw new Error(`Componente «${name}»: ${reason}`); };
@@ -136,7 +136,7 @@ function checkQueries(name: string, spec: any): void {
   }
 }
 
-/** 1.5: lo que el esquema no dice de un `si`: qué operadores van juntos y si las fechas existen. */
+/** 1.5: what the schema does not say about a `si`: which operators go together and whether the dates exist. */
 function ifCombinations(si: any): string[] {
   if (!isObj(si)) return [];
   const condition: any = si;
@@ -145,13 +145,13 @@ function ifCombinations(si: any): string[] {
   if (!order.length && !texts.length) return ['if lleva is, not, gt, lt, gte o lte.'];
   if (texts.length && order.length + texts.length > 1) return ['En if, is y not van solos.'];
   if (texts.some((k) => typeof condition[k] === 'number' && !Number.isFinite(condition[k]))) return ['El valor de if no es un número finito.'];
-  const limites = order.map((k) => condition[k]);
-  if (new Set(limites.map((x) => typeof x)).size > 1) return ['Los límites de if son todos números o todos fechas AAAA-MM-DD.'];
-  const mala = limites.find((x) => typeof x === 'number' ? !Number.isFinite(x) : /^\d{4}-\d{2}-\d{2}$/.test(x) && dateOf(x) === null);
-  return mala === undefined ? [] : [typeof mala === 'number' ? 'Un límite de if no es un número finito.' : `${mala} no es una fecha.`];
+  const limits = order.map((k) => condition[k]);
+  if (new Set(limits.map((x) => typeof x)).size > 1) return ['Los límites de if son todos números o todos fechas AAAA-MM-DD.'];
+  const bad = limits.find((x) => typeof x === 'number' ? !Number.isFinite(x) : /^\d{4}-\d{2}-\d{2}$/.test(x) && dateOf(x) === null);
+  return bad === undefined ? [] : [typeof bad === 'number' ? 'Un límite de if no es un número finito.' : `${bad} no es una fecha.`];
 }
 
-/** Los errores de un `si`. */
+/** The errors of a `si`. */
 export function ifErrors(si: any, soloEs = false): string[] {
   return [...definitionErrors('si', si, soloEs), ...(soloEs ? [] : ifCombinations(si))];
 }
@@ -166,39 +166,39 @@ export class CatalogCore {
   readonly acciones: Set<string>;
   readonly max_nodos: number;
   readonly max_profundidad: number;
-  /** Las piezas declarativas van siempre apagadas en este núcleo. */
+  /** Declarative pieces are always off in this core. */
   readonly piezas = false;
-  /** Las lecturas hasta la 1.4: `si` sólo admite `es`. */
+  /** Readings up to 1.4: `si` only accepts `es`. */
   readonly soloEs: boolean = false;
   readonly tools: Readonly<Record<string, ToolSpec>>;
   private readonly validators = new Map<string, Validator>();
 
-  /** `Catalogo.de(declaracion, entorno={})`: lang encendido, sin piezas. `ampliado`: con las consultas de la lectura 1.5. */
+  /** `Catalogo.de(declaracion, entorno={})`: lang on, no pieces. `ampliado`: with the queries of reading 1.5. */
   constructor(private readonly declaration?: CatalogDeclaration | null, readonly version: LanguageVersion = '1.0',
     tools?: Readonly<Record<string, ToolSpec>>, readonly ampliado = true) {
     const d: any = declaration ?? {};
     this.tools = tools ?? toolDeclarations(d.tools);
-    const limites = truthy(d.limits) ? d.limits : {};
+    const limits = truthy(d.limits) ? d.limits : {};
     this.base = ('catalog' in d ? d.catalog : 'base') === 'base';
     this.propios = { ...(d.components ?? {}) };
     if (!tools) for (const [name, spec] of Object.entries(this.propios)) checkQueries(name, spec);
     this.acciones = new Set('actions' in d ? d.actions : ['send', 'set', 'open_url']);
-    this.max_nodos = 'max_nodes' in limites ? limites.max_nodes : MAX_NODES;
-    this.max_profundidad = 'max_depth' in limites ? limites.max_depth : MAX_DEPTH;
+    this.max_nodos = 'max_nodes' in limits ? limits.max_nodes : MAX_NODES;
+    this.max_profundidad = 'max_depth' in limits ? limits.max_depth : MAX_DEPTH;
   }
 
-  /** El catálogo con el que se lee una vista de esa versión. `ampliado` sólo cuenta en la 1.1, que es la que tiene consultas. */
+  /** The catalog used to read a view of that version. `ampliado` only counts in 1.1, the version that has queries. */
   forVersion(version: LanguageVersion, ampliado = this.ampliado): CatalogCore {
     return version === this.version && (version === '1.0' || ampliado === this.ampliado) ? this
       : new CatalogCore(this.declaration, version, this.tools, ampliado).paraCondiciones(!this.soloEs);
   }
 
-  /** Las props que un componente propio declara en `queries`. */
+  /** The props a custom component declares in `queries`. */
   private customQueries(name: string): readonly string[] {
     return (this.ampliado && hasKey(this.propios, name) && this.propios[name]?.queries) || [];
   }
 
-  /** Los componentes propios que declaran `queries`, con sus props. */
+  /** The custom components that declare `queries`, with their props. */
   consultasDeclaradas(): Record<string, readonly string[]> {
     return Object.fromEntries(Object.keys(this.propios).flatMap((name): Array<[string, readonly string[]]> => {
       const props = this.customQueries(name);
@@ -206,19 +206,19 @@ export class CatalogCore {
     }));
   }
 
-  /** `Componente.prop` de todo lo que admite una consulta en este catálogo. */
+  /** `Component.prop` for everything that accepts a query in this catalog. */
   private queryTargets(): string[] {
     return this.componentes().flatMap((name) => this.queryProps(name).map((prop) => `${name}.${prop}`));
   }
 
-  /** Las props de un componente que admiten una consulta: las de `queries` o, en los base, `rows`, `items` y `series`. */
+  /** A component's props that accept a query: those in `queries` or, in base ones, `rows`, `items` and `series`. */
   queryProps(name: string): readonly string[] {
     const customProps = this.customQueries(name);
     const base = queryProp(name);
     return customProps.length || !base ? customProps : [base];
   }
 
-  /** 1.5: los errores de `field` de un nodo. Con `completar`, escribe el que falta si sólo puede ser uno y lo anota en `notas`. */
+  /** 1.5: a node's `field` errors. When `notes` is given, it writes the missing one if only one fits and logs it there. */
   private fieldErrors(node: UINode, notes?: string[]): string[] {
     if (!this.ampliado) return [];
     const customProps = this.customQueries(node.component);
@@ -234,24 +234,24 @@ export class CatalogCore {
     });
   }
 
-  /** Completa el `field` que falta en las consultas del nodo y devuelve las notas. */
+  /** Fills in the missing `field` in the node's queries and returns the notes. */
   completarField(node: UINode): string[] {
     const notes: string[] = [];
     this.fieldErrors(node, notes);
     return notes;
   }
 
-  /** Por qué no vale en esa prop el valor que trae una consulta. */
+  /** Why the value a query brings is not valid in that prop. */
   queryErrors(name: string, prop: string, value: unknown): string[] {
     if (!this.customQueries(name).includes(prop)) return targetErrors(name, value);
     try {
-      return this.validatorOf(name).errores(value, this.propios[name].props.properties[prop]);
+      return this.validatorOf(name).errors(value, this.propios[name].props.properties[prop]);
     } catch {
       return [`El esquema de ${name}.${prop} no pudo evaluar el valor.`];
     }
   }
 
-  /** Este catálogo con las condiciones de la 1.5 en `si` (`ampliadas`) o sólo con `es`. */
+  /** This catalog with the 1.5 conditions in `si` (`extended`) or only with `es`. */
   paraCondiciones(extended: boolean): this {
     return this.soloEs === !extended ? this : Object.create(this, { soloEs: { value: !extended } });
   }
@@ -260,7 +260,7 @@ export class CatalogCore {
     return [...(this.base ? BASE : []), ...Object.keys(this.propios)];
   }
 
-  /** `conConsulta`: el valor de las props con consulta no se sabe hasta que llega, así que no se comprueba. */
+  /** `withQuery`: the value of props with a query is not known until it arrives, so it is not checked. */
   private validatorOf(name: string, withQuery = false): Validator {
     const key = withQuery ? name + ' con consulta' : name;
     let v = this.validators.get(key);
@@ -276,10 +276,11 @@ export class CatalogCore {
     return isObj(properties) && Object.prototype.hasOwnProperty.call(properties, 'si');
   }
 
-  /** `errores_del_nodo`: el esquema del nodo, el catálogo, las props de un componente propio y las acciones. `si` es del
-   * lenguaje: si el esquema propio no lo declara, no cuenta como una prop suya. Con `siEnEsquema`, cuenta, como hasta la 1.4.1. */
+  /** `errores_del_nodo`: the node's schema, the catalog, a custom component's props and the actions. `si` belongs to
+   * the language: if the custom schema does not declare it, it does not count as one of its props. With `ifInSchema`,
+   * it counts, as up to 1.4.1. */
   erroresDelNodo(node: any, ifInSchema = false): string[] {
-    const originales = node?.events;
+    const originals = node?.events;
     if (this.version === '1.1' && isObj(node)) {
       const checked = toolNode(node as unknown as UINode, this.tools, this.queryProps(node.component), this.ampliado, this.ampliado ? this.queryTargets() : []);
       const errors = checked.errors.length ? checked.errors : [...new Set(this.fieldErrors(node as unknown as UINode))];
@@ -299,12 +300,12 @@ export class CatalogCore {
       const props = { ...(node.props ?? {}) };
       const validator = this.validatorOf(name, this.customQueries(name).some((prop) => props[prop] === NO_RESULT));
       if (!ifInSchema && 'si' in props && !this.declaresIf(name)) {
-        // Mal escrita se rechaza con el motivo de verdad. En la 1.4, un esquema abierto la deja pasar y el lector la quita.
+        // Badly written, it is rejected with the real reason. In 1.4, an open schema lets it pass; the reader drops it.
         const failures = ifErrors(props.si, this.soloEs);
         if (failures.length && (!this.soloEs || !validator.isValid(props))) errors.push(...failures);
         delete props.si;
       }
-      errors.push(...validator.errores(props));
+      errors.push(...validator.errors(props));
       if (truthy(node.children) && !truthy(spec.children)) errors.push(name + ' no admite hijos.');
       const declared = new Set<string>(spec.events ?? []);
       const undeclared = Object.keys(events).filter((e) => !declared.has(e));
@@ -315,7 +316,7 @@ export class CatalogCore {
     }
     const used = new Set<string>();
     for (const [event, spec] of Object.entries(events)) {
-      if (this.version === '1.1' && isObj(originales?.[event]) && Object.prototype.hasOwnProperty.call(originales[event], 'call')) continue;
+      if (this.version === '1.1' && isObj(originals?.[event]) && Object.prototype.hasOwnProperty.call(originals[event], 'call')) continue;
       for (const a of acciones(spec)) for (const k of pyIter(a)) used.add(k);
     }
     used.delete('with');
@@ -324,7 +325,7 @@ export class CatalogCore {
     return errors;
   }
 
-  /** Los nodos de ejemplo del prompt: los de la base y el `example` de cada propio que pasa el catálogo. */
+  /** The prompt's example nodes: the base ones and the `example` of each custom component that passes the catalog. */
   ejemplos(): UINode[] {
     const nodes: UINode[] = this.base ? BASE.flatMap((c) => BASE_EXAMPLES[c]) : [];
     for (const spec of Object.values(this.propios)) {

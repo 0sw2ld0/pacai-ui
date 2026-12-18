@@ -1,11 +1,11 @@
-// Metro en el monorepo: la app vive en examples/rn-cli-demo y los paquetes en packages/*.
+// Metro in the monorepo: the app lives in examples/rn-cli-demo and the packages in packages/*.
 const path = require('path');
 const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
 
 const projectRoot = __dirname;
 const workspaceRoot = path.resolve(projectRoot, '../..');
 
-// Los paquetes del workspace se leen desde su código TypeScript, sin compilarlos antes.
+// Workspace packages are read from their TypeScript source, without building them first.
 const SOURCES = {
   '@pacai-ui/lang-core': path.resolve(workspaceRoot, 'packages/lang-core/src/index.ts'),
   '@pacai-ui/react-shared': path.resolve(workspaceRoot, 'packages/react-shared/src/index.ts'),
@@ -13,7 +13,7 @@ const SOURCES = {
 };
 
 const config = {
-  // Vigilar todo el monorepo y buscar node_modules en la app y en la raíz, donde npm workspaces sube las dependencias.
+  // Watch the whole monorepo and look for node_modules in the app and at the root, where npm workspaces hoists deps.
   watchFolders: [workspaceRoot],
   resolver: {
     nodeModulesPaths: [path.resolve(projectRoot, 'node_modules'), path.resolve(workspaceRoot, 'node_modules')],

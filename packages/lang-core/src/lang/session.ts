@@ -1,6 +1,6 @@
 /**
- * Separa los bloques del modelo y aplica PACAI UI Lang a las vistas de una sesión.
- * Los bloques pacai-ui con JSON se separan como tales. La sesión de PACAI UI Lang aplica los bloques de lenguaje.
+ * Splits the model's blocks and applies PACAI UI Lang to a session's views.
+ * pacai-ui blocks with JSON are split out as such. The PACAI UI Lang session applies the language blocks.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -10,21 +10,21 @@ import { WS, cpSlice, hasKey, pyEq, rstrip, splitWs, splitlines, strip } from '.
 import { closesLong, fenceRepairs, isFenceNode, plainView, tolerantOpening } from './fence-repair.ts';
 import type { RepairedFence } from './fence-repair.ts';
 import {
-  LineError, Flow, toFlatLang, applyChangeBlock, inOrder, estadoDeSi, cards, changeReading, readLine, looksLikeProse, valuesRequest, changeRetry,
+  LineError, Flow, toFlatLang, applyChangeBlock, inOrder, initialIfState, cards, changeReading, readLine, looksLikeProse, valuesRequest, changeRetry,
   textOf, fixedValues,
 } from './ui-lang.ts';
 import type { Change } from './ui-lang.ts';
 import { joinLines } from './partidas.ts';
 import { CUT_BLOCK, completeCut, cutOf, cutErrors, readCompleted, cutRequest, losesNodes } from './corte.ts';
 import type { Cut } from './corte.ts';
-import { extended, classify, undoCount, isPartial, partials, seLee } from './parcial.ts';
+import { extended, classify, undoCount, isPartial, partials, isReadable } from './parcial.ts';
 
 const FENCE = 'pacai-ui';
 export const NAME = /^[a-z][a-z0-9_]*(?=\n?$)/;
-// `view=` solo, en la línea siguiente a la valla.
+// `view=` alone, on the line after the fence.
 const STRAY_VIEW = new RegExp(`^[${WS}]*view=([a-z][a-z0-9_]*)[${WS}]*(?=\\n?$)`, 'u');
-// La valla de un bloque: ```, ~~~, ::: y *** (sólo pegada al nombre del perfil). `$` de Python: también antes de un
-// salto de línea final.
+// A block's fence: ```, ~~~, ::: and *** (only when attached to the profile name). Python's `$`: also before a
+// final line break.
 const MARKER = '(?<marca>```|~~~|:::|\\*\\*\\*)';
 const ATTRS = `(?:(?<lang>-lang(?<v11>-1[.]1)?)|(?<alias>-1[.]1))?(?<attrs>(?:[${WS}]+[a-z_]+=[^${WS}]+)*)[${WS}]*(?=\\n?$)`;
 const OPENING = new RegExp(`^[${WS}]*${MARKER}${FENCE}${ATTRS}`, 'u');
@@ -46,7 +46,7 @@ function attrsOf(m: RegExpExecArray, compat: ReaderCompatibility = '1.0'): Attrs
   return attrs.lang ? plainView(attrs, compat) : attrs;
 }
 
-/** Los atributos y la marca de una valla del perfil dentro de un bloque todavía abierto, o null. */
+/** The attributes and marker of a profile fence inside a block that is still open, or null. */
 function reopening(line: string, lang: boolean, v11: boolean, catalog: CatalogCore | undefined, compat: ReaderCompatibility): [Attrs, string] | null {
   const opening = OPENING.exec(line) ?? MID_LINE_OPENING.exec(line);
   if (opening === null) {
@@ -57,21 +57,21 @@ function reopening(line: string, lang: boolean, v11: boolean, catalog: CatalogCo
   return [attrsOf(opening, compat), opening.groups!.marca];
 }
 
-/** La línea que cierra un bloque abierto con `marca`. */
+/** The line that closes a block opened with `marker`. */
 function closes(line: string, marker: string): boolean {
   const text = strip(line);
   if (marker === '***') return text === '***' || text === '```';
   return marker === '```' ? text === marker : closesLong(text, marker) || text.startsWith(marker);
 }
 
-/** `ui.partir`: trozos del texto del modelo, `text` o `ui` (atributos y líneas). Una valla sin cerrar llega al
- * final. Con `lang`, una valla ```pacai-ui-lang lleva `lang: true` en sus atributos. */
+/** `ui.partir`: chunks of the model's text, `text` or `ui` (attributes and lines). An unclosed fence runs to the
+ * end. With `lang`, a ```pacai-ui-lang fence carries `lang: true` in its attributes. */
 export function split(text: string, lang = true, v11 = true, catalog?: CatalogCore, compat: ReaderCompatibility = '1.5'): Chunk[] {
   return splitWithState(text, lang, v11, true, catalog, compat).trozos;
 }
 
-/** `partir` y si el último trozo `ui` sigue abierto (su valla no se cerró): lo que necesita quien lee la respuesta
- * mientras llega. Mismo recorrido que `partir`, línea a línea y sin mirar adelante. */
+/** `split` plus whether the last `ui` chunk is still open (its fence was not closed): what a reader of the reply
+ * needs while it arrives. Same pass as `split`, line by line and without looking ahead. */
 export function splitWithState(text: string, lang = true, v11 = true, final = false, givenCatalog?: CatalogCore, compat: ReaderCompatibility = '1.5'):
   { trozos: Chunk[]; abierto: boolean; pending: boolean } {
   const catalog = givenCatalog?.paraCondiciones(extended(compat));
@@ -79,32 +79,32 @@ export function splitWithState(text: string, lang = true, v11 = true, final = fa
   let currentText: string[] = [];
   let ui: [Attrs, string[]] | null = null;
   let marker = '';
-  let inCode = false;                      // dentro de otro bloque ``` (que no es pacai-ui)
-  let reparable: { fence: RepairedFence; original: string[]; leading: string } | null = null;
+  let inCode = false;                      // inside another ``` block (not pacai-ui)
+  let repairable: { fence: RepairedFence; original: string[]; leading: string } | null = null;
   let jsonMarker = '';
-  // Una apertura canónica manda siempre: lo ignorado antes no puede tragarse la pantalla que viene después.
+  // A canonical opening always wins: what was ignored before cannot swallow the screen that comes after.
   const isCanonical = (line: string): boolean => {
     const opening = compat !== '1.0' ? OPENING.exec(line) : null;
     return opening !== null && !opening.groups!.alias && (lang || !opening.groups!.lang) && (v11 || !opening.groups!.v11);
   };
   for (const line of splitlines(text, true)) {
     if (jsonMarker && isCanonical(line)) jsonMarker = '';
-    if (reparable && isCanonical(line)) {
-      currentText.push(...reparable.original);
-      reparable = null;
+    if (repairable && isCanonical(line)) {
+      currentText.push(...repairable.original);
+      repairable = null;
     }
     if (jsonMarker) {
       currentText.push(line);
       if (closes(line, jsonMarker)) jsonMarker = '';
       continue;
     }
-    if (reparable) {
+    if (repairable) {
       if (!strip(line)) {
-        reparable.original.push(line);
+        repairable.original.push(line);
         continue;
       }
-      const { fence: openFence, original, leading } = reparable;
-      reparable = null;
+      const { fence: openFence, original, leading } = repairable;
+      repairable = null;
       const content = strip(line);
       const closed = closes(line, openFence.marker);
       const isValid = compat !== '1.0' ? isFenceNode(line, openFence.version, catalog)
@@ -132,11 +132,11 @@ export function splitWithState(text: string, lang = true, v11 = true, final = fa
       }
       if (opening && ((!lang && (opening.groups!.lang || opening.groups!.alias)) ||
         (!v11 && (opening.groups!.v11 || opening.groups!.alias)))) {
-        opening = null;                         // sin el flag, una valla pacai-ui-lang es texto
+        opening = null;                         // without the flag, a pacai-ui-lang fence is text
         leading = '';
       }
       if (opening?.groups!.alias && compat === '1.0') {
-        reparable = { fence: { marker: opening.groups!.marca, attrs: attrsOf(opening), version: '1.1', inline: '' },
+        repairable = { fence: { marker: opening.groups!.marca, attrs: attrsOf(opening), version: '1.1', inline: '' },
           original: [line], leading };
         continue;
       }
@@ -151,7 +151,7 @@ export function splitWithState(text: string, lang = true, v11 = true, final = fa
       } else {
         let found = lang && !inCode ? tolerantOpening(line, catalog, v11, compat) : null;
         if (!found && lang && !inCode) {
-          // «Aquí la tienes: ```pacai-ui-lang view= x»: detrás de una frase sólo vale la cabecera que no deja dudas.
+          // «Here it is: ```pacai-ui-lang view= x»: after a sentence, only a header that leaves no doubt counts.
           const cut = line.search(/(?:```|~~~|:::)\s*pacai/i);
           const midLine = cut > 0 && !line.slice(0, cut).includes('`') ? tolerantOpening(line.slice(cut), catalog, v11, compat) : null;
           if (midLine?.mode === 'open') {
@@ -160,7 +160,7 @@ export function splitWithState(text: string, lang = true, v11 = true, final = fa
           }
         }
         if (found?.mode === 'wait') {
-          reparable = { fence: found.fence, original: [line], leading: '' };
+          repairable = { fence: found.fence, original: [line], leading: '' };
           continue;
         }
         if (found) {
@@ -177,7 +177,7 @@ export function splitWithState(text: string, lang = true, v11 = true, final = fa
     }
     const reopened = reopening(line, lang, v11, catalog, compat);
     if (reopened !== null) {
-      // Otra valla del perfil antes de cerrar ésta: si es la misma vista, gana el bloque nuevo; si es otra, éste se cierra.
+      // Another profile fence before this one closes: same view, the new block wins; another view, this one closes.
       const [added, otherMarker] = reopened;
       marker = otherMarker;
       if (added.view === ui[0].view || !hasKey(ui[0], 'view')) added.reabierto = true;
@@ -187,22 +187,22 @@ export function splitWithState(text: string, lang = true, v11 = true, final = fa
       chunks.push({ type: 'ui', attrs: ui[0], lines: ui[1] });
       ui = null;
     } else if (strip(line)) {
-      ui[1].push(rstrip(line));             // la sangría se queda: dice de quién cuelga
+      ui[1].push(rstrip(line));             // the indent stays: it tells which parent the line hangs from
     }
   }
   const open = ui !== null;
   if (ui !== null) chunks.push({ type: 'ui', attrs: ui[0], lines: ui[1] });
-  if (final && reparable) currentText.push(...reparable.original);
+  if (final && repairable) currentText.push(...repairable.original);
   if (currentText.length) chunks.push({ type: 'text', text: currentText.join('') });
   if (lang && partials(compat)) {
-    // La valla `pacai-ui` es la del JSON. Con un nodo del lenguaje dentro, es que le falta `-lang`.
+    // The `pacai-ui` fence is the JSON one. With a language node inside, it is missing `-lang`.
     for (const t of chunks) {
       if (t.type !== 'ui' || t.attrs.lang || !t.lines.length || !isFenceNode(t.lines[0], '1.0', catalog)) continue;
       t.attrs = plainView({ ...t.attrs, lang: true }, compat);
       t.attrs.fenceRepair = `pacai-ui → pacai-ui-lang${typeof t.attrs.view === 'string' ? ` view=${t.attrs.view}` : ''}`;
     }
   }
-  return { trozos: chunks, abierto: open, pending: reparable !== null && !final };
+  return { trozos: chunks, abierto: open, pending: repairable !== null && !final };
 }
 
 export interface ScreenUpdate {
@@ -221,38 +221,38 @@ export interface View {
   rev: number;
   nodos: Map<string, UINode>;
   estado: ScreenState;
-  /** 1.4: cómo estaba la vista antes de cada uno de sus últimos cambios, del más viejo al más nuevo. */
+  /** 1.4: how the view was before each of its latest changes, oldest to newest. */
   historial: Array<Map<string, UINode>>;
-  /** La última respuesta del modelo que la cambió. */
+  /** The latest model reply that changed it. */
   turn: number | null;
 }
 
-/** Cuántos cambios recuerda cada vista. */
-const MAX_HISTORIAL = 20;
+/** How many changes each view remembers. */
+const MAX_HISTORY = 20;
 
 export interface ViewRetry {
   view: string;
   request: string;
-  /** `cortada`: la corrección también llegó sin cerrar. */
+  /** `wasCut`: the fix also arrived unclosed. */
   apply(text: string, wasCut?: boolean): { data: ScreenUpdate | null; errors: string[]; repairs: string[] };
 }
 
-/** `ui.Vistas` con PACAI UI Lang: las pantallas de la sesión, su revisión, sus nodos y su estado de partida. */
-export class Vistas {
+/** `ui.Vistas` with PACAI UI Lang: the session's screens, their revision, their nodes and their initial state. */
+export class Views {
   vistas = new Map<string, View>();
-  last: string | null = null;              // la última vista que cambió
-  reparaciones: string[] = [];               // lo que el motor arregló en el último bloque
-  reintento: ViewRetry | null = null;
-  /** La respuesta del modelo que se está aplicando: sus bloques cuentan como un solo cambio. Null: cada bloque es uno. */
+  last: string | null = null;              // the last view that changed
+  repairs: string[] = [];               // what the engine repaired in the last block
+  retryPlan: ViewRetry | null = null;
+  /** The model reply being applied: its blocks count as a single change. Null: each block is one. */
   turn: number | null = null;
 
-  readonly catalogo: CatalogCore;
+  readonly catalog: CatalogCore;
 
   constructor(catalog: CatalogCore, readonly compat: ReaderCompatibility) {
-    this.catalogo = catalog.paraCondiciones(extended(compat));
+    this.catalog = catalog.paraCondiciones(extended(compat));
   }
 
-  /** Empieza otra respuesta del modelo: sus bloques se deshacen juntos. */
+  /** Starts another model reply: its blocks are undone together. */
   startReply(): void {
     this.turn = (this.turn ?? 0) + 1;
   }
@@ -271,21 +271,21 @@ export class Vistas {
     return name;
   }
 
-  /** 1.4: la vista de un cambio parcial, por los ids que nombra. Undefined si el bloque no es uno. */
+  /** 1.4: the view of a partial change, from the ids it names. Undefined if the block is not one. */
   private unnamedPartialView(lines: string[], vivas: string[]): string | null | undefined {
     if (!partials(this.compat) || !vivas.length) return undefined;
     const last = this.last !== null && vivas.includes(this.last) ? this.last : null;
     if (undoCount(lines, () => false)) return last;
     const isKnown = (id: string) => vivas.some((v) => this.vistas.get(v)!.nodos.has(id));
     const classified = lines.map((raw) => [raw, classify(raw, isKnown)] as const);
-    if (!classified.every(([raw, l]) => l !== null && (l.tipo === 'baja' || isPartial(raw, isKnown, this.catalogo)))) return undefined;
+    if (!classified.every(([raw, l]) => l !== null && (l.tipo === 'baja' || isPartial(raw, isKnown, this.catalog)))) return undefined;
     const added = new Set(classified.filter(([, l]) => l!.tipo === 'entera').map(([, l]) => l!.id));
     const ids = classified.map(([, l]) => l!.id).filter((id) => !added.has(id));
     const matches = ids.length ? vivas.filter((v) => ids.every((id) => this.vistas.get(v)!.nodos.has(id))) : vivas;
     return matches.length === 1 ? matches[0] : last !== null && matches.includes(last) ? last : undefined;
   }
 
-  /** La vista de un bloque con valla pero sin `view=`, o null si hay más de una lectura. */
+  /** The view of a fenced block without `view=`, or null if it has more than one reading. */
   private unnamedView(lines: string[]): string | null {
     const vivas = [...this.vistas].filter(([, v]) => v.nodos.size).map(([n]) => n);
     if (!vivas.length) return this.newName();
@@ -296,8 +296,8 @@ export class Vistas {
     const children = new Set<string>();
     let legible = true;
     let removals = false;
-    const tabla = this.compat !== '1.0' ? cards(this.catalogo) : null;
-    for (const line of tabla ? joinLines(lines.join('\n'), this.catalogo, tabla, true).lineas : lines) {
+    const tabla = this.compat !== '1.0' ? cards(this.catalog) : null;
+    for (const line of tabla ? joinLines(lines.join('\n'), this.catalog, tabla, true).lineas : lines) {
       let parsed;
       try {
         parsed = readLine(line);
@@ -319,29 +319,29 @@ export class Vistas {
     return whole && legible && !knownIds ? this.newName() : null;
   }
 
-  /** `aplicar_lang`: un bloque ```pacai-ui-lang view=…: un cambio atómico si la vista ya existe; si no, un alta. */
+  /** `aplicar_lang`: a ```pacai-ui-lang view=… block: an atomic change if the view exists; otherwise, a creation. */
   applyLang(givenAttrs: Attrs, givenLines: string[], prepareRetry = false, unclosed = false): [ScreenUpdate | null, string[]] {
     let attrs = givenAttrs;
     let lines = givenLines;
-    this.reparaciones = fenceRepairs(attrs, this.compat);
-    this.reintento = null;
+    this.repairs = fenceRepairs(attrs, this.compat);
+    this.retryPlan = null;
     if (!hasKey(attrs, 'view')) {
-      // Un modelo lo olvida o lo escribe en la línea siguiente a la valla.
+      // A model forgets it or writes it on the line after the fence.
       const stray = lines.length ? STRAY_VIEW.exec(lines[0]) : null;
       let unnamedView: string | null;
       if (stray) {
         attrs = { ...attrs, view: stray[1] };
         lines = lines.slice(1);
-        this.reparaciones.push(`view=${attrs.view} iba debajo de la valla.`);
+        this.repairs.push(`view=${attrs.view} iba debajo de la valla.`);
       } else if (partials(this.compat) && typeof attrs.fenceRepair === 'string' && lines.length > 1 && strip(lines[0]) !== 'root'
-        && NAME.test(strip(lines[0])) && isFenceNode(lines[1], '1.0', this.catalogo)) {
-        // `view=` al final de la cabecera y el nombre en la línea siguiente.
+        && NAME.test(strip(lines[0])) && isFenceNode(lines[1], '1.0', this.catalog)) {
+        // `view=` at the end of the header and the name on the next line.
         attrs = { ...attrs, view: strip(lines[0]) };
         lines = lines.slice(1);
-        this.reparaciones.push(`view=${attrs.view} iba debajo de la valla.`);
+        this.repairs.push(`view=${attrs.view} iba debajo de la valla.`);
       } else if (lines.length && (unnamedView = this.unnamedView(lines))) {
         attrs = { ...attrs, view: unnamedView };
-        this.reparaciones.push(`Faltaba view=: se lee como view=${unnamedView}.`);
+        this.repairs.push(`Faltaba view=: se lee como view=${unnamedView}.`);
       }
     }
     const name = hasKey(attrs, 'view') ? attrs.view : '';
@@ -350,11 +350,11 @@ export class Vistas {
       return [null, ['El bloque pacai-ui-lang necesita view=nombre ([a-z][a-z0-9_]*).'
         + (vivas.length ? ' Ya hay: ' + vivas.slice(-5).join(', ') + '.' : '')]];
     }
-    if (hasKey(attrs, 'rev')) this.reparaciones.push(`rev=${String(attrs.rev)} ignorado: la revisión la pone el motor.`);
-    if (attrs.sin_valla) this.reparaciones.push(`${partials(this.compat) ? 'Cambio' : 'Pantalla'} sin valla: se lee como PACAI UI Lang (view=${name}).`);
-    if (attrs.reabierto) this.reparaciones.push(`El bloque de ${name} se volvió a abrir sin cerrarse: vale el último.`);
+    if (hasKey(attrs, 'rev')) this.repairs.push(`rev=${String(attrs.rev)} ignorado: la revisión la pone el motor.`);
+    if (attrs.sin_valla) this.repairs.push(`${partials(this.compat) ? 'Cambio' : 'Pantalla'} sin valla: se lee como PACAI UI Lang (view=${name}).`);
+    if (attrs.reabierto) this.repairs.push(`El bloque de ${name} se volvió a abrir sin cerrarse: vale el último.`);
     const version: LanguageVersion = attrs.lang11 === true ? '1.1' : '1.0';
-    const catalog = this.catalogo.forVersion(version, extended(this.compat));
+    const catalog = this.catalog.forVersion(version, extended(this.compat));
     const view = this.vistas.get(name);
     if (view && (view.version ?? '1.0') !== version) {
       return [null, [`La vista ${name} conserva su versión de PACAI UI Lang.`]];
@@ -363,70 +363,70 @@ export class Vistas {
     if (view && undone) {
       if (undone > view.historial.length) return [null, [`No hay ningún cambio que deshacer en ${name}.`]];
       lines = lines.slice(undone);
-      if (!lines.length) return [this.deshacer(name, undone), []];
+      if (!lines.length) return [this.undo(name, undone), []];
     }
     const text = lines.join('\n');
     const base = view && undone ? view.historial[view.historial.length - undone] : view?.nodos;
     const form = base?.size ? changeReading(lines, catalog, this.compat, base) : { tipo: 'plano' as const };
     if (form.tipo === 'ambiguo') {
       const place = this.compat !== '1.0' ? `Línea ${form.line}${form.id ? ` (${form.id})` : ''}: ` : '';
-      if (place) this.reparaciones.push(place + 'sangría ambigua en el cambio.');
+      if (place) this.repairs.push(place + 'sangría ambigua en el cambio.');
       return [null, [place + 'En un cambio la sangría no cuenta: escribe cada línea al margen y, para tocar los hijos de '
         + 'un nodo, su línea entera con > y la lista completa. Para rehacer la pantalla entera, '
         + 'empieza por root y escríbela toda con su sangría.']];
     }
     const cut = unclosed && extended(this.compat) && !undone ? cutOf(lines, catalog, view && ((id) => view.nodos.has(id))) : null;
     if (cut && prepareRetry && form.tipo === 'pantalla') {
-      // La anterior se queda hasta que llegue entera.
+      // The previous screen stays until this one arrives whole.
       this.askForRest(name, cut, catalog, version, true);
       return [null, [CUT_BLOCK]];
     }
     if (form.tipo === 'pantalla' && form.rota) return this.brokenScreen(name, text, catalog, version, prepareRetry);
-    if (form.tipo === 'pantalla') this.reparaciones.push(`${name} se escribió entera desde root con sangría: sustituye a la anterior.`);
+    if (form.tipo === 'pantalla') this.repairs.push(`${name} se escribió entera desde root con sangría: sustituye a la anterior.`);
     if (view !== undefined && base?.size && form.tipo === 'plano') {
       const publish = (change: Change) => (undone ? this.publishUndone(name, view, change.nodos, undone,
         change.actualizados.length || change.borrados.length ? base : undefined)
         : this.publishPatch(name, view, change.nodos, change.actualizados, change.borrados));
       const [change, diagnostics] = applyChangeBlock(base, text, catalog, this.compat);
       if (cut && prepareRetry) {
-        // Ni siquiera lo que se lee: a una lista de hijos a medias le faltan piezas, y aplicarla las borraría.
+        // Not even what can be read: a half-written child list is missing pieces, and applying it would delete them.
         this.askForChangeRest(name, cut, base, catalog);
         return [null, [...(change ? [] : diagnostics.map(textOf)), CUT_BLOCK]];
       }
       if (change === null) {
         if (prepareRetry && this.compat !== '1.0') {
-          const { request, complete: completar } = changeRetry(base, text, diagnostics, catalog, this.compat);
+          const { request, complete: complete } = changeRetry(base, text, diagnostics, catalog, this.compat);
           this.prepareRetry(name, request, (reply) => {
-            const [fixed, errors] = applyChangeBlock(base, completar(reply), catalog, this.compat, true);
+            const [fixed, errors] = applyChangeBlock(base, complete(reply), catalog, this.compat, true);
             if (!fixed) return { data: null, errors: errors.map(textOf), repairs: [] };
             return { data: publish(fixed), errors: [], repairs: fixed.avisos };
           });
         }
         return [null, diagnostics.map(textOf)];
       }
-      this.reparaciones.push(...change.avisos);   // la última línea de un id ganó: no es un error
+      this.repairs.push(...change.avisos);   // the last line for an id won: not an error
       return [publish(change), cut ? [CUT_BLOCK] : []];
     }
     const stream = new Flow(catalog, this.compat);
     stream.feed(text + '\n');
-    const [nodes, diagnostics] = stream.cerrar();
-    if (nodes.length || this.compat !== '1.0') this.reparaciones.push(...stream.reparaciones);
+    const [nodes, diagnostics] = stream.close();
+    if (nodes.length || this.compat !== '1.0') this.repairs.push(...stream.repairs);
     const data = nodes.length ? this.replace(name, nodes, version) : null;
     if (cut) {
       if (prepareRetry) this.askForRest(name, cut, catalog, version, false);
       return [data, [...diagnostics.map(textOf), CUT_BLOCK]];
     }
     if (prepareRetry && this.compat !== '1.0' && diagnostics.length) {
-      const repairCount = stream.reparaciones.length;
-      this.prepareRetry(name, stream.peticion(diagnostics) || stream.slotsRequest(diagnostics), (reply) => {
+      const repairCount = stream.repairs.length;
+      this.prepareRetry(name, stream.request(diagnostics) || stream.slotsRequest(diagnostics), (reply) => {
         const [recovered, errors] = stream.retry(reply);
         const current = this.vistas.get(name);
         const nodes = recovered.filter((node) => !pyEq(current?.nodos.get(node.id) ?? null, node));
-        // 1.5: quitar de una lista un hijo que no existía arregla la pantalla sin cambiar lo que se ve.
+        // 1.5: removing a child that did not exist from a list fixes the screen without changing what is shown.
         const data = !nodes.length && (errors.length || !current || !extended(this.compat)) ? null : current === undefined ? this.replace(name, recovered, version)
           : this.publishPatch(name, current, new Map(recovered.map((node) => [node.id, node])), nodes,
             [...current.nodos.keys()].filter((id) => !recovered.some((node) => node.id === id)), false);
-        return { data, errors: errors.map(textOf), repairs: stream.reparaciones.slice(repairCount) };
+        return { data, errors: errors.map(textOf), repairs: stream.repairs.slice(repairCount) };
       });
     }
     const dropped = data && prepareRetry && extended(this.compat) && !diagnostics.length ? stream.droppedValues() : [];
@@ -441,35 +441,35 @@ export class Vistas {
     return [data, diagnostics.map(textOf)];
   }
 
-  /** Una pantalla escrita entera sobre otra, con líneas que no se leen: la anterior se queda hasta que la corrección la
-   * completa. */
+  /** A screen written whole over another, with lines that cannot be read: the previous one stays until the fix
+   * completes it. */
   private brokenScreen(name: string, text: string, catalog: CatalogCore, version: LanguageVersion,
     prepareRetry: boolean): [ScreenUpdate | null, string[]] {
     const stream = new Flow(catalog, this.compat);
     stream.feed(text + '\n');
-    const [read, diagnostics] = stream.cerrar();
-    this.reparaciones.push(...stream.reparaciones);
-    // 1.4: si el lector arregló lo que no se leía, no hay nada que pedir y la pantalla vale.
+    const [read, diagnostics] = stream.close();
+    this.repairs.push(...stream.repairs);
+    // 1.4: if the reader repaired what could not be read, there is nothing to ask for and the screen stands.
     if (partials(this.compat) && read.length && !diagnostics.length) return [this.replace(name, read, version), []];
-    const repairCount = stream.reparaciones.length;
+    const repairCount = stream.repairs.length;
     if (prepareRetry) {
-      this.prepareRetry(name, stream.peticion(diagnostics) || stream.slotsRequest(diagnostics), (reply) => {
+      this.prepareRetry(name, stream.request(diagnostics) || stream.slotsRequest(diagnostics), (reply) => {
         const [nodes, errors] = stream.retry(reply);
         const data = errors.length || !nodes.length ? null : this.replace(name, nodes, version);
-        return { data, errors: errors.map(textOf), repairs: stream.reparaciones.slice(repairCount) };
+        return { data, errors: errors.map(textOf), repairs: stream.repairs.slice(repairCount) };
       });
     }
     return [null, diagnostics.map(textOf)];
   }
 
-  /** Una pantalla que se cortó: se completa con lo que conteste el modelo. `reescribe`: iba a sustituir a otra, que sigue ahí
-   * mientras tanto. Si lo que sale pierde algo de lo que ya se ve, se queda como está. */
+  /** A screen that was cut: it is completed with the model's answer. `rewrites`: it was going to replace another one,
+   * which stays meanwhile. If the result loses something already shown, the screen stays as it is. */
   private askForRest(name: string, cut: Cut, catalog: CatalogCore, version: LanguageVersion, rewrites: boolean): void {
     this.prepareRetry(name, cutRequest(cut, cutErrors(cut, catalog, this.compat)), (reply, wasCut) => {
       const stream = readCompleted(cut, reply, catalog, this.compat);
-      const [nodes, diagnostics] = stream.cerrar();
+      const [nodes, diagnostics] = stream.close();
       const errors = [...diagnostics.map(textOf), ...(wasCut ? [CUT_BLOCK] : [])];
-      const repairs = stream.reparaciones;
+      const repairs = stream.repairs;
       const current = this.vistas.get(name);
       const added = new Map(nodes.map((node) => [node.id, node]));
       const visibles = rewrites || !current ? [] : [...current.nodos.keys()];
@@ -481,12 +481,12 @@ export class Vistas {
     });
   }
 
-  /** Un cambio que se cortó: entero o nada, sobre la pantalla que había antes de él. */
+  /** A change that was cut: all or nothing, over the screen as it was before it. */
   private askForChangeRest(name: string, cut: Cut, base: Map<string, UINode>, catalog: CatalogCore): void {
     const previousOnes = cut.settled.length ? applyChangeBlock(base, cut.settled.join('\n'), catalog, this.compat)[1].filter((d) => d.line !== null) : [];
     this.prepareRetry(name, cutRequest(cut, previousOnes.map(textOf)), (reply, wasCut) => {
-      const { texto: text, certain: firme } = completeCut(cut, reply);
-      if (!firme) return { data: null, errors: [CUT_BLOCK], repairs: [] };
+      const { texto: text, certain: certain } = completeCut(cut, reply);
+      if (!certain) return { data: null, errors: [CUT_BLOCK], repairs: [] };
       const [change, changeErrors] = applyChangeBlock(base, text, catalog, this.compat, true);
       const errors = [...changeErrors.map(textOf), ...(wasCut ? [CUT_BLOCK] : [])];
       const current = this.vistas.get(name);
@@ -500,31 +500,31 @@ export class Vistas {
   private prepareRetry(view: string, request: string, apply: ViewRetry['apply']): void {
     if (!request) return;
     const rev = this.rev(view);
-    this.reintento = { view, request, apply: (text, wasCut) => this.rev(view) === rev ? apply(text, wasCut)
+    this.retryPlan = { view, request, apply: (text, wasCut) => this.rev(view) === rev ? apply(text, wasCut)
       : { data: null, errors: [`La vista ${view} cambió mientras se esperaba el reintento.`], repairs: [] } };
   }
 
-  /** Guarda cómo está la vista antes de cambiarla, una vez por respuesta del modelo. */
+  /** Saves how the view is before changing it, once per model reply. */
   private remember(view: View): void {
     const isOwn = this.turn !== null && view.turn === this.turn;
     view.turn = this.turn;
-    if (partials(this.compat) && view.nodos.size && !isOwn) view.historial = [...view.historial, view.nodos].slice(-MAX_HISTORIAL);
+    if (partials(this.compat) && view.nodos.size && !isOwn) view.historial = [...view.historial, view.nodos].slice(-MAX_HISTORY);
   }
 
-  /** Vuelve a como estaba la vista hace `n` cambios. Null si no los hay. */
-  deshacer(name: string, n = 1): ScreenUpdate | null {
+  /** Returns the view to how it was `n` changes ago. Null if there are not that many. */
+  undo(name: string, n = 1): ScreenUpdate | null {
     const view = this.vistas.get(name);
     const before = view?.historial[view.historial.length - n];
     return view && before ? this.publishUndone(name, view, before, n) : null;
   }
 
-  /** `base`: lo que quedó al deshacer, si el bloque trae además un cambio sobre ello. */
+  /** `base`: what was left after the undo, if the block also brings a change on top of it. */
   private publishUndone(name: string, view: View, nodes: Map<string, UINode>, n: number, base?: Map<string, UINode>): ScreenUpdate {
     const updated = [...nodes.values()].filter((node) => !pyEq(view.nodos.get(node.id) ?? null, node));
     const removed = [...view.nodos.keys()].filter((id) => !nodes.has(id));
     view.historial = view.historial.slice(0, -n);
     if (base) view.historial.push(base);
-    view.turn = base ? this.turn : null;      // tras un undo solo, lo que venga es otro cambio
+    view.turn = base ? this.turn : null;      // after a bare undo, whatever comes next is another change
     return this.publishPatch(name, view, nodes, updated, removed, false);
   }
 
@@ -535,17 +535,17 @@ export class Vistas {
     view.rev += 1;
     const data: ScreenUpdate = { view: name, op: 'patch', rev: view.rev, nodes: updated,
       ...(view.version === '1.1' && { version: view.version }) };
-    const estado = estadoDeSi(view.nodos, view.estado);
-    if (Object.keys(estado).length) {
-      Object.assign(view.estado, estado);
-      data.state = estado;
+    const state = initialIfState(view.nodos, view.estado);
+    if (Object.keys(state).length) {
+      Object.assign(view.estado, state);
+      data.state = state;
     }
     if (removed.length) data.remove = removed;
     this.last = name;
     return data;
   }
 
-  /** El final de un alta: los nodos (ya validados) pasan a ser la vista entera, con una revisión más. */
+  /** The end of a creation: the (already validated) nodes become the whole view, with one more revision. */
   replace(name: string, nodes: UINode[], version: LanguageVersion = '1.0'): ScreenUpdate {
     let view = this.vistas.get(name);
     if (view === undefined) {
@@ -556,16 +556,16 @@ export class Vistas {
     view.nodos = new Map(nodes.map((n) => [n.id, n]));
     view.rev += 1;
     this.last = name;
-    const data: ScreenUpdate = { view: name, op: 'replace', rev: view.rev, nodes: nodes, alt: Vistas.resumen(view), ...(version === '1.1' && { version }) };
-    const estado = estadoDeSi(view.nodos, view.estado);
-    if (Object.keys(estado).length) {
-      Object.assign(view.estado, estado);
-      data.state = estado;
+    const data: ScreenUpdate = { view: name, op: 'replace', rev: view.rev, nodes: nodes, alt: Views.summary(view), ...(version === '1.1' && { version }) };
+    const state = initialIfState(view.nodos, view.estado);
+    if (Object.keys(state).length) {
+      Object.assign(view.estado, state);
+      data.state = state;
     }
     return data;
   }
 
-  /** 1.4: un texto sin valla que es un cambio de la última vista: todas sus líneas lo son y se leen. */
+  /** 1.4: an unfenced text that is a change to the last view: all its lines are change lines and can be read. */
   strayChange(text: string): { attrs: Attrs; lines: string[] } | null {
     const view = this.last === null ? undefined : this.vistas.get(this.last);
     if (!partials(this.compat) || !view?.nodos.size || /```|~~~/.test(text)) return null;
@@ -573,15 +573,15 @@ export class Vistas {
     const lines = splitlines(text).filter((l) => strip(l)).map((l) => rstrip(l));
     const vale = (raw: string) => {
       const line = classify(raw, isKnown);
-      if (line?.tipo === 'baja') return isKnown(line.id) && !/^-\s/.test(strip(raw));   // `- algo` puede ser una lista
-      return line !== null && isPartial(raw, isKnown, this.catalogo) && seLee(raw, isKnown, this.catalogo)
+      if (line?.tipo === 'baja') return isKnown(line.id) && !/^-\s/.test(strip(raw));   // `- algo` may be a list
+      return line !== null && isPartial(raw, isKnown, this.catalog) && isReadable(raw, isKnown, this.catalog)
         && (line.tipo === 'undo' || line.tipo === 'entera' || isKnown(line.id));
     };
     if (!lines.length || !lines.every(vale)) return null;
     return { attrs: { lang: true, view: this.last!, sin_valla: true, ...(view.version === '1.1' && { lang11: true }) }, lines };
   }
 
-  /** Si la última vista tiene un nodo con ese id. */
+  /** Whether the last view has a node with that id. */
   knows(id: string): boolean {
     return this.last !== null && (this.vistas.get(this.last)?.nodos.has(id) ?? false);
   }
@@ -590,16 +590,16 @@ export class Vistas {
     return this.vistas.get(name);
   }
 
-  /** `resumen_lang`: lo que lee el modelo para cambiar la vista, sus líneas enteras en PACAI UI Lang (sin revisión). */
+  /** `resumen_lang`: what the model reads to change the view, its whole lines in PACAI UI Lang (without revision). */
   langSummary(name: string): string {
     const view = this.vistas.get(name);
     if (view === undefined) throw new Error(`La vista ${name} no existe.`);
     const nodes = [...view.nodos.values()];
-    return toFlatLang(extended(this.compat) ? inOrder(nodes) : nodes, cards(this.catalogo));
+    return toFlatLang(extended(this.compat) ? inOrder(nodes) : nodes, cards(this.catalog));
   }
 
-  /** `_resumen`: el `alt` de una pantalla, con los títulos, textos y etiquetas (300 puntos de código como mucho). */
-  static resumen(view: View): string {
+  /** `_resumen`: a screen's `alt`, with the titles, texts and labels (300 code points at most). */
+  static summary(view: View): string {
     const texts: string[] = [];
     for (const node of view.nodos.values()) {
       const p: any = node.props ?? {};

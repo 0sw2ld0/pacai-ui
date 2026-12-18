@@ -8,26 +8,29 @@ import { FenceSplitter } from './fence.ts';
 import type { FenceEvent } from './fence.ts';
 
 export interface PacaiStreamSnapshot {
-  /** Los nodos de la pantalla hasta ahora, en orden de llegada. Cada publicación es un árbol válido que sólo crece. */
+  /** The screen's nodes so far, in order of arrival. Each publication is a valid tree that only grows. */
   nodes: UINode[];
   nodeMap: Readonly<Record<string, UINode>>;
-  /** Las líneas que no valieron (sólo al cerrar). */
+  /** The lines that were not valid (only on close). */
   diagnostics: Diagnostic[];
-  /** Lo que el núcleo arregló sin cambiar lo pedido. */
+  /** What the core fixed without changing what was asked. */
   repairs: string[];
-  /** Ya se cerró: `nodes` es la foto final. */
+  /** Already closed: `nodes` is the final snapshot. */
   done: boolean;
-  /** Con `fenced`: el texto del modelo fuera del bloque, y los atributos de la valla (`view`…) cuando se abre. */
+  /** With `fenced`: the model's text outside the block, and the fence's attributes (`view`…) once it opens. */
   text: string;
   attrs: Record<string, string | boolean> | null;
-  /** Con `fenced`: si el bloque llegó como JSON (```` ```pacai-ui ````): no se lee a trozos; usa `parseMessage` al final. */
+  /**
+   * With `fenced`: whether the block came as JSON (```` ```pacai-ui ````): it is not read in chunks; use `parseMessage`
+   * at the end.
+   */
   json: boolean;
 }
 
 export interface PacaiStreamOptions extends ReaderOptions {
   /**
-   * La entrada es la respuesta entera del modelo (texto y una valla ```` ```pacai-ui-lang ````), no sólo el cuerpo del
-   * bloque. Se lee a trozos el primer bloque; para un mensaje con varias pantallas, `parseMessage` al terminar.
+   * The input is the model's whole reply (text and a ```` ```pacai-ui-lang ```` fence), not just the block's body.
+   * The first block is read in chunks; for a message with several screens, `parseMessage` at the end.
    */
   fenced?: boolean;
 }
@@ -41,8 +44,8 @@ function snapshotOf(map: Map<string, UINode>, rest: Omit<PacaiStreamSnapshot, 'n
 }
 
 /**
- * Una pantalla que llega por trozos, sin React: envuelve `StreamParser` y mezcla cada publicación en la pantalla (un
- * nodo con un id conocido sustituye al anterior entero). `usePacaiStream` es esto mismo como hook.
+ * A screen that arrives in chunks, without React: wraps `StreamParser` and merges each publication into the screen (a
+ * node with a known id replaces the previous one entirely). `usePacaiStream` is the same thing as a hook.
  */
 export class PacaiStream {
   private parser: StreamParser;
@@ -51,7 +54,7 @@ export class PacaiStream {
   private snap: PacaiStreamSnapshot = EMPTY;
   private listeners = new Set<() => void>();
   private opened = false;
-  /** Lo que trae una valla `pacai-ui`, que no se lee a trozos. */
+  /** What a `pacai-ui` fence carries, which is not read in chunks. */
   private jsonBody = '';
 
   private readonly catalog: Catalog;
@@ -73,7 +76,7 @@ export class PacaiStream {
 
   getSnapshot = (): PacaiStreamSnapshot => this.snap;
 
-  /** Un trozo más de lo que escribe el modelo. Devuelve las publicaciones nuevas (cada una, los nodos de un patch). */
+  /** One more chunk of what the model writes. Returns the new publications (each one, the nodes of a patch). */
   push(chunk: string): UINode[][] {
     if (this.snap.done) return [];
     if (!this.splitter) return this.feed(chunk);
@@ -103,11 +106,11 @@ export class PacaiStream {
     return published;
   }
 
-  /** El final: la foto que gana a lo que se fue montando, y los diagnósticos. */
+  /** The end: the snapshot that overrides what was built along the way, and the diagnostics. */
   close(): { nodes: UINode[]; diagnostics: Diagnostic[] } {
     if (this.snap.done) return { nodes: this.snap.nodes, diagnostics: this.snap.diagnostics };
     if (this.splitter) {
-      // Un encabezado suelto al final conserva el comportamiento histórico. El alias sólo abre con cuerpo.
+      // A lone header at the end keeps the historical behavior. The alias only opens with a body.
       this.consume(this.splitter.end().filter((event) => event.type !== 'open' || fenceRepairs(event.attrs).length), false);
     }
     const result = !this.splitter || (this.opened && !this.snap.json)
@@ -118,22 +121,22 @@ export class PacaiStream {
     return result;
   }
 
-  /** 1.4: el aviso de que el texto trae una pantalla cuya cabecera no se reconoció. 1.5: o de que vino en JSON. */
+  /** 1.4: the notice that the text carries a screen whose header was not recognized. 1.5: or that it came as JSON. */
   private lost(): Diagnostic[] {
     const compat = this.options.compat ?? '1.5';
     if (this.snap.json) {
       return extended(compat) ? [{ line: null, id: null, message: isJson(this.jsonBody) ? JSON_BLOCK : LOST_BLOCK }] : [];
     }
     if (!partials(compat)) return [];
-    return separateLost(this.snap.text, this.catalog).partes.some((p) => p.lost) ? [{ line: null, id: null, message: LOST_BLOCK }] : [];
+    return separateLost(this.snap.text, this.catalog).parts.some((p) => p.lost) ? [{ line: null, id: null, message: LOST_BLOCK }] : [];
   }
 
-  /** El mensaje para pedirle al modelo que corrija las líneas que no valieron (una sola vez). */
+  /** The message asking the model to fix the lines that were not valid (only once). */
   retryRequest(): string {
     return this.parser.retryRequest(this.snap.diagnostics);
   }
 
-  /** La corrección del modelo: sustituye la pantalla. */
+  /** The model's fix: it replaces the screen. */
   retry(text: string): { nodes: UINode[]; diagnostics: Diagnostic[] } {
     const result = this.parser.retry(text);
     this.map = new Map(result.nodes.map((n) => [n.id, n]));
@@ -141,7 +144,7 @@ export class PacaiStream {
     return result;
   }
 
-  /** Empieza otra pantalla desde cero. */
+  /** Starts another screen from scratch. */
   reset(): void {
     this.parser = new StreamParser(this.catalog, this.options);
     this.splitter = this.makeSplitter();

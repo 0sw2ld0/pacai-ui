@@ -1,5 +1,5 @@
 import type { Json, ScreenState, ToolCall, ToolQuery, ToolSchema, ToolSpec, UINode } from '../types.ts';
-import { asciiDe, hasKey, isObj } from './py.ts';
+import { asciiOf, hasKey, isObj } from './py.ts';
 import { Validator } from './schema.ts';
 
 export const FENCE_11 = 'pacai-ui-lang-1.1';
@@ -14,17 +14,17 @@ export function queryProp(component: string): string | undefined {
   return hasKey(TARGETS, component) ? TARGETS[component as keyof typeof TARGETS] : undefined;
 }
 
-/** Lo que hay en el sitio de una prop con consulta al validar el nodo: su valor todavía no se sabe. */
+/** What sits in the slot of a prop with a query while the node is validated: its value is not known yet. */
 export const NO_RESULT = Object.freeze({ $: '_datos' });
 
-/** Si es el descriptor de una consulta. `conField`: desde la 1.5 puede llevar también `field`. */
+/** Whether it is the descriptor of a query. `withField`: since 1.5 it may also carry `field`. */
 export function isToolQuery(value: unknown, withField = true): value is ToolQuery {
   if (!isObj(value) || !hasKey(value, 'tool') || typeof value.tool !== 'string' || !hasKey(value, 'args') || !isObj(value.args)) return false;
-  const claves = Object.keys(value).length;
-  return claves === 2 || (withField && claves === 3 && hasKey(value, 'field') && typeof value.field === 'string' && value.field !== '');
+  const keys = Object.keys(value).length;
+  return keys === 2 || (withField && keys === 3 && hasKey(value, 'field') && typeof value.field === 'string' && value.field !== '');
 }
 
-/** Las props del nodo que llevan una consulta, entre las que la admiten (`destinos`). */
+/** The props of the node that carry a query, among those that accept one (`targets`). */
 export function nodeQueries(node: UINode, targets: readonly string[], withField = true): [string, ToolQuery][] {
   return targets.flatMap((prop): [string, ToolQuery][] => {
     const value = node.props && hasKey(node.props, prop) ? node.props[prop] : undefined;
@@ -32,7 +32,7 @@ export function nodeQueries(node: UINode, targets: readonly string[], withField 
   });
 }
 
-/** El mismo JSON con las claves de cada objeto ordenadas. */
+/** The same JSON with the keys of each object sorted. */
 export function canonical(value: Json): Json {
   if (Array.isArray(value)) return value.map(canonical);
   if (value && typeof value === 'object') {
@@ -41,7 +41,7 @@ export function canonical(value: Json): Json {
   return value;
 }
 
-/** Las consultas de una pieza comparten una llamada: el error si no son la misma herramienta con los mismos argumentos. */
+/** The queries of a piece share one call: the error if they are not the same tool with the same arguments. */
 export function sharedQueryError(component: string, queries: readonly [string, ToolQuery][]): string | undefined {
   const calls = new Set(queries.map(([, { tool, args }]) => JSON.stringify([tool, canonical(normalizeArgs(args))])));
   return calls.size > 1
@@ -75,7 +75,7 @@ function schemaTarget(root: unknown, ref: string): unknown {
   }
 }
 
-/** El único `type` que dice un esquema, siguiendo sus `$ref`; undefined si no dice uno. */
+/** The single `type` a schema states, following its `$ref`; undefined if it does not state one. */
 function singleType(root: unknown, schema: unknown): string | undefined {
   for (let k = 0; k < 8 && isObj(schema); k++) {
     if (typeof schema.type === 'string') return schema.type;
@@ -85,28 +85,28 @@ function singleType(root: unknown, schema: unknown): string | undefined {
   return undefined;
 }
 
-/** 1.5: qué se sabe del `field` de una consulta antes de hacerla. `unico`: el campo que falta, si sólo uno tiene el tipo de
- * la prop. `destino`: el esquema de la prop y el documento de sus `$ref`; undefined, una lista. */
+/** 1.5: what is known about the `field` of a query before running it. `single`: the missing field, if only one has the type
+ * of the prop. `target`: the schema of the prop and the document of its `$ref`; undefined, a list. */
 export function queryField(query: ToolQuery, output: ToolSchema, target?: { root: unknown; schema: unknown }): { error?: string; single?: string } {
   let schema: unknown = output;
   for (let k = 0; k < 8 && isObj(schema) && typeof schema.$ref === 'string' && !schema.properties; k++) schema = schemaTarget(output, schema.$ref);
   if (!isObj(schema) || schema.type !== 'object' || !isObj(schema.properties)) return {};
-  const campos = Object.entries(schema.properties);
+  const fields = Object.entries(schema.properties);
   if (query.field !== undefined) {
     return hasKey(schema.properties, query.field) || schema.additionalProperties !== false ? {}
-      : { error: `«${query.tool}» no trae el campo ${query.field} (trae ${campos.map(([k]) => k).join(', ')}).` };
+      : { error: `«${query.tool}» no trae el campo ${query.field} (trae ${fields.map(([k]) => k).join(', ')}).` };
   }
   const type = target ? singleType(target.root, target.schema) : 'array';
-  if (type === undefined || type === 'object' || !campos.length) return {};
-  const matching = campos.filter(([, schema]) => {
+  if (type === undefined || type === 'object' || !fields.length) return {};
+  const matching = fields.filter(([, schema]) => {
     const owner = singleType(output, schema);
     return owner === type || (owner === 'integer' && type === 'number');
   }).map(([k]) => k);
-  return { error: `«${query.tool}» trae un objeto: falta "field" con uno de sus campos (${(matching.length ? matching : campos.map(([k]) => k)).join(', ')}).`,
+  return { error: `«${query.tool}» trae un objeto: falta "field" con uno de sus campos (${(matching.length ? matching : fields.map(([k]) => k)).join(', ')}).`,
     ...(matching.length === 1 && { single: matching[0] }) };
 }
 
-/** Recorre las dependencias que ejecuta el validador. Declarar un $defs no lo ejecuta. */
+/** Walks the dependencies the validator runs. Declaring a $defs does not run it. */
 function acyclic(root: unknown, schemas: Set<object>): boolean {
   const active = new Set<object>();
   const done = new Set<object>();
@@ -228,8 +228,8 @@ function mapArgs(value: Json, visit: (value: Json) => Json): Json {
 }
 
 function normalizeArg(value: Json): Json {
-  if (typeof value === 'string' && value.startsWith('$') && !value.startsWith('$$')) return { $: asciiDe(value.slice(1)) };
-  if (!Array.isArray(value) && isObj(value) && Object.keys(value).length === 1 && typeof value.$ === 'string') return { $: asciiDe(value.$) };
+  if (typeof value === 'string' && value.startsWith('$') && !value.startsWith('$$')) return { $: asciiOf(value.slice(1)) };
+  if (!Array.isArray(value) && isObj(value) && Object.keys(value).length === 1 && typeof value.$ === 'string') return { $: asciiOf(value.$) };
   return mapArgs(value, normalizeArg);
 }
 
@@ -248,7 +248,7 @@ export function normalizeToolQueries(node: UINode, targets: readonly string[], w
   return change;
 }
 
-/** El nodo ya se validó: sus consultas sólo están en props que las admiten. */
+/** The node is already validated: its queries are only in props that accept them. */
 export function renameQueryReference(node: UINode, from: string, to: string): void {
   function rename(value: Json): Json {
     return isRef(value) && value.$ === from ? { $: to } : mapArgs(value, rename);
@@ -319,14 +319,14 @@ export function queryArgs(query: ToolQuery, state: ScreenState, inputSchema?: To
   return { args, keys: [...keys], missing };
 }
 
-/** Los Select se comprueban contra el árbol completo, una vez normalizados sus nombres y los descriptores. */
+/** Selects are checked against the whole tree, once their names and the descriptors are normalized. */
 export function querySelectErrors(nodes: Iterable<UINode>, tools: Readonly<Record<string, ToolSpec>>,
   targets: (component: string) => readonly string[]) {
   const all = [...nodes];
   const selects = all.filter((n) => n.component === 'Select' && Array.isArray(n.props?.options));
   const errors: { select: string; query: string; message: string }[] = [];
   for (const node of all) {
-    // Las consultas de una pieza son la misma llamada: basta con mirar una.
+    // The queries of a piece are the same call: looking at one is enough.
     const query = nodeQueries(node, targets(node.component))[0]?.[1];
     if (!query || !hasKey(tools, query.tool)) continue;
     const schema = tools[query.tool].inputSchema;
@@ -370,13 +370,13 @@ function literalArg(value: Json): Json {
 export function toolValueErrors(schema: ToolSchema, value: unknown): string[] {
   if (!isValidJson(value)) return ['El valor de la herramienta debe ser JSON.'];
   try {
-    return new Validator(schema).errores(value);
+    return new Validator(schema).errors(value);
   } catch {
     return ['El esquema de la herramienta no pudo evaluar el valor.'];
   }
 }
 
-/** El mismo mapa argumento → origen para las dos formas de with. */
+/** The same argument → source map for both forms of with. */
 function stateSources(withState: ToolCall['with']): [string, string][] {
   return Array.isArray(withState) ? withState.map((key) => [key, key]) : Object.entries(withState ?? {});
 }
@@ -442,14 +442,14 @@ export function repairFormCall(node: UINode, tools: Readonly<Record<string, Tool
 function validateArguments(schema: ToolSchema, args: Record<string, Json>): string[] {
   if (Object.values(args).some(badReference)) return ['Referencia de estado inválida en args.'];
   try {
-    return new Validator(schema, (value) => value !== args && isRef(value)).errores(args);
+    return new Validator(schema, (value) => value !== args && isRef(value)).errors(args);
   } catch {
     return ['El esquema de la herramienta no pudo evaluar los argumentos.'];
   }
 }
 
-/** Valida extensiones y prepara una copia equivalente para comprobar el resto del nodo con las reglas comunes.
- * `destinos`: las props que admiten una consulta. `admiten`: las de todo el catálogo, para decírselas al modelo (1.5). */
+/** Validates extensions and prepares an equivalent copy to check the rest of the node with the common rules.
+ * `targets`: the props that accept a query. `accepting`: those of the whole catalog, to tell the model (1.5). */
 export function toolNode(node: UINode, tools: Readonly<Record<string, ToolSpec>>, targets: readonly string[], withField: boolean,
   accepting: readonly string[] = []) {
   const errors: string[] = [];
@@ -480,14 +480,14 @@ export function toolNode(node: UINode, tools: Readonly<Record<string, ToolSpec>>
       if (action.some((a) => isObj(a) && hasKey(a, 'call'))) errors.push('call debe ser la única acción del evento.');
     } else if (isObj(action) && hasKey(action, 'call')) {
       errors.push(...callErrors(node, event, action as ToolCall, tools));
-      // Se comprueba que el evento exista en el catálogo, independientemente de sus acciones 1.0 habilitadas.
+      // Checks that the event exists in the catalog, regardless of its enabled 1.0 actions.
       events[event] = { set: {} };
     }
   }
   return { errors, node: { ...node, ...(isObj(node.props) && { props }), ...(isObj(node.events) && { events }) } };
 }
 
-/** Lo que añade la 1.5: `field` y las props de componentes propios que admiten una consulta. */
+/** What 1.5 adds: `field` and the props of custom components that accept a query. */
 function ownQueryPrompt(customProps: Readonly<Record<string, readonly string[]>>): string {
   const targets = Object.entries(customProps).flatMap(([component, props]) => props.map((prop) => `${component}.${prop}`));
   return 'If a query returns an object, add "field" to pass one of its fields: {"tool":"query_name","args":{},"field":"name"} (a name, not a path). '
@@ -500,7 +500,7 @@ function ownQueryPrompt(customProps: Readonly<Record<string, readonly string[]>>
     + 'No other prop accepts a query: a Text cannot show query data.\n';
 }
 
-/** `propias`: los destinos de consulta de los componentes propios, o undefined hasta la 1.4. */
+/** `customProps`: the query targets of the custom components, or undefined up to 1.4. */
 export function toolPrompt(tools: Readonly<Record<string, ToolSpec>>, customProps?: Readonly<Record<string, readonly string[]>>): string {
   if (!Object.keys(tools).length) return '';
   return '\n\nPACAI UI Lang 1.1 tools:\n'

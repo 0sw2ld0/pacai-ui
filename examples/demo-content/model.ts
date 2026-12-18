@@ -15,7 +15,7 @@ type ModelFetch = (url: string, init: {
   body: ReadableStream<Uint8Array> | null;
 }>;
 
-/** Adapta Chat Completions a la función de modelo que usa PacaiConversation. */
+/** Adapts Chat Completions to the model function PacaiConversation uses. */
 export function chatModel(config: LlmConfig, fetch: ModelFetch): ModelFunction {
   return async function* (messages, { signal }) {
     const response = await fetch(config.url, {
@@ -39,7 +39,7 @@ export function chatModel(config: LlmConfig, fetch: ModelFetch): ModelFunction {
       for (;;) {
         const { done, value } = await reader.read();
         buffer += done ? decoder.decode() + '\n' : decoder.decode(value, { stream: true });
-        // Server-sent events: una línea `data: {…}` por trozo, y `data: [DONE]` al final.
+        // Server-sent events: one `data: {…}` line per chunk, and `data: [DONE]` at the end.
         let newline: number;
         while ((newline = buffer.indexOf('\n')) >= 0) {
           const line = buffer.slice(0, newline).trim();

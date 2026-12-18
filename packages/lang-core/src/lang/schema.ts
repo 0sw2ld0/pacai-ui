@@ -1,14 +1,14 @@
 /**
- * Un validador de JSON Schema (draft 2020-12) pequeño y sin dependencias, sin `eval` ni `new Function` (corre en
- * Hermes). Reproduce `jsonschema.Draft202012Validator(esquema).iter_errors(dato)` de Python (4.x) en lo que usa el
- * esquema de `pacai.ui/1` y los esquemas de props de los componentes propios: el orden de los errores sigue el orden
- * de las claves del esquema, como en Python, y los mensajes son los de jsonschema (con `repr` de Python).
+ * A small, dependency-free JSON Schema (draft 2020-12) validator, with no `eval` or `new Function` (it runs on
+ * Hermes). It reproduces Python's `jsonschema.Draft202012Validator(esquema).iter_errors(dato)` (4.x) for what the
+ * `pacai.ui/1` schema and the props schemas of custom components use: errors follow the order of the schema's keys,
+ * as in Python, and the messages are jsonschema's (with Python's `repr`).
  *
- * Palabras clave: type, $ref (local, `#/…`), required, properties, additionalProperties, patternProperties, anyOf,
+ * Keywords: type, $ref (local, `#/…`), required, properties, additionalProperties, patternProperties, anyOf,
  * oneOf, allOf, not, if/then/else, enum, const, items, prefixItems, minItems, maxItems, uniqueItems, contains,
  * minContains, maxContains, propertyNames, pattern, minLength, maxLength, minimum, maximum, exclusiveMinimum,
- * exclusiveMaximum, multipleOf, minProperties, maxProperties, dependentRequired, dependentSchemas. `format` no valida
- * (como Python sin `format_checker`); `unevaluated*` y `$dynamicRef` no están.
+ * exclusiveMaximum, multipleOf, minProperties, maxProperties, dependentRequired, dependentSchemas. `format` does not
+ * validate (like Python without `format_checker`); `unevaluated*` and `$dynamicRef` are not supported.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -19,7 +19,7 @@ const OPTION_TYPE_KEYWORDS = new Set(['$ref', 'type', 'enum', 'properties', 'pat
   'additionalProperties', 'items', 'prefixItems', 'allOf', 'anyOf', 'oneOf']);
 const NO_PARTIAL = new Set(['enum', 'const', 'not', 'if', 'contains', 'uniqueItems']);
 
-/** `equal` de jsonschema: True no es 1, y las listas y los objetos se comparan por dentro. */
+/** jsonschema's `equal`: True is not 1, and lists and objects are compared by their contents. */
 export function equals(a: any, b: any): boolean {
   if (a === b) return true;
   if (typeof a === 'string' || typeof b === 'string') return a === b;
@@ -48,17 +48,17 @@ function isType(value: any, type: string): boolean {
 
 const CACHE_RE = new Map<string, RegExp>();
 
-/** Un patrón de Python (`re.search`) como RegExp de JS: `\d`, `\w` y `\s` en Unicode, y `$` también antes de un salto
- * de línea final, como en Python. */
-export function regexFromPython(patron: string): RegExp {
-  const cached = CACHE_RE.get(patron);
+/** A Python pattern (`re.search`) as a JS RegExp: `\d`, `\w` and `\s` in Unicode, and `$` also before a final line
+ * break, as in Python. */
+export function regexFromPython(pattern: string): RegExp {
+  const cached = CACHE_RE.get(pattern);
   if (cached) return cached;
   let output = '';
   let inClass = false;
-  for (let i = 0; i < patron.length; i++) {
-    const c = patron[i];
-    if (c === '\\' && i + 1 < patron.length) {
-      const e = patron[++i];
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i];
+    if (c === '\\' && i + 1 < pattern.length) {
+      const e = pattern[++i];
       const W = '\\p{L}\\p{N}_';
       if (e === 'd') output += inClass ? '\\p{Nd}' : '\\p{Nd}';
       else if (e === 'D') output += '\\P{Nd}';
@@ -77,8 +77,8 @@ export function regexFromPython(patron: string): RegExp {
     } else if (c === '[') {
       inClass = true;
       output += c;
-      if (patron[i + 1] === '^') output += patron[++i];
-      if (patron[i + 1] === ']') output += '\\' + patron[++i];
+      if (pattern[i + 1] === '^') output += pattern[++i];
+      if (pattern[i + 1] === ']') output += '\\' + pattern[++i];
     } else if (c === '$') output += '(?=\\n?$)';
     else output += c;
   }
@@ -86,9 +86,9 @@ export function regexFromPython(patron: string): RegExp {
   try {
     re = new RegExp(output, 'u');
   } catch {
-    re = new RegExp(patron);
+    re = new RegExp(pattern);
   }
-  CACHE_RE.set(patron, re);
+  CACHE_RE.set(pattern, re);
   return re;
 }
 
@@ -116,14 +116,14 @@ export class Validator {
 
   private readonly repr = (value: unknown): string => pyRepr(value);
 
-  /** Los mensajes de error de `dato`, en el orden de `iter_errors`. */
-  errores(value: any, schema: Schema = this.root): string[] {
+  /** The error messages for `value`, in `iter_errors` order. */
+  errors(value: any, schema: Schema = this.root): string[] {
     const output: string[] = [];
     this.walk(schema, value, output);
     return output;
   }
 
-  /** Si `dato` no tiene ningún error: para en el primero y no escribe mensajes. */
+  /** Whether `value` has no errors: stops at the first one and writes no messages. */
   isValid(value: any, schema: Schema = this.root): boolean {
     return this.walk(schema, value, undefined);
   }
@@ -148,9 +148,9 @@ export class Validator {
     return current;
   }
 
-  /** Recorre `esquema` sobre `dato` en el orden de `iter_errors`. Con `salida`, apunta cada error y sigue; sin ella
-   * (desde `valido`), para en el primero. Devuelve `false` si hay que parar. Sin generadores: el Babel de las apps los
-   * envuelve en más generadores, uno por palabra clave. */
+  /** Walks `schema` over `value` in `iter_errors` order. With `output`, records each error and goes on; without it
+   * (from `isValid`), stops at the first one. Returns `false` if it must stop. No generators: the apps' Babel wraps
+   * them in more generators, one per keyword. */
   private walk(schema: Schema, value: any, output: string[] | undefined): boolean {
     if (this.unknownValue?.(value)) return true;
     const partial = this.unknownValue !== undefined && this.hasUnknown(value);
@@ -169,8 +169,8 @@ export class Validator {
     return true;
   }
 
-  /** Una palabra clave de `esquema` (`clave`, con valor `v`) sobre `dato`. Va aparte de `recorrer` para que el Babel de
-   * las apps no envuelva cada vuelta del bucle en una función. */
+  /** One keyword of `schema` (`key`, with value `v`) over `value`. It is separate from `walk` so the apps' Babel does
+   * not wrap each loop iteration in a function. */
   private word(schema: Schema, key: string, v: any, value: any, output: string[] | undefined, partial: boolean): boolean {
     switch (key) {
       case '$ref':
@@ -193,9 +193,9 @@ export class Validator {
         break;
       case 'patternProperties':
         if (isObj(value)) {
-          for (const patron of Object.keys(v)) {
+          for (const pattern of Object.keys(v)) {
             for (const k of Object.keys(value)) {
-              if (regexFromPython(patron).test(k) && !this.walk(v[patron], value[k], output)) return false;
+              if (regexFromPython(pattern).test(k) && !this.walk(v[pattern], value[k], output)) return false;
             }
           }
         }
@@ -203,17 +203,17 @@ export class Validator {
       case 'additionalProperties':
         if (isObj(value)) {
           const props = isObj(schema.properties) ? schema.properties : {};
-          const patrones = isObj(schema.patternProperties) ? Object.keys(schema.patternProperties) : [];
+          const patterns = isObj(schema.patternProperties) ? Object.keys(schema.patternProperties) : [];
           const extras = Object.keys(value).filter((k) => !Object.prototype.hasOwnProperty.call(props, k)
-            && !(patrones.length && regexFromPython(patrones.join('|')).test(k)));
+            && !(patterns.length && regexFromPython(patterns.join('|')).test(k)));
           if (isObj(v)) {
             for (const k of extras) if (!this.walk(v, value[k], output)) return false;
           } else if (v === false && extras.length) {
             if (!output) return false;
             const order = [...extras].sort(cmpStr);
-            output.push(patrones.length
+            output.push(patterns.length
               ? `${order.map(this.repr).join(', ')} ${order.length === 1 ? 'does' : 'do'} not match any of the regexes: `
-                + [...patrones].sort(cmpStr).map(this.repr).join(', ')
+                + [...patterns].sort(cmpStr).map(this.repr).join(', ')
               : `Additional properties are not allowed (${order.map(this.repr).join(', ')} ${order.length === 1 ? 'was' : 'were'} unexpected)`);
           }
         }
@@ -241,7 +241,7 @@ export class Validator {
         }
         break;
       case 'oneOf': {
-        // Al proyectar sólo tipos y enum, varias ramas pueden admitir la misma opción.
+        // When projecting only types and enum, several branches may accept the same option.
         if (this.optionTypesOnly) {
           if (!v.some((sub: Schema) => this.isValid(value, sub))) {
             if (!output) return false;

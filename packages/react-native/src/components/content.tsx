@@ -4,7 +4,7 @@ import type { TextStyle } from 'react-native';
 import { cellText, isSafeImage, textOf } from '../actions.ts';
 import type { PacaiComponentProps } from '../types.ts';
 
-/** `Text`: texto plano (nunca markdown ni HTML) con su estilo: body, title, subtitle, caption o muted. */
+/** `Text`: plain text (never markdown or HTML) with its style: body, title, subtitle, caption or muted. */
 export function Text({ props, screen }: PacaiComponentProps) {
   const { colors, fontSize, fontFamily } = screen.theme;
   const text = cellText(props.text, screen.strings);
@@ -24,7 +24,7 @@ export function Text({ props, screen }: PacaiComponentProps) {
   );
 }
 
-/** `Image`: sólo `https:` o `data:image/…`; si no vale (o no se cargan las remotas) se ve su `alt`. */
+/** `Image`: only `https:` or `data:image/…`; if invalid (or remote images are not loaded), its `alt` is shown. */
 export function Image({ props, screen }: PacaiComponentProps) {
   const { colors, fontSize, radius } = screen.theme;
   const [ratio, setRatio] = useState<number | null>(null);
@@ -49,7 +49,7 @@ export function Image({ props, screen }: PacaiComponentProps) {
   );
 }
 
-/** `Code`: un bloque monoespaciado que se desplaza en horizontal. */
+/** `Code`: a monospaced block that scrolls horizontally. */
 export function Code({ props, screen }: PacaiComponentProps) {
   const { colors, monoFontFamily, radius } = screen.theme;
   const language = textOf(props.language);
@@ -67,8 +67,8 @@ export function Code({ props, screen }: PacaiComponentProps) {
 }
 
 /**
- * `Metric` (componente propio de los clientes de AlfalfaCode, `spec/catalogos/metric.json`): la etiqueta pequeña,
- * la cifra grande y la nota debajo, en un recuadro.
+ * `Metric` (custom component of the AlfalfaCode clients, `spec/catalogos/metric.json`): the small label, the big
+ * figure and the note below it, in a box.
  */
 export function Metric({ props, screen }: PacaiComponentProps) {
   const { colors, fontSize, radius } = screen.theme;

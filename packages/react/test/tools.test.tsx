@@ -17,7 +17,7 @@ const nodes = parse([
   '  tabla Table columns=[{"key":"id","label":"Ticket"}] rows={"tool":"tickets","args":{"status":"$status"}} @row_press={"call":"cerrar","fromItem":{"id":"id"}}',
 ].join('\n'), catalog, '1.1').nodes;
 
-it('consulta al finalizar la revisión, filtra por Select y refresca un cierre de resultado desconocido', async () => {
+it('queries when the revision is finished, filters by Select and refreshes a close with an unknown result', async () => {
   let closed = false;
   const provider = vi.fn<ToolProvider>(async ({ name, args }): Promise<Json> => {
     if (name === 'cerrar') {
@@ -39,7 +39,7 @@ it('consulta al finalizar la revisión, filtra por Select y refresca un cierre d
   expect(provider.mock.calls[3][0].args).toEqual({ status: 'closed' });
 });
 
-it('muestra el error de consulta y permite reintentar', async () => {
+it('shows the query error and allows a retry', async () => {
   const provider = vi.fn<ToolProvider>().mockRejectedValueOnce(new Error('Sin conexión')).mockResolvedValueOnce([{ id: 'T-3' }]);
   render(<PacaiScreen nodes={nodes} catalog={catalog} version="1.1" defaultState={{ status: 'open' }} toolProvider={provider} />);
   expect((await screen.findByRole('alert')).textContent).toBe('Sin conexión');
@@ -47,7 +47,7 @@ it('muestra el error de consulta y permite reintentar', async () => {
   expect(await screen.findByRole('button', { name: 'Ticket: T-3' })).toBeTruthy();
 });
 
-it('consulta sin el argumento cuando el Select vuelve a Todos', async () => {
+it('queries without the argument when the Select goes back to All', async () => {
   const optional = createCatalog({ tools: { tickets: { ...catalog.tools.tickets, inputSchema: {
     ...input('status'), properties: { status: { enum: ['open', 'closed'] } }, required: [],
   } } } });
@@ -66,7 +66,7 @@ it('consulta sin el argumento cuando el Select vuelve a Todos', async () => {
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
-it('envía el nombre de argumento del proveedor al pulsar con un Select de nombre distinto', async () => {
+it('sends the provider argument name on press with a Select of a different name', async () => {
   const mapped = parse([
     'root Stack',
     '  selected Select "Selección" name=asignado_a options=[{"value":"T-1"},{"value":"T-2"}]',
@@ -81,7 +81,7 @@ it('envía el nombre de argumento del proveedor al pulsar con un Select de nombr
   expect(provider.mock.calls[0][0]).toMatchObject({ name: 'cerrar', args: { id: 'T-2' } });
 });
 
-it('conserva consultas y mutación al cambiar un proveedor en línea y usa el último para refrescar', async () => {
+it('keeps queries and the mutation when an inline provider changes and uses the latest one to refresh', async () => {
   let close!: (value: Json) => void;
   const mutation = new Promise<Json>((resolve) => { close = resolve; });
   const first = vi.fn<ToolProvider>();
@@ -105,7 +105,7 @@ it('conserva consultas y mutación al cambiar un proveedor en línea y usa el ú
   expect(latest.mock.calls.map(([request]) => request.kind)).toEqual(['query']);
 });
 
-it('mantiene un indicador durante la mutación anterior sin aplicar su error al nodo de la revisión nueva', async () => {
+it('keeps an indicator during the previous mutation without applying its error to the node of the new revision', async () => {
   let fail!: (error: Error) => void;
   const provider = vi.fn<ToolProvider>().mockResolvedValueOnce([{ id: 'T-1' }])
     .mockReturnValueOnce(new Promise<Json>((_, reject) => { fail = reject; }));
@@ -121,7 +121,7 @@ it('mantiene un indicador durante la mutación anterior sin aplicar su error al 
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
-it('sólo vuelve a consultar resultados cacheados al cambiar toolSession', async () => {
+it('only re-queries cached results when toolSession changes', async () => {
   const provider = vi.fn<ToolProvider>().mockResolvedValueOnce([{ id: 'T-1' }]).mockResolvedValueOnce([{ id: 'T-2' }]);
   const props = { nodes, catalog, version: '1.1' as const, defaultState: { status: 'open' } };
   const { rerender } = render(<PacaiScreen {...props} toolProvider={(req) => provider(req)} toolSession="a" />);

@@ -12,7 +12,7 @@ export type RenderedMessagePart =
     version?: LanguageVersion;
     view: string;
     rev: number;
-    /** La pantalla entera tras aplicar el bloque (un cambio se mezcla con lo que ya había en `screens`). */
+    /** The whole screen after applying the block (a change is merged with what was already in `screens`). */
     nodes: Record<string, UINode>;
     state: ScreenState;
     alt?: string;
@@ -22,9 +22,9 @@ export type RenderedMessagePart =
   | { type: 'error'; errors: string[]; repairs: string[] };
 
 /**
- * Un mensaje ya entero del modelo, en sus partes: el texto y cada pantalla. Pasa por `splitMessage` y `Screens`, que
- * guarda las pantallas de la conversación: con el mismo `screens` en cada mensaje, un bloque con un `view=` que ya
- * existe es un cambio sobre esa pantalla.
+ * A complete model message, split into its parts: the text and each screen. It goes through `splitMessage` and
+ * `Screens`, which keeps the screens of the conversation: with the same `screens` for every message, a block with a
+ * `view=` that already exists is a change to that screen.
  */
 export function parseMessage(text: string, screens: Screens): RenderedMessagePart[] {
   const parts: RenderedMessagePart[] = [];
@@ -33,14 +33,14 @@ export function parseMessage(text: string, screens: Screens): RenderedMessagePar
   const stray = vistasDe(screens).strayChange(text);
   const chunks: MessagePart[] = stray ? [{ type: 'ui', ...stray }]
     : splitMessage(text, screens.catalog, { version: screens.language, compat: screens.compat });
-  // La valla del último bloque no se cerró: la respuesta se cortó y puede faltar parte de la pantalla.
+  // The fence of the last block was not closed: the reply was cut and part of the screen may be missing.
   const open = !stray && splitWithState(text, true, screens.language === '1.1', true, screens.catalog, screens.compat).abierto;
   for (const part of chunks) {
     if (part.type === 'text') {
-      const { partes } = partials(screens.compat) ? separateLost(part.text, screens.catalog, (id) => vistasDe(screens).knows(id))
-        : { partes: [{ lost: false, texto: part.text }] };
-      for (const { lost: perdido, texto: text } of partes) {
-        if (perdido) {
+      const { parts: partes } = partials(screens.compat) ? separateLost(part.text, screens.catalog, (id) => vistasDe(screens).knows(id))
+        : { parts: [{ lost: false, texto: part.text }] };
+      for (const { lost: lost, texto: text } of partes) {
+        if (lost) {
           lostParts.push({ type: 'error', errors: [LOST_BLOCK], repairs: [] });
           parts.push(lostParts[lostParts.length - 1]);
         } else if (text.trim()) parts.push({ type: 'text', text: text });

@@ -1,4 +1,4 @@
-// Metro en el monorepo: la app vive en examples/expo-demo y los paquetes en packages/*.
+// Metro in the monorepo: the app lives in examples/expo-demo and the packages in packages/*.
 const path = require('path');
 const { getDefaultConfig } = require('expo/metro-config');
 
@@ -7,16 +7,16 @@ const workspaceRoot = path.resolve(projectRoot, '../..');
 
 const config = getDefaultConfig(projectRoot);
 
-// Vigilar todo el monorepo (los paquetes del workspace y spec/catalogos) y buscar node_modules en la app y en la raíz,
-// donde npm workspaces sube las dependencias.
+// Watch the whole monorepo (the workspace packages and spec/catalogos) and look for node_modules in the app and at the
+// root, where npm workspaces hoists the dependencies.
 config.watchFolders = [workspaceRoot];
 config.resolver.nodeModulesPaths = [
   path.resolve(projectRoot, 'node_modules'),
   path.resolve(workspaceRoot, 'node_modules'),
 ];
 
-// Los paquetes del workspace se leen desde su código TypeScript, sin compilarlos antes: así un cambio en
-// packages/*/src se ve al momento, también en la web (que no usa la condición `react-native` de `exports`).
+// The workspace packages are read from their TypeScript source, without compiling them first: that way a change in
+// packages/*/src shows up at once, also on the web (which does not use the `react-native` condition of `exports`).
 const SOURCES = {
   '@pacai-ui/lang-core': path.resolve(workspaceRoot, 'packages/lang-core/src/index.ts'),
   '@pacai-ui/react-shared': path.resolve(workspaceRoot, 'packages/react-shared/src/index.ts'),

@@ -1,5 +1,5 @@
-// Pantallas y cambios al azar, con semilla fija: se rompen una o varias líneas, el modelo responde con las originales y
-// la pantalla final tiene que ser la que habría salido bien a la primera.
+// Random screens and changes, with a fixed seed: one or more lines are broken, the model replies with the originals and
+// the final screen must be the one that would have come out right the first time.
 import { describe, expect, it } from 'vitest';
 import { PacaiConversation, StreamParser, createCatalog, parse, toLang } from '../src/index.ts';
 import type { UINode } from '../src/index.ts';
@@ -42,48 +42,48 @@ const flatten = (n: N): N[] => [n, ...(n.children ?? []).flatMap(flatten)];
 const flat = (n: N) => n.line + (n.children?.length ? ' > ' + n.children.map((h) => h.id).join(',') : '');
 const withIndent = (n: N, level = 0): string[] => ['  '.repeat(level) + n.line, ...(n.children ?? []).flatMap((h) => withIndent(h, level + 1))];
 
-/** Una línea con un error que el motor no puede reparar solo. */
-function romper(line: string, z: Rng): string {
-  const blancos = /^\s*/.exec(line)![0];
+/** A line with an error the engine cannot repair by itself. */
+function breakLine(line: string, z: Rng): string {
+  const blankLines = /^\s*/.exec(line)![0];
   const m = /^(\S+) (\S+)(.*?)( > .*)?$/.exec(line.trim())!;
   const [, id, comp, rest, children = ''] = m;
-  return blancos + z.one([
-    () => `${id} ${comp}${rest} foo=${children}`,                       // sin valor
-    () => `${id} ${comp}${rest} nope=$x${children}`,                    // prop que no existe, con un enlace
-    () => `${id} Widget${rest}${children}`,                             // componente que no existe
-    () => `${id} ${comp.toLowerCase()}${rest}${children}`,              // en minúscula
-    () => `${id} ${comp}${rest} suelto${children}`,                     // palabra suelta
-    () => `${id} ${comp}${rest} x={"a":${children}`,                    // JSON sin cerrar
+  return blankLines + z.one([
+    () => `${id} ${comp}${rest} foo=${children}`,                       // no value
+    () => `${id} ${comp}${rest} nope=$x${children}`,                    // prop that does not exist, with a binding
+    () => `${id} Widget${rest}${children}`,                             // component that does not exist
+    () => `${id} ${comp.toLowerCase()}${rest}${children}`,              // lowercase
+    () => `${id} ${comp}${rest} suelto${children}`,                     // stray word
+    () => `${id} ${comp}${rest} x={"a":${children}`,                    // unclosed JSON
   ])();
 }
 
-/** Lo que podría contestar el modelo: las líneas pedidas, con o sin sangría, en otro orden, o el bloque entero. */
-function reply(rotas: Set<string>, originales: string[], z: Rng): string[] {
-  const requested = originales.filter((l) => rotas.has(l.trim().split(' ')[0]));
+/** What the model might reply: the requested lines, with or without indent, in another order, or the whole block. */
+function reply(broken: Set<string>, originals: string[], z: Rng): string[] {
+  const requested = originals.filter((l) => broken.has(l.trim().split(' ')[0]));
   return z.one([() => requested, () => requested.map((l) => l.trim()), () => z.shuffle(requested.map((l) => l.trim())),
-    () => ['Here are the corrected lines.', ...requested.map((l) => l.trim())], () => originales])();
+    () => ['Here are the corrected lines.', ...requested.map((l) => l.trim())], () => originals])();
 }
 
 const screen = (conv: PacaiConversation) => Object.fromEntries(Object.entries(conv.screens.get('v')?.nodes ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)));
 const byId = (nodes: UINode[]) => Object.fromEntries(nodes.map((n) => [n.id, n] as const).sort(([a], [b]) => (a < b ? -1 : 1)));
-const idDe = (line: string) => line.trim().split(' ')[0].replace(/^-/, '');
+const idOf = (line: string) => line.trim().split(' ')[0].replace(/^-/, '');
 
-function corrupt(lines: string[], z: Rng): { rotas: Set<string>; texto: string[] } {
+function corrupt(lines: string[], z: Rng): { broken: Set<string>; texto: string[] } {
   const candidates = lines.map((l, i) => [l, i] as const).filter(([l]) => !l.startsWith('-')).map(([, i]) => i);
   const picked = new Set(z.shuffle(candidates).slice(0, 1 + z.n(Math.min(3, candidates.length))));
-  return { rotas: new Set([...picked].map((i) => idDe(lines[i]))), texto: lines.map((l, i) => (picked.has(i) ? romper(l, z) : l)) };
+  return { broken: new Set([...picked].map((i) => idOf(lines[i]))), texto: lines.map((l, i) => (picked.has(i) ? breakLine(l, z) : l)) };
 }
 
-function check(conv: PacaiConversation, text: string[], rotas: Set<string>, originales: string[], expected: UINode[], z: Rng) {
+function check(conv: PacaiConversation, text: string[], broken: Set<string>, originals: string[], expected: UINode[], z: Rng) {
   const [before] = conv.receiveAssistant(block(text));
   expect(before.errors.length).toBeGreaterThan(0);
-  for (const id of rotas) expect(conv.retryRequest).toContain(`${id} (parent`);
-  const answer = reply(rotas, originales, z);
+  for (const id of broken) expect(conv.retryRequest).toContain(`${id} (parent`);
+  const answer = reply(broken, originals, z);
   const [after] = conv.receiveRetry(z.r() < 0.2 ? answer.join('\n') : block(answer));
   expect(after.errors).toEqual([]);
   expect(screen(conv)).toEqual(byId(expected));
   for (const node of Object.values(conv.screens.get('v')!.nodes)) expect(catalog.nodeErrors(node)).toEqual([]);
-  // Quien mezcla los parches llega a la misma pantalla.
+  // Whoever merges the patches reaches the same screen.
   return [before, after];
 }
 
@@ -95,18 +95,18 @@ const withFailure = (seed: number, detail: () => unknown, probe: () => void) => 
   }
 };
 
-describe('reintento por parche al azar', () => {
-  it.each([['con sangría', true], ['plana', false]] as const)(`un alta %s recupera la pantalla (${CASES} casos)`, (_, indent) => {
+describe('random patch retry', () => {
+  it.each([['con sangría', true], ['plana', false]] as const)(`a creation %s recovers the screen (${CASES} cases)`, (_, indent) => {
     for (let seed = 1; seed <= CASES; seed++) {
       const z = rng(seed);
       const root = tree(z);
-      const originales = indent ? withIndent(root) : [flatten(root)[0], ...z.shuffle(flatten(root).slice(1))].map(flat);
-      const { nodes, diagnostics } = parse(originales.join('\n'), catalog);
+      const originals = indent ? withIndent(root) : [flatten(root)[0], ...z.shuffle(flatten(root).slice(1))].map(flat);
+      const { nodes, diagnostics } = parse(originals.join('\n'), catalog);
       expect(diagnostics).toEqual([]);
-      const { rotas, texto: text } = corrupt(originales, z);
-      withFailure(seed, () => ({ originales, texto: text }), () => {
+      const { broken: rotas, texto: text } = corrupt(originals, z);
+      withFailure(seed, () => ({ originales: originals, texto: text }), () => {
         const conv = new PacaiConversation({ catalog, model: async () => '' });
-        const blocks = check(conv, text, rotas, originales, nodes, z);
+        const blocks = check(conv, text, rotas, originals, nodes, z);
         const client = new Map<string, UINode>();
         for (const { data } of blocks) {
           if (data?.op === 'replace') client.clear();
@@ -118,7 +118,7 @@ describe('reintento por parche al azar', () => {
     }
   });
 
-  it(`un cambio plano recupera la pantalla (${CASES} casos)`, () => {
+  it(`a flat change recovers the screen (${CASES} cases)`, () => {
     let done = 0;
     for (let seed = 1; seed <= CASES; seed++) {
       const z = rng(seed + 100_000);
@@ -141,40 +141,40 @@ describe('reintento por parche al azar', () => {
         }
       }
       const before = new Map(flatten(root).map((n) => [n.id, flat(n)]));
-      const originales = z.shuffle(flatten(fresh).filter((n) => before.get(n.id) !== flat(n)).map(flat));
-      if (!originales.length) continue;
+      const originals = z.shuffle(flatten(fresh).filter((n) => before.get(n.id) !== flat(n)).map(flat));
+      if (!originals.length) continue;
       done++;
-      const { rotas, texto: text } = corrupt(originales, z);
-      withFailure(seed, () => ({ base, originales, texto: text }), () => {
+      const { broken: rotas, texto: text } = corrupt(originals, z);
+      withFailure(seed, () => ({ base, originales: originals, texto: text }), () => {
         const valid = new PacaiConversation({ catalog, model: async () => '' });
         valid.receiveAssistant(block(base));
-        expect(valid.receiveAssistant(block(originales))[0].errors).toEqual([]);
+        expect(valid.receiveAssistant(block(originals))[0].errors).toEqual([]);
         const conv = new PacaiConversation({ catalog, model: async () => '' });
         conv.receiveAssistant(block(base));
         const expected = Object.values(valid.screens.get('v')!.nodes);
-        const [before] = check(conv, text, rotas, originales, expected, rng(seed));
-        expect(before.data).toBeNull();           // un cambio es atómico: nada se aplica hasta que la corrección vale
+        const [before] = check(conv, text, rotas, originals, expected, rng(seed));
+        expect(before.data).toBeNull();           // a change is atomic: nothing is applied until the fix is valid
       });
     }
     expect(done).toBeGreaterThan(2000);
   });
 
-  it('todo lo que recuperaba compat 1.0 lo recupera la 1.2, con la respuesta que pide cada una', () => {
+  it('everything compat 1.0 recovered, 1.2 also recovers, with the reply each one asks for', () => {
     for (let seed = 1; seed <= 800; seed++) {
       const z = rng(seed + 200_000);
       const root = tree(z);
       const indent = z.r() < 0.5;
-      const originales = indent ? withIndent(root) : flatten(root).map(flat);
-      const { rotas, texto: text } = corrupt(originales, z);
-      const requested = originales.filter((l) => rotas.has(idDe(l)));
+      const originals = indent ? withIndent(root) : flatten(root).map(flat);
+      const { broken: rotas, texto: text } = corrupt(originals, z);
+      const requested = originals.filter((l) => rotas.has(idOf(l)));
       const turn = (compat: '1.0' | '1.2', answer: string[]) => {
         const conv = new PacaiConversation({ catalog, compat, retry: true, model: async () => '' });
         conv.receiveAssistant(block(text));
         const [r] = conv.retryRequest === null ? [{ errors: ['sin petición'] }] : conv.receiveRetry(block(answer));
         return { errores: r.errors, texto: toLang(Object.values(conv.screens.get('v')?.nodes ?? {}), catalog).split('\n').sort() };
       };
-      withFailure(seed, () => ({ originales, texto: text }), () => {
-        const old = turn('1.0', indent ? originales : requested);
+      withFailure(seed, () => ({ originales: originals, texto: text }), () => {
+        const old = turn('1.0', indent ? originals : requested);
         const fresh = turn('1.2', requested);
         if (!old.errores.length) expect(fresh).toEqual(old);
         expect(fresh.errores).toEqual([]);
@@ -182,69 +182,69 @@ describe('reintento por parche al azar', () => {
     }
   });
 
-  it('una línea partida se lee entera, al margen o con sangría, y no arrastra a las siguientes', () => {
-    let rotas = 0;
+  it('a split line is read whole, at the margin or indented, and does not drag the following ones', () => {
+    let broken = 0;
     for (let seed = 1; seed <= 1200; seed++) {
       const z = rng(seed + 300_000);
       const root = tree(z);
       for (const n of flatten(root)) n.line = n.line.replace(/"(Tarjeta|Texto|Campo) /, `"$1 ${z.one(['del mes', 'de Banco Andino', 'con \\"comillas\\" dentro', '[uno] {dos}'])} `);
       const indent = z.r() < 0.5;
-      const originales = indent ? withIndent(root) : flatten(root).map(flat);
-      const { nodes, diagnostics } = parse(originales.join('\n'), catalog);
+      const originals = indent ? withIndent(root) : flatten(root).map(flat);
+      const { nodes, diagnostics } = parse(originals.join('\n'), catalog);
       expect(diagnostics).toEqual([]);
       const ids = new Set<string>();
-      const text = originales.map((line) => {
-        // Los huecos después del componente: dentro de un texto o entre props.
+      const text = originals.map((line) => {
+        // The gaps after the component: inside a text or between props.
         const gaps = [...line.matchAll(/ /g)].map((m) => m.index!).filter((i) => i > line.search(/[A-Z]/));
         if (!gaps.length || z.r() < 0.6) return line;
-        const id = idDe(line);
+        const id = idOf(line);
         ids.add(id);
-        const cortes = z.shuffle(gaps).slice(0, 1 + z.n(2)).sort((a, b) => a - b);
-        const chunks = cortes.map((c, i) => line.slice(i ? cortes[i - 1] + 1 : 0, c)).concat(line.slice(cortes[cortes.length - 1] + 1));
+        const cuts = z.shuffle(gaps).slice(0, 1 + z.n(2)).sort((a, b) => a - b);
+        const chunks = cuts.map((c, i) => line.slice(i ? cuts[i - 1] + 1 : 0, c)).concat(line.slice(cuts[cuts.length - 1] + 1));
         return chunks.map((t, i) => (i ? ' '.repeat(z.one([0, 0, 2, 4, 8])) : '') + t).join('\n');
       });
       if (!ids.size) continue;
-      withFailure(seed, () => ({ originales, texto: text }), () => {
-        const lector = new StreamParser(catalog);
+      withFailure(seed, () => ({ originales: originals, texto: text }), () => {
+        const reader = new StreamParser(catalog);
         const whole = text.join('\n');
         const vistos = new Map<string, UINode>();
-        for (let i = 0; i < whole.length; i += 5) for (const p of lector.push(whole.slice(i, i + 5))) for (const n of p) vistos.set(n.id, n);
-        const final = lector.close();
+        for (let i = 0; i < whole.length; i += 5) for (const p of reader.push(whole.slice(i, i + 5))) for (const n of p) vistos.set(n.id, n);
+        const final = reader.close();
         expect(final.diagnostics).toEqual([]);
         expect(byId(final.nodes)).toEqual(byId(nodes));
-        expect(lector.repairs.filter((r) => r.includes('iba partida'))).toHaveLength(ids.size);
-        // El mismo corte, con una prop que no existe en la línea partida: se pide sólo esa y lo demás se conserva.
+        expect(reader.repairs.filter((r) => r.includes('iba partida'))).toHaveLength(ids.size);
+        // The same cut, with a prop that does not exist in the split line: only that line is requested and the rest is kept.
         const id = z.one([...ids]);
-        const mala = text.map((l) => (idDe(l) === id && id !== 'root' ? l.replace(/^(\s*\S+ \S+)/, '$1 nope=$$x') : l));
-        if (id === 'root' || /nope=\$x\s+["$]/.test(mala.join('\n'))) return;
-        rotas++;
+        const bad = text.map((l) => (idOf(l) === id && id !== 'root' ? l.replace(/^(\s*\S+ \S+)/, '$1 nope=$$x') : l));
+        if (id === 'root' || /nope=\$x\s+["$]/.test(bad.join('\n'))) return;
+        broken++;
         const conv = new PacaiConversation({ catalog, model: async () => '' });
-        conv.receiveAssistant(block(mala));
+        conv.receiveAssistant(block(bad));
         expect(conv.retryRequest!.match(/^- /gm)).toHaveLength(1);
-        const [r] = conv.receiveRetry(block([originales.find((l) => idDe(l) === id)!]));
+        const [r] = conv.receiveRetry(block([originals.find((l) => idOf(l) === id)!]));
         expect(r.errors).toEqual([]);
         expect(screen(conv)).toEqual(byId(nodes));
       });
     }
-    expect(rotas).toBeGreaterThan(200);
+    expect(broken).toBeGreaterThan(200);
   });
 
-  it('un contenedor con sangría de más detrás de una hoja conserva a sus hijos', () => {
+  it('an over-indented container after a leaf keeps its children', () => {
     let moved = 0;
     for (let seed = 1; seed <= CASES; seed++) {
       const z = rng(seed + 400_000);
       const root = tree(z);
-      const originales = withIndent(root);
-      const { nodes } = parse(originales.join('\n'), catalog);
+      const originals = withIndent(root);
+      const { nodes } = parse(originals.join('\n'), catalog);
       const boxes = flatten(root).flatMap((n) => (n.children ?? []).filter((h, i) => h.children && i > 0 && !n.children![i - 1].children).map((h) => h.id));
       if (!boxes.length) continue;
       moved++;
-      const text = originales.map((l) => (boxes.includes(idDe(l)) && z.r() < 0.8 ? ' '.repeat(3 + z.n(6)) + l : l));
-      withFailure(seed, () => ({ originales, texto: text }), () => {
-        const lector = new StreamParser(catalog);
+      const text = originals.map((l) => (boxes.includes(idOf(l)) && z.r() < 0.8 ? ' '.repeat(3 + z.n(6)) + l : l));
+      withFailure(seed, () => ({ originales: originals, texto: text }), () => {
+        const reader = new StreamParser(catalog);
         const whole = text.join('\n');
-        for (let i = 0; i < whole.length; i += 5) lector.push(whole.slice(i, i + 5));
-        const final = lector.close();
+        for (let i = 0; i < whole.length; i += 5) reader.push(whole.slice(i, i + 5));
+        const final = reader.close();
         expect(final.diagnostics).toEqual([]);
         expect(byId(final.nodes)).toEqual(byId(nodes));
       });
@@ -252,26 +252,26 @@ describe('reintento por parche al azar', () => {
     expect(moved).toBeGreaterThan(500);
   });
 
-  it('una prop que sobra o un id repetido no pierden nada ni llaman al modelo', () => {
+  it('an extra prop or a repeated id loses nothing and does not call the model', () => {
     let repeats = 0;
     for (let seed = 1; seed <= CASES; seed++) {
       const z = rng(seed + 500_000);
       const root = tree(z);
       const { nodes } = parse(withIndent(root).join('\n'), catalog);
       const all = flatten(root).slice(1);
-      const copy = new Map<string, string>();   // id nuevo → el que escribió el modelo
+      const copy = new Map<string, string>();   // new id → the one the model wrote
       if (all.length > 1 && z.r() < 0.7) {
         const k = 1 + z.n(all.length - 1);
         const other = all[z.n(k)];
         const withoutId = (n: N) => n.line.slice(n.id.length);
-        // Dos contenedores iguales en todo menos en sus hijos son la misma línea: sus hijos se juntan.
+        // Two containers equal in everything but their children are the same line: their children are merged.
         if (withoutId(other) !== withoutId(all[k])) {
           copy.set(all[k].id, other.id);
           repeats++;
         }
       }
       const text = withIndent(root).map((l) => {
-        const written = copy.get(idDe(l));
+        const written = copy.get(idOf(l));
         const line = written ? l.replace(/\S+/, written) : l;
         return z.r() < 0.4 ? line + z.one([' nope=1', ' color=azul', ' subtitulo="Más"', ' talla=[1,2]']) : line;
       });
@@ -288,7 +288,7 @@ describe('reintento por parche al azar', () => {
     expect(repeats).toBeGreaterThan(1000);
   });
 
-  it('un cambio que olvida las listas de hijos no borra nada', () => {
+  it('a change that forgets the child lists deletes nothing', () => {
     for (let seed = 1; seed <= CASES; seed++) {
       const z = rng(seed + 600_000);
       const root = tree(z);
@@ -308,7 +308,7 @@ describe('reintento por parche al azar', () => {
     }
   });
 
-  it('el texto de una prop que sobra se ve, en pantallas nuevas y en cambios, y entero o a trozos da lo mismo', () => {
+  it('the text of an extra prop is shown, in new screens and in changes, and whole or in chunks gives the same', () => {
     let insideCount = 0;
     for (let seed = 1; seed <= CASES; seed++) {
       const z = rng(seed + 700_000);
@@ -331,14 +331,14 @@ describe('reintento por parche al azar', () => {
         for (const n of flatten(root)) expect(visto).toContain(`"${n.id}"`);
         for (const text of texts) if (text === latest || !custom) expect(visto).toContain(`"${text}"`);
         if (visto.includes('_value"')) insideCount++;
-        const lector = new StreamParser(catalog);
+        const reader = new StreamParser(catalog);
         const whole = lines.join('\n') + '\n';
         for (let i = 0; i < whole.length;) {
           const k = 1 + z.n(12);
-          lector.push(whole.slice(i, i + k));
+          reader.push(whole.slice(i, i + k));
           i += k;
         }
-        const final = lector.close().nodes;
+        const final = reader.close().nodes;
         expect(final).toEqual(parse(whole, catalog).nodes);
         for (const text of texts.slice(0, custom ? -1 : undefined)) expect(JSON.stringify(final)).toContain(`"${text}"`);
       });

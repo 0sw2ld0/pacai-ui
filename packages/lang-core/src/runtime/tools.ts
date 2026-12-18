@@ -11,7 +11,7 @@ export interface ToolRequest {
   rev?: number;
   node: string;
   signal: AbortSignal;
-  /** Clave de idempotencia para el proveedor. */
+  /** Idempotency key for the provider. */
   callId: string;
 }
 export type ToolProvider = (request: ToolRequest) => Promise<Json>;
@@ -21,7 +21,7 @@ export interface ToolClock {
   schedule(callback: () => void, ms: number): () => void;
 }
 
-/** El proveedor la usa cuando no sabe si una mutación llegó a ejecutarse. */
+/** The provider throws it when it does not know whether a mutation actually ran. */
 export class ToolTransportError extends Error {
   constructor(message = 'Se perdió la respuesta de la herramienta.') {
     super(message);
@@ -29,13 +29,14 @@ export class ToolTransportError extends Error {
   }
 }
 
-/** Lo que el controlador lee del catálogo: qué props admiten una consulta y qué valores. Sin él, sólo las de los componentes base. */
+/** What the controller reads from the catalog: which props accept a query and which values. Without it, only those of
+ * the base components. */
 export interface QueryCatalog {
   queryProps(component: string): readonly string[];
   queryErrors(component: string, prop: string, value: unknown): string[];
 }
 
-/** `value` es el resultado entero de la herramienta. Lo que recibe cada prop lo da `queryValues`. */
+/** `value` is the tool's whole result. What each prop receives is given by `queryValues`. */
 export type QueryStatus = { status: 'waiting' | 'loading' }
   | { status: 'ready'; value: Json }
   | { status: 'error'; message: string };
@@ -51,7 +52,7 @@ interface Query {
   node: UINode;
   name: string;
   key: string;
-  /** Qué prop recibe qué campo. Si cambia, el resultado se vuelve a comprobar. */
+  /** Which prop receives which field. If it changes, the result is checked again. */
   targets: string;
   queries: [string, ToolQuery][];
   values?: Record<string, Json>;
@@ -92,7 +93,7 @@ const BASE: QueryCatalog = {
   },
   queryErrors: (component, _, value) => toolDestinationErrors(component, value),
 };
-/** Si alguna prop del nodo lleva una consulta. */
+/** Whether any prop of the node carries a query. */
 export function hasQuery(node: UINode, catalog: QueryCatalog = BASE): boolean {
   return nodeQueries(node, catalog.queryProps(node.component)).length > 0;
 }
@@ -103,7 +104,7 @@ function setting(value: number | undefined, fallback: number): number {
   return value !== undefined && Number.isFinite(value) && value >= 0 ? Math.floor(value) : fallback;
 }
 
-/** Controlador de efectos de una instancia de pantalla. El anfitrión sólo publica sus nodos activos y estado. */
+/** Effects controller for one screen instance. The host only publishes its active nodes and state. */
 export class ToolRuntime {
   private readonly queries = new Map<string, Query>();
   private readonly cache = new Map<string, CacheEntry>();
@@ -127,7 +128,7 @@ export class ToolRuntime {
     this.debounceMs = setting(options.debounceMs, 300);
   }
 
-  /** Actualiza la configuración sin cambiar la sesión ni las operaciones en curso. */
+  /** Updates the configuration without changing the session or the operations in progress. */
   configure(tools: Readonly<Record<string, ToolSpec>>, provider: ToolProvider | undefined, options: ToolCacheOptions,
     catalog: QueryCatalog = BASE): void {
     this.tools = tools;
@@ -204,7 +205,7 @@ export class ToolRuntime {
       plan.set(node.id, query);
       if (query.status.status === 'loading') newQueries.push({ query, delay: edited && keys.includes(editedTextKey!) });
     }
-    // Adjunta consumidores nuevos antes de retirar los viejos para conservar una petición aún compartida.
+    // Attach new consumers before detaching the old ones, to keep a request that is still shared.
     let changed = revisionChanged || plan.size !== this.queries.size;
     const previous = [...this.queries];
     for (const [id, query] of plan) {
@@ -272,10 +273,10 @@ export class ToolRuntime {
     return { status: 'ready', value };
   }
 
-  /** Lo que reciben las props con consulta de un nodo, por nombre, o undefined si su resultado no está. */
+  /** What the query props of a node receive, by name, or undefined if their result is not there. */
   queryValues(node: UINode): Readonly<Record<string, Json>> | undefined {
     const q = this.queries.get(node.id);
-    // El nodo puede haber cambiado desde el último `update`: los valores de antes no son para sus props de ahora.
+    // The node may have changed since the last `update`: the old values are not for its current props.
     return q?.status.status === 'ready' && q.targets === targetsOf(node.component, nodeQueries(node, this.catalog.queryProps(node.component)))
       ? q.values : undefined;
   }

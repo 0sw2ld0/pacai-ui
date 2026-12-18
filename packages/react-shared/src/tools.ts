@@ -12,7 +12,7 @@ export function useScreenTools(props: SharedScreenProps, map: Record<string, UIN
   lastTextKey: RefObject<string | undefined>): { runtime: ToolRuntime; status: ToolSnapshot; active: UINode[]; queryOf(node: UINode): NodeQuery | undefined } {
   const { toolProvider, toolSession, view, rev, version, partial } = props;
   const tools = props.catalog?.tools ?? NO_TOOLS;
-  // Un catálogo `{ tools }` a secas no dice qué props de los componentes propios admiten una consulta: sólo valen las de los base.
+  // A bare `{ tools }` catalog does not say which custom component props accept a query: only base ones count.
   const destinations = props.catalog && 'queryProps' in props.catalog ? props.catalog : undefined;
   const { ttlMs, maxEntries, debounceMs } = props.toolCache ?? {};
   const providerRef = useRef(toolProvider);
@@ -54,7 +54,7 @@ export function useScreenTools(props: SharedScreenProps, map: Record<string, UIN
   return { runtime, status, active, queryOf };
 }
 
-/** La consulta de una pieza: su estado y, cuando está lista, el valor de cada prop que la lleva. */
+/** A piece's query: its status and, once ready, the value of each prop that carries it. */
 export interface NodeQuery { status: QueryStatus; values?: Readonly<Record<string, Json>> }
 
 export interface ToolStatusProps {

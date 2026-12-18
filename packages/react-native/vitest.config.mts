@@ -11,7 +11,7 @@ export default defineConfig({
       '@pacai-ui/react-shared': here('../react-shared/src/index.ts'),
       'react-native-svg': here('./test/mocks/react-native-svg.tsx'),
       'react-native': here('./test/mocks/react-native.tsx'),
-      // Mientras el núcleo no exporte todo desde index.ts, el tiempo de ejecución basta para dibujar.
+      // While the core does not export everything from index.ts, the runtime is enough for rendering.
       '@pacai-ui/lang-core': existsSync(core) ? core : here('../lang-core/src/runtime.ts'),
     },
   },

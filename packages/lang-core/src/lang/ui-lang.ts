@@ -1,13 +1,13 @@
 /**
- * Lector y escritor de PACAI UI Lang 1.0 según spec/ y los vectores de conformidad.
+ * Reader and writer of PACAI UI Lang 1.0 according to spec/ and the conformance vectors.
  *
- * Una línea por nodo (`id Comp ["posicional"] clave=valor … > hijo,hijo`), con el árbol en la sangría en un alta.
- * `Flujo` lee un alta por trozos y publica sólo árboles válidos que crecen; `aplicarCambio` aplica un bloque de
- * cambios entero o nada; `aLangSangria` escribe nodos en el formato y `promptSangria` explica el formato al modelo.
+ * One line per node (`id Comp ["posicional"] clave=valor … > hijo,hijo`), with the tree in the indent in a creation.
+ * `Flow` reads a creation in chunks and publishes only valid trees that grow; `applyChangeBlock` applies a block of
+ * changes whole or not at all; `toIndentedLang` writes nodes in the format and `indentPrompt` explains it to the model.
  *
- * Las colecciones de nodos son `Map` (el orden de inserción de un `dict` de Python, también con ids como `1`). Las
- * copias superficiales (`dict(nodo, children=…)`) y profundas (`copy.deepcopy`) están en los mismos sitios que en
- * Python: las publicaciones comparten las props con los nodos, como allí.
+ * Node collections are `Map`s (the insertion order of a Python `dict`, also with ids such as `1`). Shallow copies
+ * (`dict(nodo, children=…)`) and deep copies (`copy.deepcopy`) are made in the same places as in Python:
+ * publications share their props with the nodes, as they do there.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -18,7 +18,7 @@ import { LineAssembler, joinNote, joinLines } from './partidas.ts';
 import { extended, partialFix, quoteNumbers, hasPartials, partials, resolvePartials } from './parcial.ts';
 import { ORDER_KEYS, dateOf, numberOf } from '../runtime/condition.ts';
 import type { LogicalLine } from './partidas.ts';
-import { BASE, WITH_CHILDREN, CatalogCore, EVENTS, asciiDe, ifErrors, asciiEvents, plain } from './catalog.ts';
+import { BASE, WITH_CHILDREN, CatalogCore, EVENTS, asciiOf, ifErrors, asciiEvents, plain } from './catalog.ts';
 import {
   WS, JsonError, cmpStr, cpSlice, deepCopy, dumps, dumpsCompact, floatRepr, hasKey, isObj, isSpace, lstrip, pyEq, pyIn,
   pyIter, pyStr, rawDecode, reEscape, setKey, stripMarks, sorted, splitlines, splitWs, strip, truthy,
@@ -27,11 +27,11 @@ import {
 export const LANG_FENCE = 'pacai-ui-lang';
 export const MAX_PROMPT_LINES = 15;
 
-// El posicional y la línea del prompt de cada componente base.
+// The positional and the prompt line of each base component.
 const BASE_POSITIONAL: Record<string, string> = {
   Text: 'text', Card: 'title', Button: 'label', Input: 'label', Select: 'label', Form: 'submit_label', Code: 'code',
 };
-// Componentes sin título: un texto posicional es el título que el modelo quería ponerles (va encima, como Text).
+// Components without a title: a positional text is the title the model meant to give them (it goes above, as Text).
 const TITLE_ABOVE = ['Table', 'List', 'Chart'];
 const BASE_PROMPT: Record<string, string> = {
   Stack: 'direction=vertical|horizontal|grid gap=none|small|medium|large',
@@ -47,24 +47,24 @@ const BASE_PROMPT: Record<string, string> = {
   Image: 'src="https://…" alt="…"',
   Code: 'language=…',
 };
-// Tipos de campo que el catálogo base no tiene y que se piden como texto, con el ejemplo que se pone si falta.
+// Field kinds the base catalog lacks, requested as text, with the example added when one is missing.
 const KIND_AS_TEXT: Record<string, string> = { time: 'HH:MM', tel: '', url: 'https://…' };
 
-// Las expresiones de Python, con `\s` y `\w` como en Python (Unicode) y `.` sin salto de línea. La `y` hace de
-// `patron.match(texto, i)`.
+// The Python expressions, with `\s` and `\w` as in Python (Unicode) and `.` without newline. The `y` flag plays the
+// role of `patron.match(texto, i)`.
 const ID = /[a-z][a-z0-9_]*/y;
 const WHOLE_ID = /^[a-z][a-z0-9_]*$/;
-// `[^\W\d_A-Z][\w]*`: \w de Python es letra (L), número (N) o _; \d es Nd.
+// `[^\W\d_A-Z][\w]*`: Python's \w is a letter (L), a number (N) or _; \d is Nd.
 const WIDE_ID = /(?:(?![A-Z])[\p{L}\p{Nl}\p{No}])[\p{L}\p{N}_]*/uy;
 const WHOLE_WIDE_ID = /^(?:(?![A-Z])[\p{L}\p{Nl}\p{No}])[\p{L}\p{N}_]*$/u;
 const COMP = /[A-Z][A-Za-z0-9]*/y;
 const NO_COMPONENT = new RegExp(
   `^([a-z][a-z0-9_]*)[${WS}]+("(?:[^"\\\\]|\\\\[^\\n])*")(?:[${WS}]+([A-Z][A-Za-z0-9]*))?([^\\n]*)$`, 'u');
 const KEY = /(@?)([A-Za-z_][A-Za-z0-9_]*)=/y;
-const ENLACE = /\$([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)/y;
+const LINK = /\$([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)/y;
 const WORD = new RegExp(`[^${WS}"{}\\[\\]>,=]+`, 'uy');
 const ROOT_LINE = new RegExp(`^root(?:[${WS}]|$)`, 'u');
-// Una opción que quiere decir «todas»; `\b` de Python (Unicode) como «no sigue un carácter de palabra».
+// An option that means "all"; Python's `\b` (Unicode) as "not followed by a word character".
 const ALL_OPTION = /^(?:all|any|every|tod[oa]s?|cualquiera?)(?![\p{L}\p{N}_])/iu;
 
 function matchAt(re: RegExp, text: string, i: number): RegExpExecArray | null {
@@ -84,13 +84,13 @@ function childrenOf(node: any): string[] {
   return (node && Array.isArray(node.children)) ? node.children : [];
 }
 
-/** `nodo.get('children', [])` de Python: la lista de hijos si la clave está (aunque no sea una lista válida). */
+/** Python's `nodo.get('children', [])`: the list of children if the key is there (even if it is not a valid list). */
 function withChildren(node: any, children: string[]): UINode {
   return { ...node, children: children };
 }
 
-// -- catálogo ------------------------------------------------------------------------------------------------
-/** Lo que el formato necesita saber de un componente. */
+// -- catalog -------------------------------------------------------------------------------------------------
+/** What the format needs to know about a component. */
 export interface ComponentCard {
   component: string;
   positional: string | null;
@@ -98,74 +98,74 @@ export interface ComponentCard {
   children: boolean;
   eventos: string[];
   resumen: string;
-  /** Cómo se escribe su condición: `if` (1.5) o `si` (hasta la 1.4, o si el componente tiene una prop suya llamada `if`). */
+  /** How its condition is written: `if` (1.5) or `si` (up to 1.4, or if the component has its own prop named `if`). */
   condition: 'if' | 'si';
-  /** 1.5: los operadores de la condición, en inglés. */
-  ingles: boolean;
+  /** 1.5: the condition operators, in English. */
+  english: boolean;
 }
 
-/** Los operadores de una condición: como los escribe el modelo desde la 1.5 → como los guarda el nodo. */
+/** The operators of a condition: as the model writes them since 1.5 → as the node stores them. */
 const OPERATORS: Record<string, string> = { is: 'es', not: 'no', gt: 'mayor', lt: 'menor', gte: 'desde', lte: 'hasta' };
-const EN_INGLES = Object.fromEntries(Object.entries(OPERATORS).map(([en, es]) => [es, en]));
+const IN_ENGLISH = Object.fromEntries(Object.entries(OPERATORS).map(([en, es]) => [es, en]));
 
-/** Las claves de un objeto con otro nombre, en su orden. Una que ya está con el nombre nuevo se queda como está. */
+/** An object's keys under other names, in their order. A key already present under the new name stays as it is. */
 function renameKeys(obj: Record<string, any>, names: Record<string, string>): Record<string, any> {
   const output: Record<string, any> = {};
   for (const k of Object.keys(obj)) setKey(output, hasOwn(names, k) && !hasOwn(obj, names[k]) ? names[k] : k, obj[k]);
   return output;
 }
 
-/** Las props de una línea con su condición como la guarda el nodo: `if={"$":"k","is":"v"}` es `si={"$":"k","es":"v"}`. */
+/** A line's props with its condition as the node stores it: `if={"$":"k","is":"v"}` is `si={"$":"k","es":"v"}`. */
 export function readCondition(props: Record<string, any>, card: ComponentCard | undefined): Record<string, any> {
-  if (!card?.ingles || (!hasOwn(props, 'si') && !(card.condition === 'if' && hasOwn(props, 'if')))) return props;
+  if (!card?.english || (!hasOwn(props, 'si') && !(card.condition === 'if' && hasOwn(props, 'if')))) return props;
   const output = card.condition === 'if' ? renameKeys(props, { if: 'si' }) : { ...props };
   if (isObj(output.si)) output.si = renameKeys(output.si, OPERATORS);
   return output;
 }
 
-/** Lo contrario de `condicionLeida`: la condición como la lee el modelo. */
+/** The reverse of `readCondition`: the condition as the model reads it. */
 function writtenCondition(props: Record<string, any>, card: ComponentCard): Record<string, any> {
-  if (!card.ingles || !hasOwn(props, 'si')) return props;
-  return renameKeys({ ...props, si: isObj(props.si) ? renameKeys(props.si, EN_INGLES) : props.si }, { si: card.condition });
+  if (!card.english || !hasOwn(props, 'si')) return props;
+  return renameKeys({ ...props, si: isObj(props.si) ? renameKeys(props.si, IN_ENGLISH) : props.si }, { si: card.condition });
 }
 
-/** `fichas`: las fichas de los componentes del catálogo. */
+/** `cards`: the cards of the catalog's components. */
 export function cards(catalog: CatalogCore): Map<string, ComponentCard> {
   const output = new Map<string, ComponentCard>();
-  const ingles = !catalog.soloEs;
+  const english = !catalog.soloEs;
   if (catalog.base) {
     for (const name of BASE) {
       output.set(name, { component: name, positional: BASE_POSITIONAL[name] ?? null, inherits: {},
         children: WITH_CHILDREN.has(name), eventos: [...(EVENTS[name] ?? [])], resumen: BASE_PROMPT[name],
-        condition: ingles ? 'if' : 'si', ingles });
+        condition: english ? 'if' : 'si', english });
     }
   }
   for (const name of Object.keys(catalog.propios)) {
     const spec = catalog.propios[name] ?? {};
     const inherits: Record<string, string> = isObj(spec.inherit) ? spec.inherit : {};
     const positional = typeof spec.positional === 'string' ? spec.positional : null;
-    const condition = ingles && !hasOwn(spec.props?.properties, 'if') ? 'if' : 'si';
+    const condition = english && !hasOwn(spec.props?.properties, 'if') ? 'if' : 'si';
     output.set(name, { component: name, positional, inherits: { ...inherits }, children: truthy(spec.children),
-      eventos: Array.from(pyIter(spec.events ?? [])), resumen: summaryOf(spec, positional, inherits, condition, ingles), condition, ingles });
+      eventos: Array.from(pyIter(spec.events ?? [])), resumen: summaryOf(spec, positional, inherits, condition, english), condition, english });
   }
   return output;
 }
 
-/** La línea del prompt de un componente propio, sacada de su esquema. */
-function summaryOf(spec: any, positional: string | null, inherits: Record<string, string>, condition: string, ingles: boolean): string {
-  const partes: string[] = [];
+/** The prompt line of a custom component, taken from its schema. */
+function summaryOf(spec: any, positional: string | null, inherits: Record<string, string>, condition: string, english: boolean): string {
+  const parts: string[] = [];
   const properties = (truthy(spec.props) ? spec.props : {}).properties;
   const props: Record<string, any> = truthy(properties) ? properties : {};
   for (const prop of Object.keys(props)) {
     const schema = props[prop];
     if (prop === positional || hasOwn(inherits, prop)) continue;
-    // Un esquema propio puede declarar `si`: en el manual sale como la escribe el modelo.
+    // A custom schema may declare `si`: the manual shows it as the model writes it.
     const key = prop === 'si' ? condition : prop;
-    const call = (k: string) => dumps(prop === 'si' && ingles && hasOwn(EN_INGLES, k) ? EN_INGLES[k] : k);
+    const call = (k: string) => dumps(prop === 'si' && english && hasOwn(IN_ENGLISH, k) ? IN_ENGLISH[k] : k);
     if (Array.isArray(schema?.enum)) {
-      partes.push(key + '=' + schema.enum.map(pyStr).join('|'));
+      parts.push(key + '=' + schema.enum.map(pyStr).join('|'));
     } else if (schema?.type === 'object' && isObj(schema.properties)) {
-      // Una pista que ya es JSON válido: el modelo la copia tal cual.
+      // A hint that is already valid JSON: the model copies it as is.
       const interior: string[] = [];
       for (const k of Object.keys(schema.properties)) {
         const v = schema.properties[k];
@@ -174,17 +174,17 @@ function summaryOf(spec: any, positional: string | null, inherits: Record<string
         else if (v?.type === 'array') interior.push(call(k) + ':[…]');
         else interior.push(call(k) + ':…');
       }
-      partes.push(key + '={' + interior.join(',') + '}');
+      parts.push(key + '={' + interior.join(',') + '}');
     } else if (schema?.type === 'boolean') {
-      partes.push(key + '=true');
+      parts.push(key + '=true');
     } else {
-      partes.push(key + '=…');
+      parts.push(key + '=…');
     }
   }
-  return partes.join(' ');
+  return parts.join(' ');
 }
 
-// -- una línea -----------------------------------------------------------------------------------------------
+// -- one line ------------------------------------------------------------------------------------------------
 export class LineError extends Error {
   constructor(public reason: string, public ident: string | null = null) {
     super(reason);
@@ -195,16 +195,16 @@ export interface Line {
   tipo: 'alta' | 'cambio' | 'baja';
   ident: string;
   component: string | null;
-  leftover: string | null;                      // una palabra con mayúscula antes del componente (`riesgo Tabla Table`)
+  leftover: string | null;                      // a capitalized word before the component (`riesgo Tabla Table`)
   positional: any;
   has_positional: boolean;
   props: Record<string, any>;
   eventos: Record<string, any>;
   operator: string | null;                      // null | '>' | '+>'
-  empty_list: boolean;                         // acaba en `>` sin nada detrás: sin hijos, dicho a propósito
+  empty_list: boolean;                         // ends in `>` with nothing after it: no children, on purpose
   children: string[];
-  writtenIds: Map<string, string>;                // id normalizado → como lo escribió el modelo
-  flotantes: Set<string>;                       // props cuyo valor era un `float` de Python (`7.0`), para escribirlo igual
+  writtenIds: Map<string, string>;                // normalized id → as the model wrote it
+  flotantes: Set<string>;                       // props whose value was a Python `float` (`7.0`), to write it the same
 }
 
 function makeLine(type: Line['tipo'], ident: string): Line {
@@ -212,15 +212,15 @@ function makeLine(type: Line['tipo'], ident: string): Line {
     operator: null, empty_list: false, children: [], writtenIds: new Map(), flotantes: new Set() };
 }
 
-/** El valor que empieza en `texto[i]`, dónde acaba y si es un `float` de Python. */
+/** The value that starts at `text[i]`, where it ends and whether it is a Python `float`. */
 function value(text: string, i: number): [any, number, boolean] {
   if (text.startsWith('$', i)) {
-    const m = matchAt(ENLACE, text, i);
+    const m = matchAt(LINK, text, i);
     if (!m) throw new LineError('Un enlace es $clave (letras, cifras y _).');
     return [{ $: m[1] }, end(m), false];
   }
   const c = text[i];
-  // `isdigit` de Python también es cierto con cifras no ASCII, pero el JSON no las lee y se acaba en PALABRA igual.
+  // Python's `isdigit` is also true for non-ASCII digits, but JSON does not read them and it ends up in WORD anyway.
   if ('"{['.includes(c) || c === '-' || /^\p{Nd}$/u.test(c) || text.startsWith('true', i) || text.startsWith('false', i)
     || text.startsWith('null', i)) {
     let v: any = null;
@@ -239,7 +239,7 @@ function value(text: string, i: number): [any, number, boolean] {
   return [m[0], end(m), false];
 }
 
-/** `previsión_panel` → `prevision_panel`, `serviceTable` → `servicetable`; null si no queda un id válido. */
+/** `previsión_panel` → `prevision_panel`, `serviceTable` → `servicetable`; null if no valid id is left. */
 export function normalizeId(text: string): string | null {
   if (WHOLE_ID.test(text)) return text;
   if (!WHOLE_WIDE_ID.test(text)) return null;
@@ -253,15 +253,15 @@ function readId(text: string, output: Line): string | null {
   return ident;
 }
 
-/** Los ids que se normalizaron en un bloque: dos formas distintas que dan el mismo id no se juntan nunca. */
+/** The ids normalized in a block: two different spellings that give the same id are never merged. */
 export class Alias {
   forms = new Map<string, string>();
 
-  constructor(existentes: Iterable<string> = []) {
-    for (const i of existentes) this.forms.set(i, i);
+  constructor(existing: Iterable<string> = []) {
+    for (const i of existing) this.forms.set(i, i);
   }
 
-  /** `nueva`: se llama con cada id que no estaba, para poder quitarlo. */
+  /** `fresh`: called with each id that was not there, so it can be removed. */
   check(line: Line, fresh?: (ident: string) => void): string[] {
     const notes: string[] = [];
     for (const ident of [line.ident, ...line.children]) {
@@ -281,13 +281,13 @@ export class Alias {
   }
 }
 
-/** `leer_linea`: una línea de PACAI UI Lang, sin mirar el catálogo. `ErrorDeLinea` si no sigue la gramática. */
+/** `leer_linea`: one line of PACAI UI Lang, without looking at the catalog. `LineError` if it breaks the grammar. */
 export function readLine(line: string): Line {
   const text = strip(line);
   let output: Line;
   let i: number;
   if (text.startsWith('-')) {
-    const raw = strip(text.slice(1));          // `- fuente` también: el espacio no cambia lo que pide
+    const raw = strip(text.slice(1));          // `- fuente` too: the space does not change what it asks for
     output = makeLine('baja', raw);
     const ident = readId(raw, output);
     if (ident === null) throw new LineError('Una baja es -id, sin nada más.');
@@ -315,7 +315,7 @@ export function readLine(line: string): Line {
     }
     output.component = c[0];
     i = end(c);
-    // `riesgo Tabla Table …`: el nombre traducido delante del de verdad. Lo decide `nodoDe`, que mira el catálogo.
+    // `riesgo Tabla Table …`: the translated name before the real one. `nodeFromLine` decides, using the catalog.
     let k = i;
     while (k < text.length && isSpace(text[k])) k++;
     const other = k > i ? matchAt(COMP, text, k) : null;
@@ -336,7 +336,7 @@ export function readLine(line: string): Line {
         output.operator = text[i] === '+' ? '+>' : '>';
         const rest = strip(text.slice(i + output.operator.length));
         if (!rest && output.operator === '>') {
-          output.operator = null;               // `>` sin nada detrás: sin hijos, como si no estuviera
+          output.operator = null;               // `>` with nothing after it: no children, as if it were not there
           output.empty_list = true;
           break;
         }
@@ -350,7 +350,7 @@ export function readLine(line: string): Line {
       }
       if (text[i] === '"' || (text[i] === '$' && first && !matchAt(KEY, text, i))) {
         if (!first) throw new LineError('Un texto suelto sólo va justo después del componente.');
-        [output.positional, i] = value(text, i);  // un texto o un enlace $clave
+        [output.positional, i] = value(text, i);  // a text or a $clave link
         output.has_positional = true;
         first = false;
         continue;
@@ -374,7 +374,7 @@ export function readLine(line: string): Line {
   return output;
 }
 
-/** `filter` y `search` de Table y List como los admite el esquema; lo que no se puede leer se quita con una nota. */
+/** `filter` and `search` of Table and List as the schema accepts them; what cannot be read is removed with a note. */
 function validFilter(ident: string, component: string, props: Record<string, any>, notes: string[] | null): void {
   const remove = (prop: string, reason: string) => {
     delete props[prop];
@@ -393,7 +393,7 @@ function validFilter(ident: string, component: string, props: Record<string, any
     } else if (!pyIn(filter.key, columns)) {
       remove('filter', `${filter.key} no es una columna`);
     } else {
-      filter.$ = asciiDe(filter.$);
+      filter.$ = asciiOf(filter.$);
     }
   }
   if (hasOwn(props, 'search')) {
@@ -401,7 +401,7 @@ function validFilter(ident: string, component: string, props: Record<string, any
     if (!(isObj(search) && Object.keys(search).length === 1 && typeof search.$ === 'string')) {
       remove('search', 'se escribe search=$clave, la de un Input');
     } else {
-      search.$ = asciiDe(search.$);
+      search.$ = asciiOf(search.$);
     }
   }
 }
@@ -410,18 +410,18 @@ function rowValue(f: any, key: any): any {
   return isObj(f) && typeof key === 'string' && hasOwn(f, key) ? f[key] : null;
 }
 
-/** `filtros_que_casan`: lo que hace que el filtro de una Table esconda filas sin querer, arreglado en la pantalla
- * entera. Devuelve las notas; cambia los nodos en su sitio. */
+/** `filtros_que_casan`: what makes a Table's filter hide rows by accident, fixed across the whole screen. Returns
+ * the notes; changes the nodes in place. */
 export function matchingFilters(nodes: Map<string, any>, version: LanguageVersion = '1.0', conditions = false): string[] {
   const notes: string[] = [];
-  const padres = new Map<string, string>();
-  for (const n of nodes.values()) for (const h of pyIter(truthy(n.children) ? n.children : [])) padres.set(h, n.id);
+  const parents = new Map<string, string>();
+  for (const n of nodes.values()) for (const h of pyIter(truthy(n.children) ? n.children : [])) parents.set(h, n.id);
 
-  const enForm = (ident: string): boolean => {
+  const inForm = (ident: string): boolean => {
     const vistos = new Set<string>();
-    while (padres.has(ident) && !vistos.has(ident)) {
+    while (parents.has(ident) && !vistos.has(ident)) {
       vistos.add(ident);
-      ident = padres.get(ident)!;
+      ident = parents.get(ident)!;
       if ((nodes.get(ident) ?? {}).component === 'Form') return true;
     }
     return false;
@@ -432,20 +432,20 @@ export function matchingFilters(nodes: Map<string, any>, version: LanguageVersio
     const filter = props.filter;
     if (tabla.component !== 'Table' || !isObj(filter) || typeof filter.$ !== 'string') continue;
     let key: string = filter.$;
-    const campos = [...nodes.values()].filter((n) => (n.component === 'Select' || n.component === 'Input')
+    const fields = [...nodes.values()].filter((n) => (n.component === 'Select' || n.component === 'Input')
       && pyEq((truthy(n.props) ? n.props : {}).name, key));
-    const selects = campos.filter((n) => n.component === 'Select' && !enForm(n.id));
-    if (campos.length > 1 && selects.length === 1 && campos.some((n) => enForm(n.id))) {
+    const selects = fields.filter((n) => n.component === 'Select' && !inForm(n.id));
+    if (fields.length > 1 && selects.length === 1 && fields.some((n) => inForm(n.id))) {
       const fresh = key + '_filtro';
       selects[0].props.name = fresh;
       for (const other of nodes.values()) {
         if (version === '1.1') renameQueryReference(other, key, fresh);
         for (const prop of ['filter', 'search']) {
-          const enlace = (truthy(other.props) ? other.props : {})[prop];
-          if (isObj(enlace) && pyEq(enlace.$, key)) enlace.$ = fresh;
+          const link = (truthy(other.props) ? other.props : {})[prop];
+          if (isObj(link) && pyEq(link.$, key)) link.$ = fresh;
         }
         const si = conditions && truthy(other.props) ? other.props.si : null;
-        if (isObj(si) && pyEq(si.$, key) && (hasOwn(si, 'es') || hasOwn(si, 'no'))) si.$ = fresh;   // sólo un Select los guarda
+        if (isObj(si) && pyEq(si.$, key) && (hasOwn(si, 'es') || hasOwn(si, 'no'))) si.$ = fresh;   // only a Select stores them
       }
       notes.push(`${selects[0].id}: name=${key} también es un campo de un Form; el filtro pasa a ${fresh}.`);
       key = fresh;
@@ -470,7 +470,7 @@ export function matchingFilters(nodes: Map<string, any>, version: LanguageVersio
         }
       }
       if (equals !== undefined) {
-        // El filtro ya la encuentra, pero quien lee la pantalla vería dos textos distintos: se escribe como en la fila.
+        // The filter already finds it, but whoever reads the screen would see two texts: write it as in the row.
         notes.push(`${selects[0].id}: la opción ${dumps(o.value ?? null, { ensureAscii: false })} `
           + `se escribe como en las filas, ${dumps(equals, { ensureAscii: false })}.`);
         o.value = equals;
@@ -488,7 +488,7 @@ export function matchingFilters(nodes: Map<string, any>, version: LanguageVersio
   return notes;
 }
 
-/** El Select de una sola opción elegida que escribe cada clave (el primero, si hay varios). */
+/** The single-choice Select that writes each key (the first one, if there are several). */
 function selectsByName(nodes: Map<string, any>): Map<string, any> {
   const output = new Map<string, any>();
   for (const node of nodes.values()) {
@@ -500,12 +500,12 @@ function selectsByName(nodes: Map<string, any>): Map<string, any> {
   return output;
 }
 
-/** 1.5: una consulta o un `si` que nombra un campo por su id pasa a nombrarlo por su `name`, si no hay otra lectura. */
+/** 1.5: a query or a `si` that names a field by its id names it by its `name` instead, if there is no other reading. */
 function referencesById(nodes: Map<string, any>, catalog: CatalogCore, touched?: Set<string>): string[] {
   const notes: string[] = [];
-  const campos = [...nodes.values()].filter((n) => n.component === 'Input' || n.component === 'Select');
-  const names = new Set(campos.map((n) => n.props?.name));
-  const changes = new Map<string, string>(campos.flatMap((n): [string, string][] =>
+  const fields = [...nodes.values()].filter((n) => n.component === 'Input' || n.component === 'Select');
+  const names = new Set(fields.map((n) => n.props?.name));
+  const changes = new Map<string, string>(fields.flatMap((n): [string, string][] =>
     (typeof n.props?.name === 'string' && n.props.name && !names.has(n.id) ? [[n.id, n.props.name]] : [])));
   if (!changes.size) return notes;
   for (const node of nodes.values()) {
@@ -528,15 +528,16 @@ function optionsOf(select: any): any[] {
   return Array.from(pyIter(truthy(select.props.options) ? select.props.options : [])).filter(isObj);
 }
 
-/** Si un nodo guarda en su `name` algo que se pueda comparar con un límite de ese tipo. */
+/** Whether a node stores in its `name` something that can be compared with a bound of that type. */
 function isComparable(node: any, withNumber: boolean): boolean {
   const p = truthy(node.props) ? node.props : {};
   if (node.component === 'Input') return p.kind === (withNumber ? 'number' : 'date');
   return withNumber && node.component === 'Select' && !truthy(p.multiple) && optionsOf(node).some((o) => numberOf(o.value) !== null);
 }
 
-/** `si_que_vale`: cada `si` casado con las opciones de su Select (`es` y `no`) o con su campo (en la 1.5, un Input de número o de fecha), o
- * quitado si no hay con qué compararlo. Cambia los nodos y deja en `tocados` cuáles. */
+/** `si_que_vale`: each `si` matched with the options of its Select (`es` and `no`) or with its field (in 1.5, a
+ * number or date Input), or removed if there is nothing to compare it with. Changes the nodes and records which in
+ * `touched`. */
 export function keepValidIfs(nodes: Map<string, any>, conditions = false, touched?: Set<string>): string[] {
   const notes: string[] = [];
   const selects = selectsByName(nodes);
@@ -556,11 +557,11 @@ export function keepValidIfs(nodes: Map<string, any>, conditions = false, touche
     }
     const limit = conditions ? ORDER_KEYS.map((k) => si[k]).find((x) => x !== undefined) : undefined;
     if (limit !== undefined) {
-      const campos = [...nodes.values()].filter((n) => (n.component === 'Input' || n.component === 'Select')
+      const fields = [...nodes.values()].filter((n) => (n.component === 'Input' || n.component === 'Select')
         && (truthy(n.props) ? n.props : {}).name === si.$);
       const withNumber = typeof limit === 'number';
-      if (!campos.length) remove(`ningún campo guarda ${si.$}; se ve siempre`);
-      else if (!campos.some((n) => isComparable(n, withNumber))) remove(`${si.$} no guarda ${withNumber ? 'un número' : 'una fecha'}; se ve siempre`);
+      if (!fields.length) remove(`ningún campo guarda ${si.$}; se ve siempre`);
+      else if (!fields.some((n) => isComparable(n, withNumber))) remove(`${si.$} no guarda ${withNumber ? 'un número' : 'una fecha'}; se ve siempre`);
       continue;
     }
     const op = conditions && hasOwn(si, 'no') ? 'no' : 'es';
@@ -576,7 +577,7 @@ export function keepValidIfs(nodes: Map<string, any>, conditions = false, touche
       const value = (withNumber ? numberOf : dateOf)(si[op]);
       if (value === null) remove(`${dumps(si[op], { ensureAscii: false })} no es ${withNumber ? 'un número' : 'una fecha'}, que es lo que guarda ${si.$}; se ve siempre`);
       else if (value !== si[op]) {
-        notes.push(`${node.id}: ${keyword} ${EN_INGLES[op]}=${dumps(si[op], { ensureAscii: false })} se lee como ${withNumber ? 'el número' : 'la fecha'} ${value}.`);
+        notes.push(`${node.id}: ${keyword} ${IN_ENGLISH[op]}=${dumps(si[op], { ensureAscii: false })} se lee como ${withNumber ? 'el número' : 'la fecha'} ${value}.`);
         si[op] = value;
         touched?.add(node.id);
       }
@@ -594,7 +595,7 @@ export function keepValidIfs(nodes: Map<string, any>, conditions = false, touche
       }
     }
     if (typeof equals === 'string') {
-      notes.push(`${node.id}: ${keyword} ${conditions ? EN_INGLES[op] : op}="${si[op]}" se escribe como la opción, "${equals}".`);
+      notes.push(`${node.id}: ${keyword} ${conditions ? IN_ENGLISH[op] : op}="${si[op]}" se escribe como la opción, "${equals}".`);
       si[op] = equals;
       touched?.add(node.id);
     } else remove(`"${si[op]}" no es una opción de ${si.$}; se ve siempre`);
@@ -602,16 +603,16 @@ export function keepValidIfs(nodes: Map<string, any>, conditions = false, touche
   return notes;
 }
 
-/** `estado_de_si`: el valor de partida de cada Select del que depende un `si` y que aún no está en `estado`. */
-export function estadoDeSi(nodes: Map<string, any>, estado: Record<string, any>): Record<string, any> {
-  const claves: any[] = [];
+/** `estado_de_si`: the starting value of each Select that a `si` depends on and that is not in `state` yet. */
+export function initialIfState(nodes: Map<string, any>, state: Record<string, any>): Record<string, any> {
+  const keys: any[] = [];
   for (const n of nodes.values()) {
     const si = (truthy(n.props) ? n.props : {}).si;
-    if (isObj(si)) claves.push(si.$ ?? null);
+    if (isObj(si)) keys.push(si.$ ?? null);
   }
   const output: Record<string, any> = {};
   for (const [name, select] of selectsByName(nodes)) {
-    if (!claves.includes(name) || hasOwn(estado, name)) continue;
+    if (!keys.includes(name) || hasOwn(state, name)) continue;
     const options = optionsOf(select);
     setKey(output, name, select.props.required === true || !options.length ? '' : (options[0].value ?? null));
   }
@@ -619,16 +620,16 @@ export function estadoDeSi(nodes: Map<string, any>, estado: Record<string, any>)
 }
 
 export interface NodeOptions { card?: ComponentCard; reparaciones?: string[] | null; avisos?: string[] | null; tolerate?: boolean;
-  /** 1.4: avisa de las props que el esquema de un componente propio no declara. */
+  /** 1.4: gives a notice for the props a custom component's schema does not declare. */
   notifyProps?: boolean;
-  /** Hasta la 1.3: `si` tiene que estar en el esquema de un componente propio. */
+  /** Up to 1.3: `si` must be in a custom component's schema. */
   ifInSchema?: boolean;
-  /** 1.3: aquí quedan los textos de props que sobran y que la pieza lleva dentro, como un Text. */
+  /** 1.3: collects the texts of extra props that the piece carries inside, as a Text. */
   textos?: StrayText[];
-  /** 1.5: aquí quedan los valores que se quitaron y que hay que pedir otra vez. */
+  /** 1.5: collects the values that were removed and must be requested again. */
   dropped?: RemovedValue[] }
 
-/** `nodo_de`: el nodo `pacai.ui/1` de una línea de alta, ya validado contra el catálogo. `ErrorDeLinea` si no vale. */
+/** `nodo_de`: the `pacai.ui/1` node of a creation line, validated against the catalog. `LineError` if invalid. */
 export function nodeFromLine(line: Line, catalog: CatalogCore, tabla: Map<string, ComponentCard>, op: NodeOptions = {}): UINode {
   const repairs = op.reparaciones ?? null;
   const notes = op.avisos === undefined || op.avisos === null ? repairs : op.avisos;
@@ -636,7 +637,7 @@ export function nodeFromLine(line: Line, catalog: CatalogCore, tabla: Map<string
     if (notes !== null && !notes.includes(note)) notes.push(note);
   };
   if (line.leftover !== null) {
-    // Sólo si la palabra de delante no es un componente y la de detrás sí: si no, es un valor sin `clave=`.
+    // Only if the word in front is not a component and the one after is: otherwise it is a value without `clave=`.
     if (tabla.has(line.leftover) || !tabla.has(line.component!)) {
       throw new LineError(`Esperaba clave=valor en «${line.component}».`, line.ident);
     }
@@ -646,7 +647,7 @@ export function nodeFromLine(line: Line, catalog: CatalogCore, tabla: Map<string
   if (card === undefined) throw new LineError(`${line.component} no está en el catálogo.`, line.ident);
   const props = propsWithPositional(line, card, repairs);
   if (card.component === 'Input' && typeof props.kind === 'string' && hasOwn(KIND_AS_TEXT, props.kind)) {
-    // Un tipo de campo que el catálogo no tiene: se pide como texto, con un ejemplo de la forma si no lo trae.
+    // A field kind the catalog lacks: requested as text, with an example of the shape if it brings none.
     const example = KIND_AS_TEXT[props.kind];
     const note = `${line.ident}: kind=${props.kind} se pide como texto.`;
     props.kind = 'text';
@@ -667,7 +668,7 @@ export function nodeFromLine(line: Line, catalog: CatalogCore, tabla: Map<string
     if (!hasOwn(props, prop) && hasOwn(propSchema, 'default')) setKey(props, prop, deepCopy(propSchema.default));
   }
   for (const prop of Object.keys(props)) {
-    // Un número sin comillas donde el componente propio pide texto se lee como el mismo texto.
+    // An unquoted number where the custom component asks for text is read as that same text.
     const propValue = props[prop];
     const type = hasOwn(properties, prop) && truthy(properties[prop]) ? properties[prop].type : undefined;
     if (type === 'string' && typeof propValue === 'number') {
@@ -677,17 +678,17 @@ export function nodeFromLine(line: Line, catalog: CatalogCore, tabla: Map<string
     }
   }
   if (hasOwn(props, 'gap') && truthy(spec) && schema.additionalProperties === false && !hasOwn(properties, 'gap')) {
-    // El espacio entre hijos de Stack en un componente propio que no lo tiene: se quita en vez de perder la pieza.
+    // The Stack gap between children on a custom component that lacks it: removed instead of losing the piece.
     delete props.gap;
     addNote(`${line.ident}: gap ignorado, ${card.component} no lo tiene.`);
   }
   if ((card.component === 'Table' || card.component === 'List') && !truthy(spec)) {
     validFilter(line.ident, card.component, props, notes);
   }
-  if (typeof props.name === 'string' && asciiDe(props.name) !== props.name) {
-    // El campo pasa a ASCII, como en JSON (`ui._normalizar_nodo`).
-    if (repairs !== null) repairs.push(`${props.name} → ${asciiDe(props.name)}: los nombres van en a-z, 0-9 y _.`);
-    props.name = asciiDe(props.name);
+  if (typeof props.name === 'string' && asciiOf(props.name) !== props.name) {
+    // The field becomes ASCII, as in JSON (`ui._normalizar_nodo`).
+    if (repairs !== null) repairs.push(`${props.name} → ${asciiOf(props.name)}: los nombres van en a-z, 0-9 y _.`);
+    props.name = asciiOf(props.name);
   }
   const node: UINode = { id: line.ident, component: card.component };
   if (Object.keys(props).length) node.props = props;
@@ -711,7 +712,7 @@ export function nodeFromLine(line: Line, catalog: CatalogCore, tabla: Map<string
     const acciones = Array.isArray(change) ? change : [change];
     const remaining = acciones.filter((a: any) => !(isObj(a) && hasOwn(a, 'send')));
     if (change !== undefined && change !== null && remaining.length < acciones.length) {
-      // `@change={"send":…}` en un Select: change sólo admite set. Sin el send la pieza no se pierde.
+      // `@change={"send":…}` on a Select: change only accepts set. Without the send the piece is not lost.
       if (remaining.length) events.change = Array.isArray(change) ? remaining : remaining[0];
       else delete events.change;
       if (!Object.keys(events).length) delete node.events;
@@ -733,19 +734,19 @@ export function nodeFromLine(line: Line, catalog: CatalogCore, tabla: Map<string
 
 const PROP_RULES = ['additionalProperties', 'unevaluatedProperties', 'patternProperties', 'propertyNames', '$ref', 'allOf', 'anyOf', 'oneOf', 'if', 'dependentSchemas'];
 
-/** Las props que el esquema de un componente propio no nombra, si tampoco dice qué hacer con ellas. */
+/** The props a custom component's schema does not name, if it does not say what to do with them either. */
 function undeclaredProps(node: UINode, catalog: CatalogCore): string[] {
   const schema: any = hasOwn(catalog.propios, node.component) ? catalog.propios[node.component].props : null;
   if (!node.props || !isObj(schema) || !isObj(schema.properties) || PROP_RULES.some((k) => hasOwn(schema, k))) return [];
   return Object.keys(node.props).filter((k) => k !== 'si' && !hasOwn(schema.properties as Record<string, any>, k));
 }
 
-/** Props que cambian lo que se ve o lo que se puede hacer: sin ellas la pantalla engañaría. Se piden al modelo. */
+/** Props that change what is seen or what can be done: without them the screen would mislead. Asked of the model. */
 const BEHAVIOR_PROPS = new Set(['si', 'filter', 'search', 'name', 'kind', 'disabled', 'required', 'multiple']);
-/** Lo mismo con una prop que el componente no tiene: el modelo quería una condición o una acción. */
+/** The same with a prop the component lacks: the model wanted a condition or an action. */
 const ACTING_PROPS = /^(?:si|filter|search|href|url|link|to|action|on[A-Z_].*)$/;
 
-/** Si el valor lleva un enlace de estado, una consulta, una acción o una dirección. */
+/** Whether the value carries a state link, a query, an action or an address. */
 function acts(v: any): boolean {
   if (typeof v === 'string') return /^\s*(?:[a-z][a-z0-9+.-]*:\/\/|mailto:|tel:|\$[A-Za-z_])/i.test(v);
   if (Array.isArray(v)) return v.some(acts);
@@ -753,25 +754,25 @@ function acts(v: any): boolean {
   return Object.entries(v as Record<string, any>).some(([k, x]) => ['$', 'tool', 'call', 'send', 'set', 'open_url'].includes(k) || acts(x));
 }
 
-/** Props de un componente propio que sólo cambian su aspecto: un valor que no vale se quita sin gastar otra llamada. */
+/** Props of a custom component that only change its look: an invalid value is removed without spending another call. */
 const STYLE_PROPS = /(?:^|_|[a-z](?=[A-Z]))(?:style|variant|tone|colou?r|size|align|alignment|icon|gap|spacing|padding|margin|theme|emphasis|weight|shape|density|width|height|radius|layout|direction|orientation)$/i;
 
-/** 1.5: un valor que se quitó de un componente propio para no perder la pieza. */
+/** 1.5: a value removed from a custom component so as not to lose the piece. */
 export interface RemovedValue { id: string; prop: string; error: string }
 
-/** El texto de una prop que el componente no tiene y que se dibuja dentro de él. */
+/** The text of a prop the component lacks, drawn inside it. */
 export interface StrayText { prop: string; texto: string }
 
-/** Props con las que un modelo escribe algo que se lee, aunque el componente no las tenga (`value`, `mant_meta`…). El resto
- * (`color`, `size`, `icon`…) es aspecto. */
+/** Props a model uses to write something meant to be read, even if the component lacks them (`value`, `mant_meta`…).
+ * The rest (`color`, `size`, `icon`…) is look. */
 const TEXT_PROPS = /(?:^|_)(?:title|subtitle|heading|header|label|text|description|details?|meta|note|caption|body|content|message|summary|footer|value|amount|total|count|tags)$/;
 const TITLE_PROPS = /(?:^|_)(?:title|heading|header|label)$/;
 const NUMBER_PROPS = /(?:^|_)(?:value|amount|total|count)$/;
-/** Los huecos de texto de una pieza, por orden, para el texto de una prop que no tiene. `detail` va el último porque una
- * tarjeta lo esconde tras «Ver más»: si la pieza puede llevar el texto dentro, no se usa. */
+/** A piece's text gaps, in order, for the text of a prop it lacks. `detail` goes last because a card hides it behind
+ * «Ver más»: if the piece can carry the text inside, it is not used. */
 const TEXT_SLOTS = ['subtitle', 'meta', 'description', 'caption', 'note', 'detail'];
 
-/** Lo que se leería de una prop que sobra, o '' si no es un texto. */
+/** What would be read from an extra prop, or '' if it is not a text. */
 function visibleText(prop: string, value: any): string {
   if (!TEXT_PROPS.test(prop)) return '';
   if (typeof value === 'number') return dumps(value);
@@ -779,50 +780,50 @@ function visibleText(prop: string, value: any): string {
   return Array.isArray(value) && value.every((v) => typeof v === 'string') ? value.map((v) => strip(v)).filter(Boolean).join(' · ') : '';
 }
 
-/** El Text con que se dibuja un texto suelto dentro de su pieza. */
+/** The Text used to draw a stray text inside its piece. */
 function nodeFromText(id: string, { prop, texto: text }: StrayText): UINode {
   const style = TITLE_PROPS.test(prop) ? 'subtitle' : NUMBER_PROPS.test(prop) ? null : 'caption';
   return { id, component: 'Text', props: style ? { text: text, style } : { text: text } };
 }
 
-/** `panel_subtitle`, o `panel_subtitle_2` si ese id ya es de otra pieza. */
+/** `panel_subtitle`, or `panel_subtitle_2` if that id already belongs to another piece. */
 function textNodeId(id: string, prop: string, taken: (id: string) => boolean): string {
-  const base = `${id}_${asciiDe(prop)}`;
+  const base = `${id}_${asciiOf(prop)}`;
   let ident = base;
   for (let n = 2; taken(ident); n++) ident = `${base}_${n}`;
   return ident;
 }
 
-/** Lectura 1.3: las props que sobran o traen un valor que no vale se quitan si el nodo vale sin ellas. El texto de una que
- * sobra no se pierde: va a un hueco libre de la pieza o, si lleva hijos, a `textos`. Devuelve las notas; si no hay forma de
- * que valga, el nodo queda como estaba. */
+/** 1.3 reading: props that are extra or carry an invalid value are removed if the node is valid without them. The text
+ * of an extra one is not lost: it goes to a free gap of the piece or, if it has children, to `texts`. Returns the notes;
+ * if there is no way to make it valid, the node stays as it was. */
 function dropProps(node: UINode, card: ComponentCard, catalog: CatalogCore, ifInSchema = false, texts?: StrayText[],
   dropped?: RemovedValue[]): string[] {
   if (!node.props || !catalog.erroresDelNodo(node, ifInSchema).length) return [];
-  const originales: Record<string, any> = node.props;
-  const withKeys = (claves: string[]): UINode => {
+  const originals: Record<string, any> = node.props;
+  const withKeys = (keys: string[]): UINode => {
     const props: Record<string, any> = {};
-    for (const k of claves) setKey(props, k, originales[k]);
+    for (const k of keys) setKey(props, k, originals[k]);
     const { props: _, ...rest } = node;
-    return claves.length ? { ...rest, props } : rest;
+    return keys.length ? { ...rest, props } : rest;
   };
-  const errors = (claves: string[]) => catalog.erroresDelNodo(withKeys(claves), ifInSchema);
-  const todas = Object.keys(originales);
-  // Las obligatorias no se tocan. Una prop sobra, en vez de traer un mal valor, si el componente no la tiene con ninguno.
+  const errors = (keys: string[]) => catalog.erroresDelNodo(withKeys(keys), ifInSchema);
+  const todas = Object.keys(originals);
+  // Required ones are not touched. A prop is extra, rather than carrying a bad value, if no value makes it valid.
   const isRequired = (k: string) => errors(todas.filter((x) => x !== k)).some((e) => e.includes(`'${k}' is a required property`));
   const candidates = todas.filter((k) => !isRequired(k));
   const surplus = (k: string) => errors(todas).some((e) => e.startsWith('Additional properties') && e.includes(`'${k}'`));
-  const settled = todas.filter((k) => !candidates.includes(k) || acts(originales[k]) || card.eventos.includes(k)
+  const settled = todas.filter((k) => !candidates.includes(k) || acts(originals[k]) || card.eventos.includes(k)
     || (surplus(k) ? ACTING_PROPS.test(k) : BEHAVIOR_PROPS.has(k)));
   if (errors(settled).length) return [];
   const remaining = [...settled];
   const added: Record<string, any> = {};
   const notes: string[] = [];
   const move = (k: string): string => {
-    const text = surplus(k) ? visibleText(k, originales[k]) : '';
-    if (!text || Object.entries({ ...originales, ...added }).some(([x, v]) => x !== k && v === text)) return '';
+    const text = surplus(k) ? visibleText(k, originals[k]) : '';
+    if (!text || Object.entries({ ...originals, ...added }).some(([x, v]) => x !== k && v === text)) return '';
     for (const gap of TITLE_PROPS.test(k) ? ['title', ...TEXT_SLOTS] : TEXT_SLOTS) {
-      if (hasOwn(originales, gap) || hasOwn(added, gap) || (gap === 'detail' && texts && card.children)) continue;
+      if (hasOwn(originals, gap) || hasOwn(added, gap) || (gap === 'detail' && texts && card.children)) continue;
       const probe: UINode = { ...node, props: { ...withKeys(remaining).props, ...added, [gap]: text } };
       if (catalog.erroresDelNodo(probe, ifInSchema).length) continue;
       added[gap] = text;
@@ -838,8 +839,9 @@ function dropProps(node: UINode, card: ComponentCard, catalog: CatalogCore, ifIn
       remaining.push(k);
       continue;
     }
-    const value = cpSlice(dumps(originales[k], { ensureAscii: false }), 0, 80);
-    // De un componente propio no se sabe qué hace cada prop: si no es sólo aspecto, quitarla puede cambiar lo que hace la pieza.
+    const value = cpSlice(dumps(originals[k], { ensureAscii: false }), 0, 80);
+    // For a custom component we do not know what each prop does: unless it is only look, removing it may change what
+    // the piece does.
     if (dropped && !surplus(k) && hasOwn(catalog.propios, node.component) && !STYLE_PROPS.test(k)) {
       dropped.push({ id: node.id, prop: k, error: `${k}=${value}: ${errors([...remaining, k])[0]}` });
     }
@@ -853,7 +855,7 @@ function dropProps(node: UINode, card: ComponentCard, catalog: CatalogCore, ifIn
   return notes;
 }
 
-/** Las reparaciones de los nombres de acción que se pasaron a ASCII: `añadir_gasto → anadir_gasto`. */
+/** The repairs of action names converted to ASCII: `añadir_gasto → anadir_gasto`. */
 function actionsInAscii(writtenIds: Record<string, any>, read: Record<string, any>): string[] {
   function* names(events: Record<string, any>): Generator<any> {
     for (const spec of Object.values(events)) {
@@ -907,14 +909,14 @@ function validate(node: UINode, catalog: CatalogCore, ident: string, ifInSchema 
   if (errors.length) throw new LineError(errors.slice(0, 3).join('; '), ident);
 }
 
-// -- alta completa en streaming --------------------------------------------------------------------------------
+// -- whole creation while streaming ----------------------------------------------------------------------------
 /** `Diagnostico.texto()`: «línea 3 (id): motivo». */
 export function textOf(d: Diagnostic): string {
   const location = strip((d.line ? `línea ${d.line}` : '') + (d.id ? ` (${d.id})` : ''));
   return (location ? location + ': ' : '') + d.message;
 }
 
-const enDosSitios = (id: string): string => `${id} cuelga de más de un sitio.`;
+const inTwoSlots = (id: string): string => `${id} cuelga de más de un sitio.`;
 const notAttached = (id: string): string => `${id} no cuelga de root.`;
 
 function diag(line: number | null, id: string | null, message: string): Diagnostic {
@@ -957,14 +959,14 @@ function locations(nodes: Iterable<UINode>): Map<string, { parent: string; posit
   return positions;
 }
 
-/** `-b, -c`: varias bajas en una línea. */
+/** `-b, -c`: several removals on one line. */
 const MULTIPLE_REMOVALS = /^-\s*[a-z][a-z0-9_]*(?:\s*,\s*-?\s*[a-z][a-z0-9_]*)+$/;
 
-/** Lo que sigue al componente en una línea de nodo: un texto, un enlace, una prop, un evento, los hijos o nada. */
+/** What follows the component on a node line: a text, a link, a prop, an event, the children or nothing. */
 const AFTER_COMPONENT = /^\s*(?:$|["$>]|@?[\p{L}_][\p{L}\p{N}_]*=)/u;
 
-/** Una línea que no se lee como nodo y es texto para el usuario. Ante la duda no es prosa: un nodo mal escrito tiene que
- * dejar un diagnóstico, nunca perderse como una reparación. */
+/** A line that does not read as a node and is text for the user. When in doubt it is not prose: a badly written node
+ * must leave a diagnostic, never get lost as a repair. */
 export function looksLikeProse(line: string, table: Map<string, ComponentCard>): boolean {
   const text = strip(line);
   if (/^(?:root\b|[~\[{"@]|-[\p{L}\p{N}_]+(?:[\s,]+-?[\p{L}\p{N}_]+)*$)/u.test(text) || /[\w@]=|\s[>]/.test(text)) return false;
@@ -973,31 +975,31 @@ export function looksLikeProse(line: string, table: Map<string, ComponentCard>):
   if (/^\p{Ll}/u.test(words[0])) {
     const components = new Set([...table.keys()].map((name) => name.toLowerCase()));
     const rest = text.slice(words[0].length).trimStart();
-    // `t text "Hola"`: el componente en minúscula. `t texto "Hola"`: el componente traducido.
+    // `t text "Hola"`: the component in lowercase. `t texto "Hola"`: the component translated.
     if (components.has((words[1] ?? '').toLowerCase()) && AFTER_COMPONENT.test(rest.slice(words[1].length))) return false;
     if (/^\S+\s+"[^"]*"?$/.test(rest)) return false;
-    // `main title Text "T"`: un id con espacios delante de un componente de verdad.
+    // `main title Text "T"`: an id with spaces before a real component.
     if ([2, 3].some((k) => table.has(words[k] ?? '') && /^["$]/.test(words[k + 1] ?? ''))) return false;
   }
   return /\p{L}/u.test(text) && (words.length > 1 || /[.:!?…]$/.test(text));
 }
 
-/** Los ids de una lista `> a,b` al final de una línea que no se pudo leer entera. */
+/** The ids of a `> a,b` list at the end of a line that could not be read whole. */
 function childrenFromText(text: string): string[] {
   const m = /(?:^|\s)>\s*([^>"{}[\]=]+)$/.exec(strip(text));
   if (!m) return [];
   return unique(m[1].split(',').map((h) => normalizeId(strip(h))).filter((h): h is string => h !== null));
 }
 
-/** Los hijos de una línea corregida: los suyos si trae todos los de la original; si no, los originales y los que añade. */
-function fixedChildren(originales: string[], writtenIds: string[]): string[] {
-  if (originales.every((h) => writtenIds.includes(h))) return writtenIds;
-  return [...originales, ...writtenIds.filter((h) => !originales.includes(h))];
+/** The children of a fixed line: its own if it has all the original's; otherwise the original ones plus the added. */
+function fixedChildren(originals: string[], writtenIds: string[]): string[] {
+  if (originals.every((h) => writtenIds.includes(h))) return writtenIds;
+  return [...originals, ...writtenIds.filter((h) => !originals.includes(h))];
 }
 
 interface FixedLine { id: string; raw: string; parent: string | null }
 
-/** Las líneas de la respuesta a un reintento, con su id y el de la línea de la que cuelgan por la sangría. */
+/** The lines of the reply to a retry, with their id and that of the line they hang from by indent. */
 function fixedLines(lines: string[]): FixedLine[] {
   const stack: Array<[number, string]> = [];
   const output: FixedLine[] = [];
@@ -1012,45 +1014,45 @@ function fixedLines(lines: string[]): FixedLine[] {
   return output;
 }
 
-/** Las reglas que añade la lectura 1.3. */
+/** The rules added by the 1.3 reading. */
 export const tolerant = (compat: ReaderCompatibility): boolean => compat !== '1.0' && compat !== '1.2';
 
-/** El id de un nodo, como lo valida el esquema. */
+/** A node's id, as the schema validates it. */
 const NODE_ID = /^[a-z][a-z0-9_]{0,63}$/;
 
-/** Lo que se ve de una pantalla a medio llegar: los nodos a los que se llega desde root, en orden. */
+/** What is seen of a half-arrived screen: the nodes reachable from root, in order. */
 interface Tree {
-  children: Map<string, string[]>;                 // nodo visible → sus hijos visibles
+  children: Map<string, string[]>;                 // visible node → its visible children
   level: Map<string, number>;
-  wholeLists: Set<string>;                         // los que enseñan su lista entera
-  withList: Set<string>;                        // los que se publican con `children`, aunque esté vacía
-  namedBy: Map<string, string | null>;           // hijo de una lista `>` → quién lo nombra; null: más de uno
+  wholeLists: Set<string>;                         // those that show their whole list
+  withList: Set<string>;                        // those published with `children`, even if empty
+  namedBy: Map<string, string | null>;           // child in a `>` list → who names it; null: more than one
 }
 
-/** `Flujo`: un alta completa que llega por trozos. `alimentar` devuelve las publicaciones nuevas; `cerrar` da el árbol
- * final y lo que hay que pedirle al modelo. */
+/** `Flow`: a whole creation that arrives in chunks. `feed` returns the new publications; `close` gives the final tree
+ * and what must be asked of the model. */
 export class Flow {
   readonly tabla: Map<string, ComponentCard>;
   pending = '';
-  nodos = new Map<string, UINode>();            // válidos, en orden de llegada
-  published = new Map<string, UINode>();        // id → el nodo tal como se publicó
-  diagnosticos: Diagnostic[] = [];
+  nodes = new Map<string, UINode>();            // valid ones, in order of arrival
+  published = new Map<string, UINode>();        // id → the node as it was published
+  diagnostics: Diagnostic[] = [];
   private nodeLines = new Map<string, number>();
-  private rejections = new Map<number, { id: string; source: string; children: string[] | null }>();  // null: no se leyó su lista
+  private rejections = new Map<number, { id: string; source: string; children: string[] | null }>();  // null: its list was not read
   private syntaxGaps = new Set<string>();
   private parentsByIndent = new Map<string, string | null>();
   private result: [UINode[], Diagnostic[]] | null = null;
   n = 0;
-  cerrado = false;
+  closed = false;
   retried = false;
-  reparaciones: string[] = [];                  // lo que el motor arregló sin cambiar lo pedido
+  repairs: string[] = [];                  // what the engine fixed without changing what was asked
   root_rejected = false;
   rejected_children = new Set<string>();
-  first: string | null = null;                // el id de la primera línea si valió; '' si no valió
-  provisional = new Map<string, UINode>();      // el nodo de la línea que aún no llegó entera, si ya se lee
+  first: string | null = null;                // the id of the first line if it was valid; '' if not
+  provisional = new Map<string, UINode>();      // the node of the line not yet fully arrived, if it already reads
   alias = new Alias();
-  titles = new Map<string, string>();          // id de una tabla, lista o gráfica → el Text de su título encima
-  // El árbol que dice la sangría.
+  titles = new Map<string, string>();          // id of a table, list or chart → the Text of its title above
+  // The tree given by the indent.
   base: number | null = null;
   stack: Array<[number, string | null]> = [];
   implicit = new Map<string, string[]>();
@@ -1058,28 +1060,29 @@ export class Flow {
   indented = false;
   has_root = false;
   provisional_parent: string | null = null;
-  // Nodo sin hijos → lo último que se escribió dentro de él y va detrás, con su sangría y si puede llevar hijos.
+  // Childless node → the last thing written inside it, which goes after it, with its indent and whether it can have
+  // children.
   private moved = new Map<string, { id: string; relative: number; acceptsChildren: boolean }>();
   private readonly assembler: LineAssembler;
   private readonly tolerant: boolean;
-  private strayTexts = new Map<string, StrayText[]>();   // 1.3: los textos que cada pieza dibuja dentro, delante de sus hijos
-  private startsOver = false;               // root va dos veces: el modelo reescribe la pantalla y vale lo último
-  private deshacer: (() => void) | null = null;  // vuelve a antes de la última línea, si la siguiente la completa
-  private journal: Array<() => void> | null = null;   // cómo deshacer cada cosa que toca la línea en curso
-  private tree: Tree | null = null;            // lo que se ve sin la línea a medias; null: hay que recorrerlo entero
-  private touched: string[] = [];                // lo que cambió la última línea en `arbol`: el padre y el nodo nuevo
-  private dirty = new Set<string>();            // lo que se publicó con la línea a medias y puede no estar como en `arbol`
+  private strayTexts = new Map<string, StrayText[]>();   // 1.3: the texts each piece draws inside, before its children
+  private startsOver = false;               // root appears twice: the model rewrites the screen and the last one wins
+  private undo: (() => void) | null = null;  // goes back to before the last line, if the next one completes it
+  private journal: Array<() => void> | null = null;   // how to undo each thing the current line touches
+  private tree: Tree | null = null;            // what is seen without the half line; null: it must be walked whole
+  private touched: string[] = [];                // what the last line changed in `tree`: the parent and the new node
+  private dirty = new Set<string>();            // what was published with the half line and may differ from `tree`
   private hasTexts = false;
   private dropped: Array<RemovedValue & { line: number; source: string }> = [];
-  private conditions = new Map<string, any>();  // 1.5: el `si` de cada nodo tal como se escribió
-  private accepting = new Set<UINode>();           // nodos que ya se comprobó que llevan hijos
+  private conditions = new Map<string, any>();  // 1.5: each node's `si` as it was written
+  private accepting = new Set<UINode>();           // nodes already checked to accept children
   private oddIds = false;
 
-  readonly catalogo: CatalogCore;
+  readonly catalog: CatalogCore;
 
   constructor(givenCatalog: CatalogCore, readonly compat: ReaderCompatibility = '1.5') {
     const catalog = givenCatalog.paraCondiciones(extended(compat));
-    this.catalogo = catalog;
+    this.catalog = catalog;
     this.tabla = cards(catalog);
     this.assembler = new LineAssembler(catalog, this.tabla);
     this.tolerant = tolerant(compat);
@@ -1103,7 +1106,7 @@ export class Flow {
   private remove(de: Map<string, any> | Set<string>, key: string): void {
     if (!de.has(key)) return;
     if (this.journal) {
-      // El orden de llegada importa: se guarda entero. Quitar algo es raro.
+      // The order of arrival matters: it is saved whole. Removing something is rare.
       const before = [...de as Iterable<any>];
       this.journal.push(() => {
         de.clear();
@@ -1124,7 +1127,7 @@ export class Flow {
     this.provisional_parent = null;
   }
 
-  /** La sangría relativa, el padre que le da la sangría y si va al margen después de root. No cambia nada. */
+  /** The relative indent, the parent that the indent gives and whether it goes at the margin after root. Changes nothing. */
   private locate(lineIndent: number, ident: string | null): [number, string | null, boolean] {
     const base = this.base === null ? lineIndent : this.base;
     const relative = Math.max(0, lineIndent - base);
@@ -1144,7 +1147,7 @@ export class Flow {
     this.has_root = this.has_root || ident === 'root';
   }
 
-  /** `hijo` pasa a colgar, por la sangría, de `padre`: la última línea de un id decide dónde va. */
+  /** `child` now hangs, by indent, from `parent`: the last line of an id decides where it goes. */
   private attach(parent: string | null, child: string, atMargin: boolean): void {
     for (const [id, children] of this.implicit) {
       if (children.includes(child)) this.put(this.implicit, id, children.filter((h) => h !== child));
@@ -1154,18 +1157,18 @@ export class Flow {
     this.put(this.implicit, parent, [...(this.implicit.get(parent) ?? []), child]);
     if (!NODE_ID.test(child)) this.oddIds = true;
     if (atMargin) this.add(this.at_margin, child);
-    if (!this.nodos.has(parent)) this.add(this.rejected_children, child);   // su padre no valió: no sube a una raíz nueva
+    if (!this.nodes.has(parent)) this.add(this.rejected_children, child);   // its parent was invalid: it does not rise to a new root
   }
 
-  /** `ErrorDeLinea` si el nodo `padre` no admite a `hijo` debajo. */
+  /** `LineError` if the node `parent` does not accept `child` under it. */
   private checkCanAttach(parent: string, child: string): void {
-    const node = this.nodos.get(parent);
+    const node = this.nodes.get(parent);
     if (node === undefined) return;
-    // Llevar hijos depende del nodo; de cada hijo sólo cuenta que su id valga. Comprobado una vez, no se repite con todos.
+    // Accepting children depends on the node; for each child only a valid id counts. Checked once, not for each.
     const safe = !this.oddIds && !this.strayTexts.get(parent)?.length && NODE_ID.test(child);
     if (safe && this.accepting.has(node)) return;
     const children = childrenOf(this.materialize(new Map([[parent, node]])).get(parent)).filter((h) => h !== child);
-    const errors = this.catalogo.erroresDelNodo(withChildren(node, [...children, child]));
+    const errors = this.catalog.erroresDelNodo(withChildren(node, [...children, child]));
     if (errors.length) {
       throw new LineError(`${child} va más adentro que ${parent}, pero ` + errors.slice(0, 2).join('; ').replace(/\.+$/, '')
         + ': sácalo de su sangría o ponlo dentro de un contenedor.', child);
@@ -1173,8 +1176,8 @@ export class Flow {
     if (safe) this.accepting.add(node);
   }
 
-  /** El contenedor que iba demasiado adentro de `padre` y ya se puso detrás, si por su sangría `hijo` es suyo: menos que el
-   * contenedor y más que `padre`. Con la misma sangría que el contenedor es su hermano. */
+  /** The container that went too deep inside `parent` and was already placed after it, if by its indent `child` belongs to
+   * it: less than the container and more than `parent`. With the same indent as the container it is its sibling. */
   private movedContainer(parent: string | null, relative: number, child: string): string | null {
     const box = parent === null ? undefined : this.moved.get(parent);
     if (!box?.acceptsChildren || relative >= box.relative || box.id === child) return null;
@@ -1187,12 +1190,12 @@ export class Flow {
     }
   }
 
-  /** `contenedorRecolocado`, que desde ahora ocupa en la pila el nivel de `padre`: lo siguiente también va dentro. */
+  /** `movedContainer`, which from now on takes the level of `parent` in the stack: what follows also goes inside. */
   private enterMoved(parent: string | null, relative: number, child: string): string | null {
     const box = this.movedContainer(parent, relative, child);
     if (box === null) return null;
     this.stack = this.stack.map(([level, id]) => [level, id === parent ? box : id]);
-    this.reparaciones.push(`Línea ${this.n} (${child}): va dentro de ${box}, que tenía sangría de más.`);
+    this.repairs.push(`Línea ${this.n} (${child}): va dentro de ${box}, que tenía sangría de más.`);
     return box;
   }
 
@@ -1200,56 +1203,56 @@ export class Flow {
     if (this.compat !== '1.0') this.put(this.moved, parent, { id, relative, acceptsChildren: this.tabla.get(component ?? '')?.children !== false });
   }
 
-  /** De quién cuelga `hijo`, que por la sangría va dentro de `padre`, y la nota si cambia. */
+  /** Whom `child` hangs from, which by indent goes inside `parent`, and the note if that changes. */
   private acceptingParent(parent: string, child: string): [string, string | null] {
     try {
       this.checkCanAttach(parent, child);
       return [parent, null];
     } catch (exc) {
       if (!(exc instanceof LineError)) throw exc;
-      const card = this.tabla.get(this.nodos.get(parent)!.component ?? '');
+      const card = this.tabla.get(this.nodes.get(parent)!.component ?? '');
       if (card === undefined || card.children) throw exc;
       const idents = this.stack.map(([, i]) => i);
       const end = idents.includes(parent) ? idents.lastIndexOf(parent) : 0;
-      for (const arriba of idents.slice(0, end).reverse()) {
-        if (arriba === null || !this.nodos.has(arriba)) break;
+      for (const above of idents.slice(0, end).reverse()) {
+        if (above === null || !this.nodes.has(above)) break;
         try {
-          this.checkCanAttach(arriba, child);
+          this.checkCanAttach(above, child);
         } catch (other) {
           if (other instanceof LineError) continue;
           throw other;
         }
-        return [arriba, `${child} iba dentro de ${parent}, que no admite hijos: va detrás, en ${arriba}.`];
+        return [above, `${child} iba dentro de ${parent}, que no admite hijos: va detrás, en ${above}.`];
       }
       throw exc;
     }
   }
 
-  /** El Text del título de una tabla, lista o gráfica con texto posicional, para ponerlo encima en el mismo padre. */
+  /** The title Text of a table, list or chart with positional text, to put above it in the same parent. */
   private titleAbove(parsed: Line, parent: string | null, atMargin: boolean): UINode | null {
     const card = this.tabla.get(parsed.component ?? '');
     const text = parsed.positional;
     if (card === undefined || !TITLE_ABOVE.includes(card.component) || card.positional !== null
       || !parsed.has_positional || typeof text !== 'string' || !strip(text) || !this.tabla.has('Text') || parent === null
       || parent === parsed.ident || parsed.ident === 'root'
-      || [...this.nodos.values()].some((n) => childrenOf(n).includes(parsed.ident))) {
+      || [...this.nodes.values()].some((n) => childrenOf(n).includes(parsed.ident))) {
       return null;
     }
     let ident = this.titles.get(parsed.ident);
     if (ident === undefined) {
       ident = `${parsed.ident}_titulo`;
       let n = 2;
-      while (this.nodos.has(ident) || this.alias.forms.has(ident)) {
+      while (this.nodes.has(ident) || this.alias.forms.has(ident)) {
         ident = `${parsed.ident}_titulo_${n}`;
         n++;
       }
     }
     const props: Record<string, any> = { text: text, style: 'subtitle' };
     const { si } = readCondition(parsed.props, card);
-    if (si !== undefined) props.si = deepCopy(si);   // se ve y se esconde con su tabla
+    if (si !== undefined) props.si = deepCopy(si);   // shown and hidden along with its table
     const titulo: UINode = { id: ident, component: 'Text', props };
     try {
-      validate(titulo, this.catalogo, ident);
+      validate(titulo, this.catalog, ident);
       if (!atMargin) this.checkCanAttach(parent, ident);
     } catch (exc) {
       if (exc instanceof LineError) return null;
@@ -1260,7 +1263,7 @@ export class Flow {
     return titulo;
   }
 
-  /** Los nodos con los hijos que dice la sangría añadidos tras los de su lista `>`. */
+  /** The nodes with the children given by indent added after those of their `>` list. */
   private materialize(nodes: Map<string, UINode>, extra: [string, string] | null = null, forPublishing = false): Map<string, UINode> {
     const implicit = new Map<string, string[]>();
     for (const [p, h] of this.implicit) implicit.set(p, [...h]);
@@ -1287,7 +1290,7 @@ export class Flow {
     return output;
   }
 
-  /** Las publicaciones que deja este trozo. */
+  /** The publications this chunk leaves. */
   feed(chunk: string): UINode[][] {
     this.pending += chunk;
     const publications: UINode[][] = [];
@@ -1299,63 +1302,64 @@ export class Flow {
       this.provisional_parent = null;
       for (const publication of this.receive(line)) if (publication.length) publications.push(publication);
     }
-    // Lo que lleva una línea partida sólo cambia al llegar otra línea entera.
+    // What a split line carries only changes when another whole line arrives.
     if (this.assembler.open === null || chunk.includes('\n')) this.provisional = this.readPending();
     const publication = this.publish();
     if (publication.length) publications.push(publication);
     return publications;
   }
 
-  /** Una línea escrita: puede quedar a la espera de las siguientes o completar la anterior. */
+  /** A written line: it may wait for the following ones or complete the previous one. */
   private receive(line: string): UINode[][] {
     return this.compat === '1.0' ? [this.line(line)] : this.assembler.put(line).map((logicalLine) => this.logicalLine(logicalLine));
   }
 
   private logicalLine(logicalLine: LogicalLine): UINode[] {
-    if (logicalLine.replaces) this.deshacer?.();
-    this.deshacer = this.remember();
+    if (logicalLine.replaces) this.undo?.();
+    this.undo = this.remember();
     const publication = this.line(logicalLine.raw);
-    if (logicalLine.joined) this.reparaciones.push(joinNote(logicalLine, this.n));
+    if (logicalLine.joined) this.repairs.push(joinNote(logicalLine, this.n));
     this.n += logicalLine.n - 1;
     return publication;
   }
 
-  /** Cómo volver al estado de ahora: lo que toque la línea queda en `diario`. Lo publicado no se recuerda: ya se vio. */
+  /** How to return to the current state: what the line touches goes in `journal`. Published output is not kept: it was
+   * already seen. */
   private remember(): () => void {
     const { n, base, indented, has_root, root_rejected, first, startsOver } = this;
     const stack = [...this.stack];
-    const diagnostics = this.diagnosticos.length;
-    const repairs = this.reparaciones.length;
+    const diagnostics = this.diagnostics.length;
+    const repairs = this.repairs.length;
     const journal: Array<() => void> = [];
     this.journal = journal;
     return () => {
       while (journal.length) journal.pop()!();
-      Object.assign(this, { n, base, con_sangria: indented, hay_root: has_root, root_rechazado: root_rejected, primero: first, vuelveAEmpezar: startsOver, pila: stack });
-      this.diagnosticos.length = diagnostics;
-      this.reparaciones.length = repairs;
+      Object.assign(this, { n, base, indented: indented, has_root: has_root, root_rejected: root_rejected, first: first, startsOver: startsOver, stack: stack });
+      this.diagnostics.length = diagnostics;
+      this.repairs.length = repairs;
       this.tree = null;
     };
   }
 
   private readPending(): Map<string, UINode> {
-    // Una línea partida se enseña con lo que lleva, sin la línea que está llegando.
+    // A split line is shown with what it carries, without the line still arriving.
     const rawLine = this.assembler.open?.replace(/,\s*$/, '') ?? this.pending;
     const text = strip(rawLine);
-    if (this.cerrado || !text) return new Map();
+    if (this.closed || !text) return new Map();
     try {
       const parsed = readLine(closeTail(text));
-      if (parsed.tipo !== 'alta' || this.nodos.has(parsed.ident)) return new Map();   // nunca pisa una línea entera
-      // Sin tolerancia: `style=ti` es un valor a medias, no uno que no vale.
-      const node = nodeFromLine(parsed, this.catalogo, this.tabla, { reparaciones: [], ifInSchema: !partials(this.compat) });
-      if (this.catalogo.version === '1.1' && nodeQueries(node, this.catalogo.queryProps(node.component)).length) {
-        // Una consulta no se enseña hasta que llega su línea entera. Una pieza propia puede verse ya sin ella: no se quita.
-        return this.catalogo.ampliado ? this.lastGood(text) : new Map();
+      if (parsed.tipo !== 'alta' || this.nodes.has(parsed.ident)) return new Map();   // never overwrites a whole line
+      // No tolerance: `style=ti` is a half-written value, not an invalid one.
+      const node = nodeFromLine(parsed, this.catalog, this.tabla, { reparaciones: [], ifInSchema: !partials(this.compat) });
+      if (this.catalog.version === '1.1' && nodeQueries(node, this.catalog.queryProps(node.component)).length) {
+        // A query is not shown until its whole line arrives. A custom piece can show without it: it is not removed.
+        return this.catalog.ampliado ? this.lastGood(text) : new Map();
       }
       let [, parent, atMargin] = this.locate(indent(rawLine), parsed.ident);
       if (atMargin && !this.indented) parent = null;
       parent = this.movedContainer(parent, indent(rawLine) - (this.base ?? 0), parsed.ident) ?? parent;
       if (parent !== null) [parent] = this.acceptingParent(parent, parsed.ident);
-      this.provisional_parent = parent;          // la sangría llega antes que el resto: ya se sabe dónde va
+      this.provisional_parent = parent;          // the indent arrives before the rest: where it goes is already known
       return new Map([[parsed.ident, node]]);
     } catch (exc) {
       if (!(exc instanceof LineError)) throw exc;
@@ -1363,7 +1367,7 @@ export class Flow {
     }
   }
 
-  /** A medias de una palabra no se lee: se queda la última lectura buena de esta línea. */
+  /** Halfway through a word nothing is read: the last good reading of this line is kept. */
   private lastGood(text: string): Map<string, UINode> {
     const output = new Map<string, UINode>();
     for (const [i, n] of this.provisional) {
@@ -1375,7 +1379,7 @@ export class Flow {
   private line(line: string): UINode[] {
     if (!strip(line)) return [];
     this.n += 1;
-    // Salvo que la línea sólo añada un nodo nuevo, lo que se ve se vuelve a recorrer.
+    // Unless the line only adds a new node, what is seen is walked again.
     let tree = this.tree;
     this.tree = null;
     this.touched = [];
@@ -1395,25 +1399,25 @@ export class Flow {
           parsed.ident);
       }
       for (const note of this.alias.check(parsed, (ident) => this.journal?.push(() => this.alias.forms.delete(ident)))) {
-        if (!this.reparaciones.includes(`${note}: los ids van en a-z, 0-9 y _.`)) {
-          this.reparaciones.push(`${note}: los ids van en a-z, 0-9 y _.`);
+        if (!this.repairs.includes(`${note}: los ids van en a-z, 0-9 y _.`)) {
+          this.repairs.push(`${note}: los ids van en a-z, 0-9 y _.`);
         }
       }
-      if (this.nodos.has(parsed.ident) && this.stack.some(([s, i]) => s < relative && i === parsed!.ident)) {
-        // Por la sangría va dentro de otro nodo con su mismo id: es otro y se numera.
+      if (this.nodes.has(parsed.ident) && this.stack.some(([s, i]) => s < relative && i === parsed!.ident)) {
+        // By indent it goes inside another node with the same id: it is a different one and gets a number.
         const old = parsed.ident;
         let n = 2;
-        while (this.nodos.has(`${old}_${n}`)) n++;
+        while (this.nodes.has(`${old}_${n}`)) n++;
         parsed.ident = `${old}_${n}`;
-        this.reparaciones.push(`${old} va dentro de otro ${old}: el de dentro se llama ${parsed.ident}.`);
+        this.repairs.push(`${old} va dentro de otro ${old}: el de dentro se llama ${parsed.ident}.`);
       }
-      if (parsed.ident === 'root' && this.nodos.has('root')) this.startsOver = true;
+      if (parsed.ident === 'root' && this.nodes.has('root')) this.startsOver = true;
       if (this.isOtherNode(parsed, parent, atMargin)) {
         const old = parsed.ident;
         let n = 2;
-        while (this.nodos.has(`${old}_${n}`) || this.alias.forms.has(`${old}_${n}`)) n++;
+        while (this.nodes.has(`${old}_${n}`) || this.alias.forms.has(`${old}_${n}`)) n++;
         parsed.ident = `${old}_${n}`;
-        this.reparaciones.push(`Línea ${this.n} (${old}): el id ya es de otro nodo; éste se llama ${parsed.ident}.`);
+        this.repairs.push(`Línea ${this.n} (${old}): el id ya es de otro nodo; éste se llama ${parsed.ident}.`);
       }
       if (parent !== null && parent !== parsed.ident && !atMargin) {
         let note: string | null;
@@ -1425,68 +1429,68 @@ export class Flow {
           this.move(written, parsed.ident, relative, parsed.component);
           indentRepaired = true;
           const repair = this.compat !== '1.0' ? `Línea ${this.n} (${parsed.ident}): ${note}` : note;
-          if (!this.reparaciones.includes(repair)) this.reparaciones.push(repair);
+          if (!this.repairs.includes(repair)) this.repairs.push(repair);
         }
       }
       titulo = this.titleAbove(parsed, parent, atMargin);
       const texts: StrayText[] = [];
       const dropped: RemovedValue[] = [];
-      node = nodeFromLine(parsed, this.catalogo, this.tabla, { reparaciones: this.reparaciones, tolerate: this.tolerant, notifyProps: partials(this.compat), ifInSchema: !partials(this.compat), textos: texts, dropped });
+      node = nodeFromLine(parsed, this.catalog, this.tabla, { reparaciones: this.repairs, tolerate: this.tolerant, notifyProps: partials(this.compat), ifInSchema: !partials(this.compat), textos: texts, dropped });
       for (const q of dropped) this.dropped.push({ ...q, line: this.n, source: strip(line) });
       this.strayTexts.set(node.id, texts);
       this.hasTexts = this.hasTexts || texts.length > 0;
       if (this.compat !== '1.0') this.recordIndent(relative, node.id, parent, indentRepaired);
-      if (this.compat !== '1.0' || this.catalogo.version === '1.1') this.put(this.nodeLines, node.id, this.n);
-      if (this.nodos.has(parsed.ident)) {
-        if (pyEq(this.nodos.get(parsed.ident), node)) {
-          this.pushIndent(relative, parsed.ident);  // la misma línea otra vez: sólo cuenta su sitio
+      if (this.compat !== '1.0' || this.catalog.version === '1.1') this.put(this.nodeLines, node.id, this.n);
+      if (this.nodes.has(parsed.ident)) {
+        if (pyEq(this.nodes.get(parsed.ident), node)) {
+          this.pushIndent(relative, parsed.ident);  // the same line again: only its slot counts
           if (titulo !== null) {
-            this.put(this.nodos, titulo.id, titulo);
+            this.put(this.nodes, titulo.id, titulo);
             this.attach(parent, titulo.id, atMargin);
           }
           this.attach(parent, parsed.ident, atMargin);
           return this.publish();
         }
-        // La última línea de un id gana (también en el reintento).
-        if (!this.retried) this.reparaciones.push(`${parsed.ident} va dos veces: vale la línea ${this.n}.`);
-        this.remove(this.nodos, parsed.ident);        // vuelve a entrar al final, en el orden de llegada
-        tree = null;                          // el de antes podía nombrar hijos
+        // The last line of an id wins (also in the retry).
+        if (!this.retried) this.repairs.push(`${parsed.ident} va dos veces: vale la línea ${this.n}.`);
+        this.remove(this.nodes, parsed.ident);        // re-enters at the end, in order of arrival
+        tree = null;                          // the previous one could name children
       }
     } catch (exc) {
       if (!(exc instanceof LineError)) throw exc;
       if (this.compat !== '1.0' && parsed === null && looksLikeProse(line, this.tabla)) {
         this.base = previousBase;
-        this.reparaciones.push(`Línea ${this.n}: se descarta texto dentro del bloque.`);
+        this.repairs.push(`Línea ${this.n}: se descarta texto dentro del bloque.`);
         this.tree = tree;
         return [];
       }
-      this.diagnosticos.push(diag(this.n, exc.ident, exc.reason));
+      this.diagnostics.push(diag(this.n, exc.ident, exc.reason));
       if (this.first === null) this.first = '';
       if (exc.ident === 'root' || ROOT_LINE.test(strip(line))) this.root_rejected = true;
-      if (parsed !== null && parsed.tipo === 'alta' && !this.nodos.has(parsed.ident)) {
+      if (parsed !== null && parsed.tipo === 'alta' && !this.nodes.has(parsed.ident)) {
         for (const h of parsed.children) this.add(this.rejected_children, h);
       }
       if (this.compat !== '1.0' && parsed === null) for (const h of childrenFromText(line)) this.add(this.rejected_children, h);
-      // Lo que va más adentro que una línea rechazada cuelga de ella (y tampoco se ve), no de su abuelo.
+      // What goes deeper than a rejected line hangs from it (and is not seen either), not from its grandparent.
       const failed = parsed?.ident ?? (this.compat !== '1.0' ? exc.ident : null);
-      const ident = failed !== null && !this.nodos.has(failed) ? failed : null;
+      const ident = failed !== null && !this.nodes.has(failed) ? failed : null;
       if (this.compat !== '1.0') {
         if (parsed === null && ident !== null) this.add(this.syntaxGaps, ident);
-        const anterior = this.rejections.get(this.n - 1);
-        const id = ident ?? (exc.ident === null && /^[\s]*[\[\]{}",]/.test(line) ? anterior?.id : undefined);
-        // Un nodo al que se le cambió el id se pide ya con el nuevo.
+        const prior = this.rejections.get(this.n - 1);
+        const id = ident ?? (exc.ident === null && /^[\s]*[\[\]{}",]/.test(line) ? prior?.id : undefined);
+        // A node whose id was changed is requested with the new one.
         const source = this.tolerant && id && id === parsed?.ident ? strip(line).replace(/^\S+/, (written) =>
           (new RegExp(`^${reEscape(written)}_\\d+$`).test(id) ? id : written)) : strip(line);
         if (id) this.put(this.rejections, this.n, { id, source,
-          children: parsed?.children ?? (ident === null ? anterior?.children : undefined) ?? null });
+          children: parsed?.children ?? (ident === null ? prior?.children : undefined) ?? null });
         if (ident !== null && parent !== null && parent !== ident && !atMargin) {
-          // Su hueco queda donde iría la línea corregida: nunca dentro de un nodo que no admite hijos.
+          // Its gap stays where the fixed line would go: never inside a node that does not accept children.
           try {
             const written: string = this.enterMoved(parent, relative, ident) ?? parent;
             const [slot, note] = this.acceptingParent(written, ident);
             parent = slot;
             if (note) this.move(written, ident, relative, parsed?.component ?? splitWs(line)[1] ?? '');
-            if (note) this.reparaciones.push(`Línea ${this.n} (${ident}): ${note}`);
+            if (note) this.repairs.push(`Línea ${this.n} (${ident}): ${note}`);
           } catch (other) {
             if (!(other instanceof LineError)) throw other;
             parent = null;
@@ -1498,17 +1502,17 @@ export class Flow {
       return [];
     }
     if (titulo !== null) {
-      this.put(this.nodos, titulo.id, titulo);
+      this.put(this.nodes, titulo.id, titulo);
       this.put(this.titles, node.id, titulo.id);
       if (this.compat !== '1.0') this.put(this.nodeLines, titulo.id, this.n);
       this.attach(parent, titulo.id, atMargin);
-      this.reparaciones.push(`${node.id}: ${node.component} no lleva título; `
+      this.repairs.push(`${node.id}: ${node.component} no lleva título; `
         + `${dumps(titulo.props!.text, { ensureAscii: false })} va encima, como ${titulo.id}.`);
     }
-    // Un nodo que no estaba, del que nadie esperaba nada y sin cambios en la regla del margen: basta con añadirlo.
+    // A node that was not there, nobody expected anything from, and no change in the margin rule: just add it.
     const hadIndent = this.indented;
-    const fresh = titulo === null && !this.nodos.has(node.id) && !this.wasAttached(node.id);
-    this.put(this.nodos, node.id, node);
+    const fresh = titulo === null && !this.nodes.has(node.id) && !this.wasAttached(node.id);
+    this.put(this.nodes, node.id, node);
     if (this.first === null) this.first = node.id;
     this.pushIndent(relative, node.id);
     if (tree !== null && fresh && this.indented === hadIndent) {
@@ -1523,37 +1527,37 @@ export class Flow {
     return this.publish();
   }
 
-  /** Lectura 1.3: si una línea con un id que ya existe es otro nodo y no la misma línea reescrita. Cada uno cuelga de su
-   * sitio por la sangría y cambia el padre, el componente o el texto con que se reconoce. */
+  /** 1.3 reading: whether a line with an existing id is another node and not the same line rewritten. Each hangs from
+   * its slot by indent, and the parent, the component or the text it is recognized by changes. */
   private isOtherNode(parsed: Line, parent: string | null, atMargin: boolean): boolean {
     const id = parsed.ident;
-    const before = this.nodos.get(id);
+    const before = this.nodes.get(id);
     if (!this.tolerant || this.startsOver || before === undefined || id === 'root' || parent === null || parent === id || atMargin) return false;
     const owner = [...this.implicit].find(([, children]) => children.includes(id))?.[0];
-    if (owner === undefined || this.at_margin.has(id) || [...this.nodos.values()].some((n) => childrenOf(n).includes(id))) return false;
+    if (owner === undefined || this.at_margin.has(id) || [...this.nodes.values()].some((n) => childrenOf(n).includes(id))) return false;
     if (parsed.component !== before.component) return true;
     const card = this.tabla.get(before.component);
-    const claves = [card?.positional, 'name', 'title', 'text', 'label'].filter((k): k is string => typeof k === 'string');
+    const keys = [card?.positional, 'name', 'title', 'text', 'label'].filter((k): k is string => typeof k === 'string');
     const value = (k: string) => (k === card?.positional && parsed.has_positional ? parsed.positional : parsed.props[k]);
-    const common = claves.filter((k) => value(k) !== undefined && before.props?.[k] !== undefined);
-    // Sin un texto con que reconocerlas (dos tablas, dos gráficas), son la misma si traen lo mismo.
+    const common = keys.filter((k) => value(k) !== undefined && before.props?.[k] !== undefined);
+    // Without a text to recognize them by (two tables, two charts), they are the same if they carry the same.
     const differs = common.length ? common.some((k) => !pyEq(value(k), before.props![k])) : !pyEq(readCondition(parsed.props, card), before.props ?? {});
     return differs || parent !== owner;
   }
 
-  /** Lo que esperaba dentro de `id` cuando su línea no valía, si al final es un componente sin hijos, va detrás. */
+  /** What waited inside `id` while its line was invalid goes after it, if it ends up a component without children. */
   private evictChildren(id: string): void {
     const children = this.implicit.get(id);
-    if (!children?.length || this.tabla.get(this.nodos.get(id)!.component)?.children !== false) return;
+    if (!children?.length || this.tabla.get(this.nodes.get(id)!.component)?.children !== false) return;
     this.remove(this.implicit, id);
     const list = [...this.implicit].find(([, others]) => others.includes(id));
-    const parent = list?.[0] ?? [...this.nodos.values()].find((n) => childrenOf(n).includes(id))?.id ?? null;
+    const parent = list?.[0] ?? [...this.nodes.values()].find((n) => childrenOf(n).includes(id))?.id ?? null;
     for (const child of children) {
-      if (parent === null || this.nodos.has(parent)) this.remove(this.rejected_children, child);
+      if (parent === null || this.nodes.has(parent)) this.remove(this.rejected_children, child);
       if (this.at_margin.has(id)) this.add(this.at_margin, child);
       this.put(this.parentsByIndent, child, parent);
       if (parent !== null) {
-        this.reparaciones.push(`Línea ${this.nodeLines.get(child) ?? this.n} (${child}): ${child} iba dentro de ${id}, `
+        this.repairs.push(`Línea ${this.nodeLines.get(child) ?? this.n} (${child}): ${child} iba dentro de ${id}, `
           + `que no admite hijos: va detrás, en ${parent}.`);
       }
     }
@@ -1564,18 +1568,18 @@ export class Flow {
   }
 
   private recordIndent(relative: number, id: string, parent: string | null, repaired: boolean): void {
-    const anterior = this.parentsByIndent.get(id);
+    const prior = this.parentsByIndent.get(id);
     const parentLevel = [...this.stack].reverse().find(([, i]) => i === parent)?.[0];
     if (!repaired && relative > 0 && parentLevel !== undefined && relative !== parentLevel + 2) {
-      this.reparaciones.push(`Línea ${this.n} (${id}): sangría ambigua, se lee bajo ${parent}.`);
+      this.repairs.push(`Línea ${this.n} (${id}): sangría ambigua, se lee bajo ${parent}.`);
     }
-    if (anterior !== undefined && anterior !== parent) {
-      this.reparaciones.push(`Línea ${this.n} (${id}): la sangría cambia el padre de ${anterior ?? 'ninguno'} a ${parent ?? 'ninguno'}.`);
+    if (prior !== undefined && prior !== parent) {
+      this.repairs.push(`Línea ${this.n} (${id}): la sangría cambia el padre de ${prior ?? 'ninguno'} a ${parent ?? 'ninguno'}.`);
     }
     this.put(this.parentsByIndent, id, parent);
   }
 
-  /** `p_turno "En turno"` se lee como un Card con ese título; `comida "Comidas" Panel …` pone el componente delante. */
+  /** `p_turno "En turno"` reads as a Card with that title; `comida "Comidas" Panel …` puts the component in front. */
   private withComponent(line: string): string {
     const text = strip(line);
     const m = NO_COMPONENT.exec(text);
@@ -1592,11 +1596,11 @@ export class Flow {
     } else {
       return line;
     }
-    this.reparaciones.push(note);
+    this.repairs.push(note);
     return line.slice(0, line.length - lstrip(line).length) + fresh;
   }
 
-  /** Una línea con sangría que empieza por un componente del catálogo, sin id: se le pone uno (`grid_1`). */
+  /** An indented line that starts with a catalog component, without an id: it gets one (`grid_1`). */
   private withId(line: string, relative: number): string {
     const text = strip(line);
     const comp = matchAt(COMP, text, 0);
@@ -1605,9 +1609,9 @@ export class Flow {
     }
     const base = comp[0].toLowerCase();
     let k = 1;
-    while (this.nodos.has(`${base}_${k}`) || this.alias.forms.has(`${base}_${k}`)) k++;
+    while (this.nodes.has(`${base}_${k}`) || this.alias.forms.has(`${base}_${k}`)) k++;
     const ident = `${base}_${k}`;
-    this.reparaciones.push(`Una línea ${comp[0]} sin id: se llama ${ident}.`);
+    this.repairs.push(`Una línea ${comp[0]} sin id: se llama ${ident}.`);
     return line.slice(0, line.length - lstrip(line).length) + ident + ' ' + text;
   }
 
@@ -1618,13 +1622,13 @@ export class Flow {
     if (this.provisional.size && this.provisional_parent !== null) {
       extra = [this.provisional_parent, this.provisional.keys().next().value as string];
     }
-    // Los huecos de sintaxis guardan su lugar para reintentar. Los hermanos listos siguen llegando al renderizador.
-    const nodes = this.materialize(new Map([...this.provisional, ...this.nodos]), extra, this.compat !== '1.0');
+    // Syntax gaps keep their place for the retry. Ready siblings keep reaching the renderer.
+    const nodes = this.materialize(new Map([...this.provisional, ...this.nodes]), extra, this.compat !== '1.0');
     const walk = (ident: string, depth: number) => {
       order.push(ident);
       children.set(ident, []);
       for (const child of childrenOf(nodes.get(ident))) {
-        if (!nodes.has(child) || children.has(child) || depth >= this.catalogo.max_profundidad) break;
+        if (!nodes.has(child) || children.has(child) || depth >= this.catalog.max_profundidad) break;
         children.get(ident)!.push(child);
         walk(child, depth + 1);
       }
@@ -1633,7 +1637,7 @@ export class Flow {
     return [order, children, nodes];
   }
 
-  /** `publicar` recorriendo todo: la 1.0, y las pantallas con textos sueltos. */
+  /** `publish` walking everything: for 1.0, and for screens with stray texts. */
   private publishAll(): UINode[] {
     const [order, children, nodes] = this.visible();
     const output: UINode[] = [];
@@ -1648,14 +1652,14 @@ export class Flow {
     return output;
   }
 
-  /** Si algún nodo espera a `id` entre los que le cuelgan por la sangría, o `id` espera hijos. */
+  /** Whether some node waits for `id` among those hanging from it by indent, or `id` waits for children. */
   private wasAttached(id: string): boolean {
     if (this.implicit.get(id)?.length || this.syntaxGaps.has(id)) return true;
     for (const children of this.implicit.values()) if (children.includes(id)) return true;
     return false;
   }
 
-  /** Los hijos que la sangría añade a `nodo`, en la forma en que se publican. */
+  /** The children the indent adds to `node`, in the form they are published. */
   private attachedChildren(node: UINode, nodes: Map<string, UINode>, namedBy: Map<string, string | null>, extra: [string, string] | null): string[] {
     const owned = this.implicit.get(node.id) ?? [];
     const list = extra?.[0] === node.id ? [...owned, extra[1]] : owned;
@@ -1664,7 +1668,7 @@ export class Flow {
       && (this.indented || !this.at_margin.has(h)));
   }
 
-  /** Lo que se ve de `nodos` desde root. Un hijo que falta corta la lista: los de detrás esperan. */
+  /** What is seen of `nodes` from root. A missing child cuts the list: the ones after it wait. */
   private walk(nodes: Map<string, UINode>, extra: [string, string] | null): Tree {
     const namedBy = new Map<string, string | null>();
     for (const [id, node] of nodes) for (const h of childrenOf(node)) namedBy.set(h, namedBy.has(h) ? null : id);
@@ -1677,7 +1681,7 @@ export class Flow {
       const all = [...childrenOf(node), ...this.attachedChildren(node, nodes, namedBy, extra)];
       if (all.length || hasOwn(node, 'children')) tree.withList.add(id);
       for (const child of all) {
-        if (!nodes.has(child) || tree.children.has(child) || level >= this.catalogo.max_profundidad) return;
+        if (!nodes.has(child) || tree.children.has(child) || level >= this.catalog.max_profundidad) return;
         vistos.push(child);
         visit(child, level + 1);
       }
@@ -1687,31 +1691,32 @@ export class Flow {
     return tree;
   }
 
-  /** Dónde aparece en `arbol` un nodo que llega nuevo: en quién, o '' si todavía no se ve. Null si cambia algo más. */
+  /** Where a newly arriving node appears in `tree`: inside whom, or '' if not seen yet. Null if something else changes. */
   private slotOf(tree: Tree, node: UINode, parent: string | null): { en: string; entero: boolean } | '' | null {
     const { id } = node;
     if (id === 'root' || tree.children.has(id)) return null;
     const propios = childrenOf(node);
     for (const [k, h] of propios.entries()) {
-      if (h === id || this.nodos.has(h) || tree.namedBy.has(h) || this.wasAttached(h) || propios.indexOf(h) !== k) return null;
+      if (h === id || this.nodes.has(h) || tree.namedBy.has(h) || this.wasAttached(h) || propios.indexOf(h) !== k) return null;
     }
     const namer = tree.namedBy.get(id);
     if (namer === null) return null;
     const en = namer ?? parent;
     if (en === null) return '';
     const vistos = tree.children.get(en);
-    if (vistos === undefined || tree.level.get(en)! >= this.catalogo.max_profundidad) return vistos === undefined ? '' : null;
-    const owner = this.nodos.get(en)!;
+    if (vistos === undefined || tree.level.get(en)! >= this.catalog.max_profundidad) return vistos === undefined ? '' : null;
+    const owner = this.nodes.get(en)!;
     if (namer === undefined) {
       if (this.tabla.get(owner.component)?.children === false) return null;
       return tree.wholeLists.has(en) ? { en, entero: true } : '';
     }
-    // Va en la lista `>` de otro: se ve si es justo el que faltaba, y el siguiente también falta o no hay más.
+    // It is in another's `>` list: it is seen if it is exactly the missing one, and the next is missing too or there
+    // are no more.
     const list = childrenOf(owner);
     if (list[vistos.length] !== id) return '';
     const following = list[vistos.length + 1];
-    if (following !== undefined) return this.nodos.has(following) ? null : { en, entero: false };
-    return this.attachedChildren(owner, this.nodos, tree.namedBy, null).length ? null : { en, entero: true };
+    if (following !== undefined) return this.nodes.has(following) ? null : { en, entero: false };
+    return this.attachedChildren(owner, this.nodes, tree.namedBy, null).length ? null : { en, entero: true };
   }
 
   private extendTree(tree: Tree, node: UINode, slot: { en: string; entero: boolean } | ''): void {
@@ -1728,7 +1733,7 @@ export class Flow {
     this.touched = [en, node.id];
   }
 
-  /** Los nodos visibles que cambiaron desde la última publicación. */
+  /** The visible nodes that changed since the last publication. */
   private publish(): UINode[] {
     if (this.compat === '1.0' || this.hasTexts) return this.publishAll();
     const output: UINode[] = [];
@@ -1739,63 +1744,63 @@ export class Flow {
       output.push(node);
       this.published.set(node.id, node);
     };
-    const aMedias: UINode | undefined = this.provisional.values().next().value;
-    const { tree: arbol, touched: tocados } = this;
+    const cutMidId: UINode | undefined = this.provisional.values().next().value;
+    const { tree: tree, touched: touched } = this;
     this.touched = [];
-    if (arbol !== null && (!aMedias || (!tocados.length && !this.wasAttached(aMedias.id)))) {
-      const slot = aMedias ? this.slotOf(arbol, aMedias, this.provisional_parent) : '';
-      const now = slot ? [slot.en, aMedias!.id] : tocados;
-      const others = [...this.dirty].some((id) => !now.includes(id) && arbol.children.has(id) && differs(view(arbol, this.nodos.get(id)!)));
+    if (tree !== null && (!cutMidId || (!touched.length && !this.wasAttached(cutMidId.id)))) {
+      const slot = cutMidId ? this.slotOf(tree, cutMidId, this.provisional_parent) : '';
+      const now = slot ? [slot.en, cutMidId!.id] : touched;
+      const others = [...this.dirty].some((id) => !now.includes(id) && tree.children.has(id) && differs(view(tree, this.nodes.get(id)!)));
       if (slot !== null && !others) {
         if (slot) {
-          emit(withChildren(this.nodos.get(slot.en)!, [...arbol.children.get(slot.en)!, aMedias!.id]));
-          emit(hasOwn(aMedias!, 'children') ? withChildren(aMedias!, []) : aMedias!);
-        } else for (const id of now) emit(view(arbol, this.nodos.get(id)!));
+          emit(withChildren(this.nodes.get(slot.en)!, [...tree.children.get(slot.en)!, cutMidId!.id]));
+          emit(hasOwn(cutMidId!, 'children') ? withChildren(cutMidId!, []) : cutMidId!);
+        } else for (const id of now) emit(view(tree, this.nodes.get(id)!));
         this.dirty = new Set(slot ? now : []);
         return output;
       }
     }
-    this.tree = this.walk(this.nodos, null);
+    this.tree = this.walk(this.nodes, null);
     this.dirty = new Set();
-    if (!aMedias) {
-      for (const id of this.tree.children.keys()) emit(view(this.tree, this.nodos.get(id)!));
+    if (!cutMidId) {
+      for (const id of this.tree.children.keys()) emit(view(this.tree, this.nodes.get(id)!));
       return output;
     }
-    const extra: [string, string] | null = this.provisional_parent === null ? null : [this.provisional_parent, aMedias.id];
-    const nodes = new Map([...this.provisional, ...this.nodos]);
+    const extra: [string, string] | null = this.provisional_parent === null ? null : [this.provisional_parent, cutMidId.id];
+    const nodes = new Map([...this.provisional, ...this.nodes]);
     const full = this.walk(nodes, extra);
     for (const id of full.children.keys()) emit(view(full, nodes.get(id)!));
-    for (const id of this.tree.children.keys()) if (differs(view(this.tree, this.nodos.get(id)!))) this.dirty.add(id);
+    for (const id of this.tree.children.keys()) if (differs(view(this.tree, this.nodes.get(id)!))) this.dirty.add(id);
     return output;
   }
 
-  /** El árbol final (hijos que no llegaron, fuera) y los diagnósticos que quedan. */
-  cerrar(): [UINode[], Diagnostic[]] {
+  /** The final tree (children that never arrived, left out) and the remaining diagnostics. */
+  close(): [UINode[], Diagnostic[]] {
     this.provisional = new Map();
     this.provisional_parent = null;
     if (strip(this.pending)) this.receive(this.pending);
-    for (const logicalLine of this.assembler.cerrar()) this.logicalLine(logicalLine);
+    for (const logicalLine of this.assembler.close()) this.logicalLine(logicalLine);
     this.pending = '';
-    this.cerrado = true;
+    this.closed = true;
     const result = this.final();
     if (this.compat !== '1.0') this.result = result;
     return result;
   }
 
   private final(): [UINode[], Diagnostic[]] {
-    const diagnostics = [...this.diagnosticos];
-    const nodes = this.materialize(new Map(this.nodos));
+    const diagnostics = [...this.diagnostics];
+    const nodes = this.materialize(new Map(this.nodes));
     if (this.compat !== '1.0' && !this.retried) {
       for (const [id, { parent }] of locations(nodes.values())) {
         const inferred = this.parentsByIndent.get(id);
         if (inferred && inferred !== parent && !this.at_margin.has(id)) {
           const note = `Línea ${this.nodeLines.get(id)} (${id}): la lista de ${parent} prevalece sobre la sangría bajo ${inferred}.`;
-          if (!this.reparaciones.includes(note)) this.reparaciones.push(note);
+          if (!this.repairs.includes(note)) this.repairs.push(note);
         }
       }
     }
     if (!nodes.has('root')) {
-      const attempted = this.nodos.has('root') || this.root_rejected || diagnostics.some((d) => d.id === 'root');
+      const attempted = this.nodes.has('root') || this.root_rejected || diagnostics.some((d) => d.id === 'root');
       const reason = attempted ? 'Falta root.' : this.repairRoot(nodes);
       if (reason) {
         diagnostics.push(diag(null, 'root', reason));
@@ -1807,66 +1812,66 @@ export class Flow {
     const walk = (ident: string, depth: number) => {
       order.add(ident);
       const node = nodes.get(ident)!;
-      const presentes: string[] = [];
+      const present: string[] = [];
       for (const child of childrenOf(node)) {
         if (order.has(child)) {
-          diagnostics.push(diag(null, child, enDosSitios(child)));
+          diagnostics.push(diag(null, child, inTwoSlots(child)));
         } else if (!nodes.has(child)) {
           if (!diagnostics.some((d) => d.id === child)) {
             diagnostics.push(diag(null, child, `Falta la línea de ${child} (hijo de ${ident}).`));
           }
-        } else if (depth + 1 >= this.catalogo.max_profundidad) {
+        } else if (depth + 1 >= this.catalog.max_profundidad) {
           diagnostics.push(diag(null, child, 'Demasiada profundidad.'));
         } else {
-          presentes.push(child);
+          present.push(child);
           walk(child, depth + 1);
         }
       }
-      output.set(ident, hasOwn(node, 'children') ? withChildren(node, presentes) : node);
+      output.set(ident, hasOwn(node, 'children') ? withChildren(node, present) : node);
     };
     walk('root', 0);
     for (const ident of nodes.keys()) {
       if (!output.has(ident)) diagnostics.push(diag(null, ident, notAttached(ident)));
     }
-    // Al quitar un `si` se pierde lo escrito: se guarda por si el campo que le falta llega en el reintento.
+    // Removing a `si` loses what was written: it is saved in case its missing field arrives in the retry.
     if (extended(this.compat)) {
-      for (const [id, { props }] of this.nodos) if (props && hasOwn(props, 'si')) this.conditions.set(id, deepCopy(props.si));
+      for (const [id, { props }] of this.nodes) if (props && hasOwn(props, 'si')) this.conditions.set(id, deepCopy(props.si));
     }
-    const notes = [...(extended(this.compat) ? referencesById(output, this.catalogo) : []),
-      ...matchingFilters(output, this.catalogo.version, extended(this.compat)), ...keepValidIfs(output, extended(this.compat))];
-    for (const note of notes) if (!this.reparaciones.includes(note)) this.reparaciones.push(note);
-    if (this.catalogo.version === '1.1') {
-      for (const { select, message } of querySelectErrors(output.values(), this.catalogo.tools, (c) => this.catalogo.queryProps(c))) {
+    const notes = [...(extended(this.compat) ? referencesById(output, this.catalog) : []),
+      ...matchingFilters(output, this.catalog.version, extended(this.compat)), ...keepValidIfs(output, extended(this.compat))];
+    for (const note of notes) if (!this.repairs.includes(note)) this.repairs.push(note);
+    if (this.catalog.version === '1.1') {
+      for (const { select, message } of querySelectErrors(output.values(), this.catalog.tools, (c) => this.catalog.queryProps(c))) {
         diagnostics.push(diag(this.nodeLines.get(select) ?? null, select, message));
       }
     }
     return [[...order].map((i) => output.get(i)!), diagnostics];
   }
 
-  /** Un alta sin `root`: la primera línea, si es un contenedor que no cuelga de nadie, pasa a llamarse root; si no,
-   * un Stack vertical envuelve los nodos de primer nivel. '' si lo hizo, o el diagnóstico. */
+  /** A creation without `root`: the first line, if it is a container that hangs from nobody, is renamed root; otherwise
+   * a vertical Stack wraps the top-level nodes. '' if it did, or the diagnostic. */
   private repairRoot(nodes: Map<string, UINode>): string {
-    const old = renamedRoot(nodes, this.catalogo, this.first || '', this.rejected_children);
+    const old = renamedRoot(nodes, this.catalog, this.first || '', this.rejected_children);
     if (old === null) return this.wrapInRoot(nodes);
     const node = nodes.get(old)!;
     nodes.delete(old);
     nodes.set('root', { ...node, id: 'root' });
     const notice = `Faltaba root: ${old} va primero, no cuelga de nadie y es un contenedor; pasa a llamarse root.`;
-    if (!this.reparaciones.includes(notice)) this.reparaciones.push(notice);
+    if (!this.repairs.includes(notice)) this.repairs.push(notice);
     return '';
   }
 
   private wrapInRoot(nodes: Map<string, UINode>): string {
-    const [root, reason] = wrappingRoot(nodes, this.catalogo, this.rejected_children);
+    const [root, reason] = wrappingRoot(nodes, this.catalog, this.rejected_children);
     if (root === null) return reason;
     nodes.set('root', root);
     const notice = 'Faltaba root: un Stack vertical envuelve ' + root.children!.join(', ') + '.';
-    if (!this.reparaciones.includes(notice)) this.reparaciones.push(notice);
+    if (!this.repairs.includes(notice)) this.repairs.push(notice);
     return '';
   }
 
-  /** Lo que se le pide al modelo, una vez: sólo esas líneas o, si el bloque usa la sangría, el bloque entero. */
-  peticion(diagnostics: Diagnostic[]): string {
+  /** What is asked of the model, once: only those lines or, if the block uses indent, the whole block. */
+  request(diagnostics: Diagnostic[]): string {
     if (this.compat !== '1.0') return patchRequest(this.rejectedLines(diagnostics));
     if (this.indented) {
       return 'Reescribe el bloque entero de PACAI UI Lang, con su sangría, corrigiendo esto:\n'
@@ -1876,23 +1881,23 @@ export class Flow {
       + diagnostics.map((d) => '- ' + textOf(d)).join('\n');
   }
 
-  /** 1.5: los valores que se quitaron y siguen sin estar en la pantalla. */
+  /** 1.5: the values that were removed and are still not on the screen. */
   droppedValues(): Array<RemovedValue & { line: number; source: string }> {
     const vistos = new Map((this.result?.[0] ?? []).map((node) => [node.id, node]));
     return this.dropped.filter(({ id, prop, line }) => this.nodeLines.get(id) === line && vistos.has(id) && !hasOwn(vistos.get(id)!.props ?? {}, prop));
   }
 
-  /** 1.5: los nodos que cuelgan de dos sitios o de ninguno. Se pide la línea de quien los lleva. `peticion` no lo incluye: está fijado en
-   * los vectores. */
+  /** 1.5: the nodes that hang from two slots or from none. The line of whoever carries them is requested. `request`
+   * does not include it: it is fixed in the vectors. */
   slotsRequest(diagnostics: Diagnostic[]): string {
     if (!extended(this.compat)) return '';
-    const nodes = [...this.materialize(this.nodos).values()];
+    const nodes = [...this.materialize(this.nodes).values()];
     const attached = new Set(nodes.flatMap(childrenOf));
     const goodLocations = locations(this.result?.[0] ?? []);
     const strays = diagnostics.filter((d) => d.line === null && d.id !== null && d.message === notAttached(d.id)).map((d) => d.id!);
     const orphans = strays.filter((id) => !attached.has(id));
     const requested = [
-      ...new Set(diagnostics.filter((d) => d.line === null && d.id !== null && d.message === enDosSitios(d.id)).flatMap(({ id }) =>
+      ...new Set(diagnostics.filter((d) => d.line === null && d.id !== null && d.message === inTwoSlots(d.id)).flatMap(({ id }) =>
         nodes.filter((node) => childrenOf(node).includes(id!) && goodLocations.get(id!)?.parent !== node.id)
           .map((node) => `- ${id} is already in another place of the screen: write the line of ${node.id} without ${id} in its > list.`))),
       ...(orphans.length ? orphans : strays).map((id) => `- ${id} is not in any > list that starts at root: write the line of the node that `
@@ -1901,13 +1906,13 @@ export class Flow {
       + `The rest of the screen is kept: do not write it again.\n${requested.join('\n')}` : '';
   }
 
-  /** 1.5: la lista de hijos de un nodo que ya valía, como la deja la corrección. No suelta a ninguno de los que ya se ven. */
+  /** 1.5: the child list of an already valid node, as the fix leaves it. It drops none of those already seen. */
   private fixedLists(fix: FixedLine[], pendingLines: Map<string, RetryLine>, publishedNodes: Map<string, UINode>,
-    padres: Map<string, { parent: string }>): Map<string, string[]> {
+    parents: Map<string, { parent: string }>): Map<string, string[]> {
     const output = new Map<string, string[]>();
     const writtenProps = new Set(fix.map((l) => l.id));
     for (const { id, raw } of fix) {
-      const node = this.nodos.get(id);
+      const node = this.nodes.get(id);
       if (!node || pendingLines.has(id) || output.has(id)) continue;
       let line: Line;
       try {
@@ -1919,17 +1924,17 @@ export class Flow {
       if (line.tipo !== 'alta' || !this.tabla.get(node.component)?.children) continue;
       const previousOnes = childrenOf(node);
       const mentioned = unique([...line.children, ...fix.filter((l) => l.parent === id).map((l) => l.id)]);
-      const owner = (h: string) => padres.get(h)?.parent === id;
-      const vale = (h: string) => h !== id && h !== 'root' && (owner(h) || (!publishedNodes.has(h) && (this.nodos.has(h) || writtenProps.has(h))));
+      const owner = (h: string) => parents.get(h)?.parent === id;
+      const vale = (h: string) => h !== id && h !== 'root' && (owner(h) || (!publishedNodes.has(h) && (this.nodes.has(h) || writtenProps.has(h))));
       const children = mentioned.filter(vale);
-      const firmes = previousOnes.filter(owner);
-      const list = firmes.every((h) => children.includes(h)) ? children : [...firmes, ...children.filter((h) => !firmes.includes(h))];
+      const firm = previousOnes.filter(owner);
+      const list = firm.every((h) => children.includes(h)) ? children : [...firm, ...children.filter((h) => !firm.includes(h))];
       if (!pyEq(list, previousOnes)) output.set(id, list);
     }
     return output;
   }
 
-  /** Las líneas que manda el modelo tras `peticion`, una sola vez. */
+  /** The lines the model sends after `request`, only once. */
   retry(text: string): [UINode[], Diagnostic[]] {
     if (this.retried) throw new Error('Sólo se pide una vez.');
     this.retried = true;
@@ -1937,24 +1942,24 @@ export class Flow {
     this.journal = null;
     if (this.compat !== '1.0') return this.retryPatch(text);
     if (this.indented) {
-      this.nodos = new Map();
+      this.nodes = new Map();
       this.nodeLines.clear();
-      this.reparaciones = [];
+      this.repairs = [];
       this.rejected_children = new Set();
       this.root_rejected = false;
       this.first = null;
       this.n = 0;
     }
     this.startIndent();
-    this.alias = new Alias();                  // el reintento reenvía el bloque entero
-    this.diagnosticos = [];
+    this.alias = new Alias();                  // the retry resends the whole block
+    this.diagnostics = [];
     for (const line of splitlines(text)) this.line(line);
     return this.final();
   }
 
-  /** Los hijos de una línea rechazada: los que se leyeron o, si no se leyó, los conocidos del final de su texto. */
+  /** The children of a rejected line: those that were read or, if it was not read, the known ones at the end of its text. */
   private rejectedChildren(): Map<string, { children: string[]; read: boolean }> {
-    const knownIds = new Set([...this.nodos.keys(), ...[...this.rejections.values()].map((r) => r.id)]);
+    const knownIds = new Set([...this.nodes.keys(), ...[...this.rejections.values()].map((r) => r.id)]);
     const output = new Map<string, { children: string[]; read: boolean }>();
     for (const { id, children, source } of this.rejections.values()) {
       const prior = output.get(id);
@@ -1965,7 +1970,7 @@ export class Flow {
   }
 
   private rejectedLines(diagnostics: Diagnostic[]): RetryLine[] {
-    const nodes = new Map(this.nodos);
+    const nodes = new Map(this.nodes);
     for (const [id, { children }] of this.rejectedChildren()) {
       if (!nodes.has(id)) nodes.set(id, { id, component: '', children });
     }
@@ -1973,28 +1978,28 @@ export class Flow {
     return diagnostics.flatMap((error): RetryLine[] => {
       const rejection = error.line === null ? undefined : this.rejections.get(error.line);
       const id = rejection?.id ?? error.id;
-      if (!id || this.nodos.has(id) || (!rejection && !places.has(id))) return [];
+      if (!id || this.nodes.has(id) || (!rejection && !places.has(id))) return [];
       return [{ line: error.line, id, source: rejection?.source, error: error.message,
         parent: null, position: null, ...places.get(id) }];
     });
   }
 
   private retryPatch(text: string): [UINode[], Diagnostic[]] {
-    const [publishedBefore, originales] = this.result ?? this.cerrar();
-    const pendingLines = new Map(this.rejectedLines(originales).map((line) => [line.id, line]));
+    const [publishedBefore, originals] = this.result ?? this.close();
+    const pendingLines = new Map(this.rejectedLines(originals).map((line) => [line.id, line]));
     const publishedNodes = new Map(publishedBefore.map((node) => [node.id, node]));
     const publishedParents = locations(publishedNodes.values());
     const rejected = this.rejectedChildren();
-    const fix = fixedLines(joinLines(text, this.catalogo, this.tabla).lineas);
+    const fix = fixedLines(joinLines(text, this.catalog, this.tabla).lineas);
     const recovered = new Map<string, UINode>();
     const errors = new Map<string, Diagnostic>();
-    // Las reparaciones dependientes del árbol pueden modificar props. Trabajan en una copia del alta.
-    this.nodos = deepCopy(this.nodos);
+    // Tree-dependent repairs may modify props. They work on a copy of the creation.
+    this.nodes = deepCopy(this.nodes);
     for (const [id, si] of this.conditions) {
-      const node = this.nodos.get(id);
+      const node = this.nodes.get(id);
       if (node?.props) node.props.si = si;
     }
-    // Un nodo ya publicado no cambia de padre por el reintento.
+    // An already published node does not change parent because of the retry.
     const canHold = (id: string, child: string) => child !== id && (publishedParents.get(child)?.parent ?? id) === id
       && !(child === 'root');
     const read = (id: string, raw: string): void => {
@@ -2005,7 +2010,7 @@ export class Flow {
       const previousOnes = (original?.children ?? []).filter((h) => canHold(id, h));
       const wins = original?.read || !writtenIds.length;
       const options = [wins ? fixedChildren(previousOnes, writtenIds) : writtenIds];
-      if (previousOnes.length) options.push(writtenIds);   // la lista original podía ser justo el error
+      if (previousOnes.length) options.push(writtenIds);   // the original list could be exactly the error
       const list = [...this.implicit].find(([, children]) => children.includes(id));
       const titulo = recovered.has(id) ? null : this.titleAbove(line, list?.[0] ?? null, this.at_margin.has(id));
       let failure: LineError | null = null;
@@ -2013,19 +2018,19 @@ export class Flow {
         const notes: string[] = [];
         const texts: StrayText[] = [];
         try {
-          const node = nodeFromLine({ ...line, children, operator: children.length ? '>' : null }, this.catalogo, this.tabla,
+          const node = nodeFromLine({ ...line, children, operator: children.length ? '>' : null }, this.catalog, this.tabla,
             { reparaciones: notes, tolerate: this.tolerant, notifyProps: partials(this.compat), ifInSchema: !partials(this.compat), textos: texts });
           this.strayTexts.set(id, texts);
-          for (const note of notes) if (!this.reparaciones.includes(note)) this.reparaciones.push(note);
+          for (const note of notes) if (!this.repairs.includes(note)) this.repairs.push(note);
           recovered.set(id, node);
-          this.nodos.set(id, node);
+          this.nodes.set(id, node);
           if (titulo && list) {
-            this.nodos.set(titulo.id, titulo);
+            this.nodes.set(titulo.id, titulo);
             this.titles.set(id, titulo.id);
             this.nodeLines.set(titulo.id, pendingLines.get(id)?.line ?? Infinity);
             list[1].splice(list[1].indexOf(id), 0, titulo.id);
             if (this.at_margin.has(id)) this.at_margin.add(titulo.id);
-            this.reparaciones.push(`${id}: ${node.component} no lleva título; `
+            this.repairs.push(`${id}: ${node.component} no lleva título; `
               + `${dumps(titulo.props!.text, { ensureAscii: false })} va encima, como ${titulo.id}.`);
           }
           return;
@@ -2047,53 +2052,53 @@ export class Flow {
         errors.set(id, diag(pending.line, id, error.reason));
       }
     }
-    const lists = extended(this.compat) && originales.some((error) => error.line === null)
+    const lists = extended(this.compat) && originals.some((error) => error.line === null)
       ? this.fixedLists(fix, pendingLines, publishedNodes, publishedParents) : new Map<string, string[]>();
     for (const [id, children] of lists) {
-      const { children: _, ...node } = this.nodos.get(id)!;
-      this.nodos.set(id, children.length ? withChildren(node, children) : node);
+      const { children: _, ...node } = this.nodes.get(id)!;
+      this.nodes.set(id, children.length ? withChildren(node, children) : node);
     }
-    if (!recovered.size && !lists.size) return [publishedBefore, originales.map((error) => errors.get(error.id ?? '') ?? error)];
-    // Los nodos que la corrección añade valen si cuelgan de una línea corregida, por su lista o por la sangría.
-    const added = new Map(fix.filter(({ id }) => !this.nodos.has(id) && !pendingLines.has(id) && id !== 'root').map((l) => [l.id, l]));
+    if (!recovered.size && !lists.size) return [publishedBefore, originals.map((error) => errors.get(error.id ?? '') ?? error)];
+    // Nodes added by the fix are valid if they hang from a fixed line, by its list or by indent.
+    const added = new Map(fix.filter(({ id }) => !this.nodes.has(id) && !pendingLines.has(id) && id !== 'root').map((l) => [l.id, l]));
     for (let following = true; following;) {
       following = false;
       const named = new Set([...[...recovered.values()].flatMap(childrenOf), ...[...lists.values()].flat()]);
-      for (const [id, { raw, parent: padre }] of added) {
-        const isAttached = padre !== null && recovered.has(padre);
+      for (const [id, { raw, parent: parent }] of added) {
+        const isAttached = parent !== null && recovered.has(parent);
         if (!named.has(id) && !isAttached) continue;
         added.delete(id);
         following = true;
         try {
           read(id, raw);
-          if (!named.has(id)) this.attach(padre, id, false);
+          if (!named.has(id)) this.attach(parent, id, false);
         } catch (error) {
           if (!(error instanceof LineError)) throw error;
-          this.diagnosticos.push(diag(null, id, error.reason));
+          this.diagnostics.push(diag(null, id, error.reason));
         }
         break;
       }
     }
-    for (const id of added.keys()) this.reparaciones.push(`${id}: no se pidió en el reintento ni cuelga de una línea corregida; se ignora.`);
+    for (const id of added.keys()) this.repairs.push(`${id}: no se pidió en el reintento ni cuelga de una línea corregida; se ignora.`);
     for (const id of recovered.keys()) this.evictChildren(id);
-    // Cada línea corregida y quien la recibe tienen que seguir valiendo juntos.
-    for (const node of this.materialize(this.nodos).values()) {
-      const failures = this.catalogo.erroresDelNodo(node, !partials(this.compat));
+    // Each fixed line and whoever receives it must remain valid together.
+    for (const node of this.materialize(this.nodes).values()) {
+      const failures = this.catalog.erroresDelNodo(node, !partials(this.compat));
       if (!failures.length) continue;
-      const culpables = recovered.has(node.id) ? [node.id] : childrenOf(node).filter((h) => recovered.has(h));
-      for (const id of culpables) {
+      const culprits = recovered.has(node.id) ? [node.id] : childrenOf(node).filter((h) => recovered.has(h));
+      for (const id of culprits) {
         recovered.delete(id);
-        this.nodos.delete(id);
+        this.nodes.delete(id);
         errors.set(id, diag(pendingLines.get(id)?.line ?? null, id, failures.slice(0, 3).join('; ')));
       }
     }
-    if (!recovered.size && !lists.size) return [publishedBefore, originales.map((error) => errors.get(error.id ?? '') ?? error)];
+    if (!recovered.size && !lists.size) return [publishedBefore, originals.map((error) => errors.get(error.id ?? '') ?? error)];
     const order = (id: string) => pendingLines.get(id)?.line ?? this.nodeLines.get(id) ?? Infinity;
-    this.nodos = new Map([...this.nodos].map(([id, node], i) => ({ id, nodo: node, line: order(id), i }))
+    this.nodes = new Map([...this.nodes].map(([id, node], i) => ({ id, nodo: node, line: order(id), i }))
       .sort((a, b) => (a.line === b.line ? a.i - b.i : a.line - b.line)).map(({ id, nodo: node }) => [id, node]));
     const firstLine = this.rejections.get(1)?.id;
     if (this.first === '' && !publishedNodes.size && firstLine && recovered.has(firstLine)) this.first = firstLine;
-    this.diagnosticos = this.diagnosticos.flatMap((error) => {
+    this.diagnostics = this.diagnostics.flatMap((error) => {
       const id = this.rejections.get(error.line ?? 0)?.id ?? error.id ?? '';
       return recovered.has(id) ? [] : [errors.get(id) ?? error];
     });
@@ -2101,21 +2106,21 @@ export class Flow {
     const newParents = locations(nodes);
     if (nodes.filter((node) => publishedNodes.has(node.id)).length !== publishedNodes.size ||
       [...publishedParents].some(([id, slot]) => newParents.get(id)?.parent !== slot.parent)) {
-      return [publishedBefore, [...originales, diag(null, null, 'El reintento cambiaría el padre de un nodo ya publicado.')]];
+      return [publishedBefore, [...originals, diag(null, null, 'El reintento cambiaría el padre de un nodo ya publicado.')]];
     }
-    // Un nodo ya publicado sólo cambia por sus hijos nuevos o por una reparación del árbol (el filtro de una tabla recuperada).
+    // An already published node only changes by its new children or by a tree repair (the filter of a recovered table).
     const stable = nodes.map((node) => (pyEq(publishedNodes.get(node.id) ?? null, node) ? publishedNodes.get(node.id)! : node));
     return [stable, diagnostics];
   }
 }
 
-/** 1.5: lo que se pide por los valores que se quitaron. La pantalla ya se ve sin ellos. */
+/** 1.5: what is requested for the removed values. The screen is already shown without them. */
 export function valuesRequest(dropped: Array<RemovedValue & { line: number; source: string }>): string {
   return patchRequest(dropped.map(({ id, line, source, error }) => ({ id, line, source, error, parent: null, position: null })))
     .replaceAll(' (parent: none):', ':');
 }
 
-/** Los nodos de `ids` con las props que trae la corrección; lo que no se lea o siga sin valer se queda como estaba. */
+/** The nodes in `ids` with the props the fix brings; what cannot be read or is still invalid stays as it was. */
 export function fixedValues(nodes: Map<string, UINode>, ids: string[], reply: string, catalog: CatalogCore,
   compat: ReaderCompatibility): [Map<string, UINode>, string[]] {
   const output = new Map<string, UINode>();
@@ -2135,7 +2140,7 @@ export function fixedValues(nodes: Map<string, UINode>, ids: string[], reply: st
   return [output, notes];
 }
 
-/** Un cambio rechazado conserva sus líneas aceptadas y sólo sustituye las señaladas por el lector. */
+/** A rejected change keeps its accepted lines and only replaces those flagged by the reader. */
 export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostics: Diagnostic[], catalog: CatalogCore,
   compat: ReaderCompatibility) {
   const tabla = cards(catalog);
@@ -2160,7 +2165,7 @@ export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostic
       structure.set(line.ident, { id: line.ident, component: line.component!, children: line.children });
     } catch (error) {
       if (!(error instanceof LineError)) throw error;
-      // Una línea ilegible conserva en la petición el sitio de los hijos que nombra su final.
+      // An unreadable line keeps, in the request, the slot of the children named at its end.
       const children = childrenFromText(raw);
       if (id && children.length) structure.set(id, { id, component: '', children });
     }
@@ -2170,13 +2175,13 @@ export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostic
   const idsByLine = new Map(diagnostics.filter((error) => error.line !== null && error.id).map((error) => [error.line!, error.id!]));
   const pendingLines = diagnostics.flatMap((error): RetryLine[] => {
     const source = error.line === null ? '' : strip(lines[error.line - 1] ?? '');
-    const idOriginal = error.id ?? (error.line !== null && /^[\[\]{}",]/.test(source) ? idsByLine.get(error.line - 1) : undefined);
-    if (!idOriginal) return [];
-    if (error.line !== null) idsByLine.set(error.line, idOriginal);
-    const child = error.line === null ? childrenOf(structure.get(idOriginal))
-      .find((id) => error.message === missingChildInChange(idOriginal, id)) : undefined;
+    const originalId = error.id ?? (error.line !== null && /^[\[\]{}",]/.test(source) ? idsByLine.get(error.line - 1) : undefined);
+    if (!originalId) return [];
+    if (error.line !== null) idsByLine.set(error.line, originalId);
+    const child = error.line === null ? childrenOf(structure.get(originalId))
+      .find((id) => error.message === missingChildInChange(originalId, id)) : undefined;
     if (child && diagnosed.has(child)) return [];
-    const id = child ?? idOriginal;
+    const id = child ?? originalId;
     const line = error.line ?? positions.get(id) ?? null;
     const place = places.get(id);
     if (line === null && (!place || nodes.has(id))) return [];
@@ -2186,7 +2191,7 @@ export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostic
   return {
     request: patchRequest(pendingLines),
     complete(reply: string): string {
-      // Un bloque de líneas enteras que se corrige con líneas parciales.
+      // A block of whole lines fixed with partial lines.
       if (partial && hasPartials(join(reply), isKnown, catalog)) return partial.complete(reply);
       const byId = new Map<string, RetryLine[]>();
       for (const line of pendingLines) {
@@ -2198,7 +2203,7 @@ export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostic
       const fix = fixedLines(join(reply));
       const isNew = (id: string) => !nodes.has(id) && !positions.has(id);
       const requested = new Set(byId.keys());
-      const accepted = new Map<string, number>();   // id → su línea en `completas`
+      const accepted = new Map<string, number>();   // id → its line in `completeLines`
       const read = (raw: string): Line | null => {
         try {
           return readLine(raw);
@@ -2209,7 +2214,7 @@ export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostic
       };
       const withList = (raw: string, parsed: Line, children: string[]): string => {
         const cut = parsed.operator ? raw.lastIndexOf(parsed.operator) : strip(raw).endsWith('>') ? raw.lastIndexOf('>') : raw.length;
-        // En la 1.3, `aplicarCambio` pone detrás los nodos nuevos que cuelgan de un componente sin hijos.
+        // In 1.3, `applyChangeBlock` puts new nodes hanging from a component without children after it.
         const acceptsChildren = tabla.get(parsed.component ?? '')?.children !== false || (tolerant(compat) && children.every((h) => !nodes.has(h)));
         return strip(raw.slice(0, cut)) + (children.length && acceptsChildren ? ' > ' + children.join(',') : '');
       };
@@ -2223,10 +2228,10 @@ export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostic
         let fixedLine = strip(raw);
         if (parsed.tipo === 'alta') {
           const writtenIds = unique([...parsed.children, ...byIndent(id)]);
-          const originales = writtenChildren.get(id);
-          // La lista que se leyó bien manda: la corrección sólo puede reordenarla o añadir nodos nuevos. Si la línea no se
-          // leyó, manda la de la corrección.
-          const children = originales ? fixedChildren(originales, writtenIds.filter((h) => originales.includes(h) || isNew(h)))
+          const originals = writtenChildren.get(id);
+          // The list that was read correctly rules: the fix can only reorder it or add new nodes. If the line was not
+          // read, the fix's list rules.
+          const children = originals ? fixedChildren(originals, writtenIds.filter((h) => originals.includes(h) || isNew(h)))
             : writtenIds.length ? writtenIds
               : target.line === null ? [] : childrenFromText(target.source ?? '').length ? childrenFromText(target.source ?? '')
                 : childrenOf(nodes.get(id));
@@ -2239,8 +2244,8 @@ export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostic
           if (fragment.line !== null && fragment.line !== target.line) completeLines[fragment.line - 1] = '';
         }
       }
-      // La línea del padre que la petición manda reescribir para colgar un nodo suelto: sólo cuenta su lista de hijos.
-      // También el que colgaba de una línea que, ya corregida, no lo puede llevar.
+      // The parent line the request asks to rewrite to hang a stray node: only its child list counts.
+      // Also the one that hung from a line that, once fixed, cannot carry it.
       const attached = new Set(completeLines.flatMap((raw) => read(raw)?.children ?? []));
       const strays = new Set([...pendingLines.map((l) => l.id), ...positions.keys()].filter((id) => !nodes.has(id)
         && (!attached.has(id) || completeLines.some((raw) => {
@@ -2261,7 +2266,7 @@ export function changeRetry(nodes: Map<string, UINode>, text: string, diagnostic
         accepted.set(id, k >= 0 ? k : completeLines.push('') - 1);
         completeLines[accepted.get(id)!] = withList(current, line, children);
       }
-      // Los nodos nuevos que cuelgan de una línea aceptada.
+      // The new nodes hanging from an accepted line.
       for (let following = true; following;) {
         following = false;
         const named = new Set([...accepted.values()].flatMap((k) => read(completeLines[k])?.children ?? []));
@@ -2282,13 +2287,13 @@ function missingChildInChange(parent: string, child: string): string {
   return `${child} no existe (hijo de ${parent}).`;
 }
 
-/** Los espacios al principio de la línea; un tabulador cuenta como dos. */
+/** The spaces at the start of the line; a tab counts as two. */
 export function indent(line: string): number {
-  const blancos = line.slice(0, line.length - lstrip(line, ' \t').length);
-  return blancos.length + (blancos.match(/\t/g)?.length ?? 0);
+  const blankLines = line.slice(0, line.length - lstrip(line, ' \t').length);
+  return blankLines.length + (blankLines.match(/\t/g)?.length ?? 0);
 }
 
-/** `lectura_de_cambio`: `plano`, `pantalla` (la pantalla entera desde root con sangría) o `ambiguo`. */
+/** `lectura_de_cambio`: `plano`, `pantalla` (the whole screen from root with indent) or `ambiguo`. */
 export function changeReading(lines: Iterable<string>, catalog: CatalogCore, compat: ReaderCompatibility, nodes?: Map<string, UINode>):
   { tipo: 'plano' } | { tipo: 'pantalla'; rota?: boolean } | { tipo: 'ambiguo'; line: number; id: string | null } {
   const tabla = compat !== '1.0' ? cards(catalog) : null;
@@ -2296,7 +2301,7 @@ export function changeReading(lines: Iterable<string>, catalog: CatalogCore, com
   let line = 0;
   const isKnown = partials(compat) && nodes ? (id: string) => nodes.has(id) : undefined;
   const joinedLines = tabla ? joinLines([...lines].join('\n'), catalog, tabla, true, isKnown).lineas : [...lines];
-  // Con líneas parciales la sangría sólo dice de quién cuelga una pieza nueva, salvo en una pantalla escrita desde root.
+  // With partial lines the indent only says whom a new piece hangs from, except in a screen written from root.
   if (isKnown && !/^\s*root\s+[A-Z]/.test(joinedLines[0] ?? '') && hasPartials(joinedLines, isKnown, catalog)) return { tipo: 'plano' };
   for (const rawLine of joinedLines) {
     if (!strip(rawLine)) continue;
@@ -2316,34 +2321,34 @@ export function changeReading(lines: Iterable<string>, catalog: CatalogCore, com
   }
   if (!rows.length) return { tipo: 'plano' };
   const base = rows[0].level;
-  if (!rows.some(({ level: nivel }) => nivel > base)) return { tipo: 'plano' };
+  if (!rows.some(({ level: level }) => level > base)) return { tipo: 'plano' };
   const firstLine = rows[0].parsed;
   if (firstLine !== null && firstLine.tipo === 'alta' && firstLine.ident === 'root'
-    && rows.every(({ parsed: leida }) => leida !== null && leida.tipo === 'alta' && !leida.operator)) {
+    && rows.every(({ parsed: parsed }) => parsed !== null && parsed.tipo === 'alta' && !parsed.operator)) {
     return { tipo: 'pantalla' };
   }
-  // La pantalla entera con alguna línea que no se lee: también es una pantalla, y la corrección pide sólo esas líneas.
-  if (compat !== '1.0' && rows[0].id === 'root' && rows.filter(({ level: nivel }) => nivel === base).length === 1
-    && rows.every(({ parsed: leida }) => leida === null || (leida.tipo === 'alta' && !leida.operator))) {
+  // The whole screen with some unreadable line: still a screen, and the fix asks only for those lines.
+  if (compat !== '1.0' && rows[0].id === 'root' && rows.filter(({ level: level }) => level === base).length === 1
+    && rows.every(({ parsed: parsed }) => parsed === null || (parsed.tipo === 'alta' && !parsed.operator))) {
     return { tipo: 'pantalla', rota: true };
   }
   const stack: Array<[number, Line | null]> = [];
   for (const row of rows) {
-    const { parsed: leida } = row;
+    const { parsed: parsed } = row;
     const s = Math.max(0, row.level - base);
     while (stack.length && stack[stack.length - 1][0] >= s) stack.pop();
     if (stack.length && s) {
       const parent = stack[stack.length - 1][1];
-      if (parent === null || leida === null || !parent.children.includes(leida.ident)) {
+      if (parent === null || parsed === null || !parent.children.includes(parsed.ident)) {
         return { tipo: 'ambiguo', line: row.line, id: row.id };
       }
     }
-    stack.push([s, leida]);
+    stack.push([s, parsed]);
   }
   return { tipo: 'plano' };
 }
 
-/** Cierre implícito de una línea a medias: el texto entre comillas que siga abierto y los corchetes y llaves. */
+/** Implicit closing of a half line: the quoted text still open, and the brackets and braces. */
 export function closeTail(text: string): string {
   const stack: string[] = [];
   let inQuotes = false;
@@ -2362,7 +2367,7 @@ export function closeTail(text: string): string {
   return text + stack.reverse().join('');
 }
 
-/** El id de la raíz con otro nombre en un alta sin `root`, o null. */
+/** The id of the root under another name in a creation without `root`, or null. */
 export function renamedRoot(nodes: Map<string, UINode>, catalog: CatalogCore, first: string,
   exclude: Set<string> = new Set()): string | null {
   if (!first || first === 'root' || !nodes.has(first) || exclude.has(first)) return null;
@@ -2372,48 +2377,48 @@ export function renamedRoot(nodes: Map<string, UINode>, catalog: CatalogCore, fi
   return isContainer ? first : null;
 }
 
-/** El `root` Stack vertical que envuelve los nodos de primer nivel, o null y el diagnóstico para el modelo. */
+/** The vertical `root` Stack that wraps the top-level nodes, or null and the diagnostic for the model. */
 export function wrappingRoot(nodes: Map<string, UINode>, catalog: CatalogCore,
   exclude: Set<string> = new Set()): [UINode | null, string] {
   const children = new Set<string>();
   for (const node of nodes.values()) for (const h of childrenOf(node)) children.add(h);
-  const primeros = [...nodes.keys()].filter((i) => !children.has(i) && !exclude.has(i) && i !== 'root');
-  if (!primeros.length) return [null, 'Falta root.'];
+  const firsts = [...nodes.keys()].filter((i) => !children.has(i) && !exclude.has(i) && i !== 'root');
+  if (!firsts.length) return [null, 'Falta root.'];
   if (nodes.size >= catalog.max_nodos) {
     return [null, `Falta root, y no cabe uno nuevo: la pantalla ya tiene ${catalog.max_nodos} nodos (el máximo).`];
   }
-  const root: UINode = { id: 'root', component: 'Stack', props: { direction: 'vertical' }, children: primeros };
+  const root: UINode = { id: 'root', component: 'Stack', props: { direction: 'vertical' }, children: firsts };
   return catalog.erroresDelNodo(root).length ? [null, 'Falta root.'] : [root, ''];
 }
 
-/** `traducir`: un alta completa de una vez. */
+/** `translate`: a whole creation at once. */
 export function translate(text: string, catalog: CatalogCore): [UINode[], Diagnostic[], string[]] {
   const stream = new Flow(catalog);
   stream.feed(text.endsWith('\n') ? text : text + '\n');
-  const [nodes, diagnostics] = stream.cerrar();
-  return [nodes, diagnostics, stream.reparaciones];
+  const [nodes, diagnostics] = stream.close();
+  return [nodes, diagnostics, stream.repairs];
 }
 
-// -- cambios atómicos ---------------------------------------------------------------------------------------------
+// -- atomic changes -----------------------------------------------------------------------------------------------
 export interface Change {
-  nodos: Map<string, UINode>;                    // la pantalla resultante
-  actualizados: UINode[];                        // los nodos que van en el `patch`
+  nodos: Map<string, UINode>;                    // the resulting screen
+  actualizados: UINode[];                        // the nodes that go in the `patch`
   borrados: string[];
   avisos: string[];
 }
 
-function padresDe(nodes: Map<string, UINode>): Map<string, string[]> {
-  const padres = new Map<string, string[]>();
+function parentsOf(nodes: Map<string, UINode>): Map<string, string[]> {
+  const parents = new Map<string, string[]>();
   for (const [ident, node] of nodes) {
     for (const child of childrenOf(node)) {
-      if (!padres.has(child)) padres.set(child, []);
-      padres.get(child)!.push(ident);
+      if (!parents.has(child)) parents.set(child, []);
+      parents.get(child)!.push(ident);
     }
   }
-  return padres;
+  return parents;
 }
 
-/** Los ids que se dibujan: los que cuelgan de `root`, y `root`. */
+/** The ids that get drawn: those hanging from `root`, and `root`. */
 function reachable(nodes: Map<string, UINode>): Set<string> {
   const vistos = new Set<string>();
   const stack = ['root'];
@@ -2434,7 +2439,7 @@ function unique<T>(xs: Iterable<T>): T[] {
   return [...new Set(xs)];
 }
 
-/** `un_solo_padre`: un cambio no deja un nodo en dos sitios. Cambia `nodos` y devuelve lo movido y los fallos. */
+/** `un_solo_padre`: a change does not leave a node in two slots. Changes `nodes`; returns what moved and failures. */
 export function singleParent(before: Map<string, UINode>, nodes: Map<string, UINode>,
   writtenIdsIt: Iterable<string>): [Array<[string, string, string]>, Array<[string, string]>] {
   const writtenIds = new Set(writtenIdsIt);
@@ -2442,9 +2447,9 @@ export function singleParent(before: Map<string, UINode>, nodes: Map<string, UIN
   const moved: Array<[string, string, string]> = [];
   const failures: Array<[string, string]> = [];
   const visibles = new Map([...nodes].filter(([i]) => rendered.has(i)));
-  for (const [child, all] of padresDe(visibles)) {
+  for (const [child, all] of parentsOf(visibles)) {
     const added = all.filter((p) => writtenIds.has(p));
-    if (added.every((p) => count(added, p) <= count(childrenOf(before.get(p)), child))) continue;  // ninguno lo estrena
+    if (added.every((p) => count(added, p) <= count(childrenOf(before.get(p)), child))) continue;  // none of them is new to it
     if (added.length > 1) {
       failures.push([child, `${child} cuelga de más de un sitio (${unique(added).join(', ')}): déjalo en uno solo.`]);
     } else {
@@ -2468,51 +2473,51 @@ export function singleParent(before: Map<string, UINode>, nodes: Map<string, UIN
       }
       if (vistos.has(ident)) {
         failures.push([ident, `${ident} queda dentro de sí mismo: un nodo no puede colgar de uno de los que lleva dentro.`]);
-        break;                                   // los demás del mismo círculo dirían lo mismo
+        break;                                   // the others in the same cycle would say the same
       }
     }
   }
   return [moved, failures];
 }
 
-/** `aplicar_cambio`: un bloque de cambios; una línea con sólo un id se tolera si da igual ignorarla que borrarlo. */
+/** `aplicar_cambio`: a block of changes; a line with only an id is tolerated if ignoring it equals removing it. */
 export function applyChangeBlock(nodes: Map<string, UINode>, text: string, givenCatalog: CatalogCore,
   compat: ReaderCompatibility, repeated = false): [Change | null, Diagnostic[]] {
   const catalog = givenCatalog.paraCondiciones(extended(compat));
   if (partials(compat)) {
     const isKnown = (id: string) => nodes.has(id);
-    const { lineas: joinedLines, notes: notas } = joinLines(text, catalog, cards(catalog), true, isKnown);
+    const { lineas: joinedLines, notes: notes } = joinLines(text, catalog, cards(catalog), true, isKnown);
     const lines = extended(compat) ? quoteNumbers(joinedLines, isKnown) : joinedLines;
     if (!hasPartials(lines, isKnown, catalog)) {
       const result = applyJoinedChange(lines, nodes, catalog, compat);
-      result[0]?.avisos.unshift(...notas);
+      result[0]?.avisos.unshift(...notes);
       if (result[0] !== null || !hasPartials(lines, isKnown, catalog, true)) return result;
     }
-    return applyPartials(lines, notas, nodes, catalog, compat, repeated);
+    return applyPartials(lines, notes, nodes, catalog, compat, repeated);
   }
   if (compat !== '1.0') {
-    const { lineas: lines, notes: notas } = joinLines(text, catalog, cards(catalog), true);
+    const { lineas: lines, notes: notes } = joinLines(text, catalog, cards(catalog), true);
     const result = applyJoinedChange(lines, nodes, catalog, compat);
-    result[0]?.avisos.unshift(...notas);
+    result[0]?.avisos.unshift(...notes);
     return result;
   }
   return applyJoinedChange(splitlines(text), nodes, catalog, compat);
 }
 
-/** Un cambio con líneas parciales: se resuelve a líneas enteras y pasa por la lectura de siempre. */
+/** A change with partial lines: resolved into whole lines and run through the usual reading. */
 function applyPartials(lines: string[], notes: string[], nodes: Map<string, UINode>, catalog: CatalogCore,
   compat: ReaderCompatibility, repeated: boolean): [Change | null, Diagnostic[]] {
-  const { texto: text, ids, lineOf: lineaDe, avisos: notices, diagnosticos: diagnostics } = resolvePartials(lines, nodes, catalog, cards(catalog), repeated,
+  const { texto: text, ids, lineOf: lineOf, avisos: notices, diagnosticos: diagnostics } = resolvePartials(lines, nodes, catalog, cards(catalog), repeated,
     extended(compat));
   const [change, others] = applyChangeBlockInternal(text, nodes, catalog, compat);
   const owned = others.map(({ line, id, message }): Diagnostic => {
     const ident = id ?? (line === null ? null : ids[line - 1]);
-    return { line: (ident !== null ? lineaDe.get(ident) : undefined) ?? null, id: ident, message };
+    return { line: (ident !== null ? lineOf.get(ident) : undefined) ?? null, id: ident, message };
   });
   if (diagnostics.length) {
-    // Lo que no se lee por sí mismo se pide de una vez. El resto puede ser consecuencia de las líneas que faltan.
-    const malas = new Set(diagnostics.map((d) => d.line));
-    const propios = owned.filter((d, i) => others[i].line !== null && !malas.has(d.line));
+    // What cannot be read on its own is requested at once. The rest may follow from the missing lines.
+    const badOnes = new Set(diagnostics.map((d) => d.line));
+    const propios = owned.filter((d, i) => others[i].line !== null && !badOnes.has(d.line));
     return [null, [...diagnostics, ...propios].sort((a, b) => (a.line ?? 0) - (b.line ?? 0))];
   }
   if (change === null) return [null, owned];
@@ -2537,8 +2542,9 @@ function applyJoinedChange(lines: string[], nodes: Map<string, UINode>, catalog:
   return applyChangeBlockInternal(lines.join('\n'), nodes, catalog, compat);
 }
 
-/** Lectura 1.3: una línea que no dice nada de sus hijos no los borra. Siguen los que tenía, menos los que el mismo cambio
- * borra o pone en otro sitio. Para vaciar un contenedor, la línea acaba en `>` o se borran con `-id`. */
+/** 1.3 reading: a line that says nothing about its children does not remove them. It keeps the ones it had, except
+ * those the same change removes or puts elsewhere. To empty a container, the line ends in `>` or they are removed with
+ * `-id`. */
 function keepChildren(nodes: Map<string, UINode>, writtenIds: Map<string, UINode>, withoutList: Set<string>, removals: Set<string>,
   tabla: Map<string, ComponentCard>, notices: string[]): void {
   const placed = new Set([...writtenIds.values()].flatMap(childrenOf));
@@ -2557,11 +2563,11 @@ function applyChangeBlockInternal(text: string, nodes: Map<string, UINode>, cata
   const tabla = cards(catalog);
   const diagnostics: Diagnostic[] = [];
   const notices: string[] = [];
-  const latest = new Map<string, [number, UINode | null]>();   // id → (línea, nodo; null si la última fue una baja)
+  const latest = new Map<string, [number, UINode | null]>();   // id → (line, node; null if the last was a removal)
   const alias = new Alias(nodes.keys());
-  const withoutList = new Set<string>();           // 1.3: líneas de alta que no dicen nada de sus hijos
-  const textsOf = new Map<string, StrayText[]>();   // 1.3: los textos de props que sobran, para dibujarlos dentro
-  const trailing = new Map<string, string[]>();   // 1.3: nodo sin hijos → los nuevos que colgaba de él, que van detrás
+  const withoutList = new Set<string>();           // 1.3: creation lines that say nothing about their children
+  const textsOf = new Map<string, StrayText[]>();   // 1.3: the texts of extra props, to draw them inside
+  const trailing = new Map<string, string[]>();   // 1.3: childless node → new ones hung from it, which go after it
   const rows: Array<[number, string]> = [];
   for (const lineText of splitlines(text)) {
     if (!strip(lineText)) continue;
@@ -2623,7 +2629,7 @@ function applyChangeBlockInternal(text: string, nodes: Map<string, UINode>, cata
     for (const text of texts) {
       const node = writtenIds.get(ident);
       if (node === undefined) break;
-      // Si la pieza ya llevaba ese texto dentro, se cambia en su sitio.
+      // If the piece already carried that text inside, it is changed in place.
       const owner = (id: string) => nodes.get(id)?.component === 'Text' && childrenOf(nodes.get(ident)).includes(id);
       const id = textNodeId(ident, text.prop, (x) => writtenIds.has(x) || (nodes.has(x) && !owner(x)));
       writtenIds.set(id, nodeFromText(id, text));
@@ -2641,14 +2647,14 @@ function applyChangeBlockInternal(text: string, nodes: Map<string, UINode>, cata
   }
   const attached = new Set<string>();
   for (const node of writtenIds.values()) for (const h of childrenOf(node)) attached.add(h);
-  // Padres cuya línea nueva deja fuera un hijo que no se ha movido a otro nodo escrito en el bloque.
-  const finales = [...writtenIds.keys()].filter((p) => childrenOf(nodes.get(p)).some((h) => !attached.has(h)));
+  // Parents whose new line leaves out a child that was not moved to another node written in the block.
+  const finals = [...writtenIds.keys()].filter((p) => childrenOf(nodes.get(p)).some((h) => !attached.has(h)));
   for (const [k, ident] of removals) {
-    const parent = finales.find((p) => childrenOf(writtenIds.get(p)).includes(ident));
+    const parent = finals.find((p) => childrenOf(writtenIds.get(p)).includes(ident));
     if (ident === 'root') {
       diagnostics.push(diag(k, 'root', 'root no se borra.'));
     } else if (!nodes.has(ident)) {
-      // Borrar lo que no existe no hace nada (queda en los avisos).
+      // Removing what does not exist does nothing (it stays in the notices).
       if (!writtenIds.has(ident)) notices.push(`${ident}: no está en la pantalla; la baja de la línea ${k} no hace nada.`);
     } else if (parent) {
       diagnostics.push(diag(k, ident, `${ident} se borra con -${ident}, pero ${parent} lo deja en sus `
@@ -2665,11 +2671,11 @@ function applyChangeBlockInternal(text: string, nodes: Map<string, UINode>, cata
     }
   }
   for (const [ident, children] of trailing) {
-    // `titulo Text "…" > nota`: un componente sin hijos no puede llevarla; la pieza nueva va justo detrás.
+    // `titulo Text "…" > nota`: a component without children cannot carry it; the new piece goes right after it.
     const parent = [...added.values()].find((n) => childrenOf(n).includes(ident));
     const attachedChildren = new Set([...added.values()].flatMap(childrenOf));
     const owned = children.filter((h) => writtenIds.has(h) && !attachedChildren.has(h));
-    if (!parent || !owned.length) continue;      // sin sitio: queda el diagnóstico de que no cuelga de nadie
+    if (!parent || !owned.length) continue;      // no slot: the diagnostic that it hangs from nobody remains
     const list = [...childrenOf(parent)];
     list.splice(list.indexOf(ident) + 1, 0, ...owned);
     added.set(parent.id, withChildren(parent, list));
@@ -2694,7 +2700,7 @@ function applyChangeBlockInternal(text: string, nodes: Map<string, UINode>, cata
       diagnostics.push(diag(null, ident, `${ident} no cuelga de ningún nodo: ponlo en los hijos de `
         + 'su padre (reescribe la línea del padre)' + (partials(compat) ? ', o di su sitio con after=, before= o in=.' : '.')));
     } else {
-      added.delete(ident);                    // dejó de colgar de la pantalla
+      added.delete(ident);                    // no longer hangs from the screen
       removed.push(ident);
     }
   }
@@ -2708,20 +2714,20 @@ function applyChangeBlockInternal(text: string, nodes: Map<string, UINode>, cata
     }
   }
   if (diagnostics.length) return [null, diagnostics];
-  // 1.5: el cambio puede dejar una condición sin su campo o sin su opción, también en una línea que no toca.
+  // 1.5: the change may leave a condition without its field or its option, also on a line it does not touch.
   if (extended(compat)) notices.push(...keepValidIfs(added, true, touched));
   const updated = [...added.keys()].filter((i) => touched.has(i) && !removed.includes(i)).map((i) => added.get(i)!);
   return [{ nodos: added, actualizados: updated, borrados: removed.filter((i) => nodes.has(i)), avisos: notices }, []];
 }
 
-// -- de pantalla a texto ------------------------------------------------------------------------------------------
+// -- from screen to text ------------------------------------------------------------------------------------------
 function write(v: any): string {
   if (isObj(v) && Object.keys(v).length === 1 && typeof v.$ === 'string') return '$' + v.$;
   if (typeof v === 'string' && /^[A-Za-z_][A-Za-z0-9_-]*$/.test(v) && !['true', 'false', 'null'].includes(v)) return v;
   return dumpsCompact(v);
 }
 
-/** `a_lang`: los nodos en PACAI UI Lang (en el orden dado), quitando lo que el motor hereda. */
+/** `a_lang`: the nodes in PACAI UI Lang (in the given order), leaving out what the engine inherits. */
 export function toFlatLang(nodes: UINode[], tabla: Map<string, ComponentCard>): string {
   const lines: string[] = [];
   for (const node of nodes) {
@@ -2729,23 +2735,23 @@ export function toFlatLang(nodes: UINode[], tabla: Map<string, ComponentCard>): 
     if (card === undefined) throw new Error(`${node.component} no está en el catálogo.`);
     const props: Record<string, any> = { ...(truthy(node.props) ? node.props : {}) };
     for (const prop of Object.keys(card.inherits)) if (pyEq(props[prop] ?? null, { $: card.inherits[prop] })) delete props[prop];
-    const partes = [node.id, node.component];
+    const parts = [node.id, node.component];
     if (card.positional && typeof props[card.positional] === 'string') {
-      partes.push(dumps(props[card.positional], { ensureAscii: false }));
+      parts.push(dumps(props[card.positional], { ensureAscii: false }));
       delete props[card.positional];
     }
     const writtenProps = writtenCondition(props, card);
-    for (const k of Object.keys(writtenProps)) partes.push(k + '=' + write(writtenProps[k]));
+    for (const k of Object.keys(writtenProps)) parts.push(k + '=' + write(writtenProps[k]));
     const events: Record<string, any> = truthy(node.events) ? node.events! : {};
-    for (const k of Object.keys(events)) partes.push('@' + k + '=' + dumpsCompact(events[k]));
-    if (truthy(node.children)) partes.push('> ' + node.children!.join(','));
-    lines.push(partes.join(' '));
+    for (const k of Object.keys(events)) parts.push('@' + k + '=' + dumpsCompact(events[k]));
+    if (truthy(node.children)) parts.push('> ' + node.children!.join(','));
+    lines.push(parts.join(' '));
   }
   return lines.join('\n');
 }
 
-/** 1.5: los nodos en el orden en que se ven, desde `root` y cada contenedor seguido de lo que tiene dentro. Los que no cuelgan de
- * nadie van detrás, en su orden. Así la última línea es la última pieza también después de mover o insertar. */
+/** 1.5: the nodes in the order they are seen, from `root` and each container followed by what it holds. Those hanging
+ * from nobody go after, in their order. So the last line is the last piece also after moving or inserting. */
 export function inOrder(nodes: UINode[]): UINode[] {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const withParent = new Set(nodes.flatMap((n) => n.children ?? []));
@@ -2761,8 +2767,8 @@ export function inOrder(nodes: UINode[]): UINode[] {
   return [...output];
 }
 
-/** `a_lang_sangria`: los nodos con sangría desde `root`, sin listas de hijos. Sin `root`, un Stack vertical los
- * envuelve (los que no cuelgan de nadie, en su orden). */
+/** `a_lang_sangria`: the nodes with indent from `root`, without child lists. Without `root`, a vertical Stack wraps
+ * them (those hanging from nobody, in their order). */
 export function toIndentedLang(nodes: UINode[], tabla: Map<string, ComponentCard>): string {
   const byId = new Map<string, UINode>();
   for (const n of nodes) byId.set(n.id, n);
@@ -2789,14 +2795,14 @@ export function toIndentedLang(nodes: UINode[], tabla: Map<string, ComponentCard
 }
 
 // -- prompt --------------------------------------------------------------------------------------------------------
-/** La firma de cada componente, agrupadas en líneas de `ancho` caracteres. */
+/** The signature of each component, grouped in lines of `width` characters. */
 function signatures(tabla: Map<string, ComponentCard>, children: string, width: number): string[] {
   const lines: string[] = [];
   for (const card of tabla.values()) {
     const text = card.component + (card.positional ? ` "${card.positional}"` : '')
       + (card.resumen ? ' ' + card.resumen : '') + card.eventos.map((e) => ' @' + e + '={…}').join('')
       + (card.children ? children : '');
-    // `len` de Python cuenta puntos de código.
+    // Python's `len` counts code points.
     if (lines.length && Array.from(lines[lines.length - 1]).length + 2 + Array.from(text).length <= width) {
       lines[lines.length - 1] += '; ' + text;
     } else {
@@ -2812,11 +2818,12 @@ const LANGUAGE = 'Language: every text people see on the screen (titles, labels,
   + 'in English, it is in English: proxima Card "Next donation", not proxima Card "Próxima donación". Ids, view, '
   + 'action names and keys stay in ASCII.';
 
-/** Sin esto, al pedirle que cambie un botón, el modelo no reconoce el de un formulario y deja el cambio a medias. */
+/** Without this, when asked to change a button, the model does not recognize a form's button and leaves the change
+ * half done. */
 const FORM_BUTTON = 'The text of a Form is the label of its submit button: it counts as a button of the screen, and to change '
   + 'it you rewrite the line of the Form. ';
 
-/** `prompt_sangria`: las instrucciones para crear una pantalla con sangría, generadas del catálogo. */
+/** `prompt_sangria`: the instructions to create a screen with indent, generated from the catalog. */
 export function indentPrompt(catalog: CatalogCore, tablaDada?: Map<string, ComponentCard>, width = 150, compat: ReaderCompatibility = '1.5'): string {
   const tabla = tablaDada ?? cards(catalog);
   const lines = [
@@ -2842,10 +2849,10 @@ export function indentPrompt(catalog: CatalogCore, tablaDada?: Map<string, Compo
     }
   }
   if (inheritance.size) {
-    const pares = [...inheritance.values()].sort((a, b) => cmpPair(a, b));
-    const props = sorted(new Set(pares.map(([p]) => p)));
-    const comps = sorted(new Set(pares.flatMap(([, , c]) => c)));
-    lines.push('Omit ' + props.join(' and ') + ': the engine sets ' + pares.map(([p, c]) => `${p}=$${c}`).join(', ')
+    const pairs = [...inheritance.values()].sort((a, b) => cmpPair(a, b));
+    const props = sorted(new Set(pairs.map(([p]) => p)));
+    const comps = sorted(new Set(pairs.flatMap(([, , c]) => c)));
+    lines.push('Omit ' + props.join(' and ') + ': the engine sets ' + pairs.map(([p, c]) => `${p}=$${c}`).join(', ')
       + ' in ' + comps.join(', ') + '.');
   }
   return [...lines, ...signatures(tabla, ' (takes children)', width)].join('\n');

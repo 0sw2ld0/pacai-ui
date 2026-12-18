@@ -4,9 +4,9 @@ import { defaultStrings } from './strings.ts';
 import type { PacaiStrings } from './strings.ts';
 
 /**
- * Lo que vuelve al agente cuando el usuario dispara un `send`: el `data` de un bloque `pacai.ui.action/1`
- * (perfil-ui §5). `name` es el nombre del `send` y `values`, los valores del estado que pide su `with` (o todo el
- * estado si no lo lleva). `item` sólo va en `row_press` (la fila pulsada) e `item_press` (el `id` del elemento).
+ * What goes back to the agent when the user fires a `send`: the `data` of a `pacai.ui.action/1` block
+ * (perfil-ui §5). `name` is the `send` name and `values` are the state values its `with` asks for (or the whole
+ * state if it has none). `item` only goes with `row_press` (the pressed row) and `item_press` (the item's `id`).
  */
 export interface PacaiAction {
   view?: string;
@@ -18,7 +18,7 @@ export interface PacaiAction {
   item?: Json;
 }
 
-/** Un valor como se ve en una celda o en un texto: booleanos Sí/No, listas con comas, null y objetos vacíos. */
+/** A value as shown in a cell or a text: booleans as Sí/No, lists with commas, null and objects as empty. */
 export function cellText(value: unknown, strings: Pick<PacaiStrings, 'yes' | 'no'> = defaultStrings): string {
   if (value === null || value === undefined) return '';
   if (typeof value === 'boolean') return value ? strings.yes : strings.no;
@@ -27,12 +27,12 @@ export function cellText(value: unknown, strings: Pick<PacaiStrings, 'yes' | 'no
   return String(value);
 }
 
-/** El texto de una prop: sólo cadenas y números (lo demás, vacío). */
+/** The text of a prop: only strings and numbers (anything else, empty). */
 export function textOf(value: unknown): string {
   return typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '';
 }
 
-/** Una fila como «T-12 · Alta · Login falla» (sus tres primeras claves en orden alfabético); un id, tal cual. */
+/** A row as «T-12 · Alta · Login falla» (its first three keys in alphabetical order); an id, as is. */
 function describe(item: Json | undefined): string {
   if (!item || typeof item !== 'object' || Array.isArray(item)) return `«${String(item)}»`;
   const parts = Object.keys(item).sort().slice(0, 3).map((k) => item[k])
@@ -41,8 +41,8 @@ function describe(item: Json | undefined): string {
 }
 
 /**
- * Lo que el usuario «dijo» con una acción: el bloque `text` que va delante de `pacai.ui.action/1`. Es el mismo texto
- * que ponen la demo web y la app de Mac (`ScreenActionRequest.summary`).
+ * What the user «said» with an action: the `text` block that goes before `pacai.ui.action/1`. It is the same text
+ * the web demo and the Mac app use (`ScreenActionRequest.summary`).
  */
 export function actionSummary(action: PacaiAction, label: string | null, strings: PacaiStrings = defaultStrings): string {
   const what = `«${label || action.name}»`;
@@ -53,7 +53,7 @@ export function actionSummary(action: PacaiAction, label: string | null, strings
   return `${strings.pressed} ${what}`;
 }
 
-/** La etiqueta que se ve de un nodo, para el resumen: `label`, `submit_label` o `title`. */
+/** A node's visible label, for the summary: `label`, `submit_label` or `title`. */
 export function labelOf(props: Record<string, unknown>): string | null {
   for (const key of ['label', 'submit_label', 'title']) {
     const v = props[key];
@@ -64,24 +64,24 @@ export function labelOf(props: Record<string, unknown>): string | null {
 
 const HTTPS = /^https:\/\//i;
 
-/** `open_url` sólo abre enlaces `https:` (perfil-ui §7). */
+/** `open_url` only opens `https:` links (perfil-ui §7). */
 export function isSafeUrl(url: unknown): url is string {
   return typeof url === 'string' && HTTPS.test(url);
 }
 
 const IMAGE = /^(https:\/\/|data:image\/(png|jpeg|gif|webp);base64,)/;
 
-/** `Image.src` y `Card.image`: sólo `https:` o `data:image/png|jpeg|gif|webp`. */
+/** `Image.src` and `Card.image`: only `https:` or `data:image/png|jpeg|gif|webp`. */
 export function isSafeImage(src: unknown): src is string {
   return typeof src === 'string' && IMAGE.test(src);
 }
-/** Como en el motor y en los demás clientes: más hondo que esto no se dibuja. */
+/** As in the engine and the other clients: nothing deeper than this is rendered. */
 export const MAX_DEPTH = 12;
 
-/** Props que no se leen del estado: no son enlaces aunque lleven `$`. */
+/** Props that are not read from the state: they are not bindings even if they carry `$`. */
 const RAW_PROPS = new Set(['si', 'filter', 'search']);
 
-/** Las props con sus enlaces leídos del estado. */
+/** The props with their bindings read from the state. */
 export function resolveProps(node: UINode, state: ScreenState): Record<string, Json | undefined> {
   const out: Record<string, Json | undefined> = {};
   for (const [key, value] of Object.entries(node.props ?? {})) {
@@ -91,7 +91,7 @@ export function resolveProps(node: UINode, state: ScreenState): Record<string, J
 }
 
 
-/** Arma el envío con el estado que dejaron los `set` anteriores del mismo evento. */
+/** Builds the send with the state left by the earlier `set` actions of the same event. */
 export function prepareScreenAction(node: UINode, event: string, action: { send: string; with?: string[] },
   state: ScreenState, strings: PacaiStrings, { view, rev, item }: Pick<PacaiAction, 'view' | 'rev' | 'item'>) {
   const keys = Array.isArray(action.with) ? action.with : Object.keys(state);

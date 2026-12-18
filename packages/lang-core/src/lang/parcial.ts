@@ -1,8 +1,8 @@
 /**
- * Cambios parciales (lectura 1.4): un cambio escribe sólo lo que cambia.
+ * Partial changes (reader 1.4): a change writes only what changes.
  *
- * Las líneas parciales se resuelven sobre la pantalla y salen como las líneas enteras de los nodos tocados. Así pasan por
- * la misma validación que un cambio de la 1.0. La forma de cada línea está en `spec/ui-lang-1.4.md`.
+ * Partial lines are resolved against the screen and come out as the whole lines of the touched nodes. That way they go
+ * through the same validation as a 1.0 change. The form of each line is in `spec/ui-lang-1.4.md`.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -16,29 +16,29 @@ type IsKnown = (id: string) => boolean;
 type Placement = 'after' | 'before' | 'in';
 interface Slot { placement: Placement; ref: string }
 
-/** Las reglas que añade la lectura 1.4. */
+/** The rules that reader 1.4 adds. */
 export const partials = (compat: ReaderCompatibility): boolean => compat !== '1.0' && compat !== '1.2' && compat !== '1.3';
-/** Las que añade la 1.5: más condiciones en `si` y menos contexto por cambio. */
+/** The ones 1.5 adds: more conditions in `si` and less context per change. */
 export const extended = (compat: ReaderCompatibility): boolean => partials(compat) && compat !== '1.4';
 
-/** Una línea de un cambio. `entera`: la de la 1.0, con su componente. */
+/** One line of a change. `entera`: the 1.0 line, with its component. */
 export type ChangeLine = { id: string } & (
   | { tipo: 'undo' }
   | { tipo: 'baja' }
-  | { tipo: 'fila'; fila: string | null; remove: boolean; rest: string }   // `fila` null: una nueva
+  | { tipo: 'fila'; fila: string | null; remove: boolean; rest: string }   // `fila` null: a new one
   | { tipo: 'nodo'; rest: string }
   | { tipo: 'entera'; raw: string }
 );
 
 const UNDO = /^undo[.;]?$/i;
 const ROW = /^(-\s*)?~?([^\s["{]+?)\s*\[\s*("(?:[^"\\]|\\.)*"|'[^']*'|[^\]"']+?)\s*\]\s*\.?([^]*)$/;
-// Las formas con que un modelo dice que una fila o un nodo se va.
+// The ways a model says that a row or a node goes away.
 const REMOVE = /^(?:-\s*(?:row)?|null|-?(?:remove|delete)d?(?:\s*=\s*true)?)$/i;
 const COMPONENT = /^[A-Z][A-Za-z0-9]*(?=\s|$)/;
-const VALORES = /^(?:@?[A-Za-z_][A-Za-z0-9_]*=|"|\$|\+?>)/;
+const VALUE_START = /^(?:@?[A-Za-z_][A-Za-z0-9_]*=|"|\$|\+?>)/;
 const SLOT = /(^|\s)(after|before|in)=("·*"|[^\s"]+)(?=\s|$)/g;
 
-/** El texto con lo que va entre comillas tapado, del mismo largo. */
+/** The text with what is inside quotes masked, at the same length. */
 function masked(text: string): string {
   return text.replace(/"(?:[^"\\]|\\.)*"/g, (q) => '"' + '·'.repeat(q.length - 2) + '"');
 }
@@ -54,7 +54,7 @@ function textOf(raw: string): string {
   return raw.startsWith("'") ? raw.slice(1, -1) : raw;
 }
 
-/** Saca `after=`, `before=` e `in=` de una línea. Si hay varios, manda el que dice el sitio exacto. */
+/** Takes `after=`, `before=` and `in=` out of a line. If there are several, the one that names the exact slot wins. */
 function extractSlot(text: string, customProps: Iterable<string>): { texto: string; slot: Slot | null } {
   const customSet = new Set(customProps);
   const matches: Array<{ desde: number; hasta: number; placement: Placement; ref: string }> = [];
@@ -71,23 +71,23 @@ function extractSlot(text: string, customProps: Iterable<string>): { texto: stri
     clean += text.slice(k, start);
     k = end;
   }
-  const { placement: como, ref } = matches.find((h) => h.placement !== 'in') ?? matches[0];
-  return { texto: strip(clean + text.slice(k)), slot: { placement: como, ref } };
+  const { placement: placement, ref } = matches.find((h) => h.placement !== 'in') ?? matches[0];
+  return { texto: strip(clean + text.slice(k)), slot: { placement: placement, ref } };
 }
 
-/** Las props de un componente propio: `after`, `before` e `in` pueden ser una de ellas. */
+/** The props of a custom component: `after`, `before` and `in` can be one of them. */
 function customPropsOf(component: string, catalog: CatalogCore): string[] {
   const spec: any = hasKey(catalog.propios, component) ? catalog.propios[component] : null;
   return isObj(spec?.props?.properties) ? Object.keys(spec.props.properties) : [];
 }
 
-/** Qué clase de línea es, o null si no se reconoce. No mira si sus valores se leen. */
+/** What kind of line it is, or null if it is not recognized. Does not check whether its values can be read. */
 export function classify(raw: string, isKnown: IsKnown): ChangeLine | null {
   const text = strip(raw);
   if (UNDO.test(text) && !isKnown('undo')) return { tipo: 'undo', id: 'undo' };
   const row = ROW.exec(text);
   if (row) {
-    const id = normalizeId(row[2].replace(/\.[A-Za-z_]\w*$/, ''));       // `estado.options[+]`: la prop sobra
+    const id = normalizeId(row[2].replace(/\.[A-Za-z_]\w*$/, ''));       // `estado.options[+]`: the prop is extra
     if (id === null) return null;
     const rest = strip(row[4]);
     return { tipo: 'fila', id, fila: row[3] === '+' ? null : textOf(row[3]), rest, remove: row[1] !== undefined || REMOVE.test(rest) };
@@ -102,14 +102,14 @@ export function classify(raw: string, isKnown: IsKnown): ChangeLine | null {
   const rest = strip(text.slice(written[0].length));
   if (COMPONENT.test(rest)) return { tipo: 'entera', id, raw: text.replace(/^~/, '') };
   if (isKnown(id) && REMOVE.test(rest)) return { tipo: 'baja', id };
-  return (isKnown(id) && !rest) || VALORES.test(rest) ? { tipo: 'nodo', id, rest } : null;
+  return (isKnown(id) && !rest) || VALUE_START.test(rest) ? { tipo: 'nodo', id, rest } : null;
 }
 
 function withSlot(line: Extract<ChangeLine, { tipo: 'entera' }>, catalog: CatalogCore): { texto: string; slot: Slot | null } {
   return extractSlot(line.raw, customPropsOf(splitWs(line.raw)[1], catalog));
 }
 
-/** Una línea que sólo existe en la 1.4: la que no es ni la línea entera de un nodo ni `-id`. */
+/** A line that only exists in 1.4: one that is neither the whole line of a node nor `-id`. */
 export function isPartial(raw: string, isKnown: IsKnown, catalog: CatalogCore): boolean {
   const line = classify(raw, isKnown);
   if (line === null) return false;
@@ -118,13 +118,13 @@ export function isPartial(raw: string, isKnown: IsKnown, catalog: CatalogCore): 
   return line.tipo !== 'entera' || withSlot(line, catalog).slot !== null;
 }
 
-/** Si el bloque es un cambio parcial. `soloIds`: también si lleva el id de un nodo sin decir qué cambia. */
+/** Whether the block is a partial change. `soloIds`: also if it has a node's id without saying what changes. */
 export function hasPartials(lines: string[], isKnown: IsKnown, catalog: CatalogCore, soloIds = false): boolean {
   return lines.some((raw) => isPartial(raw, isKnown, catalog) || (soloIds && isKnown(strip(raw))));
 }
 
-/** Si los valores de una línea parcial se leen, sin mirar el catálogo. */
-export function seLee(raw: string, isKnown: IsKnown, catalog: CatalogCore): boolean {
+/** Whether the values of a partial line can be read, without looking at the catalog. */
+export function isReadable(raw: string, isKnown: IsKnown, catalog: CatalogCore): boolean {
   const line = classify(raw, isKnown);
   if (line === null) return false;
   try {
@@ -140,7 +140,7 @@ export function seLee(raw: string, isKnown: IsKnown, catalog: CatalogCore): bool
 
 const STRAY_NUMBER = /^(\s*)([^\s"=>[\]{}]+)\s+([-+]?\d[\d.,]*%?)\s*$/;
 
-/** 1.5: `total 4345.5` es `total "4345.5"`. Sin comillas se tomaba por prosa y el cambio se perdía sin decirlo. */
+/** 1.5: `total 4345.5` is `total "4345.5"`. Without quotes it was taken for prose and the change was silently lost. */
 export function quoteNumbers(lines: string[], isKnown: IsKnown): string[] {
   return lines.map((raw) => {
     const m = STRAY_NUMBER.exec(raw);
@@ -150,10 +150,10 @@ export function quoteNumbers(lines: string[], isKnown: IsKnown): string[] {
 }
 
 const NUMBER = /^(?:[A-Z]{1,3}(?:\/\.?|\$|\s)\s*)?[^\p{L}]*\d[^\p{L}]*$/u;
-/** Un número, o un texto que sólo es una cifra: `4345.5`, `"1,284"`, `"S/ 20"`, `"12 %"`. */
+/** A number, or a text that is only a figure: `4345.5`, `"1,284"`, `"S/ 20"`, `"12 %"`. */
 const isNumeric = (x: unknown): boolean => typeof x === 'number' || (typeof x === 'string' && NUMBER.test(x.trim()));
 
-/** 1.5: por qué no se aplica un texto sin clave que parece el valor de la pieza y no su nombre, o null. */
+/** 1.5: why a text without a key that looks like the piece's value rather than its name is not applied, or null. */
 function numberForName(node: UINode, positional: string, line: Line): string | null {
   const before: Record<string, any> = node.props ?? {};
   const fresh: unknown = line.positional;
@@ -162,26 +162,26 @@ function numberForName(node: UINode, positional: string, line: Line): string | n
   const numbers = Object.keys(before).filter((k) => k !== positional && k !== 'name' && isNumeric(before[k]));
   if (!numbers.length || numbers.some((k) => hasKey(line.props, k))) return null;
   const [k] = numbers;
-  const numero = typeof before[k] === 'number' && Number.isFinite(Number(fresh)) ? Number(fresh) : fresh;
+  const number = typeof before[k] === 'number' && Number.isFinite(Number(fresh)) ? Number(fresh) : fresh;
   return `«${fresh}» sin clave cambia ${positional}, que ahora es ${dumps(name, { ensureAscii: false })}. Si es un valor, nombra su prop `
-    + `(${numbers.join(', ')}): ${node.id} ${k}=${dumps(numero, { ensureAscii: false })}. Si es el texto nuevo: `
+    + `(${numbers.join(', ')}): ${node.id} ${k}=${dumps(number, { ensureAscii: false })}. Si es el texto nuevo: `
     + `${node.id} ${positional}=${dumps(fresh, { ensureAscii: false })}.`;
 }
 
-/** Cuántas líneas `undo` abren el bloque. */
+/** How many `undo` lines open the block. */
 export function undoCount(lines: string[], isKnown: IsKnown): number {
   const n = lines.findIndex((raw) => classify(raw, isKnown)?.tipo !== 'undo');
   return n < 0 ? lines.length : n;
 }
 
-// -- filas --------------------------------------------------------------------------------------------------------------
+// -- rows ---------------------------------------------------------------------------------------------------------------
 interface Rows { prop: string; filas: any[]; columns: Array<{ key: string; label?: string }>; closedColumns: boolean }
 
-const CAMPOS: Record<string, [string, string[]]> = { List: ['items', ['id', 'title', 'subtitle']], Select: ['options', ['value', 'label']] };
+const FIELDS: Record<string, [string, string[]]> = { List: ['items', ['id', 'title', 'subtitle']], Select: ['options', ['value', 'label']] };
 
 function rowsOf(node: UINode): Rows {
   const props: Record<string, any> = node.props ?? {};
-  const base = node.component === 'Table' ? 'rows' : CAMPOS[node.component]?.[0];
+  const base = node.component === 'Table' ? 'rows' : FIELDS[node.component]?.[0];
   const lists = base ? [base] : Object.keys(props).filter((k) => Array.isArray(props[k]) && props[k].length && props[k].every(isObj));
   if (lists.length !== 1) throw new LineError(`${node.component} no tiene filas; cambia sus props.`, node.id);
   const [prop] = lists;
@@ -190,17 +190,17 @@ function rowsOf(node: UINode): Rows {
   }
   const rows: any[] = props[prop];
   const columns = node.component === 'Table' ? (Array.isArray(props.columns) ? props.columns : [])
-    : [...new Set([...(CAMPOS[node.component]?.[1] ?? []), ...rows.flatMap((f) => Object.keys(f))])].map((key) => ({ key }));
+    : [...new Set([...(FIELDS[node.component]?.[1] ?? []), ...rows.flatMap((f) => Object.keys(f))])].map((key) => ({ key }));
   return { prop, filas: rows, columns, closedColumns: node.component === 'Table' };
 }
 
 const normalized = (x: unknown): string => String(x).trim().toLowerCase();
 
-/** La fila con esa clave: por la primera columna, por las demás y por cualquier valor. Tiene que ser una sola. */
-function findRow(id: string, { filas: rows, columns: columnas }: Rows, key: string): any {
+/** The row with that key: by the first column, by the others and by any value. It has to be exactly one. */
+function findRow(id: string, { filas: rows, columns: columns }: Rows, key: string): any {
   const probes: Array<(row: any) => boolean> = [];
   for (const equals of [(v: unknown) => String(v) === key, (v: unknown) => normalized(v) === normalized(key)]) {
-    for (const { key } of columnas) probes.push((f) => hasKey(f, key) && equals(f[key]));
+    for (const { key } of columns) probes.push((f) => hasKey(f, key) && equals(f[key]));
     probes.push((f) => Object.values(f).some(equals));
   }
   for (const probe of probes) {
@@ -210,18 +210,18 @@ function findRow(id: string, { filas: rows, columns: columnas }: Rows, key: stri
       throw new LineError(`${id}["${key}"]: hay ${matches.length} filas así; usa un valor que sólo tenga una.`, id);
     }
   }
-  const firstLine = columnas[0]?.key;
+  const firstLine = columns[0]?.key;
   const available = rows.slice(0, 12).map((f) => `"${f[firstLine]}"`).join(', ');
   throw new LineError(`${id}["${key}"]: no hay ninguna fila así` + (available ? ` (hay ${available}${rows.length > 12 ? '…' : ''}).` : '.'), id);
 }
 
-/** Los valores de una línea de fila: `col="x" otra=2`, o un objeto JSON. */
+/** The values of a row line: `col="x" otra=2`, or a JSON object. */
 function cells(rest: string): { valores: Record<string, any>; texto: Line | null } {
   if (rest.startsWith('{')) {
     try {
       const valores: unknown = JSON.parse(rest);
       if (isObj(valores)) return { valores: valores as Record<string, any>, texto: null };
-    } catch { /* sigue como una línea */ }
+    } catch { /* carry on as a line */ }
   }
   const line = readLine(`x Fila ${rest}`);
   if (line.leftover !== null || line.children.length || line.empty_list || Object.keys(line.eventos).length) {
@@ -230,7 +230,7 @@ function cells(rest: string): { valores: Record<string, any>; texto: Line | null
   return { valores: line.props, texto: line };
 }
 
-/** Una celda conserva el tipo de su columna. */
+/** A cell keeps the type of its column. */
 function asColumnType(value: any, sample: any, writtenKey: string, rest: string): any {
   if (typeof sample === 'string' && (typeof value === 'number' || typeof value === 'boolean')) {
     return new RegExp(`(?:^|\\s)${writtenKey}=(\\S+)`).exec(masked(rest))?.[1] ?? String(value);
@@ -239,26 +239,26 @@ function asColumnType(value: any, sample: any, writtenKey: string, rest: string)
   return value;
 }
 
-// -- el cambio ------------------------------------------------------------------------------------------------------------
+// -- the change -----------------------------------------------------------------------------------------------------------
 export interface Resolved {
-  /** Las líneas enteras de los nodos tocados. */
+  /** The whole lines of the touched nodes. */
   texto: string;
-  /** El id de cada una. */
+  /** The id of each one. */
   ids: string[];
-  /** La última línea del bloque que tocó cada nodo. */
+  /** The last line of the block that touched each node. */
   lineOf: Map<string, number>;
   avisos: string[];
   diagnosticos: Diagnostic[];
 }
 
-/** Un nodo mientras se resuelve el cambio. `cabeza`: su línea tal como se escribió, sin los hijos. */
+/** A node while the change is being resolved. `head`: its line as it was written, without the children. */
 interface Piece { nodo: UINode; head: string | null; literal: string | null }
 
 const childrenOf = (node: UINode | undefined): string[] => node?.children ?? [];
 
 /**
- * Resuelve las líneas de un cambio, en orden, sobre una copia de la pantalla. `repetido`: es la corrección; lo que ya estaba
- * como se pide deja de ser un error. `ampliado`: con las reglas de la 1.5.
+ * Resolves the lines of a change, in order, on a copy of the screen. `repeated`: it is the fix; what was already as
+ * requested is no longer an error. `ampliado`: with the 1.5 rules.
  */
 export function resolvePartials(lines: string[], nodes: Map<string, UINode>, catalog: CatalogCore, tabla: Map<string, ComponentCard>,
   repeated = false, ampliado = false): Resolved {
@@ -273,7 +273,7 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
   const notices: string[] = [];
   const diagnostics: Diagnostic[] = [];
   const removals = new Map<string, number>();
-  const placedAfter = new Map<string, unknown[]>();      // sitio `after=x` → lo que ya se puso ahí, en orden
+  const placedAfter = new Map<string, unknown[]>();      // slot `after=x` → what was already put there, in order
   const pendingLines: Array<{ n: number; id: string; slot: Slot }> = [];
   const byIndent: Array<{ n: number; id: string; parent: string }> = [];
   const levels: Array<[number, string]> = [];
@@ -296,9 +296,9 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     piezas.get(node.id)!.literal = null;
     touch(node.id, n, direct);
   };
-  const detach = (id: string, n: number, salvo?: string) => {
+  const detach = (id: string, n: number, exceptId?: string) => {
     for (const { nodo: node } of [...piezas.values()]) {
-      if (node.id !== salvo && childrenOf(node).includes(id)) putChildren(node, childrenOf(node).filter((h) => h !== id), n);
+      if (node.id !== exceptId && childrenOf(node).includes(id)) putChildren(node, childrenOf(node).filter((h) => h !== id), n);
     }
   };
   const isInside = (id: string, root: string): boolean => {
@@ -313,7 +313,7 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     }
     return false;
   };
-  /** Dónde va algo detrás de `i`: después de lo que otras líneas ya pusieron detrás de lo mismo. */
+  /** Where something goes after `i`: after whatever other lines already put after the same thing. */
   const indexAfter = (key: string, list: unknown[], i: number, fresh: unknown): number => {
     const alreadyPlaced = placedAfter.get(key) ?? [];
     while (i + 1 < list.length && alreadyPlaced.includes(list[i + 1])) i++;
@@ -321,8 +321,8 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     return i + 1;
   };
 
-  /** Pone un nodo en su sitio. Devuelve false si todavía no se puede, y null si ya estaba ahí. */
-  function place(id: string, { placement: como, ref: written }: Slot, n: number): boolean | null {
+  /** Puts a node in its slot. Returns false if it cannot be done yet, and null if it was already there. */
+  function place(id: string, { placement: placement, ref: written }: Slot, n: number): boolean | null {
     const ref = normalizeId(written);
     if (ref === id) throw new LineError(`${id} no puede ir junto a sí mismo.`, id);
     const target = ref === null ? undefined : piezas.get(ref)?.nodo;
@@ -331,18 +331,18 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
       throw new LineError(`${written} no está en la pantalla.`, id);
     }
     if (isInside(ref, id)) throw new LineError(`${ref} está dentro de ${id}: un nodo no puede colgar de uno de los que lleva dentro.`, id);
-    let parent = como === 'in' ? target : parentOf(ref);
-    let junto: 'after' | 'before' | null = como === 'in' ? null : como;
+    let parent = placement === 'in' ? target : parentOf(ref);
+    let glued: 'after' | 'before' | null = placement === 'in' ? null : placement;
     let first = false;
-    if (como === 'in' && tabla.get(target.component)?.children === false) {
+    if (placement === 'in' && tabla.get(target.component)?.children === false) {
       notify(`${id}: ${ref} es un ${target.component} y no lleva hijos; va detrás.`);
       parent = parentOf(ref);
-      junto = 'after';
-    } else if (como !== 'in' && ref === 'root') {
-      notify(`${id}: ${como}=root se lee como ${como === 'after' ? 'el último' : 'el primero'} dentro de root.`);
+      glued = 'after';
+    } else if (placement !== 'in' && ref === 'root') {
+      notify(`${id}: ${placement}=root se lee como ${placement === 'after' ? 'el último' : 'el primero'} dentro de root.`);
       parent = target;
-      junto = null;
-      first = como === 'before';
+      glued = null;
+      first = placement === 'before';
     }
     if (parent === undefined) {
       if (created.has(ref)) return false;
@@ -350,8 +350,8 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     }
     const previous = [...childrenOf(parent)];
     const remaining = previous.filter((h) => h !== id);
-    const i = junto === null ? (first ? 0 : remaining.length)
-      : junto === 'before' ? remaining.indexOf(ref) : indexAfter(`nodo ${ref}`, remaining, remaining.indexOf(ref), id);
+    const i = glued === null ? (first ? 0 : remaining.length)
+      : glued === 'before' ? remaining.indexOf(ref) : indexAfter(`nodo ${ref}`, remaining, remaining.indexOf(ref), id);
     remaining.splice(i, 0, id);
     if (pyEq(previous, remaining)) return null;
     detach(id, n, parent.id);
@@ -367,7 +367,7 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     unmoved.push({ n, id, nota: `${id}: ya está ${slot.placement === 'in' ? 'dentro de' : slot.placement === 'after' ? 'detrás de' : 'delante de'} ${slot.ref}` });
   }
 
-  /** Por qué no vale un nodo, o null. */
+  /** Why a node is not valid, or null. */
   const reason = (node: UINode): string | null => {
     try {
       nodeFromLine(readLine(toFlatLang([node], tabla)), catalog, tabla, { avisos: [] });
@@ -392,9 +392,9 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     const { nodo: node } = piece;
     const card = tabla.get(node.component);
     if (card === undefined) throw new LineError(`${node.component} no está en el catálogo.`, id);
-    // `card > a,b after=x`: el sitio puede ir detrás de la lista.
-    const { texto: text, slot: sitio } = extractSlot(written, customPropsOf(node.component, catalog));
-    if (!text && !sitio) throw new LineError(`${id}: la línea no dice qué cambia.`, id);
+    // `card > a,b after=x`: the slot can come after the list.
+    const { texto: text, slot: slot } = extractSlot(written, customPropsOf(node.component, catalog));
+    if (!text && !slot) throw new LineError(`${id}: la línea no dice qué cambia.`, id);
     const withoutEvents: string[] = [];
     let rest = text;
     for (const m of [...masked(text).matchAll(/(^|\s)@([A-Za-z_]\w*)=null(?=\s|$)/g)].reverse()) {
@@ -415,12 +415,12 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     const props: Record<string, any> = { ...node.props };
     const before = node.props ?? {};
     const wasValid = reason(node) === null;
-    // Las consultas de una pieza comparten su llamada: las que cambian en la misma línea se prueban juntas.
+    // A piece's queries share its call: the ones that change on the same line are tested together.
     const queries = catalog.queryProps(node.component).filter((k) => hasKey(changes, k));
-    const juntas: Record<string, any> = { ...before };
+    const merged: Record<string, any> = { ...before };
     for (const k of queries) {
-      if (changes[k] === null) delete juntas[k];
-      else setKey(juntas, k, changes[k]);
+      if (changes[k] === null) delete merged[k];
+      else setKey(merged, k, changes[k]);
     }
     for (const [k, v] of Object.entries(changes)) {
       if (v === null ? !hasKey(props, k) : pyEq(props[k] ?? null, v)) {
@@ -432,7 +432,7 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
         continue;
       }
       if (wasValid && hasKey(before, k)) {
-        const error = reason({ ...node, props: { ...(queries.includes(k) ? juntas : before), [k]: v } });
+        const error = reason({ ...node, props: { ...(queries.includes(k) ? merged : before), [k]: v } });
         if (error !== null && !repeated) throw new LineError(error, id);
         if (error !== null) {
           notify(`${id}: ${k}=${dumps(v, { ensureAscii: false }).slice(0, 80)} no vale en ${node.component}; se queda como estaba.`);
@@ -454,11 +454,11 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
       touch(id, n);
     }
     if (line.children.length || line.empty_list) writtenChildren(node, line, n);
-    if (sitio) locate(id, sitio, n, !text);
+    if (slot) locate(id, slot, n, !text);
   }
 
   function writeWhole(line: Extract<ChangeLine, { tipo: 'entera' }>, n: number, parent: string | null): void {
-    const { texto: text, slot: sitio } = withSlot(line, catalog);
+    const { texto: text, slot: slot } = withSlot(line, catalog);
     const parsed = readLine(text);
     const { ident: id } = parsed;
     const card = tabla.get(parsed.component ?? '');
@@ -477,7 +477,7 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     if (parsed.operator || parsed.empty_list) writtenChildren(node, parsed, n);
     if (parsed.operator || !childrenOf(node).length) piece.literal = text;
     touch(id, n);
-    if (sitio) locate(id, sitio, n, false);
+    if (slot) locate(id, slot, n, false);
     else if (before === undefined && parent !== null) byIndent.push({ n, id, parent });
   }
 
@@ -499,22 +499,22 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
       save();
       return;
     }
-    const claves = data.columns.map((c) => c.key);
-    const { texto: text, slot: sitio } = line.rest.startsWith('{') ? { texto: line.rest, slot: null } : extractSlot(line.rest, claves);
-    if (sitio?.placement === 'in') throw new LineError('El sitio de una fila se dice con after="fila" o before="fila".', id);
+    const keys = data.columns.map((c) => c.key);
+    const { texto: text, slot: slot } = line.rest.startsWith('{') ? { texto: line.rest, slot: null } : extractSlot(line.rest, keys);
+    if (slot?.placement === 'in') throw new LineError('El sitio de una fila se dice con after="fila" o before="fila".', id);
     const { valores, texto: parsed } = cells(text);
     if (parsed?.has_positional) {
       const key = { List: 'title', Select: 'label' }[node.component];
-      if (!key) throw new LineError(`Nombra la columna: ${claves.join(', ')}.`, id);
+      if (!key) throw new LineError(`Nombra la columna: ${keys.join(', ')}.`, id);
       if (!hasKey(valores, key)) setKey(valores, key, parsed.positional);
     }
     const added: Record<string, any> = {};
     const writtenProps = new Map<string, string>();
     for (const k of Object.keys(valores)) {
-      const column = claves.includes(k) ? k : (data.columns.find((c) => normalized(c.key) === normalized(k))
+      const column = keys.includes(k) ? k : (data.columns.find((c) => normalized(c.key) === normalized(k))
         ?? data.columns.find((c) => c.label !== undefined && normalized(c.label).replace(/\s+/g, '_') === normalized(k)))?.key;
       if (column === undefined && data.closedColumns && !data.filas.some((f) => hasKey(f, k)) && k !== 'id') {
-        throw new LineError(`${id} no tiene la columna ${k} (tiene ${claves.join(', ')}).`, id);
+        throw new LineError(`${id} no tiene la columna ${k} (tiene ${keys.join(', ')}).`, id);
       }
       setKey(added, column ?? k, valores[k]);
       writtenProps.set(column ?? k, k);
@@ -524,19 +524,19 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     let row: any;
     if (line.fila === null) {
       row = {};
-      const order = [...claves.filter((k) => hasKey(added, k)), ...Object.keys(added).filter((k) => !claves.includes(k))];
+      const order = [...keys.filter((k) => hasKey(added, k)), ...Object.keys(added).filter((k) => !keys.includes(k))];
       for (const k of order) if (added[k] !== null) setKey(row, k, typed(k, {}));
-      if (!Object.keys(row).length) throw new LineError(`${id}[+]: faltan los valores de la fila (${claves.join(', ')}).`, id);
+      if (!Object.keys(row).length) throw new LineError(`${id}[+]: faltan los valores de la fila (${keys.join(', ')}).`, id);
       if (node.component === 'List' && !hasKey(row, 'id')) {
         let k = rows.length + 1;
         while (rows.some((f) => f.id === `n${k}`)) k++;
         row = { id: `n${k}`, ...row };
       }
       if (node.component === 'Select' && !hasKey(row, 'value')) row = { value: String(row.label ?? ''), ...row };
-      if (!sitio) rows.push(row);
+      if (!slot) rows.push(row);
     } else {
       const old = findRow(id, data, line.fila);
-      if (!Object.keys(added).length && !sitio) {
+      if (!Object.keys(added).length && !slot) {
         throw new LineError(`${id}["${line.fila}"]: la línea no dice qué cambia. Para quitar la fila, ${id}["${line.fila}"] remove.`, id);
       }
       row = { ...old };
@@ -547,13 +547,13 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
       if (Object.keys(added).length && pyEq(row, old)) notify(`${id}["${line.fila}"]: ya estaba así.`);
       rows[rows.indexOf(old)] = row;
     }
-    if (sitio) {
-      const ref = findRow(id, data, sitio.ref);
+    if (slot) {
+      const ref = findRow(id, data, slot.ref);
       const i = rows.indexOf(row);
       if (i >= 0) rows.splice(i, 1);
       const j = rows.indexOf(ref);
-      if (j < 0) throw new LineError(`${id}["${sitio.ref}"]: una fila no puede ir junto a sí misma.`, id);
-      rows.splice(sitio.placement === 'before' ? j : indexAfter(`fila ${id} ${sitio.ref}`, rows, j, row), 0, row);
+      if (j < 0) throw new LineError(`${id}["${slot.ref}"]: una fila no puede ir junto a sí misma.`, id);
+      rows.splice(slot.placement === 'before' ? j : indexAfter(`fila ${id} ${slot.ref}`, rows, j, row), 0, row);
     }
     save();
   }
@@ -595,20 +595,21 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
   }
   for (let remaining = -1; pendingLines.length && pendingLines.length !== remaining;) {
     remaining = pendingLines.length;
-    for (const { n, id, slot: sitio } of pendingLines.splice(0)) {
+    for (const { n, id, slot: slot } of pendingLines.splice(0)) {
       attempt(n, id, () => {
-        if (place(id, sitio, n) === false) pendingLines.push({ n, id, slot: sitio });
+        if (place(id, slot, n) === false) pendingLines.push({ n, id, slot: slot });
       });
     }
   }
-  for (const { n, id, slot: sitio } of pendingLines) diagnostics.push({ line: n, id, message: `${sitio.ref} no tiene sitio en la pantalla.` });
-  for (const { n, id, parent: padre } of byIndent) if (!parentOf(id)) attempt(n, id, () => { place(id, { placement: 'in', ref: padre }, n); });
-  // Un movimiento que no mueve nada suele ser la mitad de otro. Si el bloque ya colocó algo, ése era el cambio.
+  for (const { n, id, slot: slot } of pendingLines) diagnostics.push({ line: n, id, message: `${slot.ref} no tiene sitio en la pantalla.` });
+  for (const { n, id, parent: parent } of byIndent) if (!parentOf(id)) attempt(n, id, () => { place(id, { placement: 'in', ref: parent }, n); });
+  // A move that moves nothing is usually half of another one. If the block already placed something, that was the
+  // change.
   for (const { n, id, nota: note } of unmoved) {
     if (repeated || placed) notify(`${note}.`);
     else diagnostics.push({ line: n, id, message: `${note}; si hay que cambiar el orden, mueve la otra pieza.` });
   }
-  // Las bajas, al final: `nuevo … after=viejo` y `-viejo` es una sustitución, en el orden que sea.
+  // Removals go last: `nuevo … after=viejo` plus `-viejo` is a replacement, in whatever order.
   for (const [id, n] of removals) {
     if (id === 'root') diagnostics.push({ line: n, id, message: 'root no se borra.' });
     else if (!piezas.has(id)) notify(`${id}: no está en la pantalla; la baja de la línea ${n} no hace nada.`);
@@ -618,14 +619,14 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     }
   }
 
-  const malas = new Set(diagnostics.map((d) => d.line));
+  const badOnes = new Set(diagnostics.map((d) => d.line));
   const output: string[] = [];
   const ids: string[] = [];
   for (const id of touched) {
-    const { nodo: node, head: cabeza, literal } = piezas.get(id)!;
+    const { nodo: node, head: head, literal } = piezas.get(id)!;
     if (!isInside(id, 'root')) {
       const n = lineOf.get(id) ?? null;
-      if (!nodes.has(id) && !removals.has(id) && !malas.has(n)) {
+      if (!nodes.has(id) && !removals.has(id) && !badOnes.has(n)) {
         diagnostics.push({ line: n, id, message: `${id} no tiene sitio: añade a su línea after=, before= o in= con un nodo de la pantalla.` });
       }
       continue;
@@ -633,7 +634,7 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
     const children = childrenOf(node);
     let writtenKey = literal;
     if (writtenKey === null) {
-      const without = cabeza ?? toFlatLang([{ ...node, children: [] }], tabla);
+      const without = head ?? toFlatLang([{ ...node, children: [] }], tabla);
       writtenKey = without + (children.length ? ' > ' + children.join(',') : childrenOf(nodes.get(id)).length ? ' >' : '');
     }
     output.push(writtenKey);
@@ -643,14 +644,14 @@ export function resolvePartials(lines: string[], nodes: Map<string, UINode>, cat
   return { texto: output.join('\n'), ids, lineOf, avisos: notices, diagnosticos: diagnostics };
 }
 
-// -- la corrección --------------------------------------------------------------------------------------------------------
-/** Lo que se pide cuando fallan líneas de un cambio parcial, y cómo entra la respuesta en el bloque. */
+// -- the fix --------------------------------------------------------------------------------------------------------------
+/** What is requested when lines of a partial change fail, and how the reply goes into the block. */
 export function partialFix(lines: string[], diagnostics: Diagnostic[], isKnown: IsKnown, join: (text: string) => string[]) {
-  const idDe = (raw: string) => classify(raw, isKnown)?.id ?? normalizeId(splitWs(raw)[0]?.replace(/^[-~]+/, '') ?? '');
+  const idOf = (raw: string) => classify(raw, isKnown)?.id ?? normalizeId(splitWs(raw)[0]?.replace(/^[-~]+/, '') ?? '');
   const errors = new Map<number, string[]>();
   const strays: string[] = [];
   for (const { line, id, message } of diagnostics) {
-    const n = line ?? lines.findIndex((raw) => idDe(raw) === id) + 1;
+    const n = line ?? lines.findIndex((raw) => idOf(raw) === id) + 1;
     if (n) errors.set(n, [...(errors.get(n) ?? []), message]);
     else strays.push(`- ${id ? `${id}: ` : ''}${message}`);
   }
@@ -661,13 +662,13 @@ export function partialFix(lines: string[], diagnostics: Diagnostic[], isKnown: 
       + [...requested.map(([n, reasons]) => `- ${strip(lines[n - 1] ?? '')}\n  ${reasons.join(' ')}`), ...strays].join('\n'),
     complete(reply: string): string {
       const goodLines = lines.map((raw, k) => (errors.has(k + 1) ? null : raw));
-      const dadas = new Set(goodLines.filter((raw) => raw !== null).map((raw) => strip(raw!)));
-      const added = join(reply).filter((raw) => !dadas.has(strip(raw)) && classify(raw, isKnown) !== null);
+      const givenOnes = new Set(goodLines.filter((raw) => raw !== null).map((raw) => strip(raw!)));
+      const added = join(reply).filter((raw) => !givenOnes.has(strip(raw)) && classify(raw, isKnown) !== null);
       const fixedLines = new Map<string | null, Array<ChangeLine['tipo']>>();
-      for (const raw of added) fixedLines.set(idDe(raw), [...(fixedLines.get(idDe(raw)) ?? []), classify(raw, isKnown)!.tipo]);
-      // Una línea que la respuesta no toca se queda como estaba. La de un nodo nuevo también si sólo llega su sitio.
+      for (const raw of added) fixedLines.set(idOf(raw), [...(fixedLines.get(idOf(raw)) ?? []), classify(raw, isKnown)!.tipo]);
+      // A line the reply does not touch stays as it was. So does a new node's line if only its slot arrives.
       const nextLines = requested.map(([n]) => lines[n - 1]).filter((raw) => {
-        const id = idDe(raw);
+        const id = idOf(raw);
         if (id === null) return !added.length;
         const type = fixedLines.get(id)?.shift();
         return type === undefined || (type === 'nodo' && classify(raw, isKnown)?.tipo === 'entera');

@@ -13,10 +13,10 @@ const catalog = createCatalog({
   tools: { account: { kind: 'query', description: 'Cuenta', outputSchema: { type: 'object' },
     inputSchema: { type: 'object', properties: { id: str }, required: ['id'], additionalProperties: false } } },
 });
-// `toFixed` falla si llega el descriptor o un valor de otro tipo.
+// `toFixed` fails if the descriptor or a value of another type arrives.
 const Balance = ({ props }: PacaiComponentProps) => <p>{`${String(props.label)}: ${(props.value as number).toFixed(2)} ${String(props.detail ?? '')}`}</p>;
 const q = (field: string) => `{"tool":"account","args":{"id":"$account"},"field":"${field}"}`;
-const lee = (props: string) => {
+const read = (props: string) => {
   const { nodes, diagnostics } = parse(['root Stack',
     '  acc Select "Cuenta" name=account options=[{"value":"a1","label":"Principal"},{"value":"a2","label":"Ahorros"}]',
     `  b Balance "Saldo" ${props}`].join('\n'), catalog, '1.1');
@@ -25,10 +25,10 @@ const lee = (props: string) => {
 };
 const common = { catalog, version: '1.1' as const, components: { Balance }, defaultState: { account: 'a1' } };
 
-it('dos props comparten la llamada, y cambiar el Select la repite', async () => {
+it('two props share the call, and changing the Select repeats it', async () => {
   let responder!: (value: Json) => void;
   const provider = vi.fn<ToolProvider>(() => new Promise((ok) => { responder = ok; }));
-  render(<PacaiScreen {...common} nodes={lee(`value=${q('available')} detail=${q('currency')}`)} toolProvider={provider} />);
+  render(<PacaiScreen {...common} nodes={read(`value=${q('available')} detail=${q('currency')}`)} toolProvider={provider} />);
   expect(screen.getAllByRole('status')).toHaveLength(1);
   expect(screen.queryByText(/Saldo/)).toBeNull();
   responder({ available: 10, currency: 'PEN' });
@@ -41,9 +41,9 @@ it('dos props comparten la llamada, y cambiar el Select la repite', async () => 
   expect(provider.mock.calls.map(([r]) => r.args)).toEqual([{ id: 'a1' }, { id: 'a2' }]);
 });
 
-it('un campo que falta o un valor que no vale se ve como error, y se puede reintentar', async () => {
+it('a missing field or an invalid value is shown as an error, and can be retried', async () => {
   const provider = vi.fn<ToolProvider>().mockResolvedValueOnce({}).mockResolvedValueOnce({ available: 'mucho' }).mockResolvedValueOnce({ available: 3 });
-  render(<PacaiScreen {...common} nodes={lee(`value=${q('available')}`)} toolProvider={provider} />);
+  render(<PacaiScreen {...common} nodes={read(`value=${q('available')}`)} toolProvider={provider} />);
   expect((await screen.findByRole('alert')).textContent).toBe('El resultado de «account» no trae el campo «available».');
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar consulta' }));
   await waitFor(() => expect(screen.getByRole('alert').textContent).toBe("'mucho' is not of type 'number'"));
@@ -51,25 +51,25 @@ it('un campo que falta o un valor que no vale se ve como error, y se puede reint
   await screen.findByText(/Saldo: 3\.00/);
 });
 
-it('una revisión que pide otro campo no pasa a la pieza el valor de antes', async () => {
+it('a revision that asks for another field does not pass the old value to the piece', async () => {
   const provider = vi.fn<ToolProvider>().mockResolvedValue({ available: 3, currency: 'PEN', name: 'Principal' });
-  const { rerender } = render(<PacaiScreen {...common} rev={1} nodes={lee(`value=${q('available')}`)} toolProvider={provider} />);
+  const { rerender } = render(<PacaiScreen {...common} rev={1} nodes={read(`value=${q('available')}`)} toolProvider={provider} />);
   await screen.findByText(/Saldo: 3\.00/);
-  rerender(<PacaiScreen {...common} rev={2} nodes={lee(`value=${q('name')}`)} toolProvider={provider} />);
+  rerender(<PacaiScreen {...common} rev={2} nodes={read(`value=${q('name')}`)} toolProvider={provider} />);
   expect((await screen.findByRole('alert')).textContent).toBe("'Principal' is not of type 'number'");
-  rerender(<PacaiScreen {...common} rev={3} nodes={lee('value=5')} toolProvider={provider} />);
+  rerender(<PacaiScreen {...common} rev={3} nodes={read('value=5')} toolProvider={provider} />);
   await screen.findByText(/Saldo: 5\.00/);
 });
 
-it('una List toma sus elementos de un campo del resultado', async () => {
+it('a List takes its items from a field of the result', async () => {
   const { nodes } = parse('root List items={"tool":"account","args":{"id":"a1"},"field":"moves"}', catalog, '1.1');
   render(<PacaiScreen {...common} nodes={nodes} toolProvider={async () => ({ moves: [{ id: '1', title: 'Café' }] })} />);
   await screen.findByText('Café');
 });
 
-it('a medias no consulta, y sin proveedor lo dice', async () => {
+it('does not query while half-written, and says so without a provider', async () => {
   const provider = vi.fn<ToolProvider>();
-  const nodes = lee(`value=${q('available')}`);
+  const nodes = read(`value=${q('available')}`);
   const { rerender } = render(<PacaiScreen {...common} nodes={nodes} toolProvider={provider} partial />);
   expect(provider).not.toHaveBeenCalled();
   expect(screen.getByRole('status')).toBeTruthy();

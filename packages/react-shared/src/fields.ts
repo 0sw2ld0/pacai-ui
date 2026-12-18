@@ -7,7 +7,7 @@ function isEmpty(value: unknown): boolean {
     || (Array.isArray(value) && value.length === 0);
 }
 
-/** Si a un `Form` le falta algún campo obligatorio que se ve (uno escondido con `si` no bloquea el envío). */
+/** Whether a `Form` is missing a visible required field (one hidden with `si` does not block submission). */
 export function missingRequired(form: UINode, screen: PacaiScreenApi): string[] {
   const missing: string[] = [];
   const seen = new Set<string>();

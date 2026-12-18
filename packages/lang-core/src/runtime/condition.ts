@@ -1,4 +1,4 @@
-/** Los operadores de orden de `si` (1.5). Su límite es un número o una fecha `AAAA-MM-DD`. */
+/** The ordering operators of `si` (1.5). Their bound is a number or a `YYYY-MM-DD` date. */
 export const ORDER = {
   mayor: (a: number | string, b: number | string) => a > b,
   menor: (a: number | string, b: number | string) => a < b,
@@ -7,7 +7,7 @@ export const ORDER = {
 };
 export const ORDER_KEYS = Object.keys(ORDER) as Array<keyof typeof ORDER>;
 
-/** Una fecha `AAAA-MM-DD` que existe, sin espacios en los bordes, o null. */
+/** A `YYYY-MM-DD` date that exists, without surrounding spaces, or null. */
 export function dateOf(value: unknown): string | null {
   const text = typeof value === 'string' ? value.trim() : '';
   const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
@@ -18,7 +18,7 @@ export function dateOf(value: unknown): string | null {
   return day >= 1 && day <= days ? text : null;
 }
 
-/** Un número finito, también escrito como texto decimal, o null. Lo vacío no es 0. */
+/** A finite number, also when written as decimal text, or null. Empty is not 0. */
 export function numberOf(value: unknown): number | null {
   const text = typeof value === 'string' ? value.trim() : '';
   const number = typeof value === 'number' ? value : /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(text) ? Number(text) : NaN;

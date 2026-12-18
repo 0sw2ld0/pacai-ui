@@ -5,8 +5,8 @@ export { PacaiStream } from '@pacai-ui/lang-core';
 export type { PacaiStreamOptions, PacaiStreamSnapshot } from '@pacai-ui/lang-core';
 
 /**
- * La pantalla que escribe un modelo, mientras llega: `push(trozo)` con lo que va llegando, `close()` al terminar.
- * Devuelve los nodos de ahora (para `<PacaiScreen nodes={…} />`), los diagnósticos y las reparaciones.
+ * The screen a model writes, as it arrives: `push(chunk)` with what keeps arriving, `close()` at the end.
+ * Returns the current nodes (for `<PacaiScreen nodes={…} />`), the diagnostics and the repairs.
  *
  * ```tsx
  * const stream = usePacaiStream(catalog);

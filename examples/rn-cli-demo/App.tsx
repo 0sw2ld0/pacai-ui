@@ -14,7 +14,7 @@ interface LogEntry { id: number; time: string; summary: string; action: PacaiAct
 const SPEEDS = { slow: 2, normal: 6, fast: 24 } as const;
 type Speed = keyof typeof SPEEDS;
 
-/** Una respuesta del modelo como la escribiría: una frase y el bloque de la pantalla. */
+/** A model reply as it would write it: a sentence and the screen's block. */
 function answerFor(key: string, source: string) {
   return `Here is the screen.\n\`\`\`pacai-ui-lang view=${key}\n${source}\`\`\`\n`;
 }
@@ -26,7 +26,7 @@ export default function App() {
   const wide = width >= 900;
 
   const stream = usePacaiStream(catalog, { fenced: true });
-  // push, close y reset no cambian entre dibujos: se pueden usar en efectos sin volver a lanzarlos.
+  // push, close and reset do not change between renders: they can be used in effects without re-running them.
   const { push, close, reset } = stream;
   const [exampleKey, setExampleKey] = useState(EXAMPLES[0].key);
   const [speed, setSpeed] = useState<Speed>('normal');
@@ -41,7 +41,7 @@ export default function App() {
     timer.current = null;
   };
 
-  /** Empieza una pantalla nueva: el stream, el estado y el texto, desde cero. */
+  /** Starts a new screen: the stream, the state and the text, from scratch. */
   const restart = useCallback(() => {
     stop();
     reset();
@@ -50,7 +50,7 @@ export default function App() {
     setRun((n) => n + 1);
   }, [reset]);
 
-  /** La pantalla de ejemplo llega carácter a carácter, como la escribiría un modelo. */
+  /** The example screen arrives character by character, as a model would write it. */
   const play = useCallback((key: string, chars: number) => {
     const example = EXAMPLES.find((e) => e.key === key) ?? EXAMPLES[0];
     const answer = answerFor(example.key, example.source);
@@ -76,7 +76,7 @@ export default function App() {
   const onAction = useCallback((action: PacaiAction, summary: string) => {
     const time = new Date().toLocaleTimeString();
     setLog((entries) => [{ id: Date.now(), time, summary, action }, ...entries].slice(0, 30));
-    // Lo que tardaría el agente en contestar: mientras, la pantalla desactiva sus controles.
+    // How long the agent would take to reply: meanwhile, the screen disables its controls.
     return new Promise<void>((done) => setTimeout(done, 800));
   }, []);
 
@@ -170,7 +170,7 @@ function Chip({ label, on, theme, onPress }: { label: string; on: boolean; theme
 }
 
 const styles = StyleSheet.create({
-  // Sin dependencias de más: un margen arriba para la barra de estado en el móvil.
+  // No extra dependencies: a top margin for the status bar on mobile.
   app: { flex: 1, paddingTop: Platform.OS === 'web' ? 0 : 48 },
   content: { padding: 16, gap: 12, maxWidth: 1280, width: '100%', alignSelf: 'center' },
   h1: { fontSize: 22, fontWeight: '700' },

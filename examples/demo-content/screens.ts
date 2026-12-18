@@ -1,11 +1,11 @@
 /**
- * Pantallas de ejemplo escritas en PACAI UI Lang, tal como las escribiría un modelo (con sangría). La galería las
- * hace llegar carácter a carácter para enseñar cómo se dibuja la pantalla mientras llega.
+ * Example screens written in PACAI UI Lang, as a model would write them (indented). The gallery streams them in
+ * character by character to show how the screen is drawn while it arrives.
  */
 export interface ExampleScreen {
   key: string;
   title: string;
-  /** El cuerpo del bloque ```pacai-ui-lang view=<key>, sin la valla. */
+  /** The body of the ```pacai-ui-lang view=<key> block, without the fence. */
   source: string;
 }
 

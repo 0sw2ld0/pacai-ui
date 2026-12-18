@@ -1,4 +1,4 @@
-/** Los textos que pone el cliente (no el agente). Por defecto, en español, como la demo web y la app de Mac. */
+/** The texts the client provides (not the agent). In Spanish by default, like the web demo and the Mac app. */
 export interface PacaiStrings {
   showMore: string;
   showLess: string;
@@ -7,13 +7,13 @@ export interface PacaiStrings {
   required: string;
   yes: string;
   no: string;
-  /** Para el resumen legible de una acción («Pulsé «Guardar»», «Envié el formulario «Mandar»», «Elegí «T-1»»). */
+  /** For an action's readable summary («Pulsé «Guardar»», «Envié el formulario «Mandar»», «Elegí «T-1»»). */
   pressed: string;
   submitted: string;
   chose: string;
-  /** Para la descripción accesible de un `Chart`. */
+  /** For the accessible description of a `Chart`. */
   chart: string;
-  /** En el sitio de una pieza que falló al dibujarse. */
+  /** In the slot of a piece that failed to render. */
   failed?: string;
 }
 

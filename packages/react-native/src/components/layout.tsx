@@ -10,7 +10,7 @@ function gapOf(value: unknown): Gap {
   return value === 'none' || value === 'small' || value === 'large' ? value : 'medium';
 }
 
-/** `Stack`: vertical (por defecto), horizontal (en fila, salta de línea si no cabe) o grid (tarjetas en columnas). */
+/** `Stack`: vertical (the default), horizontal (in a row, wrapping if it does not fit) or grid (cards in columns). */
 export function Stack({ props, children, screen }: PacaiComponentProps) {
   const gap = screen.theme.gap[gapOf(props.gap)];
   const direction = props.direction;
@@ -35,8 +35,8 @@ export function Stack({ props, children, screen }: PacaiComponentProps) {
 }
 
 /**
- * `Card`: imagen, meta, título, subtítulo, etiquetas y un detalle que se despliega con «Ver más» sin llamar al
- * agente. Con `press`, toda la tarjeta se pulsa (los controles de dentro tienen su propio evento).
+ * `Card`: image, meta, title, subtitle, tags and a detail that expands with «Ver más» without calling the
+ * agent. With `press`, the whole card is pressable (the controls inside have their own event).
  */
 export function Card({ node, props, children, screen }: PacaiComponentProps) {
   const { colors, fontSize, radius } = screen.theme;

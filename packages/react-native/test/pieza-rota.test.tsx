@@ -20,7 +20,7 @@ const screen = (values: number[]): UINode[] => [
   { id: 'nota', component: 'Text', props: { text: 'Nota' } },
 ];
 
-it('una pieza que falla deja un aviso, el resto sigue y se recupera al corregirse', () => {
+it('a failing piece leaves a notice, the rest goes on, and it recovers once fixed', () => {
   const failure = vi.fn();
   const view = (values: number[]) => <PacaiScreen nodes={screen(values)} components={{ Barras }} view="cuenta" onRenderError={failure} />;
   let r!: ReactTestRenderer;
