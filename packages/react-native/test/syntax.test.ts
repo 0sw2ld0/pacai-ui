@@ -21,4 +21,11 @@ describe('sintaxis que entiende cualquier Babel de React Native', () => {
       expect(malos).toEqual([]);
     });
   }
+
+  // El validador corre muchas veces por pantalla. El preset envuelve cada vuelta de un bucle de un generador en otro
+  // generador, y eso hacía la lectura varias veces más lenta en las apps.
+  it('el validador de lang-core no usa generadores', () => {
+    const codigo = readFileSync(join(RAIZ, 'lang-core', 'src', 'lang', 'schema.ts'), 'utf-8');
+    expect(codigo).not.toMatch(/function\s*\*|^\s*(private\s+|static\s+)*\*\s*\w+\s*\(|yield/m);
+  });
 });
