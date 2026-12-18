@@ -10,9 +10,21 @@
   "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\n  a Text \"One\" style=title\n"
  },
  {
-  "nombre": "una pieza repetida en el margen con otro texto es otra pieza",
+  "nombre": "una pieza repetida en el margen con otro texto se pide y, si la corrección no la escribe, queda la primera",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"One\"\n  b Text \"Two\"\na Text \"Copy\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"One\"\n  b Text \"Two\"\n```"
+ },
+ {
+  "nombre": "una pieza repetida en el margen con otro texto se pide y, si la corrección la escribe con su id nuevo, son dos",
+  "tipo": "reintento_conversacion",
+  "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"One\"\n  b Text \"Two\"\na Text \"Copy\"\n```",
+  "reintento": "```pacai-ui-lang view=panel\na_2 Text \"Copy\"\n```"
+ },
+ {
+  "nombre": "una pieza repetida con sangría y otro texto sigue siendo otra pieza",
   "tipo": "alta",
-  "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\na Text \"Copy\"\n"
+  "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\n  a Text \"Copy\"\n"
  },
  {
   "nombre": "una pieza repetida en el margen con el mismo texto vale la última en el sitio de la primera",

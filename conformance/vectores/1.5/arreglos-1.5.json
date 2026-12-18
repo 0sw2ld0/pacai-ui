@@ -465,9 +465,226 @@
    }
   },
   {
-   "nombre": "una pieza repetida en el margen con otro texto es otra pieza",
+   "nombre": "una pieza repetida en el margen con otro texto se pide y, si la corrección no la escribe, queda la primera",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"One\"\n  b Text \"Two\"\na Text \"Copy\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"One\"\n  b Text \"Two\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        }
+       ],
+       "alt": "Pantalla: One · Two"
+      },
+      "errors": [
+       "línea 4 (a_2): a ya está en la línea 2 con otro contenido. Si es la misma pieza, no la repitas; si es otra, escríbela como a_2."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 4, a_2 (parent: root, position: 3): a ya está en la línea 2 con otro contenido. Si es la misma pieza, no la repitas; si es otra, escríbela como a_2.\n  a_2 Text \"Copy\"",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": []
+      },
+      "errors": [],
+      "repairs": [
+       "a_2: la corrección no lo escribe; queda la primera línea de a."
+      ]
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "una pieza repetida en el margen con otro texto se pide y, si la corrección la escribe con su id nuevo, son dos",
+   "tipo": "reintento_conversacion",
+   "texto": "```pacai-ui-lang view=panel\nroot Stack\n  a Text \"One\"\n  b Text \"Two\"\na Text \"Copy\"\n```",
+   "reintento": "```pacai-ui-lang view=panel\na_2 Text \"Copy\"\n```",
+   "esperado": {
+    "inicial": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "replace",
+       "rev": 1,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        }
+       ],
+       "alt": "Pantalla: One · Two"
+      },
+      "errors": [
+       "línea 4 (a_2): a ya está en la línea 2 con otro contenido. Si es la misma pieza, no la repitas; si es otra, escríbela como a_2."
+      ],
+      "repairs": []
+     }
+    ],
+    "peticion": "Use ```pacai-ui-lang view=panel\nReturn only the corrected lines for these nodes, with the same IDs. The rest of the screen is kept: do not write it again.\n- Line 4, a_2 (parent: root, position: 3): a ya está en la línea 2 con otro contenido. Si es la misma pieza, no la repitas; si es otra, escríbela como a_2.\n  a_2 Text \"Copy\"",
+    "aplicado": [
+     {
+      "view": "panel",
+      "data": {
+       "view": "panel",
+       "op": "patch",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b",
+          "a_2"
+         ]
+        },
+        {
+         "id": "a_2",
+         "component": "Text",
+         "props": {
+          "text": "Copy"
+         }
+        }
+       ]
+      },
+      "errors": [],
+      "repairs": []
+     }
+    ],
+    "pantallas": {
+     "views": [
+      {
+       "view": "panel",
+       "rev": 2,
+       "nodes": [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b",
+          "a_2"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        },
+        {
+         "id": "a_2",
+         "component": "Text",
+         "props": {
+          "text": "Copy"
+         }
+        }
+       ],
+       "state": {}
+      }
+     ],
+     "last": "panel"
+    }
+   }
+  },
+  {
+   "nombre": "una pieza repetida con sangría y otro texto sigue siendo otra pieza",
    "tipo": "alta",
-   "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\na Text \"Copy\"\n",
+   "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\n  a Text \"Copy\"\n",
    "esperado": {
     "nodos": [
      {
@@ -511,7 +728,7 @@
       "root Stack\n",
       "  a Text \"One\"\n",
       "  b Text \"Two\"\n",
-      "a Text \"Copy\"\n",
+      "  a Text \"Copy\"\n",
       "\n"
      ],
      "publicaciones": [
@@ -623,9 +840,10 @@
       " Text \"",
       "One\"\n  ",
       "b Text ",
-      "\"Two\"\na",
-      " Text \"",
-      "Copy\"\n"
+      "\"Two\"\n ",
+      " a Text",
+      " \"Copy\"",
+      "\n"
      ],
      "publicaciones": [
       [],
@@ -686,6 +904,7 @@
         }
        ]
       ],
+      [],
       [],
       [
        [

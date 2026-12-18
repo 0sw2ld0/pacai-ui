@@ -130,11 +130,19 @@ cambio:
   - Si la línea es idéntica, no pasa nada.
   - Si cambia, vale la última, como antes, y queda la nota de siempre.
   - Hasta la 1.4 la pieza pasaba al final.
-- **Una pieza repetida en el margen se lee como si tuviera sangría** (desde el paquete 1.5.7). La regla de la 1.3 para ids repetidos
-  vale también para una línea en el margen que cuelga de `root` cuando la primera tenía sangría.
-  - Con otro componente o con otro texto con que se reconoce, es otra pieza, `id_2`, y no se pierde el contenido de la primera.
-  - Con el mismo, vale la última, en el sitio de la primera.
+- **Una pieza repetida en el margen no se pierde.** Es una línea en el margen que cuelga de `root` y repite el id de una pieza que tenía
+  sangría.
+  - Con el mismo componente y el mismo texto con que se reconoce, vale la última, en el sitio de la primera.
+  - Con otro componente u otro texto, no se sabe si el modelo quería otra pieza o corregir la primera. Desde el paquete 1.5.8 se pide:
+    - la primera se queda y la línea espera como `id_2`;
+    - la petición dice: «a ya está en la línea 2 con otro contenido. Si es la misma pieza, no la repitas; si es otra, escríbela como
+      a_2.»;
+    - si la corrección no escribe `id_2`, queda sólo la primera, con la nota «a_2: la corrección no lo escribe; queda la primera
+      línea de a.»;
+    - si la escribe, son dos piezas.
+  - En la 1.5.7 esa línea pasaba a ser `id_2` sin preguntar.
   - Si el id está en una lista de hijos explícita, como en una pantalla plana, vale la última, como antes.
+  - Con sangría, sigue la regla de la 1.3: con otro texto es otra pieza, `id_2`, sin preguntar.
 - **En un cambio, una pieza nueva que no cuelga de ningún nodo va justo después de la última de sus hermanas** del mismo componente, si
   todas ellas cuelgan de un solo padre.
   - Nota: `district va después de city (no decía su sitio).`

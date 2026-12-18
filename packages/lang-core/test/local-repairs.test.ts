@@ -1,6 +1,6 @@
 // What 1.5 fixes without asking the model (spec/ui-lang-1.5.md, «Lo que se arregla sin pedirlo»).
 import { describe, expect, it } from 'vitest';
-import { PacaiConversation, applyChange, createCatalog, parse } from '../src/index.ts';
+import { PacaiConversation, StreamParser, applyChange, createCatalog, parse } from '../src/index.ts';
 import type { ReaderCompatibility } from '../src/index.ts';
 
 const str = { type: 'string' };
@@ -33,12 +33,25 @@ describe('a repeated id in a new screen', () => {
     expect(parse(other, catalog).nodes.find((n) => n.id === 'a')!.props).toEqual({ text: 'One', style: 'title' });
   });
 
-  it('is another piece at the margin if its text changes, as with indent', () => {
-    const r = parse('root Stack\n  a Text "One"\n  b Text "Two"\na Text "Copy"\n', catalog);
-    expect(r.nodes.find((n) => n.id === 'root')!.children).toEqual(['a', 'b', 'a_2']);
-    expect(r.nodes.find((n) => n.id === 'a')!.props).toEqual({ text: 'One' });
-    expect(r.repairs).toEqual(['Línea 4 (a): el id ya es de otro nodo; éste se llama a_2.']);
-    expect(order('root Stack\n  a Text "One"\n  b Text "Two"\na Text "Copy"\n', '1.4')).toEqual(['b', 'a']);
+  it('is asked for at the margin if its text changes; the fix may leave it out or keep it as id_2', () => {
+    const text = 'root Stack\n  a Text "One"\n  b Text "Two"\na Text "Copy"\n';
+    const message = 'a ya está en la línea 2 con otro contenido. Si es la misma pieza, no la repitas; si es otra, escríbela como a_2.';
+    const fixWith = (reply: string) => {
+      const p = new StreamParser(catalog);
+      p.push(text);
+      const { nodes, diagnostics } = p.close();
+      expect(nodes.find((n) => n.id === 'root')!.children).toEqual(['a', 'b']);
+      expect(diagnostics).toEqual([{ line: 4, id: 'a_2', message }]);
+      expect(p.retryRequest(diagnostics)).toContain('a_2 Text "Copy"');
+      const r = p.retry(reply);
+      return { ...r, root: r.nodes.find((n) => n.id === 'root')!.children, repairs: p.repairs };
+    };
+    expect(fixWith('root Stack\n  a Text "One"\n  b Text "Two"\n')).toMatchObject({ diagnostics: [], root: ['a', 'b'],
+      repairs: ['a_2: la corrección no lo escribe; queda la primera línea de a.'] });
+    expect(fixWith('a_2 Text "Copy"\n')).toMatchObject({ diagnostics: [], root: ['a', 'b', 'a_2'] });
+    // Indented it is still another piece, without asking; with compat 1.4 the margin line still wins.
+    expect(order('root Stack\n  a Text "One"\n  b Text "Two"\n  a Text "Copy"\n')).toEqual(['a', 'b', 'a_2']);
+    expect(order(text, '1.4')).toEqual(['b', 'a']);
   });
 
   it('still goes to the end with compat 1.4', () => {

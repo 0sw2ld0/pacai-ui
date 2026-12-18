@@ -1066,6 +1066,7 @@ export class Flow {
   diagnostics: Diagnostic[] = [];
   private nodeLines = new Map<string, number>();
   private rejections = new Map<number, { id: string; source: string; children: string[] | null }>();  // null: its list was not read
+  private repeats = new Set<string>();         // 1.5: the id_2 of a repeated id under the same parent, waiting for the fix
   private syntaxGaps = new Set<string>();
   private parentsByIndent = new Map<string, string | null>();
   private result: [UINode[], Diagnostic[]] | null = null;
@@ -1450,11 +1451,18 @@ export class Flow {
         this.repairs.push(`${old} va dentro de otro ${old}: el de dentro se llama ${parsed.ident}.`);
       }
       if (parsed.ident === 'root' && this.nodes.has('root')) this.startsOver = true;
-      if (this.isOtherNode(parsed, parent, atMargin)) {
+      const other = this.isOtherNode(parsed, parent, atMargin);
+      if (other) {
         const old = parsed.ident;
         let n = 2;
         while (this.nodes.has(`${old}_${n}`) || this.alias.forms.has(`${old}_${n}`)) n++;
         parsed.ident = `${old}_${n}`;
+        if (other === 'ask') {
+          this.add(this.repeats, parsed.ident);
+          // 1.5: the first stays; the second waits as id_2 for the fix, which may keep it with that id or leave it out.
+          throw new LineError(`${old} ya está en la línea ${this.nodeLines.get(old) ?? '?'} con otro contenido. Si es la misma `
+            + `pieza, no la repitas; si es otra, escríbela como ${parsed.ident}.`, parsed.ident);
+        }
         this.repairs.push(`Línea ${this.n} (${old}): el id ya es de otro nodo; éste se llama ${parsed.ident}.`);
       }
       if (parent !== null && parent !== parsed.ident && !atMargin) {
@@ -1569,22 +1577,25 @@ export class Flow {
 
   /** 1.3 reading: whether a line with an existing id is another node and not the same line rewritten. Each hangs from
    * its slot by indent, and the parent, the component or the text it is recognized by changes. 1.5: also a line at the
-   * margin after root, if the first one was indented. */
-  private isOtherNode(parsed: Line, parent: string | null, atMargin: boolean): boolean {
+   * margin after root, if the first one was indented: then, under the same parent, it is `ask`, a line to request. */
+  private isOtherNode(parsed: Line, parent: string | null, atMargin: boolean): false | 'other' | 'ask' {
     const id = parsed.ident;
     const before = this.nodes.get(id);
     if (!this.tolerant || this.startsOver || before === undefined || id === 'root' || parent === null || parent === id) return false;
     if (atMargin && !extended(this.compat)) return false;
     const owner = [...this.implicit].find(([, children]) => children.includes(id))?.[0];
     if (owner === undefined || this.at_margin.has(id) || [...this.nodes.values()].some((n) => childrenOf(n).includes(id))) return false;
-    if (parsed.component !== before.component) return true;
+    if (parent !== owner) return 'other';
     const card = this.table.get(before.component);
     const keys = [card?.positional, 'name', 'title', 'text', 'label'].filter((k): k is string => typeof k === 'string');
     const value = (k: string) => (k === card?.positional && parsed.has_positional ? parsed.positional : parsed.props[k]);
     const common = keys.filter((k) => value(k) !== undefined && before.props?.[k] !== undefined);
     // Without a text to recognize them by (two tables, two charts), they are the same if they carry the same.
-    const differs = common.length ? common.some((k) => !pyEq(value(k), before.props![k])) : !pyEq(readCondition(parsed.props, card), before.props ?? {});
-    return differs || parent !== owner;
+    const differs = parsed.component !== before.component
+      || (common.length ? common.some((k) => !pyEq(value(k), before.props![k])) : !pyEq(readCondition(parsed.props, card), before.props ?? {}));
+    // A line at the margin after an indented one, under the same parent and with other content, is two oddities at once:
+    // nothing says whether the model meant another piece or the same one, and it is asked for. Indented, it is another.
+    return !differs ? false : atMargin ? 'ask' : 'other';
   }
 
   /** What waited inside `id` while its line was invalid goes after it, if it ends up a component without children. */
@@ -2100,7 +2111,16 @@ export class Flow {
       const { children: _, ...node } = this.nodes.get(id)!;
       this.nodes.set(id, children.length ? withChildren(node, children) : node);
     }
-    if (!recovered.size && !lists.size) return [publishedBefore, originals.map((error) => errors.get(error.id ?? '') ?? error)];
+    // 1.5: a repeated id the fix does not write again was the same piece: the first one stays.
+    const dropped = [...this.repeats].filter((id) => pendingLines.has(id) && !recovered.has(id) && !errors.has(id));
+    for (const id of dropped) {
+      for (const [parent, children] of this.implicit) if (children.includes(id)) this.implicit.set(parent, children.filter((h) => h !== id));
+      this.at_margin.delete(id);
+      this.repairs.push(`${id}: la corrección no lo escribe; queda la primera línea de ${id.replace(/_\d+$/, '')}.`);
+    }
+    if (!recovered.size && !lists.size && !dropped.length) {
+      return [publishedBefore, originals.map((error) => errors.get(error.id ?? '') ?? error)];
+    }
     // Nodes added by the fix are valid if they hang from a fixed line, by its list or by indent.
     const added = new Map(fix.filter(({ id }) => !this.nodes.has(id) && !pendingLines.has(id) && id !== 'root').map((l) => [l.id, l]));
     for (let following = true; following;) {
@@ -2134,7 +2154,9 @@ export class Flow {
         errors.set(id, diag(pendingLines.get(id)?.line ?? null, id, failures.slice(0, 3).join('; ')));
       }
     }
-    if (!recovered.size && !lists.size) return [publishedBefore, originals.map((error) => errors.get(error.id ?? '') ?? error)];
+    if (!recovered.size && !lists.size && !dropped.length) {
+      return [publishedBefore, originals.map((error) => errors.get(error.id ?? '') ?? error)];
+    }
     const order = (id: string) => pendingLines.get(id)?.line ?? this.nodeLines.get(id) ?? Infinity;
     this.nodes = new Map([...this.nodes].map(([id, node], i) => ({ id, node, line: order(id), i }))
       .sort((a, b) => (a.line === b.line ? a.i - b.i : a.line - b.line)).map(({ id, node }) => [id, node]));
@@ -2142,7 +2164,7 @@ export class Flow {
     if (this.first === '' && !publishedNodes.size && firstLine && recovered.has(firstLine)) this.first = firstLine;
     this.diagnostics = this.diagnostics.flatMap((error) => {
       const id = this.rejections.get(error.line ?? 0)?.id ?? error.id ?? '';
-      return recovered.has(id) ? [] : [errors.get(id) ?? error];
+      return recovered.has(id) || dropped.includes(id) ? [] : [errors.get(id) ?? error];
     });
     const [nodes, diagnostics] = this.final();
     const newParents = locations(nodes);
