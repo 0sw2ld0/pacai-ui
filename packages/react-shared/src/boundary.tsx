@@ -22,7 +22,7 @@ interface Props {
 
 interface State { failed: boolean }
 
-const texto = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+const text = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 /** Aísla una pieza: si falla al dibujarse, el resto de la pantalla y de la app siguen. */
 export class PieceBoundary extends Component<Props, State> {
@@ -38,7 +38,7 @@ export class PieceBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: unknown): void {
-    const message = texto(error);
+    const message = text(error);
     if (message === this.reported) return;
     this.reported = message;
     this.props.onError(error);

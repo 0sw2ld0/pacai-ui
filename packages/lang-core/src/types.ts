@@ -1,6 +1,6 @@
 /** Los tipos de `pacai.ui/1`: lo que recibe quien dibuja. El formato UI Lang sólo existe entre el modelo y el núcleo. */
 
-export type Json = null | boolean | number | string | Json[] | { [clave: string]: Json };
+export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 /** Una referencia al estado de la pantalla: `$clave` en UI Lang. */
 export interface Ref { $: string }

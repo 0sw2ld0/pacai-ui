@@ -1,8 +1,8 @@
-import { aplicarBloque, splitMessage, vistasDe } from '../lang/api.ts';
+import { applyBlock, splitMessage, vistasDe } from '../lang/api.ts';
 import type { MessagePart, Screens } from '../lang/api.ts';
-import { BLOQUE_JSON, BLOQUE_PERDIDO, COPIA_PERDIDA, apartarPerdidos, esJson } from '../lang/perdidos.ts';
-import { ampliada, parciales } from '../lang/parcial.ts';
-import { partirConEstado } from '../lang/session.ts';
+import { JSON_BLOCK, LOST_BLOCK, LOST_COPY, separateLost, isJson } from '../lang/perdidos.ts';
+import { extended, partials } from '../lang/parcial.ts';
+import { splitWithState } from '../lang/session.ts';
 import type { LanguageVersion, ScreenState, UINode } from '../types.ts';
 
 export type RenderedMessagePart =
@@ -28,31 +28,31 @@ export type RenderedMessagePart =
  */
 export function parseMessage(text: string, screens: Screens): RenderedMessagePart[] {
   const parts: RenderedMessagePart[] = [];
-  const perdidas: RenderedMessagePart[] = [];
-  vistasDe(screens).empezarRespuesta();
-  const suelto = vistasDe(screens).cambioSuelto(text);
-  const trozos: MessagePart[] = suelto ? [{ type: 'ui', ...suelto }]
+  const lostParts: RenderedMessagePart[] = [];
+  vistasDe(screens).startReply();
+  const stray = vistasDe(screens).strayChange(text);
+  const chunks: MessagePart[] = stray ? [{ type: 'ui', ...stray }]
     : splitMessage(text, screens.catalog, { version: screens.language, compat: screens.compat });
   // La valla del último bloque no se cerró: la respuesta se cortó y puede faltar parte de la pantalla.
-  const abierto = !suelto && partirConEstado(text, true, screens.language === '1.1', true, screens.catalog, screens.compat).abierto;
-  for (const part of trozos) {
+  const open = !stray && splitWithState(text, true, screens.language === '1.1', true, screens.catalog, screens.compat).abierto;
+  for (const part of chunks) {
     if (part.type === 'text') {
-      const { partes } = parciales(screens.compat) ? apartarPerdidos(part.text, screens.catalog, (id) => vistasDe(screens).conoce(id))
-        : { partes: [{ perdido: false, texto: part.text }] };
-      for (const { perdido, texto } of partes) {
+      const { partes } = partials(screens.compat) ? separateLost(part.text, screens.catalog, (id) => vistasDe(screens).knows(id))
+        : { partes: [{ lost: false, texto: part.text }] };
+      for (const { lost: perdido, texto: text } of partes) {
         if (perdido) {
-          perdidas.push({ type: 'error', errors: [BLOQUE_PERDIDO], repairs: [] });
-          parts.push(perdidas[perdidas.length - 1]);
-        } else if (texto.trim()) parts.push({ type: 'text', text: texto });
+          lostParts.push({ type: 'error', errors: [LOST_BLOCK], repairs: [] });
+          parts.push(lostParts[lostParts.length - 1]);
+        } else if (text.trim()) parts.push({ type: 'text', text: text });
       }
       continue;
     }
-    if (!part.attrs.lang && ampliada(screens.compat) && esJson(part.lines.join('\n'))) {
-      perdidas.push({ type: 'error', errors: [BLOQUE_JSON], repairs: [] });
-      parts.push(perdidas[perdidas.length - 1]);
+    if (!part.attrs.lang && extended(screens.compat) && isJson(part.lines.join('\n'))) {
+      lostParts.push({ type: 'error', errors: [JSON_BLOCK], repairs: [] });
+      parts.push(lostParts[lostParts.length - 1]);
       continue;
     }
-    const { data, errors, repairs } = aplicarBloque(screens, part.attrs, part.lines, false, abierto && part === trozos[trozos.length - 1]);
+    const { data, errors, repairs } = applyBlock(screens, part.attrs, part.lines, false, open && part === chunks[chunks.length - 1]);
     const current = data ? screens.get(data.view) : undefined;
     if (!data || !current) {
       parts.push({ type: 'error', errors, repairs });
@@ -63,8 +63,8 @@ export function parseMessage(text: string, screens: Screens): RenderedMessagePar
       ...(data.version && { version: data.version }), ...(data.alt !== undefined && { alt: data.alt }), errors, repairs,
     });
   }
-  const pantalla = parts.filter((p) => p.type === 'ui').pop();
-  if (!perdidas.length || pantalla?.type !== 'ui') return parts;
-  pantalla.repairs.push(COPIA_PERDIDA);
-  return parts.filter((p) => !perdidas.includes(p));
+  const screen = parts.filter((p) => p.type === 'ui').pop();
+  if (!lostParts.length || screen?.type !== 'ui') return parts;
+  screen.repairs.push(LOST_COPY);
+  return parts.filter((p) => !lostParts.includes(p));
 }

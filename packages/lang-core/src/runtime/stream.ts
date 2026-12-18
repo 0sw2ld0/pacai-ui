@@ -2,8 +2,8 @@ import { StreamParser, languageVersion } from '../lang/api.ts';
 import type { Catalog } from '../lang/api.ts';
 import type { Diagnostic, ReaderOptions, UINode } from '../types.ts';
 import { fenceRepairs } from '../lang/fence-repair.ts';
-import { apartarPerdidos, BLOQUE_JSON, BLOQUE_PERDIDO, esJson } from '../lang/perdidos.ts';
-import { ampliada, parciales } from '../lang/parcial.ts';
+import { separateLost, JSON_BLOCK, LOST_BLOCK, isJson } from '../lang/perdidos.ts';
+import { extended, partials } from '../lang/parcial.ts';
 import { FenceSplitter } from './fence.ts';
 import type { FenceEvent } from './fence.ts';
 
@@ -52,12 +52,12 @@ export class PacaiStream {
   private listeners = new Set<() => void>();
   private opened = false;
   /** Lo que trae una valla `pacai-ui`, que no se lee a trozos. */
-  private cuerpoJson = '';
+  private jsonBody = '';
 
   private readonly catalog: Catalog;
 
   constructor(catalog: Catalog, private readonly options: PacaiStreamOptions = {}) {
-    this.catalog = catalog.paraCondiciones(ampliada(options.compat ?? '1.5'));
+    this.catalog = catalog.paraCondiciones(extended(options.compat ?? '1.5'));
     this.parser = new StreamParser(catalog, options);
     this.splitter = this.makeSplitter();
   }
@@ -93,7 +93,7 @@ export class PacaiStream {
         this.opened = true;
         this.parser = new StreamParser(this.catalog, { version: attrs.lang11 === true ? '1.1' : '1.0', compat: this.options.compat });
       } else if (event.type === 'body' && !json) published.push(...this.feed(event.text, false));
-      else if (event.type === 'body') this.cuerpoJson += event.text;
+      else if (event.type === 'body') this.jsonBody += event.text;
     }
     if (text !== this.snap.text || attrs !== this.snap.attrs || json !== this.snap.json || published.length) {
       const rest = { ...this.restOf(attrs), text, attrs, json };
@@ -112,20 +112,20 @@ export class PacaiStream {
     }
     const result = !this.splitter || (this.opened && !this.snap.json)
       ? this.parser.close({ cut: this.splitter?.cut })
-      : { nodes: [] as UINode[], diagnostics: this.perdido() };
+      : { nodes: [] as UINode[], diagnostics: this.lost() };
     this.map = new Map(result.nodes.map((n) => [n.id, n]));
     this.update({ ...this.restOf(), diagnostics: result.diagnostics, done: true });
     return result;
   }
 
   /** 1.4: el aviso de que el texto trae una pantalla cuya cabecera no se reconoció. 1.5: o de que vino en JSON. */
-  private perdido(): Diagnostic[] {
+  private lost(): Diagnostic[] {
     const compat = this.options.compat ?? '1.5';
     if (this.snap.json) {
-      return ampliada(compat) ? [{ line: null, id: null, message: esJson(this.cuerpoJson) ? BLOQUE_JSON : BLOQUE_PERDIDO }] : [];
+      return extended(compat) ? [{ line: null, id: null, message: isJson(this.jsonBody) ? JSON_BLOCK : LOST_BLOCK }] : [];
     }
-    if (!parciales(compat)) return [];
-    return apartarPerdidos(this.snap.text, this.catalog).partes.some((p) => p.perdido) ? [{ line: null, id: null, message: BLOQUE_PERDIDO }] : [];
+    if (!partials(compat)) return [];
+    return separateLost(this.snap.text, this.catalog).partes.some((p) => p.lost) ? [{ line: null, id: null, message: LOST_BLOCK }] : [];
   }
 
   /** El mensaje para pedirle al modelo que corrija las líneas que no valieron (una sola vez). */
@@ -147,7 +147,7 @@ export class PacaiStream {
     this.splitter = this.makeSplitter();
     this.map = new Map();
     this.opened = false;
-    this.cuerpoJson = '';
+    this.jsonBody = '';
     this.update(EMPTY);
   }
 

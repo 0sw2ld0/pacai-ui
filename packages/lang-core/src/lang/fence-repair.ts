@@ -1,15 +1,15 @@
 import type { LanguageVersion, ReaderCompatibility } from '../types.ts';
-import { Catalogo } from './catalog.ts';
-import { parciales } from './parcial.ts';
-import { setKey, sinMarcas } from './py.ts';
+import { CatalogCore } from './catalog.ts';
+import { partials } from './parcial.ts';
+import { setKey, stripMarks } from './py.ts';
 import { FENCE_REPAIR_11 } from './tools.ts';
-import { ErrorDeLinea, fichas, leerLinea, nodoDe } from './ui-lang.ts';
+import { LineError, cards, readLine, nodeFromLine } from './ui-lang.ts';
 
 type FenceAttrs = Record<string, string | boolean>;
 // El nombre acaba en un espacio o en el fin de línea: «***pacai-ui-lang*** es…» nombra el formato, no abre un bloque.
 const OPEN = /^\s*(```|~~~|:::|\*\*\*)(pacai-ui[A-Za-z0-9_.-]*)(?=\s|$)(.*)$/;
 const EXACT = new Set(['pacai-ui', 'pacai-ui-lang', 'pacai-ui-lang-1.1']);
-let base: Catalogo | undefined;
+let base: CatalogCore | undefined;
 
 export interface RepairedFence {
   marker: string;
@@ -18,7 +18,7 @@ export interface RepairedFence {
   version: LanguageVersion;
 }
 
-export function repairedFence(line: string, catalog?: Catalogo, allow11 = false): RepairedFence | null {
+export function repairedFence(line: string, catalog?: CatalogCore, allow11 = false): RepairedFence | null {
   const open = OPEN.exec(line.trimEnd());
   if (!open) return null;
   const [, marker, name, tail] = open;
@@ -42,15 +42,15 @@ export function repairedFence(line: string, catalog?: Catalogo, allow11 = false)
   return { marker, attrs, inline, version };
 }
 
-export function isFenceNode(line: string, version: LanguageVersion, catalog?: Catalogo): boolean {
+export function isFenceNode(line: string, version: LanguageVersion, catalog?: CatalogCore): boolean {
   try {
-    const actual = (catalog ?? (base = base ?? new Catalogo())).forVersion(version);
-    const node = leerLinea(line);
+    const current = (catalog ?? (base = base ?? new CatalogCore())).forVersion(version);
+    const node = readLine(line);
     if (node.tipo !== 'alta') return false;
-    nodoDe(node, actual, fichas(actual), { reparaciones: [] });
+    nodeFromLine(node, current, cards(current), { reparaciones: [] });
     return true;
   } catch (error) {
-    if (error instanceof ErrorDeLinea) return false;
+    if (error instanceof LineError) return false;
     throw error;
   }
 }
@@ -65,20 +65,20 @@ const WORDS = /^[\p{L}\p{N}_-]+(?:\s+[\p{L}\p{N}_-]+)*$/u;
 
 /** El nombre de una vista tal como lo escribió el modelo, en `[a-z][a-z0-9_]*`: `"Mis compras"` → `mis_compras`. Null si no queda nada. */
 export function viewName(text: string): string | null {
-  const id = sinMarcas(text, 'NFD').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  const id = stripMarks(text, 'NFD').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   return !id ? null : /^[a-z]/.test(id) ? id : `view_${id}`;
 }
 
 /** 1.4: el `view=` de una apertura canónica, sin comillas, mayúsculas, tildes ni guiones. */
 export function plainView(attrs: FenceAttrs, compat: ReaderCompatibility): FenceAttrs {
   const view = attrs.view;
-  if (!parciales(compat) || typeof view !== 'string' || /^[a-z][a-z0-9_]*$/.test(view)) return attrs;
+  if (!partials(compat) || typeof view !== 'string' || /^[a-z][a-z0-9_]*$/.test(view)) return attrs;
   const name = viewName(view);
   return name === null ? attrs : { ...attrs, view: name, fenceRepair: `view=${view} → view=${name}` };
 }
 
 /** 1.4: una cabecera del lenguaje con espacios, comillas, dos puntos, llaves o palabras de más. */
-function looseHeader(line: string, catalog?: Catalogo, allow11 = false): TolerantOpening | null {
+function looseHeader(line: string, catalog?: CatalogCore, allow11 = false): TolerantOpening | null {
   const open = OPEN_14.exec(line.trimEnd());
   if (!open) return null;
   const [, written, name, tail] = open;
@@ -104,7 +104,7 @@ function looseHeader(line: string, catalog?: Catalogo, allow11 = false): Toleran
   }
   const inline = Boolean(rest) && isFenceNode(rest, version, catalog);
   // Un nodo pegado que no se lee no es parte del nombre: se deja como texto, y se pide de nuevo.
-  if (!inline && rest.split(/\s+/).some((word) => (catalog ?? (base = base ?? new Catalogo())).componentes().includes(word))) return null;
+  if (!inline && rest.split(/\s+/).some((word) => (catalog ?? (base = base ?? new CatalogCore())).componentes().includes(word))) return null;
   // `view=compras tarjeta` es un nombre con un espacio; `pacai-ui-lang compras`, un nombre sin `view=`.
   if (!inline && WORDS.test(rest) && (last === 'view' || last === '')) view = `${view} ${rest}`;
   const id = viewName(view);
@@ -122,13 +122,13 @@ function looseHeader(line: string, catalog?: Catalogo, allow11 = false): Toleran
 }
 
 /** La apertura no canónica de una línea, o null si es texto. */
-export function tolerantOpening(line: string, catalog: Catalogo | undefined, allow11: boolean,
+export function tolerantOpening(line: string, catalog: CatalogCore | undefined, allow11: boolean,
   compat: ReaderCompatibility): TolerantOpening | null {
   if (compat === '1.0') return null;
   const fence = repairedFence(line, catalog, allow11);
   if (fence && !fence.inline) return { fence, mode: 'wait' };
   if (fence && isFenceNode(fence.inline, fence.version, catalog)) return { fence, mode: 'inline' };
-  return parciales(compat) ? looseHeader(line, catalog, allow11) : null;
+  return partials(compat) ? looseHeader(line, catalog, allow11) : null;
 }
 
 /** Si una línea cierra un bloque abierto con cuatro comillas o más: valen las mismas o tres. */

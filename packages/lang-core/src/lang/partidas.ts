@@ -5,182 +5,182 @@
  * empieza otro nodo. Una línea que sólo trae props, un texto o la lista de hijos completa la anterior. Lo que no se
  * puede unir queda como una sola línea rechazada, para que la corrección la sustituya entera.
  */
-import type { Catalogo } from './catalog.ts';
+import type { CatalogCore } from './catalog.ts';
 import { splitWs, splitlines, strip } from './py.ts';
-import { ErrorDeLinea, cerrarCola, leerLinea, nodoDe, normalizarId } from './ui-lang.ts';
-import type { Ficha } from './ui-lang.ts';
-import { clasificar, seLee } from './parcial.ts';
+import { LineError, closeTail, readLine, nodeFromLine, normalizeId } from './ui-lang.ts';
+import type { ComponentCard } from './ui-lang.ts';
+import { classify, seLee } from './parcial.ts';
 
 /** Una línea de nodo con las líneas escritas que ocupa. */
-export interface LineaLogica {
+export interface LogicalLine {
   raw: string;
   n: number;
   /** Completa la línea lógica anterior, que deja de contar. */
-  sustituye: boolean;
+  replaces: boolean;
   /** Se unió y se lee. */
-  unida: boolean;
+  joined: boolean;
 }
 
-interface Espera { sobre: boolean; raw: string; trozos: string[]; vacias: number[]; huecos: number }
+interface Pending { onPrevious: boolean; raw: string; trozos: string[]; blanks: number[]; gaps: number }
 
-const COMPONENTE = /^[A-Z][A-Za-z0-9]*$/;
-const TRAS_COMPONENTE = /^\s*(?:$|["$>]|@?[\p{L}_][\p{L}\p{N}_]*=)/u;
-const CONTINUA = /^\s*(?:@?[A-Za-z_][A-Za-z0-9_]*=|"|>\s*(?:[a-z]|$))/;
-const LISTA_ABIERTA = /\s>(?:[^"{}[\]=]*,)?\s*$/;
+const COMPONENT = /^[A-Z][A-Za-z0-9]*$/;
+const AFTER_COMPONENT = /^\s*(?:$|["$>]|@?[\p{L}_][\p{L}\p{N}_]*=)/u;
+const CONTINUATION = /^\s*(?:@?[A-Za-z_][A-Za-z0-9_]*=|"|>\s*(?:[a-z]|$))/;
+const OPEN_LIST = /\s>(?:[^"{}[\]=]*,)?\s*$/;
 const IDS = /^\s*[a-z][a-z0-9_]*(?:\s*,\s*[a-z][a-z0-9_]*)*\s*,?\s*$/;
-const BAJAS = /^-\s*[a-z][a-z0-9_]*(?:\s*,\s*-?\s*[a-z][a-z0-9_]*)*$/;
-const SIN_COMPONENTE = /^[a-z][a-z0-9_]*\s+"(?:[^"\\]|\\.)*"/;
-const VINETA = /^(?:[-*•]|\d+[.)])\s/;
+const REMOVALS = /^-\s*[a-z][a-z0-9_]*(?:\s*,\s*-?\s*[a-z][a-z0-9_]*)*$/;
+const NO_COMPONENT = /^[a-z][a-z0-9_]*\s+"(?:[^"\\]|\\.)*"/;
+const BULLET = /^(?:[-*•]|\d+[.)])\s/;
 
-const COMA_FINAL = /\s>[^"{}[\]=]*,\s*$/;
-const abierta = (texto: string): boolean => cerrarCola(texto) !== texto || COMA_FINAL.test(texto);
+const TRAILING_COMMA = /\s>[^"{}[\]=]*,\s*$/;
+const open = (text: string): boolean => closeTail(text) !== text || TRAILING_COMMA.test(text);
 /** Si lo que queda abierto es una cadena, y no sólo una lista o un objeto. */
-const enCadena = (texto: string): boolean => /^\\?"/.test(cerrarCola(texto).slice(texto.length));
+const inString = (text: string): boolean => /^\\?"/.test(closeTail(text).slice(text.length));
 
 /** Une un trozo a lo que va delante. Dentro de una cadena, el corte es un espacio; en código, una viñeta o tras una línea
  * en blanco es un salto de línea. */
-function pegar(antes: string, trozo: string, vacias: number): string {
-  const izquierda = antes.trimEnd();
-  if (!enCadena(antes)) return izquierda + ' ' + strip(trozo);
-  if (splitWs(antes)[1] === 'Code') return izquierda + '\\n'.repeat(vacias + 1) + trozo.trimEnd();
-  const derecha = strip(trozo);
-  if (vacias || VINETA.test(derecha)) return izquierda + '\\n'.repeat(vacias + 1) + derecha;
-  const junto = derecha.startsWith('"') || (izquierda.endsWith('"') && !izquierda.endsWith('\\"'));
-  return izquierda + (junto ? '' : ' ') + derecha;
+function glue(before: string, chunk: string, blanks: number): string {
+  const left = before.trimEnd();
+  if (!inString(before)) return left + ' ' + strip(chunk);
+  if (splitWs(before)[1] === 'Code') return left + '\\n'.repeat(blanks + 1) + chunk.trimEnd();
+  const right = strip(chunk);
+  if (blanks || BULLET.test(right)) return left + '\\n'.repeat(blanks + 1) + right;
+  const junto = right.startsWith('"') || (left.endsWith('"') && !left.endsWith('\\"'));
+  return left + (junto ? '' : ' ') + right;
 }
 
-export class Ensamblador {
-  private previa: LineaLogica | null = null;
-  private espera: Espera | null = null;
+export class LineAssembler {
+  private previous: LogicalLine | null = null;
+  private pending: Pending | null = null;
 
   /** `conocido`: los ids de la pantalla, si se leen las líneas parciales de un cambio (1.4). */
-  constructor(private readonly catalogo: Catalogo, private readonly tabla: Map<string, Ficha>, private readonly conBajas = false,
-    private readonly conocido?: (id: string) => boolean) {}
+  constructor(private readonly catalog: CatalogCore, private readonly tabla: Map<string, ComponentCard>, private readonly withRemovals = false,
+    private readonly isKnown?: (id: string) => boolean) {}
 
   /** La línea que todavía no se ha cerrado, con lo que lleva. */
-  get abierta(): string | null {
-    return this.espera?.raw ?? null;
+  get open(): string | null {
+    return this.pending?.raw ?? null;
   }
 
-  poner(linea: string): LineaLogica[] {
-    if (!strip(linea)) {
-      if (this.espera) this.espera.huecos++;
-      else this.previa = null;
+  put(line: string): LogicalLine[] {
+    if (!strip(line)) {
+      if (this.pending) this.pending.gaps++;
+      else this.previous = null;
       return [];
     }
-    if (this.espera) {
-      if (this.empieza(linea)) {
-        const sueltas = this.cerrar();
-        return [...sueltas, ...this.poner(linea)];
+    if (this.pending) {
+      if (this.starts(line)) {
+        const strayLines = this.cerrar();
+        return [...strayLines, ...this.put(line)];
       }
-      const { espera } = this;
-      espera.raw = pegar(espera.raw, linea, espera.huecos);
-      espera.trozos.push(linea);
-      espera.vacias.push(espera.huecos);
-      espera.huecos = 0;
+      const { pending: espera } = this;
+      espera.raw = glue(espera.raw, line, espera.gaps);
+      espera.trozos.push(line);
+      espera.blanks.push(espera.gaps);
+      espera.gaps = 0;
       return this.resolver();
     }
-    if (this.previa && (CONTINUA.test(linea) || (LISTA_ABIERTA.test(this.previa.raw) && IDS.test(linea))) && this.empieza(this.previa.raw)) {
-      this.espera = { sobre: true, raw: pegar(this.previa.raw, linea, 0), trozos: [linea], vacias: [0], huecos: 0 };
+    if (this.previous && (CONTINUATION.test(line) || (OPEN_LIST.test(this.previous.raw) && IDS.test(line))) && this.starts(this.previous.raw)) {
+      this.pending = { onPrevious: true, raw: glue(this.previous.raw, line, 0), trozos: [line], blanks: [0], gaps: 0 };
       return this.resolver();
     }
-    if (this.empieza(linea) && abierta(linea)) {
-      this.espera = { sobre: false, raw: linea, trozos: [linea], vacias: [0], huecos: 0 };
+    if (this.starts(line) && open(line)) {
+      this.pending = { onPrevious: false, raw: line, trozos: [line], blanks: [0], gaps: 0 };
       return [];
     }
-    return [this.emitir(linea)];
+    return [this.emit(line)];
   }
 
   /** Suelta lo que esperaba sin haberse cerrado. */
-  cerrar(): LineaLogica[] {
-    const { espera, previa } = this;
-    this.espera = null;
+  cerrar(): LogicalLine[] {
+    const { pending: espera, previous: previa } = this;
+    this.pending = null;
     if (!espera) return [];
-    const { sobre, trozos, vacias } = espera;
-    if (sobre && this.lee(previa!.raw, true)) return trozos.map((trozo) => this.emitir(trozo));
-    let raw = sobre ? previa!.raw : trozos[0];
+    const { onPrevious: sobre, trozos: chunks, blanks: vacias } = espera;
+    if (sobre && this.lee(previa!.raw, true)) return chunks.map((chunk) => this.emit(chunk));
+    let raw = sobre ? previa!.raw : chunks[0];
     let k = sobre ? 0 : 1;
-    while (k < trozos.length && !this.quizasNodo(trozos[k])) {
-      raw = pegar(raw, trozos[k], vacias[k]);
+    while (k < chunks.length && !this.maybeNode(chunks[k])) {
+      raw = glue(raw, chunks[k], vacias[k]);
       k++;
     }
-    const primera = k ? [this.emitir(raw, (sobre ? previa!.n : 0) + k, sobre)] : [];
-    return [...primera, ...trozos.slice(k).map((trozo) => this.emitir(trozo))];
+    const firstLine = k ? [this.emit(raw, (sobre ? previa!.n : 0) + k, sobre)] : [];
+    return [...firstLine, ...chunks.slice(k).map((chunk) => this.emit(chunk))];
   }
 
-  private resolver(): LineaLogica[] {
-    const { raw, sobre, trozos } = this.espera!;
-    if (abierta(raw)) return [];
+  private resolver(): LogicalLine[] {
+    const { raw, onPrevious: sobre, trozos: chunks } = this.pending!;
+    if (open(raw)) return [];
     // Completar una línea que ya valía no puede estropearla.
-    if (!this.lee(raw, sobre && this.lee(this.previa!.raw, true))) return this.cerrar();
-    const n = (sobre ? this.previa!.n : 0) + trozos.length;
-    this.espera = null;
-    return [this.emitir(raw, n, sobre, true)];
+    if (!this.lee(raw, sobre && this.lee(this.previous!.raw, true))) return this.cerrar();
+    const n = (sobre ? this.previous!.n : 0) + chunks.length;
+    this.pending = null;
+    return [this.emit(raw, n, sobre, true)];
   }
 
-  private emitir(raw: string, n = 1, sustituye = false, unida = false): LineaLogica {
-    this.previa = { raw, n, sustituye, unida };
-    return this.previa;
+  private emit(raw: string, n = 1, replaces = false, joined = false): LogicalLine {
+    this.previous = { raw, n, replaces, joined };
+    return this.previous;
   }
 
-  private lee(raw: string, conCatalogo: boolean): boolean {
-    if (this.conocido && clasificar(raw, this.conocido)) return seLee(raw, this.conocido, this.catalogo);
+  private lee(raw: string, withCatalog: boolean): boolean {
+    if (this.isKnown && classify(raw, this.isKnown)) return seLee(raw, this.isKnown, this.catalog);
     try {
-      const linea = leerLinea(raw);
-      if (conCatalogo) nodoDe(linea, this.catalogo, this.tabla, { reparaciones: [] });
+      const line = readLine(raw);
+      if (withCatalog) nodeFromLine(line, this.catalog, this.tabla, { reparaciones: [] });
       return true;
     } catch (error) {
-      if (error instanceof ErrorDeLinea) return false;
+      if (error instanceof LineError) return false;
       throw error;
     }
   }
 
-  private esComponente(palabra: string): boolean {
-    return this.tabla.has(palabra) || [...this.tabla.keys()].some((nombre) => nombre.toLowerCase() === palabra);
+  private isComponent(word: string): boolean {
+    return this.tabla.has(word) || [...this.tabla.keys()].some((name) => name.toLowerCase() === word);
   }
 
   /** Una línea que abre otro nodo, aunque tenga errores. Un trozo de texto no lo parece. */
-  private empieza(linea: string): boolean {
-    const texto = strip(linea);
-    if (/^(?:~[a-z]|root(?:\s+[A-Z]|$))/.test(texto) || (this.conBajas && BAJAS.test(texto))) return true;
-    if (this.conocido) {
-      const parcial = clasificar(texto, this.conocido);
-      if (parcial?.tipo === 'fila' || parcial?.tipo === 'undo' || (parcial?.tipo === 'nodo' && parcial.resto)) return true;
+  private starts(line: string): boolean {
+    const text = strip(line);
+    if (/^(?:~[a-z]|root(?:\s+[A-Z]|$))/.test(text) || (this.withRemovals && REMOVALS.test(text))) return true;
+    if (this.isKnown) {
+      const partial = classify(text, this.isKnown);
+      if (partial?.tipo === 'fila' || partial?.tipo === 'undo' || (partial?.tipo === 'nodo' && partial.rest)) return true;
     }
-    const [id, componente = ''] = splitWs(texto);
-    const resto = texto.slice(id.length).trimStart();
-    if (this.tabla.has(id) && /^["$]/.test(resto)) return true;         // un componente sin id
-    if (normalizarId(id) === null) return false;
-    if (SIN_COMPONENTE.test(texto)) return true;
-    const cola = resto.slice(componente.length);
-    if (!TRAS_COMPONENTE.test(cola)) return false;
-    return this.tabla.has(componente) || (strip(cola) !== '' && (COMPONENTE.test(componente) || this.esComponente(componente)));
+    const [id, component = ''] = splitWs(text);
+    const rest = text.slice(id.length).trimStart();
+    if (this.tabla.has(id) && /^["$]/.test(rest)) return true;         // un componente sin id
+    if (normalizeId(id) === null) return false;
+    if (NO_COMPONENT.test(text)) return true;
+    const tail = rest.slice(component.length);
+    if (!AFTER_COMPONENT.test(tail)) return false;
+    return this.tabla.has(component) || (strip(tail) !== '' && (COMPONENT.test(component) || this.isComponent(component)));
   }
 
   /** Un trozo que no se unió y puede ser un nodo mal escrito: se queda con su propio diagnóstico. */
-  private quizasNodo(linea: string): boolean {
-    const [id, componente = '', ...resto] = splitWs(linea);
-    return normalizarId(id) !== null && (this.esComponente(componente) || (!resto.length && COMPONENTE.test(componente)));
+  private maybeNode(line: string): boolean {
+    const [id, component = '', ...rest] = splitWs(line);
+    return normalizeId(id) !== null && (this.isComponent(component) || (!rest.length && COMPONENT.test(component)));
   }
 }
 
-export function notaDeUnion(linea: LineaLogica, numero: number): string {
-  return `Línea ${numero} (${normalizarId(splitWs(linea.raw)[0]) ?? '?'}): iba partida en ${linea.n} líneas; se lee entera.`;
+export function joinNote(line: LogicalLine, numero: number): string {
+  return `Línea ${numero} (${normalizeId(splitWs(line.raw)[0]) ?? '?'}): iba partida en ${line.n} líneas; se lee entera.`;
 }
 
 /** Las líneas de un texto entero, ya unidas. */
-export function unirLineas(texto: string, catalogo: Catalogo, tabla: Map<string, Ficha>, conBajas = false,
-  conocido?: (id: string) => boolean): { lineas: string[]; notas: string[] } {
-  const ensamblador = new Ensamblador(catalogo, tabla, conBajas, conocido);
-  const logicas: LineaLogica[] = [];
-  const guardar = (nuevas: LineaLogica[]) => {
-    for (const linea of nuevas) {
-      if (linea.sustituye) logicas.pop();
-      logicas.push(linea);
+export function joinLines(text: string, catalog: CatalogCore, tabla: Map<string, ComponentCard>, withRemovals = false,
+  isKnown?: (id: string) => boolean): { lineas: string[]; notes: string[] } {
+  const assembler = new LineAssembler(catalog, tabla, withRemovals, isKnown);
+  const logicalLines: LogicalLine[] = [];
+  const save = (added: LogicalLine[]) => {
+    for (const line of added) {
+      if (line.replaces) logicalLines.pop();
+      logicalLines.push(line);
     }
   };
-  for (const linea of splitlines(texto)) guardar(ensamblador.poner(linea));
-  guardar(ensamblador.cerrar());
-  return { lineas: logicas.map(({ raw }) => raw),
-    notas: logicas.flatMap((linea, i) => (linea.unida ? [notaDeUnion(linea, i + 1)] : [])) };
+  for (const line of splitlines(text)) save(assembler.put(line));
+  save(assembler.cerrar());
+  return { lineas: logicalLines.map(({ raw }) => raw),
+    notes: logicalLines.flatMap((line, i) => (line.joined ? [joinNote(line, i + 1)] : [])) };
 }

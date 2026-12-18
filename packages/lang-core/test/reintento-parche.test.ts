@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PacaiConversation, PacaiStream, Screens, StreamParser, applyChange, createCatalog, parse, splitMessage } from '../src/index.ts';
 import type { ConversationEvent } from '../src/index.ts';
 import { parseMessage } from '../src/runtime/message.ts';
-import casos from '../../../conformance/casos/recuperacion-1.2.json';
+import testCases from '../../../conformance/casos/recuperacion-1.2.json';
 import herramientas from '../../../conformance/catalogos/herramientas.json';
 import type { LanguageVersion, ToolSpec } from '../src/index.ts';
 
@@ -25,10 +25,10 @@ describe('recuperación 1.1 con un modelo fijo', () => {
     ['componente desconocido', 'target UnknownWidget "Filter records"', 'target Button "Filter records"'],
     ['línea partida ilegible', 'target Table columns=[\n    {"key":"name" "label":"Name"}] rows=[]',
       'target Table columns=[{"key":"name","label":"Name"}] rows=[]'],
-  ])('%s restaura la pantalla original y mide el coste del intercambio', async (caso, fallo, correccion) => {
-    const body = heading + '    ' + fallo + footer;
-    const full = heading + '    ' + correccion + footer;
-    const fixed = block(correccion);
+  ])('%s restaura la pantalla original y mide el coste del intercambio', async (testCase, failure, fix) => {
+    const body = heading + '    ' + failure + footer;
+    const full = heading + '    ' + fix + footer;
+    const fixed = block(fix);
     let calls = 0;
     const events: ConversationEvent[] = [];
     const conv = new PacaiConversation({ catalog, retry: true, model: async () => (++calls === 1 ? block(body) : fixed) });
@@ -36,7 +36,7 @@ describe('recuperación 1.1 con un modelo fijo', () => {
     expect(calls).toBe(2);
     expect(result.applied[0].errors.length).toBeGreaterThan(0);
     expect(result.retry?.request).toContain('target (parent: panel, position: 2)');
-    expect(result.retry?.request).toContain(fallo.split('\n')[0]);
+    expect(result.retry?.request).toContain(failure.split('\n')[0]);
     expect(result.retry?.request).not.toContain('This text appears immediately');
     expect(result.retry?.applied[0]).toMatchObject({ errors: [], data: { view: 'panel', rev: 2, op: 'patch' } });
     expect(result.retry?.applied[0].data?.nodes.map((node) => node.id)).toEqual(['panel', 'target']);
@@ -49,11 +49,11 @@ describe('recuperación 1.1 con un modelo fijo', () => {
     const oldRequest = legacy.retryRequest(legacy.close().diagnostics)
       + '\nDevuélvelas en un bloque ```pacai-ui-lang-1.1 con el mismo view.';
     const bytes = (value: string) => Buffer.byteLength(value, 'utf8');
-    const before = { petición: bytes(oldRequest), respuesta: bytes(block(full)) };
-    const after = { petición: bytes(result.retry!.request), respuesta: bytes(fixed) };
-    expect(after.respuesta).toBeLessThan(before.respuesta);
-    expect(after.petición + after.respuesta).toBeLessThan(before.petición + before.respuesta);
-    console.info(caso, { antes: before, después: after });
+    const before = { request: bytes(oldRequest), reply: bytes(block(full)) };
+    const after = { request: bytes(result.retry!.request), reply: bytes(fixed) };
+    expect(after.reply).toBeLessThan(before.reply);
+    expect(after.request + after.reply).toBeLessThan(before.request + before.reply);
+    console.info(testCase, { antes: before, después: after });
   });
 
   it('ignora cambios a nodos válidos y conserva hijos de un contenedor rechazado', () => {
@@ -106,10 +106,10 @@ describe('recuperación 1.1 con un modelo fijo', () => {
 });
 
 describe('lector 1.2 por defecto con y sin herramientas', () => {
-  it.each(casos.filter((caso) => caso.original !== undefined))('$nombre recupera la pantalla original', async (caso) => {
-    const version = caso.version as LanguageVersion;
+  it.each(testCases.filter((testCase) => testCase.original !== undefined))('$nombre recupera la pantalla original', async (testCase) => {
+    const version = testCase.version as LanguageVersion;
     const catalog = createCatalog(version === '1.1' ? { tools: herramientas as Record<string, ToolSpec> } : undefined);
-    const responses = [caso.texto!, ...(caso.reintento === undefined ? [] : [caso.reintento])];
+    const responses = [testCase.texto!, ...(testCase.reintento === undefined ? [] : [testCase.reintento])];
     const events: ConversationEvent[] = [];
     const conv = new PacaiConversation({ catalog, model: async function* () {
       const next = responses.shift();
@@ -121,8 +121,8 @@ describe('lector 1.2 por defecto con y sin herramientas', () => {
     expect(responses).toEqual([]);
     expect(conv.screens.compat).toBe('1.5');
     expect(conv.screens.version('panel')).toBe(version);
-    expect(Object.values(conv.screens.get('panel')!.nodes)).toEqual(parse(caso.original!, catalog, { version }).nodes);
-    if (caso.reintento === undefined) {
+    expect(Object.values(conv.screens.get('panel')!.nodes)).toEqual(parse(testCase.original!, catalog, { version }).nodes);
+    if (testCase.reintento === undefined) {
       expect(result.retry).toBeUndefined();
       expect(result.applied[0].errors).toEqual([]);
       expect(result.applied[0].repairs.length).toBeGreaterThan(0);
@@ -135,15 +135,15 @@ describe('lector 1.2 por defecto con y sin herramientas', () => {
 
   it('mantiene la compatibilidad elegida al restaurar pantallas y conversaciones', () => {
     const catalog = createCatalog();
-    const texto = '```pacai-ui-es view=demo\nroot Text "Hola"\n```';
+    const text = '```pacai-ui-es view=demo\nroot Text "Hola"\n```';
     const legacyOptions = { catalog, compat: '1.0' as const, model: async () => '' };
     const legacy = new PacaiConversation(legacyOptions);
     const recovered = PacaiConversation.fromJSON(legacy.toJSON(), legacyOptions);
     expect(recovered.retry).toBe(false);
-    expect(parseMessage(texto, recovered.screens)).toEqual([{ type: 'text', text: texto }]);
-    expect(recovered.receiveAssistant(texto)).toEqual([]);
-    expect(splitMessage(texto, { compat: '1.0' })).toEqual([{ type: 'text', text: texto }]);
-    expect(splitMessage(texto, { catalog })[0].type).toBe('ui');
+    expect(parseMessage(text, recovered.screens)).toEqual([{ type: 'text', text: text }]);
+    expect(recovered.receiveAssistant(text)).toEqual([]);
+    expect(splitMessage(text, { compat: '1.0' })).toEqual([{ type: 'text', text: text }]);
+    expect(splitMessage(text, { catalog })[0].type).toBe('ui');
   });
 
   it.each(['1.0', '1.1'] as const)('applyChange descarta prosa con sintaxis %s y conserva el modo histórico', (version) => {
@@ -175,11 +175,11 @@ describe('reparaciones de lectura', () => {
   ] as const)('lee %s en el mensaje y en el stream con valla', (name, root, version, note) => {
     const inline = name === 'pacai-ui-lang';
     const source = '```' + name + ' view=demo' + (inline ? ' ' : '\n\n') + root + '\n```';
-    const actual = version === '1.1' ? catalog : createCatalog();
-    const conv = new PacaiConversation({ catalog: actual, model: async () => '' });
+    const current = version === '1.1' ? catalog : createCatalog();
+    const conv = new PacaiConversation({ catalog: current, model: async () => '' });
     expect(parseMessage(source, conv.screens)).toMatchObject([{ type: 'ui', repairs: [note] }]);
     expect(conv.screens.version('demo')).toBe(version);
-    const stream = new PacaiStream(actual, { fenced: true });
+    const stream = new PacaiStream(current, { fenced: true });
     for (const char of source) stream.push(char);
     expect(stream.close().diagnostics).toEqual([]);
     expect(stream.snapshot).toMatchObject({ nodes: [{ id: 'root' }], repairs: [note], text: '' });

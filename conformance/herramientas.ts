@@ -19,8 +19,8 @@ export interface ToolRuntimeCase {
   valores?: boolean;
 }
 
-export async function runtimeVector(caso: ToolRuntimeCase, catalog: Catalog, compat: ReaderCompatibility) {
-  const { nodes, diagnostics } = parse(caso.texto, catalog, { version: '1.1', compat });
+export async function runtimeVector(testCase: ToolRuntimeCase, catalog: Catalog, compat: ReaderCompatibility) {
+  const { nodes, diagnostics } = parse(testCase.texto, catalog, { version: '1.1', compat });
   if (diagnostics.length) throw new Error(JSON.stringify(diagnostics));
   let time = 0;
   let state: ScreenState = {};
@@ -43,9 +43,9 @@ export async function runtimeVector(caso: ToolRuntimeCase, catalog: Catalog, com
     signal.addEventListener('abort', () => events.push({ tipo: 'abort', id }));
     requests.push({ resolve, reject });
   });
-  const runtime = new ToolRuntime(catalog.tools, caso.proveedor === false ? undefined : provider, caso.cache, clock, catalog);
+  const runtime = new ToolRuntime(catalog.tools, testCase.proveedor === false ? undefined : provider, testCase.cache, clock, catalog);
   const snapshots = [];
-  for (const step of caso.pasos) {
+  for (const step of testCase.pasos) {
     switch (step.tipo) {
       case 'update':
         state = step.state;
@@ -76,7 +76,7 @@ export async function runtimeVector(caso: ToolRuntimeCase, catalog: Catalog, com
       case 'dispose': runtime.dispose(); break;
     }
     await Promise.resolve();
-    snapshots.push({ at: time, events, ...runtime.getSnapshot(), ...(caso.valores && {
+    snapshots.push({ at: time, events, ...runtime.getSnapshot(), ...(testCase.valores && {
       valores: Object.fromEntries(nodes.flatMap((node) => {
         const values = runtime.queryValues(node);
         return values ? [[node.id, values]] : [];

@@ -2,203 +2,203 @@ import { describe, expect, it } from 'vitest';
 import { PacaiConversation, PacaiStream, Screens, StreamParser, createCatalog, parseMessage } from '../src/index.ts';
 import type { ConversationEvent } from '../src/index.ts';
 
-const CORTADO = 'La respuesta se cortó antes de cerrar el bloque: puede faltar parte de la pantalla.';
+const CUT = 'La respuesta se cortó antes de cerrar el bloque: puede faltar parte de la pantalla.';
 const catalog = createCatalog({ components: { Field: { description: 'Un campo.', props: { type: 'object', additionalProperties: false,
   required: ['label'], properties: { label: { type: 'string' }, format: { type: 'string', enum: ['email', 'phone'] },
     limit: { type: 'number', maximum: 10 }, tone: { type: 'string', enum: ['info', 'danger'] } } } } } });
 const V = '```pacai-ui-lang view=v\n';
-const CUERPO = 'root Stack\n  caja Card "Caja"\n    saldo Text "Saldo: 120"\n    nota Text "Al día"\n  ver Button "Ver" variant=primary @press={"send":"ver"}';
-const ENTERA = V + CUERPO + '\n```';
+const BODY = 'root Stack\n  caja Card "Caja"\n    saldo Text "Saldo: 120"\n    nota Text "Al día"\n  ver Button "Ver" variant=primary @press={"send":"ver"}';
+const WHOLE = V + BODY + '\n```';
 
-async function turno(respuestas: string[], antes?: string, opciones: object = {}) {
+async function turn(replies: string[], before?: string, options: object = {}) {
   let n = 0;
-  const pedido: string[] = [];
-  const eventos: ConversationEvent[] = [];
-  const conv = new PacaiConversation({ catalog, ...opciones, model: async (mensajes) => {
-    pedido.push(mensajes[mensajes.length - 1].content);
-    return respuestas[n++];
+  const requested: string[] = [];
+  const events: ConversationEvent[] = [];
+  const conv = new PacaiConversation({ catalog, ...options, model: async (messages) => {
+    requested.push(messages[messages.length - 1].content);
+    return replies[n++];
   } });
-  if (antes) conv.receiveAssistant(antes);
-  const r = await conv.say('Hola', { onEvent: (e) => eventos.push(e) });
-  return { conv, r, eventos, peticion: pedido[1], llamadas: n, nodos: conv.screens.get('v')?.nodes };
+  if (before) conv.receiveAssistant(before);
+  const r = await conv.say('Hola', { onEvent: (e) => events.push(e) });
+  return { conv, r, eventos: events, peticion: requested[1], calls: n, nodos: conv.screens.get('v')?.nodes };
 }
-const esperada = () => {
+const expected = () => {
   const s = new PacaiConversation({ catalog, model: async () => '' });
-  s.receiveAssistant(ENTERA);
+  s.receiveAssistant(WHOLE);
   return s.screens.get('v')!.nodes;
 };
 
 describe('una respuesta que llega cortada', () => {
   it('entre dos líneas: avisa, pide lo que falta y completa la pantalla', async () => {
-    const corte = ENTERA.slice(0, ENTERA.indexOf('    nota'));
-    const { r, nodos, peticion, eventos, llamadas } = await turno([corte, V + CUERPO.slice(CUERPO.indexOf('    saldo')) + '\n```']);
+    const cut = WHOLE.slice(0, WHOLE.indexOf('    nota'));
+    const { r, nodos: nodes, peticion: request, eventos: events, calls: llamadas } = await turn([cut, V + BODY.slice(BODY.indexOf('    saldo')) + '\n```']);
     expect(llamadas).toBe(2);
-    expect(r.applied[0]).toMatchObject({ view: 'v', errors: [CORTADO] });
+    expect(r.applied[0]).toMatchObject({ view: 'v', errors: [CUT] });
     expect(r.retry!.applied[0]).toMatchObject({ view: 'v', errors: [] });
-    expect(nodos).toEqual(esperada());
-    expect(peticion).toContain('Use ```pacai-ui-lang view=v\nYour last answer was cut off');
-    expect(peticion.endsWith('The last line was:\n    saldo Text "Saldo: 120"')).toBe(true);
-    expect(eventos.filter((e) => e.type !== 'text' && !(e.type === 'screen' && e.partial)).map((e) => e.type)).toEqual(['screen', 'retry', 'screen', 'done']);
+    expect(nodes).toEqual(expected());
+    expect(request).toContain('Use ```pacai-ui-lang view=v\nYour last answer was cut off');
+    expect(request.endsWith('The last line was:\n    saldo Text "Saldo: 120"')).toBe(true);
+    expect(events.filter((e) => e.type !== 'text' && !(e.type === 'screen' && e.partial)).map((e) => e.type)).toEqual(['screen', 'retry', 'screen', 'done']);
   });
 
   it('en cualquier punto se completa igual, siga donde siga o vuelva a escribirla entera', async () => {
-    for (let k = CUERPO.indexOf('caja') + 4; k < CUERPO.length; k++) {
-      const trozo = CUERPO.slice(0, k);
-      const linea = (trozo.endsWith('\n') ? trozo.slice(0, -1) : trozo).lastIndexOf('\n') + 1;
-      for (const resto of [CUERPO.slice(linea), CUERPO]) {
-        const { nodos, llamadas } = await turno([V + trozo, V + resto + '\n```']);
-        expect([k, llamadas, nodos]).toEqual([k, 2, esperada()]);
+    for (let k = BODY.indexOf('caja') + 4; k < BODY.length; k++) {
+      const chunk = BODY.slice(0, k);
+      const line = (chunk.endsWith('\n') ? chunk.slice(0, -1) : chunk).lastIndexOf('\n') + 1;
+      for (const rest of [BODY.slice(line), BODY]) {
+        const { nodos: nodes, calls: llamadas } = await turn([V + chunk, V + rest + '\n```']);
+        expect([k, llamadas, nodes]).toEqual([k, 2, expected()]);
       }
     }
   });
 
   it('lo que sigue al margen se vuelve a meter donde estaba la última línea', async () => {
-    const corte = V + 'root Stack\n  caja Card "Caja"\n    saldo Text "Sal';
-    const { nodos } = await turno([corte, V + 'saldo Text "Saldo: 120"\nnota Text "Al día"\n```']);
-    expect(nodos!.caja.children).toEqual(['saldo', 'nota']);
+    const cut = V + 'root Stack\n  caja Card "Caja"\n    saldo Text "Sal';
+    const { nodos: nodes } = await turn([cut, V + 'saldo Text "Saldo: 120"\nnota Text "Al día"\n```']);
+    expect(nodes!.caja.children).toEqual(['saldo', 'nota']);
   });
 
   it('una pantalla completa a la que sólo le falta la valla queda igual y sin errores', async () => {
-    const { r, nodos, eventos } = await turno([V + CUERPO, V + CUERPO.slice(CUERPO.indexOf('  ver')) + '\n```']);
-    expect(nodos).toEqual(esperada());
+    const { r, nodos: nodes, eventos: events } = await turn([V + BODY, V + BODY.slice(BODY.indexOf('  ver')) + '\n```']);
+    expect(nodes).toEqual(expected());
     expect(r.retry!.applied[0]).toMatchObject({ errors: [], data: { op: 'patch', nodes: [] } });
-    expect(eventos.some((e) => e.type === 'rejected')).toBe(false);
+    expect(events.some((e) => e.type === 'rejected')).toBe(false);
   });
 
   it('si la corrección no sirve o también se corta, queda lo que ya se veía y el aviso', async () => {
-    const corte = ENTERA.slice(0, ENTERA.indexOf('    nota'));
+    const cut = WHOLE.slice(0, WHOLE.indexOf('    nota'));
     for (const mala of ['No puedo.', V + '```', V + 'root Stack\n  otra Text "X"\n```']) {
-      const { r, nodos } = await turno([corte, mala]);
-      expect(Object.keys(nodos!)).toEqual(['root', 'caja', 'saldo']);
-      expect([...r.applied[0].errors, ...r.retry!.applied[0].errors]).toContain(CORTADO);
+      const { r, nodos: nodes } = await turn([cut, mala]);
+      expect(Object.keys(nodes!)).toEqual(['root', 'caja', 'saldo']);
+      expect([...r.applied[0].errors, ...r.retry!.applied[0].errors]).toContain(CUT);
     }
-    const { r, nodos } = await turno([corte, V + '    saldo Text "Saldo: 120"\n    nota Text "Al día"\n  ver Butt']);
-    expect(Object.keys(nodos!)).toEqual(['root', 'caja', 'saldo', 'nota']);
-    expect(r.retry!.applied[0].errors).toContain(CORTADO);
+    const { r, nodos: nodes } = await turn([cut, V + '    saldo Text "Saldo: 120"\n    nota Text "Al día"\n  ver Butt']);
+    expect(Object.keys(nodes!)).toEqual(['root', 'caja', 'saldo', 'nota']);
+    expect(r.retry!.applied[0].errors).toContain(CUT);
   });
 
   it('con una línea anterior que no vale pide el bloque entero', async () => {
-    const { peticion, nodos } = await turno([V + 'root Stack\n  a Nada "x"\n  caja Card "Caja"\n    saldo Te', ENTERA]);
-    expect(peticion).toContain('Write the whole block again');
-    expect(peticion).toContain('Nada no está en el catálogo');
-    expect(nodos).toEqual(esperada());
+    const { peticion: request, nodos: nodes } = await turn([V + 'root Stack\n  a Nada "x"\n  caja Card "Caja"\n    saldo Te', WHOLE]);
+    expect(request).toContain('Write the whole block again');
+    expect(request).toContain('Nada no está en el catálogo');
+    expect(nodes).toEqual(expected());
   });
 
   it('un cambio a medias no se aplica hasta tenerlo entero', async () => {
     // La lista de root se cortó: aplicarla borraría `ver`.
-    const { r, nodos, conv } = await turno([V + 'saldo "Saldo: 90"\nroot Stack > caja', V + 'root Stack > caja,ver,fin\nfin Text "Fin"\n```'], ENTERA);
-    expect(r.applied[0]).toMatchObject({ data: null, errors: [CORTADO] });
-    expect(nodos!.root.children).toEqual(['caja', 'ver', 'fin']);
-    expect(nodos!.saldo.props).toEqual({ text: 'Saldo: 90' });
+    const { r, nodos: nodes, conv } = await turn([V + 'saldo "Saldo: 90"\nroot Stack > caja', V + 'root Stack > caja,ver,fin\nfin Text "Fin"\n```'], WHOLE);
+    expect(r.applied[0]).toMatchObject({ data: null, errors: [CUT] });
+    expect(nodes!.root.children).toEqual(['caja', 'ver', 'fin']);
+    expect(nodes!.saldo.props).toEqual({ text: 'Saldo: 90' });
     conv.screens.undo('v');
-    expect(conv.screens.get('v')!.nodes).toEqual(esperada());
+    expect(conv.screens.get('v')!.nodes).toEqual(expected());
   });
 
   it('un cambio cortado cuya corrección falla deja la pantalla como estaba', async () => {
-    const { nodos } = await turno([V + 'root Stack > caja', 'Perdón.'], ENTERA);
-    expect(nodos!.root.children).toContain('ver');
+    const { nodos: nodes } = await turn([V + 'root Stack > caja', 'Perdón.'], WHOLE);
+    expect(nodes!.root.children).toContain('ver');
   });
 
   it('una pantalla entera sobre otra no la sustituye mientras esté cortada', async () => {
-    const otra = V + 'root Stack\n  x Text "X"\n  y Te';
-    expect((await turno([otra, 'Perdón.'], ENTERA)).nodos).toEqual(esperada());
-    expect(Object.keys((await turno([otra, V + '  y Text "Y"\n```'], ENTERA)).nodos!)).toEqual(['root', 'x', 'y']);
+    const other = V + 'root Stack\n  x Text "X"\n  y Te';
+    expect((await turn([other, 'Perdón.'], WHOLE)).nodos).toEqual(expected());
+    expect(Object.keys((await turn([other, V + '  y Text "Y"\n```'], WHOLE)).nodos!)).toEqual(['root', 'x', 'y']);
   });
 
   it('no es un corte: texto detrás de la pantalla, o una valla mal escrita', async () => {
-    for (const fin of ['\nListo, aquí tienes la pantalla.', '\n-```']) {
-      const { r } = await turno([V + CUERPO + fin]);
-      expect(JSON.stringify(r)).not.toContain(CORTADO);
+    for (const end of ['\nListo, aquí tienes la pantalla.', '\n-```']) {
+      const { r } = await turn([V + BODY + end]);
+      expect(JSON.stringify(r)).not.toContain(CUT);
     }
   });
 
   it('retry: false avisa sin pedir nada; compat 1.4 sigue igual', async () => {
-    const corte = ENTERA.slice(0, ENTERA.indexOf('    nota'));
-    const sin = await turno([corte], undefined, { retry: false });
-    expect([sin.llamadas, sin.r.applied[0].errors]).toEqual([1, [CORTADO]]);
-    const vieja = await turno([corte], undefined, { compat: '1.4' });
-    expect([vieja.llamadas, vieja.r.applied[0].errors]).toEqual([1, []]);
+    const cut = WHOLE.slice(0, WHOLE.indexOf('    nota'));
+    const without = await turn([cut], undefined, { retry: false });
+    expect([without.calls, without.r.applied[0].errors]).toEqual([1, [CUT]]);
+    const old = await turn([cut], undefined, { compat: '1.4' });
+    expect([old.calls, old.r.applied[0].errors]).toEqual([1, []]);
   });
 
   it('PacaiStream, StreamParser y parseMessage también avisan', () => {
-    const corte = ENTERA.slice(0, ENTERA.indexOf('    nota'));
+    const cut = WHOLE.slice(0, WHOLE.indexOf('    nota'));
     const s = new PacaiStream(catalog, { fenced: true });
-    for (const c of corte) s.push(c);
-    expect(s.close().diagnostics).toEqual([{ line: null, id: null, message: CORTADO }]);
+    for (const c of cut) s.push(c);
+    expect(s.close().diagnostics).toEqual([{ line: null, id: null, message: CUT }]);
     expect(s.retryRequest()).toContain('cut off');
-    s.retry(CUERPO.slice(CUERPO.indexOf('    saldo')));
-    expect(s.snapshot.nodeMap).toEqual(esperada());
-    const entero = new PacaiStream(catalog, { fenced: true });
-    entero.push(ENTERA);
-    expect(entero.close().diagnostics).toEqual([]);
+    s.retry(BODY.slice(BODY.indexOf('    saldo')));
+    expect(s.snapshot.nodeMap).toEqual(expected());
+    const whole = new PacaiStream(catalog, { fenced: true });
+    whole.push(WHOLE);
+    expect(whole.close().diagnostics).toEqual([]);
     const p = new StreamParser(catalog);
-    p.push(CUERPO.slice(0, 40));
-    expect(p.close().diagnostics.some((d) => d.message === CORTADO)).toBe(false);
-    expect(parseMessage(corte, new Screens(catalog))[0]).toMatchObject({ type: 'ui', errors: [CORTADO] });
-    expect(parseMessage(ENTERA, new Screens(catalog))[0]).toMatchObject({ type: 'ui', errors: [] });
+    p.push(BODY.slice(0, 40));
+    expect(p.close().diagnostics.some((d) => d.message === CUT)).toBe(false);
+    expect(parseMessage(cut, new Screens(catalog))[0]).toMatchObject({ type: 'ui', errors: [CUT] });
+    expect(parseMessage(WHOLE, new Screens(catalog))[0]).toMatchObject({ type: 'ui', errors: [] });
   });
 });
 
 describe('piezas fuera de su sitio', () => {
-  const plana = (lineas: string) => V + lineas + '\n```';
+  const flat = (lines: string) => V + lines + '\n```';
 
   it('quitar de la lista un hijo que no existe arregla la pantalla, sin rechazo', async () => {
-    const { r, nodos, eventos } = await turno([plana('root Stack > a,falta\na Text "A"'), plana('root Stack > a')]);
+    const { r, nodos: nodes, eventos: events } = await turn([flat('root Stack > a,falta\na Text "A"'), flat('root Stack > a')]);
     expect(r.retry!.applied[0]).toMatchObject({ errors: [], data: { op: 'patch', nodes: [] } });
-    expect(eventos.some((e) => e.type === 'rejected')).toBe(false);
-    expect(nodos!.root.children).toEqual(['a']);
+    expect(events.some((e) => e.type === 'rejected')).toBe(false);
+    expect(nodes!.root.children).toEqual(['a']);
   });
 
   it('cambiarlo por otro nuevo también vale', async () => {
-    const { r, nodos } = await turno([plana('root Stack > falta,a\na Text "A"'), plana('root Stack > b,a\nb Text "B"')]);
+    const { r, nodos: nodes } = await turn([flat('root Stack > falta,a\na Text "A"'), flat('root Stack > b,a\nb Text "B"')]);
     expect(r.retry!.applied[0].errors).toEqual([]);
-    expect(nodos!.root.children).toEqual(['b', 'a']);
+    expect(nodes!.root.children).toEqual(['b', 'a']);
   });
 
   it('una pieza suelta se pide y se coloca', async () => {
-    const { nodos, peticion, r } = await turno([plana('root Stack > a\na Text "A"\nz Card "Z" > y\ny Text "Y"'), plana('root Stack > a,z')]);
-    expect(peticion).toContain('- z is not in any > list');
-    expect(peticion).not.toContain('- y ');
+    const { nodos: nodes, peticion: request, r } = await turn([flat('root Stack > a\na Text "A"\nz Card "Z" > y\ny Text "Y"'), flat('root Stack > a,z')]);
+    expect(request).toContain('- z is not in any > list');
+    expect(request).not.toContain('- y ');
     expect(r.retry!.applied[0].errors).toEqual([]);
-    expect(Object.keys(nodos!)).toEqual(['root', 'a', 'z', 'y']);
+    expect(Object.keys(nodes!)).toEqual(['root', 'a', 'z', 'y']);
   });
 
   it('una pieza en dos sitios: se pide la lista que sobra', async () => {
-    const { nodos, peticion, r } = await turno([plana('root Stack > a\na Card "A" > b\nb Card "B" > a'), plana('b Card "B"')]);
-    expect(peticion).toContain('write the line of b without a');
+    const { nodos: nodes, peticion: request, r } = await turn([flat('root Stack > a\na Card "A" > b\nb Card "B" > a'), flat('b Card "B"')]);
+    expect(request).toContain('write the line of b without a');
     expect(r.retry!.applied[0].errors).toEqual([]);
-    expect(nodos!.b.children ?? []).toEqual([]);
+    expect(nodes!.b.children ?? []).toEqual([]);
   });
 
   it('la corrección no puede soltar piezas que ya se ven ni cambiar otras props', async () => {
-    const { nodos } = await turno([plana('root Stack gap=small > a,c,falta\na Text "A"\nc Text "C"'), plana('root Stack gap=large > a')]);
-    expect(nodos!.root).toMatchObject({ props: { gap: 'small' }, children: ['a', 'c'] });
+    const { nodos: nodes } = await turn([flat('root Stack gap=small > a,c,falta\na Text "A"\nc Text "C"'), flat('root Stack gap=large > a')]);
+    expect(nodes!.root).toMatchObject({ props: { gap: 'small' }, children: ['a', 'c'] });
   });
 });
 
 describe('un valor que no vale en un componente propio', () => {
-  const pantalla = (props: string) => V + `root Stack\n  correo Field "Correo" ${props}\n` + '```';
-  const propio = (props: string) => pantalla(props).replace('"Correo"', 'label="Correo"');
+  const screen = (props: string) => V + `root Stack\n  correo Field "Correo" ${props}\n` + '```';
+  const custom = (props: string) => screen(props).replace('"Correo"', 'label="Correo"');
 
   it('se dibuja sin él y se pide', async () => {
-    const { r, nodos, peticion, llamadas } = await turno([propio('format=correo'), propio('format=email').replace('root Stack\n  ', '')]);
+    const { r, nodos: nodes, peticion: request, calls: llamadas } = await turn([custom('format=correo'), custom('format=email').replace('root Stack\n  ', '')]);
     expect(llamadas).toBe(2);
     expect(r.applied[0]).toMatchObject({ errors: [] });
-    expect(peticion).toContain("- Line 2, correo: format=\"correo\": 'correo' is not one of ['email', 'phone']");
-    expect(nodos!.correo.props).toEqual({ label: 'Correo', format: 'email' });
+    expect(request).toContain("- Line 2, correo: format=\"correo\": 'correo' is not one of ['email', 'phone']");
+    expect(nodes!.correo.props).toEqual({ label: 'Correo', format: 'email' });
   });
 
   it('si la corrección no sirve o falla la red, la pieza se queda', async () => {
-    for (const mala of ['No.', propio('format=otro'), V + 'correo Text "X"\n```']) {
-      const { nodos, r } = await turno([propio('format=correo'), mala]);
-      expect(nodos!.correo).toMatchObject({ component: 'Field', props: { label: 'Correo' } });
+    for (const mala of ['No.', custom('format=otro'), V + 'correo Text "X"\n```']) {
+      const { nodos: nodes, r } = await turn([custom('format=correo'), mala]);
+      expect(nodes!.correo).toMatchObject({ component: 'Field', props: { label: 'Correo' } });
       expect(r.applied[0].repairs.join()).toContain('se quita');
     }
   });
 
   it('lo que es sólo aspecto, o una prop que no existe, no gasta otra llamada', async () => {
-    expect((await turno([propio('tone=rojo')])).llamadas).toBe(1);
-    expect((await turno([propio('color=azul')])).llamadas).toBe(1);
-    expect((await turno([V + 'root Stack\n  a Button "A" variant=enorme\n```'])).llamadas).toBe(1);
+    expect((await turn([custom('tone=rojo')])).calls).toBe(1);
+    expect((await turn([custom('color=azul')])).calls).toBe(1);
+    expect((await turn([V + 'root Stack\n  a Button "A" variant=enorme\n```'])).calls).toBe(1);
   });
 });

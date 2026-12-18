@@ -240,21 +240,21 @@ it('emite la reparación de la valla en los eventos parciales y finales de Pacai
 });
 
 it('mantiene la valla 1.1 como texto salvo habilitación por catálogo o versión explícita', async () => {
-  const texto = block('root Text "Hola"');
+  const text = block('root Text "Hola"');
   const base = createCatalog();
   const screens = new Screens(base);
-  expect(splitMessage(texto)).toEqual([{ type: 'text', text: texto }]);
-  expect(splitMessage(texto, catalog)[0].type).toBe('ui');
-  expect(splitMessage(texto, '1.1')[0].type).toBe('ui');
-  expect(parseMessage(texto, screens)).toEqual([{ type: 'text', text: texto }]);
+  expect(splitMessage(text)).toEqual([{ type: 'text', text: text }]);
+  expect(splitMessage(text, catalog)[0].type).toBe('ui');
+  expect(splitMessage(text, '1.1')[0].type).toBe('ui');
+  expect(parseMessage(text, screens)).toEqual([{ type: 'text', text: text }]);
   expect(screens.apply({ lang: true, lang11: true, view: 'demo' }, ['root Text "Hola"']).data).toBeNull();
-  expect(parseMessage(texto, new Screens(base, '1.1'))[0]).toMatchObject({ type: 'ui', version: '1.1' });
+  expect(parseMessage(text, new Screens(base, '1.1'))[0]).toMatchObject({ type: 'ui', version: '1.1' });
   const stream = new PacaiStream(base, { fenced: true });
-  stream.push(texto);
+  stream.push(text);
   stream.close();
-  expect(stream.snapshot.text).toBe(texto);
+  expect(stream.snapshot.text).toBe(text);
   expect(stream.snapshot.nodes).toEqual([]);
-  const conversation = new PacaiConversation({ catalog: base, model: async () => texto });
+  const conversation = new PacaiConversation({ catalog: base, model: async () => text });
   const events: string[] = [];
   expect((await conversation.say('Hola', { onEvent: (e) => events.push(e.type) })).applied).toEqual([]);
   expect(events).toContain('text');

@@ -1,7 +1,7 @@
 /** Pruebas propias del port: el validador, la semántica de Python que se replica y la API pública. */
 import { describe, expect, it } from 'vitest';
 import { Screens, StreamParser, applyChange, createCatalog, parse, splitMessage, systemPrompt, toLang } from '../src/index';
-import { Validador } from '../src/lang/schema';
+import { Validator } from '../src/lang/schema';
 import { dumps, floatRepr, pyEq, rawDecode, splitlines, strip } from '../src/lang/py';
 
 const cat = createCatalog({ components: { Metric: { positional: 'label', props: { type: 'object',
@@ -20,8 +20,8 @@ describe('validador de JSON Schema', () => {
       ["{'id': 'a', 'component': 'Text', 'props': {'text': 'x'}, 'children': []} should not be valid under {'required': ['children']}"]],
     [{ id: 'a', component: 'Select', props: { name: 'x', options: [] } }, ['[] is not valid under any of the given schemas']],
     [{ id: 'a', component: 'Text', props: { text: 'x', color: 'red' } }, ["Additional properties are not allowed ('color' was unexpected)"]],
-  ])('%j', (nodo, errores) => {
-    expect(cat.nodeErrors(nodo)).toEqual(errores);
+  ])('%j', (node, errors) => {
+    expect(cat.nodeErrors(node)).toEqual(errors);
   });
 
   it('valida las props de un componente propio', () => {
@@ -30,15 +30,15 @@ describe('validador de JSON Schema', () => {
   });
 
   it('cubre las palabras clave sueltas', () => {
-    const v = new Validador({ type: 'array', minItems: 2, uniqueItems: true, items: { type: 'integer', minimum: 1 },
+    const v = new Validator({ type: 'array', minItems: 2, uniqueItems: true, items: { type: 'integer', minimum: 1 },
       contains: { const: 3 }, minContains: 1 });
     expect(v.errores([1, 1])).toEqual(['[1, 1] has non-unique elements', '[1, 1] does not contain items matching the given schema']);
     expect(v.errores([0.5])).toEqual(['[0.5] is too short', '0.5 is not of type \'integer\'', '0.5 is less than the minimum of 1',
       '[0.5] does not contain items matching the given schema']);
-    expect(new Validador({ enum: [1, 'a'] }).errores(true)).toEqual(["True is not one of [1, 'a']"]);
-    expect(new Validador({ pattern: '^[a-z]+$' }).errores('abc\n')).toEqual([]);   // `$` de Python
-    expect(new Validador({ minLength: 2 }).errores('😀')).toEqual(["'😀' is too short"]);
-    expect(new Validador({ oneOf: [{ type: 'string' }, { minLength: 1 }] }).errores('x'))
+    expect(new Validator({ enum: [1, 'a'] }).errores(true)).toEqual(["True is not one of [1, 'a']"]);
+    expect(new Validator({ pattern: '^[a-z]+$' }).errores('abc\n')).toEqual([]);   // `$` de Python
+    expect(new Validator({ minLength: 2 }).errores('😀')).toEqual(["'😀' is too short"]);
+    expect(new Validator({ oneOf: [{ type: 'string' }, { minLength: 1 }] }).errores('x'))
       .toEqual(["'x' is valid under each of {'minLength': 1}, {'type': 'string'}"]);
   });
 });
@@ -62,9 +62,9 @@ describe('semántica de Python', () => {
   });
 
   it('raw_decode lee como el escáner de CPython', () => {
-    expect(rawDecode('7.0 x', 0)).toEqual({ valor: 7, fin: 3, flotante: true });
-    expect(rawDecode('[1, {"a": "\\ud83d\\ude00"}]', 0).valor).toEqual([1, { a: '😀' }]);
-    expect(rawDecode('-Infinity', 0).valor).toBe(-Infinity);
+    expect(rawDecode('7.0 x', 0)).toEqual({ value: 7, end: 3, isFloat: true });
+    expect(rawDecode('[1, {"a": "\\ud83d\\ude00"}]', 0).value).toEqual([1, { a: '😀' }]);
+    expect(rawDecode('-Infinity', 0).value).toBe(-Infinity);
     expect(() => rawDecode('"a\tb"', 0)).toThrow();
   });
 
@@ -114,11 +114,11 @@ describe('API', () => {
   });
 
   it('toLang y parse van y vuelven', () => {
-    const texto = 'root Stack direction=vertical\n  titulo Text "Hola" style=title\n  f Form "Mandar"\n'
+    const text = 'root Stack direction=vertical\n  titulo Text "Hola" style=title\n  f Form "Mandar"\n'
       + '    nombre Input "Nombre" name=nombre required=true\n  b Button "Ir" @press={"send":"ir","with":["nombre"]}';
-    const { nodes, diagnostics } = parse(texto, cat);
+    const { nodes, diagnostics } = parse(text, cat);
     expect(diagnostics).toEqual([]);
-    expect(toLang(nodes, cat)).toBe(texto);
+    expect(toLang(nodes, cat)).toBe(text);
     expect(parse(toLang(nodes, cat), cat).nodes).toEqual(nodes);
   });
 
@@ -135,22 +135,22 @@ describe('API', () => {
 
   it('applyChange no toca la pantalla que recibe', () => {
     const { nodes } = parse('root Stack\n  a Text "A"\n  b Text "B"', cat);
-    const pantalla = Object.fromEntries(nodes.map((n) => [n.id, n]));
-    const copia = JSON.parse(JSON.stringify(pantalla));
-    const r = applyChange(pantalla, '-b', cat);
+    const screen = Object.fromEntries(nodes.map((n) => [n.id, n]));
+    const copy = JSON.parse(JSON.stringify(screen));
+    const r = applyChange(screen, '-b', cat);
     expect(r.ok && r.removed).toEqual(['b']);
-    expect(pantalla).toEqual(copia);
+    expect(screen).toEqual(copy);
   });
 
   it('Screens guarda la revisión y el estado de partida', () => {
-    const pantallas = new Screens(cat);
-    const [bloque] = splitMessage('```pacai-ui-lang view=v\nroot Stack\n  s Select name=m options=[{"value":"a"}]\n'
+    const screens = new Screens(cat);
+    const [block] = splitMessage('```pacai-ui-lang view=v\nroot Stack\n  s Select name=m options=[{"value":"a"}]\n'
       + '  p Text "P" si={"$":"m","es":"a"}\n```');
-    if (bloque.type !== 'ui') throw new Error('sin bloque');
-    const r = pantallas.apply(bloque.attrs, bloque.lines);
+    if (block.type !== 'ui') throw new Error('sin bloque');
+    const r = screens.apply(block.attrs, block.lines);
     expect(r.data?.op).toBe('replace');
     expect(r.data?.state).toEqual({ m: 'a' });
-    expect(pantallas.get('v')?.rev).toBe(1);
-    expect(pantallas.apply({ view: 'v', lang: true }, ['p Text "Q"']).data?.rev).toBe(2);
+    expect(screens.get('v')?.rev).toBe(1);
+    expect(screens.apply({ view: 'v', lang: true }, ['p Text "Q"']).data?.rev).toBe(2);
   });
 });

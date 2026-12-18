@@ -10,9 +10,9 @@ export interface PacaiScreenProps extends SharedScreenProps {
 
 const QUERY = '(prefers-color-scheme: dark)';
 function subscribe(listener: () => void) {
-  const media = typeof window === 'undefined' ? undefined : window.matchMedia?.(QUERY);
-  media?.addEventListener('change', listener);
-  return () => media?.removeEventListener('change', listener);
+  const midLine = typeof window === 'undefined' ? undefined : window.matchMedia?.(QUERY);
+  midLine?.addEventListener('change', listener);
+  return () => midLine?.removeEventListener('change', listener);
 }
 function scheme() {
   return typeof window !== 'undefined' && window.matchMedia?.(QUERY).matches ? 'dark' : 'light';

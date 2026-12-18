@@ -7,12 +7,12 @@
 
 /** Los blancos de `str.isspace()` y de `\s` en un patrón `str` de Python (sin `﻿`, que JS sí cuenta, y con
  * `\x1c`–`\x1f` y `\x85`, que JS no cuenta). Para meter dentro de una clase `[...]` de una RegExp. */
-export const ESP = '\\t\\n\\x0b\\x0c\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000';
-const RE_ESP = new RegExp(`^[${ESP}]$`);
+export const WS = '\\t\\n\\x0b\\x0c\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000';
+const RE_WS = new RegExp(`^[${WS}]$`);
 
 /** `c.isspace()` de un solo carácter. */
 export function isSpace(c: string | undefined): boolean {
-  return c !== undefined && c.length > 0 && RE_ESP.test(c);
+  return c !== undefined && c.length > 0 && RE_WS.test(c);
 }
 
 /** `str.strip(chars)`; sin `chars`, los blancos de Python. */
@@ -34,37 +34,37 @@ export function rstrip(s: string, chars?: string): string {
 
 /** `str.split()` sin argumentos: trozos separados por blancos, sin vacíos. */
 export function splitWs(s: string): string[] {
-  const salida: string[] = [];
-  let actual = '';
+  const output: string[] = [];
+  let current = '';
   for (const c of s) {
     if (isSpace(c)) {
-      if (actual) salida.push(actual);
-      actual = '';
-    } else actual += c;
+      if (current) output.push(current);
+      current = '';
+    } else current += c;
   }
-  if (actual) salida.push(actual);
-  return salida;
+  if (current) output.push(current);
+  return output;
 }
 
 const FINES = new Set(['\n', '\r', '\x0b', '\x0c', '\x1c', '\x1d', '\x1e', '\x85', ' ', ' ']);
 
 /** `str.splitlines(keepends)`: corta en \n, \r, \r\n, \v, \f, \x1c–\x1e, \x85,   y  . */
 export function splitlines(s: string, keepends = false): string[] {
-  const salida: string[] = [];
-  let inicio = 0;
+  const output: string[] = [];
+  let start = 0;
   let i = 0;
   while (i < s.length) {
     const c = s[i];
     if (FINES.has(c)) {
-      let fin = i + 1;
-      if (c === '\r' && s[i + 1] === '\n') fin = i + 2;
-      salida.push(s.slice(inicio, keepends ? fin : i));
-      inicio = fin;
-      i = fin;
+      let end = i + 1;
+      if (c === '\r' && s[i + 1] === '\n') end = i + 2;
+      output.push(s.slice(start, keepends ? end : i));
+      start = end;
+      i = end;
     } else i++;
   }
-  if (inicio < s.length) salida.push(s.slice(inicio));
-  return salida;
+  if (start < s.length) output.push(s.slice(start));
+  return output;
 }
 
 /** Los `n` primeros puntos de código de `s` desde el índice `i` (Python corta por puntos de código, no UTF-16). */
@@ -96,15 +96,15 @@ export function sorted(xs: Iterable<string>): string[] {
 }
 
 /** `ui.ascii_de`: NFKD sin marcas y lo que no es letra, cifra, `_` o `-` pasa a `_` (un punto de código, un `_`). */
-export function asciiDe(texto: string, minusculas = false): string {
-  const plano = sinMarcas(texto, 'NFKD').replace(/[^A-Za-z0-9_-]/gu, '_');
-  return minusculas ? plano.toLowerCase() : plano;
+export function asciiDe(text: string, lowercase = false): string {
+  const plain = stripMarks(text, 'NFKD').replace(/[^A-Za-z0-9_-]/gu, '_');
+  return lowercase ? plain.toLowerCase() : plain;
 }
 
 /** Quita las marcas combinantes tras normalizar. Python usa `unicodedata.combining(c) != 0`; aquí, `\p{Mn}`
  * (casi siempre coincide: sólo difiere en las pocas marcas Mn con clase combinante 0). */
-export function sinMarcas(texto: string, forma: 'NFD' | 'NFKD'): string {
-  return texto.normalize(forma).replace(/\p{Mn}/gu, '');
+export function stripMarks(text: string, form: 'NFD' | 'NFKD'): string {
+  return text.normalize(form).replace(/\p{Mn}/gu, '');
 }
 
 // -- Valores JSON y verdad de Python -------------------------------------------------------------------------------
@@ -160,9 +160,9 @@ export function deepCopy<T>(x: T): T {
   if (Array.isArray(x)) return x.map(deepCopy) as unknown as T;
   if (x instanceof Map) return new Map(Array.from(x, ([k, v]) => [k, deepCopy(v)])) as unknown as T;
   if (isObj(x)) {
-    const salida: Record<string, any> = {};
-    for (const k of Object.keys(x)) setKey(salida, k, deepCopy((x as any)[k]));
-    return salida as T;
+    const output: Record<string, any> = {};
+    for (const k of Object.keys(x)) setKey(output, k, deepCopy((x as any)[k]));
+    return output as T;
   }
   return x;
 }
@@ -194,57 +194,57 @@ export function floatRepr(x: number): string {
   if (x === 0) return Object.is(x, -0) ? '-0.0' : '0.0';
   const exp = x.toExponential(); // dígitos mínimos: "d.ddde±x"
   const m = /^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(exp)!;
-  const signo = m[1];
-  const digitos = m[2] + (m[3] ?? '');
+  const sign = m[1];
+  const digits = m[2] + (m[3] ?? '');
   const e = parseInt(m[4], 10);
   if (e >= -4 && e < 16) {
-    let entero: string;
+    let whole: string;
     let frac: string;
     if (e >= 0) {
-      const d = digitos.padEnd(e + 1, '0');
-      entero = d.slice(0, e + 1);
+      const d = digits.padEnd(e + 1, '0');
+      whole = d.slice(0, e + 1);
       frac = d.slice(e + 1);
     } else {
-      entero = '0';
-      frac = '0'.repeat(-e - 1) + digitos;
+      whole = '0';
+      frac = '0'.repeat(-e - 1) + digits;
     }
-    return signo + entero + '.' + (frac || '0');
+    return sign + whole + '.' + (frac || '0');
   }
-  const mant = digitos.length > 1 ? digitos[0] + '.' + digitos.slice(1) : digitos;
+  const mant = digits.length > 1 ? digits[0] + '.' + digits.slice(1) : digits;
   const ee = Math.abs(e) < 10 ? '0' + Math.abs(e) : String(Math.abs(e));
-  return signo + mant + 'e' + (e < 0 ? '-' : '+') + ee;
+  return sign + mant + 'e' + (e < 0 ? '-' : '+') + ee;
 }
 
 /** Un número JSON como lo escribiría Python. JS no distingue 1 de 1.0: un entero se escribe como `int` (los JSON con
  * `1.0` escriben `1`; es la única diferencia conocida). */
-export function numRepr(x: number, flotante = false): string {
-  if (!flotante && Number.isInteger(x)) return Number.isSafeInteger(x) ? String(x) : BigInt(x).toString();
+export function numRepr(x: number, isFloat = false): string {
+  if (!isFloat && Number.isInteger(x)) return Number.isSafeInteger(x) ? String(x) : BigInt(x).toString();
   return floatRepr(x);
 }
 
 // -- json.dumps ----------------------------------------------------------------------------------------------------
-export interface OpcionesDumps { ensureAscii?: boolean; separators?: [string, string] }
+export interface DumpsOptions { ensureAscii?: boolean; separators?: [string, string] }
 
-function escribirCadena(s: string, ascii: boolean): string {
-  let salida = '"';
+function writeString(s: string, ascii: boolean): string {
+  let output = '"';
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     const n = c.charCodeAt(0);
-    if (c === '"') salida += '\\"';
-    else if (c === '\\') salida += '\\\\';
-    else if (c === '\n') salida += '\\n';
-    else if (c === '\r') salida += '\\r';
-    else if (c === '\t') salida += '\\t';
-    else if (c === '\b') salida += '\\b';
-    else if (c === '\f') salida += '\\f';
-    else if (n < 0x20 || (ascii && n > 0x7e)) salida += '\\u' + n.toString(16).padStart(4, '0');
-    else salida += c;
+    if (c === '"') output += '\\"';
+    else if (c === '\\') output += '\\\\';
+    else if (c === '\n') output += '\\n';
+    else if (c === '\r') output += '\\r';
+    else if (c === '\t') output += '\\t';
+    else if (c === '\b') output += '\\b';
+    else if (c === '\f') output += '\\f';
+    else if (n < 0x20 || (ascii && n > 0x7e)) output += '\\u' + n.toString(16).padStart(4, '0');
+    else output += c;
   }
-  return salida + '"';
+  return output + '"';
 }
 
 /** `json.dumps(valor, ensure_ascii=…, separators=…)`. Por defecto como Python: ASCII y `(', ', ': ')`. */
-export function dumps(valor: any, op: OpcionesDumps = {}): string {
+export function dumps(value: any, op: DumpsOptions = {}): string {
   const ascii = op.ensureAscii ?? true;
   const [coma, dos] = op.separators ?? [', ', ': '];
   const ir = (v: any): string => {
@@ -257,38 +257,38 @@ export function dumps(valor: any, op: OpcionesDumps = {}): string {
       if (v === -Infinity) return '-Infinity';
       return numRepr(v);
     }
-    if (typeof v === 'string') return escribirCadena(v, ascii);
+    if (typeof v === 'string') return writeString(v, ascii);
     if (Array.isArray(v)) return '[' + v.map(ir).join(coma) + ']';
-    if (v instanceof Map) return '{' + Array.from(v, ([k, x]) => escribirCadena(String(k), ascii) + dos + ir(x)).join(coma) + '}';
-    return '{' + Object.keys(v).map((k) => escribirCadena(k, ascii) + dos + ir(v[k])).join(coma) + '}';
+    if (v instanceof Map) return '{' + Array.from(v, ([k, x]) => writeString(String(k), ascii) + dos + ir(x)).join(coma) + '}';
+    return '{' + Object.keys(v).map((k) => writeString(k, ascii) + dos + ir(v[k])).join(coma) + '}';
   };
-  return ir(valor);
+  return ir(value);
 }
 
 /** `json.dumps` compacto y sin escapar lo que no es ASCII: `ensure_ascii=False, separators=(',', ':')`. */
-export function dumpsCompacto(valor: any): string {
-  return dumps(valor, { ensureAscii: false, separators: [',', ':'] });
+export function dumpsCompact(value: any): string {
+  return dumps(value, { ensureAscii: false, separators: [',', ':'] });
 }
 
 // -- repr y str ----------------------------------------------------------------------------------------------------
-const NO_IMPRIMIBLE = /[\p{C}\p{Z}]/u;
+const NON_PRINTABLE = /[\p{C}\p{Z}]/u;
 
-function reprCadena(s: string): string {
-  const comilla = s.includes("'") && !s.includes('"') ? '"' : "'";
-  let salida = comilla;
+function reprString(s: string): string {
+  const quote = s.includes("'") && !s.includes('"') ? '"' : "'";
+  let output = quote;
   for (const c of s) {
     const n = c.codePointAt(0)!;
-    if (c === comilla || c === '\\') salida += '\\' + c;
-    else if (c === '\n') salida += '\\n';
-    else if (c === '\r') salida += '\\r';
-    else if (c === '\t') salida += '\\t';
-    else if (c !== ' ' && (n < 0x20 || n === 0x7f || NO_IMPRIMIBLE.test(c))) {
-      if (n < 0x100) salida += '\\x' + n.toString(16).padStart(2, '0');
-      else if (n < 0x10000) salida += '\\u' + n.toString(16).padStart(4, '0');
-      else salida += '\\U' + n.toString(16).padStart(8, '0');
-    } else salida += c;
+    if (c === quote || c === '\\') output += '\\' + c;
+    else if (c === '\n') output += '\\n';
+    else if (c === '\r') output += '\\r';
+    else if (c === '\t') output += '\\t';
+    else if (c !== ' ' && (n < 0x20 || n === 0x7f || NON_PRINTABLE.test(c))) {
+      if (n < 0x100) output += '\\x' + n.toString(16).padStart(2, '0');
+      else if (n < 0x10000) output += '\\u' + n.toString(16).padStart(4, '0');
+      else output += '\\U' + n.toString(16).padStart(8, '0');
+    } else output += c;
   }
-  return salida + comilla;
+  return output + quote;
 }
 
 /** `repr(valor)` de Python para un valor JSON (los mensajes de jsonschema lo usan). */
@@ -297,10 +297,10 @@ export function pyRepr(v: any): string {
   if (v === true) return 'True';
   if (v === false) return 'False';
   if (typeof v === 'number') return numRepr(v);
-  if (typeof v === 'string') return reprCadena(v);
+  if (typeof v === 'string') return reprString(v);
   if (Array.isArray(v)) return '[' + v.map(pyRepr).join(', ') + ']';
   if (v instanceof Map) return '{' + Array.from(v, ([k, x]) => pyRepr(k) + ': ' + pyRepr(x)).join(', ') + '}';
-  return '{' + Object.keys(v).map((k) => reprCadena(k) + ': ' + pyRepr(v[k])).join(', ') + '}';
+  return '{' + Object.keys(v).map((k) => reprString(k) + ': ' + pyRepr(v[k])).join(', ') + '}';
 }
 
 /** `str(valor)` de Python. */
@@ -309,42 +309,42 @@ export function pyStr(v: any): string {
 }
 
 // -- json.JSONDecoder.raw_decode ------------------------------------------------------------------------------------
-export class ErrorJson extends Error {}
+export class JsonError extends Error {}
 
-const BLANCO_JSON = new Set([' ', '\t', '\n', '\r']);
+const JSON_WHITESPACE = new Set([' ', '\t', '\n', '\r']);
 
 /** `json.JSONDecoder().raw_decode(texto, i)` (el escáner en C de CPython, `strict=True`): el valor que empieza justo
  * en `i` (sin saltar blancos), dónde acaba y si era un número con decimales o exponente (un `float` de Python).
  * Acepta NaN, Infinity y -Infinity como Python. `ErrorJson` si no se puede leer. */
-export function rawDecode(texto: string, i: number): { valor: any; fin: number; flotante: boolean } {
-  let flotante = false;
-  const saltar = (j: number) => {
-    while (j < texto.length && BLANCO_JSON.has(texto[j])) j++;
+export function rawDecode(text: string, i: number): { value: any; end: number; isFloat: boolean } {
+  let isFloat = false;
+  const skip = (j: number) => {
+    while (j < text.length && JSON_WHITESPACE.has(text[j])) j++;
     return j;
   };
-  const cadena = (j: number): [string, number] => {
+  const readString = (j: number): [string, number] => {
     // j apunta justo después de la comilla de apertura.
-    let salida = '';
+    let output = '';
     for (;;) {
-      if (j >= texto.length) throw new ErrorJson('Unterminated string');
-      const c = texto[j];
-      if (c === '"') return [salida, j + 1];
+      if (j >= text.length) throw new JsonError('Unterminated string');
+      const c = text[j];
+      if (c === '"') return [output, j + 1];
       if (c === '\\') {
-        const e = texto[j + 1];
-        if (e === undefined) throw new ErrorJson('Unterminated string');
+        const e = text[j + 1];
+        if (e === undefined) throw new JsonError('Unterminated string');
         const simples: Record<string, string> = { '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' };
         if (e in simples) {
-          salida += simples[e];
+          output += simples[e];
           j += 2;
           continue;
         }
-        if (e !== 'u') throw new ErrorJson('Invalid \\escape');
-        const hex = texto.slice(j + 2, j + 6);
-        if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw new ErrorJson('Invalid \\uXXXX escape');
+        if (e !== 'u') throw new JsonError('Invalid \\escape');
+        const hex = text.slice(j + 2, j + 6);
+        if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw new JsonError('Invalid \\uXXXX escape');
         let n = parseInt(hex, 16);
         j += 6;
-        if (n >= 0xd800 && n <= 0xdbff && texto[j] === '\\' && texto[j + 1] === 'u') {
-          const hex2 = texto.slice(j + 2, j + 6);
+        if (n >= 0xd800 && n <= 0xdbff && text[j] === '\\' && text[j + 1] === 'u') {
+          const hex2 = text.slice(j + 2, j + 6);
           if (/^[0-9a-fA-F]{4}$/.test(hex2)) {
             const m = parseInt(hex2, 16);
             if (m >= 0xdc00 && m <= 0xdfff) {
@@ -353,83 +353,83 @@ export function rawDecode(texto: string, i: number): { valor: any; fin: number; 
             }
           }
         }
-        salida += String.fromCodePoint(n);
+        output += String.fromCodePoint(n);
         continue;
       }
-      if (c.charCodeAt(0) < 0x20) throw new ErrorJson('Invalid control character');
-      salida += c;
+      if (c.charCodeAt(0) < 0x20) throw new JsonError('Invalid control character');
+      output += c;
       j++;
     }
   };
-  const valor = (j: number, nivel: number): [any, number] => {
-    const c = texto[j];
-    if (c === undefined) throw new ErrorJson('Expecting value');
-    if (c === '"') return cadena(j + 1);
+  const value = (j: number, level: number): [any, number] => {
+    const c = text[j];
+    if (c === undefined) throw new JsonError('Expecting value');
+    if (c === '"') return readString(j + 1);
     if (c === '{') {
       const obj: Record<string, any> = {};
-      j = saltar(j + 1);
-      if (texto[j] === '}') return [obj, j + 1];
+      j = skip(j + 1);
+      if (text[j] === '}') return [obj, j + 1];
       for (;;) {
-        if (texto[j] !== '"') throw new ErrorJson('Expecting property name enclosed in double quotes');
-        const [clave, k] = cadena(j + 1);
-        j = saltar(k);
-        if (texto[j] !== ':') throw new ErrorJson("Expecting ':' delimiter");
-        j = saltar(j + 1);
-        const [v, k2] = valor(j, nivel + 1);
-        setKey(obj, clave, v);
-        j = saltar(k2);
-        if (texto[j] === '}') return [obj, j + 1];
-        if (texto[j] !== ',') throw new ErrorJson("Expecting ',' delimiter");
-        j = saltar(j + 1);
+        if (text[j] !== '"') throw new JsonError('Expecting property name enclosed in double quotes');
+        const [key, k] = readString(j + 1);
+        j = skip(k);
+        if (text[j] !== ':') throw new JsonError("Expecting ':' delimiter");
+        j = skip(j + 1);
+        const [v, k2] = value(j, level + 1);
+        setKey(obj, key, v);
+        j = skip(k2);
+        if (text[j] === '}') return [obj, j + 1];
+        if (text[j] !== ',') throw new JsonError("Expecting ',' delimiter");
+        j = skip(j + 1);
       }
     }
     if (c === '[') {
-      const lista: any[] = [];
-      j = saltar(j + 1);
-      if (texto[j] === ']') return [lista, j + 1];
+      const list: any[] = [];
+      j = skip(j + 1);
+      if (text[j] === ']') return [list, j + 1];
       for (;;) {
-        const [v, k] = valor(j, nivel + 1);
-        lista.push(v);
-        j = saltar(k);
-        if (texto[j] === ']') return [lista, j + 1];
-        if (texto[j] !== ',') throw new ErrorJson("Expecting ',' delimiter");
-        j = saltar(j + 1);
+        const [v, k] = value(j, level + 1);
+        list.push(v);
+        j = skip(k);
+        if (text[j] === ']') return [list, j + 1];
+        if (text[j] !== ',') throw new JsonError("Expecting ',' delimiter");
+        j = skip(j + 1);
       }
     }
-    if (texto.startsWith('null', j)) return [null, j + 4];
-    if (texto.startsWith('true', j)) return [true, j + 4];
-    if (texto.startsWith('false', j)) return [false, j + 5];
-    if (texto.startsWith('NaN', j)) return [NaN, j + 3];
-    if (texto.startsWith('Infinity', j)) return [Infinity, j + 8];
-    if (texto.startsWith('-Infinity', j)) return [-Infinity, j + 9];
+    if (text.startsWith('null', j)) return [null, j + 4];
+    if (text.startsWith('true', j)) return [true, j + 4];
+    if (text.startsWith('false', j)) return [false, j + 5];
+    if (text.startsWith('NaN', j)) return [NaN, j + 3];
+    if (text.startsWith('Infinity', j)) return [Infinity, j + 8];
+    if (text.startsWith('-Infinity', j)) return [-Infinity, j + 9];
     // Un número: -?(0|[1-9]\d*)(\.\d+)?([eE][-+]?\d+)?, sólo cifras ASCII.
     let k = j;
-    const cifra = (p: number) => p < texto.length && texto[p] >= '0' && texto[p] <= '9';
-    if (texto[k] === '-') k++;
-    if (texto[k] === '0') k++;
-    else if (texto[k] >= '1' && texto[k] <= '9') {
-      while (cifra(k)) k++;
-    } else throw new ErrorJson('Expecting value');
-    let esFlotante = false;
-    if (texto[k] === '.' && cifra(k + 1)) {
+    const isDigit = (p: number) => p < text.length && text[p] >= '0' && text[p] <= '9';
+    if (text[k] === '-') k++;
+    if (text[k] === '0') k++;
+    else if (text[k] >= '1' && text[k] <= '9') {
+      while (isDigit(k)) k++;
+    } else throw new JsonError('Expecting value');
+    let sawFloat = false;
+    if (text[k] === '.' && isDigit(k + 1)) {
       k += 2;
-      while (cifra(k)) k++;
-      esFlotante = true;
+      while (isDigit(k)) k++;
+      sawFloat = true;
     }
-    if (texto[k] === 'e' || texto[k] === 'E') {
+    if (text[k] === 'e' || text[k] === 'E') {
       let p = k + 1;
-      if (texto[p] === '+' || texto[p] === '-') p++;
-      if (cifra(p)) {
-        while (cifra(p)) p++;
+      if (text[p] === '+' || text[p] === '-') p++;
+      if (isDigit(p)) {
+        while (isDigit(p)) p++;
         k = p;
-        esFlotante = true;
+        sawFloat = true;
       }
     }
-    if (nivel === 0) flotante = esFlotante;
-    return [Number(texto.slice(j, k)), k];
+    if (level === 0) isFloat = sawFloat;
+    return [Number(text.slice(j, k)), k];
   };
-  const [v, fin] = valor(i, 0);
-  return { valor: v, fin, flotante };
+  const [v, end] = value(i, 0);
+  return { value: v, end, isFloat };
 }
 
 /** Escapa un texto para meterlo en una RegExp (`re.escape`). */

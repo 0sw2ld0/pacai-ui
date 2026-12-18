@@ -2,9 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { PacaiConversation, Screens, applyChange, createCatalog, initialState, isVisible, parse, screenLines, systemPrompt, toLang } from '../src/index.ts';
 import type { Json, ReaderCompatibility, UINode } from '../src/index.ts';
-import esquema from '../src/lang/pacai-ui-1.schema.json' with { type: 'json' };
-import { Validador } from '../src/lang/schema.ts';
-import { Flujo } from '../src/lang/ui-lang.ts';
+import schema from '../src/lang/pacai-ui-1.schema.json' with { type: 'json' };
+import { Validator } from '../src/lang/schema.ts';
+import { Flow } from '../src/lang/ui-lang.ts';
 
 const catalog = createCatalog({ components: {
   Barra: { positional: 'label', props: { type: 'object', properties: { label: { type: 'string' } }, additionalProperties: false } },
@@ -18,11 +18,11 @@ const CAMPOS = `root Stack
   dia Input "Día" name=dia kind=date
   nota Input "Nota" name=nota
 `;
-const lee = (linea: string, compat?: ReaderCompatibility) => parse(`${CAMPOS}  ${linea}\n`, catalog, { compat });
-const conSi = (si: unknown, pieza = 'p Text "x"') => lee(`${pieza} si=${JSON.stringify(si)}`);
-const publicado = new Validador({ ...esquema, $ref: '#/$defs/si' });
-const siDe = (nodos: Iterable<UINode>, id = 'p') => [...nodos].find((n) => n.id === id)?.props?.si;
-const ve = (si: Json, valor?: Json) => isVisible({ id: 'p', component: 'Text', props: { si } }, valor === undefined ? {} : { k: valor });
+const lee = (line: string, compat?: ReaderCompatibility) => parse(`${CAMPOS}  ${line}\n`, catalog, { compat });
+const withIf = (si: unknown, piece = 'p Text "x"') => lee(`${piece} si=${JSON.stringify(si)}`);
+const published = new Validator({ ...schema, $ref: '#/$defs/si' });
+const siDe = (nodes: Iterable<UINode>, id = 'p') => [...nodes].find((n) => n.id === id)?.props?.si;
+const ve = (si: Json, value?: Json) => isVisible({ id: 'p', component: 'Text', props: { si } }, value === undefined ? {} : { k: value });
 
 describe('isVisible', () => {
   it.each<[Json, Json[], Json[]]>([
@@ -38,9 +38,9 @@ describe('isVisible', () => {
     [{ $: 'k', hasta: 0 }, [0, -1], ['', null, 0.1]],
     [{ $: 'k', desde: '2026-02-28', menor: '2026-03-02' }, ['2026-02-28', '2026-03-01'], ['2026-02-27', '2026-03-02', '2026-02-30', '01/03/2026', 20260301, '', null]],
     [{ $: 'k', mayor: '2025-12-31' }, ['2026-01-01'], ['2025-12-31', 2026]],
-  ])('%j', (si, se_ven, no) => {
-    for (const valor of se_ven) expect(ve(si, valor), JSON.stringify(valor)).toBe(true);
-    for (const valor of no) expect(ve(si, valor), JSON.stringify(valor)).toBe(false);
+  ])('%j', (si, shown, no) => {
+    for (const value of shown) expect(ve(si, value), JSON.stringify(value)).toBe(true);
+    for (const value of no) expect(ve(si, value), JSON.stringify(value)).toBe(false);
     expect(ve(si)).toBe('no' in (si as object));
   });
 
@@ -58,12 +58,12 @@ describe('lectura', () => {
     { $: 'dia', desde: '2024-02-29' }, { $: 'plazo', mayor: 12 },
     { $: 'monto', es: 12 }, { $: 'monto', no: 12.5 }, { $: 'dia', es: '2024-02-29' }, { $: 'dia', no: '2026-01-01' },
   ])('vale %j, también en un componente propio estricto', (si) => {
-    for (const pieza of ['p Text "x"', 'p Barra "x"', 'p Suelta "x"', 'p Suya "x"']) {
-      const leida = conSi(si, pieza);
-      expect(leida).toMatchObject({ diagnostics: [], repairs: [] });
-      expect(siDe(leida.nodes)).toEqual(si);
+    for (const piece of ['p Text "x"', 'p Barra "x"', 'p Suelta "x"', 'p Suya "x"']) {
+      const parsed = withIf(si, piece);
+      expect(parsed).toMatchObject({ diagnostics: [], repairs: [] });
+      expect(siDe(parsed.nodes)).toEqual(si);
     }
-    expect(publicado.valido(si)).toBe(true);
+    expect(published.isValid(si)).toBe(true);
   });
 
   it.each<[unknown, string]>([
@@ -81,13 +81,13 @@ describe('lectura', () => {
     [{ $: 'dia', desde: '2026-2-3' }, 'does not match'],
     [{ $: 'monto', igual: 3 }, "'igual' was unexpected"],
     [{ $: 'monto', mayor: 3, otra: 1 }, "'otra' was unexpected"],
-  ])('%j se pide al modelo', (si, motivo) => {
-    for (const pieza of ['p Text "x"', 'p Barra "x"', 'p Suelta "x"']) {
-      const leida = conSi(si, pieza);
-      expect(leida.diagnostics.map((d) => [d.id, d.message])).toEqual([['p', expect.stringContaining(motivo)]]);
-      expect(siDe(leida.nodes)).toBeUndefined();
+  ])('%j se pide al modelo', (si, reason) => {
+    for (const piece of ['p Text "x"', 'p Barra "x"', 'p Suelta "x"']) {
+      const parsed = withIf(si, piece);
+      expect(parsed.diagnostics.map((d) => [d.id, d.message])).toEqual([['p', expect.stringContaining(reason)]]);
+      expect(siDe(parsed.nodes)).toBeUndefined();
     }
-    expect(publicado.valido(si)).toBe(motivo.endsWith('no es una fecha'));   // qué días existen no lo dice el esquema
+    expect(published.isValid(si)).toBe(reason.endsWith('no es una fecha'));   // qué días existen no lo dice el esquema
   });
 
   it.each<[unknown, string]>([
@@ -105,17 +105,17 @@ describe('lectura', () => {
     [{ $: 'dia', mayor: 3 }, 'dia no guarda un número'],
     [{ $: 'monto', mayor: '2026-01-01' }, 'monto no guarda una fecha'],
     [{ $: 'plazo', mayor: '2026-01-01' }, 'plazo no guarda una fecha'],
-  ])('%j deja la pieza siempre visible, con una nota', (si, motivo) => {
-    const leida = conSi(si);
-    expect(leida.diagnostics).toEqual([]);
-    expect(leida.repairs).toEqual([`p: if ignorado, ${motivo}; se ve siempre.`]);
-    expect(siDe(leida.nodes)).toBeUndefined();
+  ])('%j deja la pieza siempre visible, con una nota', (si, reason) => {
+    const parsed = withIf(si);
+    expect(parsed.diagnostics).toEqual([]);
+    expect(parsed.repairs).toEqual([`p: if ignorado, ${reason}; se ve siempre.`]);
+    expect(siDe(parsed.nodes)).toBeUndefined();
   });
 
   it('no se casa con la etiqueta de la opción, como es', () => {
-    const leida = conSi({ $: 'mes', no: 'Febrero' });
-    expect(siDe(leida.nodes)).toEqual({ $: 'mes', no: 'feb' });
-    expect(leida.repairs).toEqual(['p: if not="Febrero" se escribe como la opción, "feb".']);
+    const parsed = withIf({ $: 'mes', no: 'Febrero' });
+    expect(siDe(parsed.nodes)).toEqual({ $: 'mes', no: 'feb' });
+    expect(parsed.repairs).toEqual(['p: if not="Febrero" se escribe como la opción, "feb".']);
   });
 
   it.each<[unknown, unknown, string]>([
@@ -123,11 +123,11 @@ describe('lectura', () => {
     [{ $: 'monto', es: ' 4.50' }, { $: 'monto', es: 4.5 }, 'p: if is=" 4.50" se lee como el número 4.5.'],
     [{ $: 'dia', no: ' 2026-01-01' }, { $: 'dia', no: '2026-01-01' }, 'p: if not=" 2026-01-01" se lee como la fecha 2026-01-01.'],
     [{ $: 'plazo', no: 12 }, { $: 'plazo', no: '12' }, 'p: if not="12" se escribe como la opción, "12".'],
-  ])('%j se lee según lo que guarda el campo', (si, leido, nota) => {
-    const leida = conSi(si);
-    expect(leida.diagnostics).toEqual([]);
-    expect(siDe(leida.nodes)).toEqual(leido);
-    expect(leida.repairs).toEqual([nota]);
+  ])('%j se lee según lo que guarda el campo', (si, read, note) => {
+    const parsed = withIf(si);
+    expect(parsed.diagnostics).toEqual([]);
+    expect(siDe(parsed.nodes)).toEqual(read);
+    expect(parsed.repairs).toEqual([note]);
   });
 
   it('un número infinito no vale', () => {
@@ -135,7 +135,7 @@ describe('lectura', () => {
   });
 
   it('el título que va encima de una tabla lleva la condición de su tabla', () => {
-    const { nodes, diagnostics } = conSi({ $: 'monto', mayor: 3 }, 'p Table "Pagos" columns=[{"key":"a"}] rows=[{"a":"1"}]');
+    const { nodes, diagnostics } = withIf({ $: 'monto', mayor: 3 }, 'p Table "Pagos" columns=[{"key":"a"}] rows=[{"a":"1"}]');
     expect(diagnostics).toEqual([]);
     expect(siDe(nodes, 'p_titulo')).toEqual({ $: 'monto', mayor: 3 });
   });
@@ -153,19 +153,19 @@ describe('lectura', () => {
   });
 
   it('la condición vuelve si el reintento trae el campo que le faltaba', () => {
-    const flujo = new Flujo(catalog);
-    flujo.alimentar('root Stack\n  monto Input "Monto" name=monto kind=numero\n  p Text "x" si={"$":"monto","mayor":3}\n');
-    const [antes] = flujo.cerrar();
-    expect(siDe(antes)).toBeUndefined();
-    const [nodos, diagnosticos] = flujo.reintentar('monto Input "Monto" name=monto kind=number');
-    expect(diagnosticos).toEqual([]);
-    expect(siDe(nodos)).toEqual({ $: 'monto', mayor: 3 });
+    const stream = new Flow(catalog);
+    stream.feed('root Stack\n  monto Input "Monto" name=monto kind=numero\n  p Text "x" si={"$":"monto","mayor":3}\n');
+    const [before] = stream.cerrar();
+    expect(siDe(before)).toBeUndefined();
+    const [nodes, diagnostics] = stream.retry('monto Input "Monto" name=monto kind=number');
+    expect(diagnostics).toEqual([]);
+    expect(siDe(nodes)).toEqual({ $: 'monto', mayor: 3 });
   });
 });
 
 describe('letra a letra', () => {
   it('da lo mismo que el texto entero y nunca enseña una condición a medias que no valga', () => {
-    const texto = `${CAMPOS}  a Stack si={"$":"monto","desde":-10.5,"hasta":1000}
+    const text = `${CAMPOS}  a Stack si={"$":"monto","desde":-10.5,"hasta":1000}
     a1 Text "dentro"
   b Barra "b" si={"$":"dia","mayor":"2026-01-31"}
   c Card "c" value="86" si={"$":"mes","no":"Febrero"}
@@ -174,30 +174,30 @@ describe('letra a letra', () => {
     si={"$":"plazo","desde":12}
   f Text "f" si={"$":"monto","mayor":"3"}
 `;
-    const entero = parse(texto, catalog);
-    const flujo = new Flujo(catalog);
-    for (const letra of texto) {
-      for (const nodo of flujo.alimentar(letra).flat()) expect(catalog.nodeErrors(nodo), JSON.stringify(nodo)).toEqual([]);
+    const whole = parse(text, catalog);
+    const stream = new Flow(catalog);
+    for (const ch of text) {
+      for (const node of stream.feed(ch).flat()) expect(catalog.nodeErrors(node), JSON.stringify(node)).toEqual([]);
     }
-    const [nodos, diagnosticos] = flujo.cerrar();
-    expect({ nodes: nodos, diagnostics: diagnosticos, repairs: flujo.reparaciones }).toEqual(entero);
-    expect(diagnosticos.map((d) => d.id)).toEqual(['f']);
-    expect(nodos.filter((n) => n.props?.si).map((n) => n.id)).toEqual(['a', 'b', 'c', 'e']);
+    const [nodes, diagnostics] = stream.cerrar();
+    expect({ nodes: nodes, diagnostics: diagnostics, repairs: stream.reparaciones }).toEqual(whole);
+    expect(diagnostics.map((d) => d.id)).toEqual(['f']);
+    expect(nodes.filter((n) => n.props?.si).map((n) => n.id)).toEqual(['a', 'b', 'c', 'e']);
   });
 });
 
 describe('cambios', () => {
-  const base = () => Object.fromEntries(conSi({ $: 'monto', mayor: 100 }).nodes.map((n) => [n.id, n]));
-  const cambia = (texto: string, compat?: ReaderCompatibility) => {
-    const cambio = applyChange(base(), texto, catalog, { compat });
-    if (!cambio.ok) throw new Error(JSON.stringify(cambio.diagnostics));
-    return cambio;
+  const base = () => Object.fromEntries(withIf({ $: 'monto', mayor: 100 }).nodes.map((n) => [n.id, n]));
+  const runChange = (text: string, compat?: ReaderCompatibility) => {
+    const change = applyChange(base(), text, catalog, { compat });
+    if (!change.ok) throw new Error(JSON.stringify(change.diagnostics));
+    return change;
   };
 
   it('una línea cambia sólo la condición, o la quita', () => {
-    expect(siDe(cambia('p si={"$":"monto","desde":5,"hasta":9}').nodes)).toEqual({ $: 'monto', desde: 5, hasta: 9 });
-    expect(siDe(cambia('p si={"$":"mes","no":"Enero"}').updated)).toEqual({ $: 'mes', no: 'ene' });
-    expect(siDe(cambia('p si=null').nodes)).toBeUndefined();
+    expect(siDe(runChange('p si={"$":"monto","desde":5,"hasta":9}').nodes)).toEqual({ $: 'monto', desde: 5, hasta: 9 });
+    expect(siDe(runChange('p si={"$":"mes","no":"Enero"}').updated)).toEqual({ $: 'mes', no: 'ene' });
+    expect(siDe(runChange('p si=null').nodes)).toBeUndefined();
     expect(applyChange(base(), 'p si={"$":"monto","mayor":"5"}', catalog)).toMatchObject({ ok: false, diagnostics: [{ line: 1, id: 'p' }] });
   });
 
@@ -205,77 +205,77 @@ describe('cambios', () => {
     ['-monto', 'ningún campo guarda monto'],
     ['monto kind=text', 'monto no guarda un número'],
     ['monto kind=date', 'monto no guarda un número'],
-  ])('%s deja la condición sin su campo: la pieza se ve siempre', (linea, motivo) => {
-    const cambio = cambia(linea);
-    expect(siDe(cambio.nodes)).toBeUndefined();
-    expect(cambio.updated.map((n) => n.id)).toContain('p');
-    expect(cambio.notices).toContain(`p: if ignorado, ${motivo}; se ve siempre.`);
+  ])('%s deja la condición sin su campo: la pieza se ve siempre', (line, reason) => {
+    const change = runChange(line);
+    expect(siDe(change.nodes)).toBeUndefined();
+    expect(change.updated.map((n) => n.id)).toContain('p');
+    expect(change.notices).toContain(`p: if ignorado, ${reason}; se ve siempre.`);
   });
 
   it('si el campo cambia de nombre y se llamaba como su id, la condición lo sigue', () => {
-    const cambio = cambia('monto name=total');
-    expect(siDe(cambio.updated)).toMatchObject({ $: 'total' });
-    expect(cambio.notices).toEqual(['p: monto es el id de un campo; se usa su nombre, total.']);
+    const change = runChange('monto name=total');
+    expect(siDe(change.updated)).toMatchObject({ $: 'total' });
+    expect(change.notices).toEqual(['p: monto es el id de un campo; se usa su nombre, total.']);
   });
 
   it('el campo y su condición pueden cambiar de nombre juntos', () => {
-    const cambio = cambia('p si={"$":"total","mayor":100}\nmonto name=total');
-    expect(siDe(cambio.nodes)).toEqual({ $: 'total', mayor: 100 });
-    expect(cambio.notices).toEqual([]);
+    const change = runChange('p si={"$":"total","mayor":100}\nmonto name=total');
+    expect(siDe(change.nodes)).toEqual({ $: 'total', mayor: 100 });
+    expect(change.notices).toEqual([]);
   });
 
   it('deshacer devuelve el campo y la condición', () => {
-    const pantallas = new Screens(catalog);
-    pantallas.apply({ lang: true, view: 'v' }, `${CAMPOS}  p Text "x" si={"$":"monto","mayor":100}`.split('\n'));
-    expect(pantallas.apply({ lang: true, view: 'v' }, ['-monto']).data).toMatchObject({ remove: ['monto'], nodes: [{ id: 'root' }, { id: 'p' }] });
-    pantallas.undo('v');
-    expect(pantallas.get('v')!.nodes.p.props!.si).toEqual({ $: 'monto', mayor: 100 });
+    const screens = new Screens(catalog);
+    screens.apply({ lang: true, view: 'v' }, `${CAMPOS}  p Text "x" si={"$":"monto","mayor":100}`.split('\n'));
+    expect(screens.apply({ lang: true, view: 'v' }, ['-monto']).data).toMatchObject({ remove: ['monto'], nodes: [{ id: 'root' }, { id: 'p' }] });
+    screens.undo('v');
+    expect(screens.get('v')!.nodes.p.props!.si).toEqual({ $: 'monto', mayor: 100 });
   });
 
   it('un Select del que pasa a depender una condición recibe su valor de partida', () => {
-    const pantallas = new Screens(catalog);
-    pantallas.apply({ lang: true, view: 'v' }, `${CAMPOS}  p Text "x"`.split('\n'));
-    expect(pantallas.apply({ lang: true, view: 'v' }, ['p si={"$":"mes","no":"ene"}']).data?.state).toEqual({ mes: 'ene' });
-    expect(pantallas.apply({ lang: true, view: 'v' }, ['p si={"$":"monto","mayor":1}']).data?.state).toBeUndefined();
+    const screens = new Screens(catalog);
+    screens.apply({ lang: true, view: 'v' }, `${CAMPOS}  p Text "x"`.split('\n'));
+    expect(screens.apply({ lang: true, view: 'v' }, ['p si={"$":"mes","no":"ene"}']).data?.state).toEqual({ mes: 'ene' });
+    expect(screens.apply({ lang: true, view: 'v' }, ['p si={"$":"monto","mayor":1}']).data?.state).toBeUndefined();
   });
 });
 
 describe("compat: '1.4'", () => {
   it('sólo lee es, con los diagnósticos de antes', () => {
-    const mensaje = (si: string, compat: ReaderCompatibility, pieza = 'p Text "x"') => lee(`${pieza} si=${si}`, compat).diagnostics[0]?.message;
+    const message = (si: string, compat: ReaderCompatibility, piece = 'p Text "x"') => lee(`${piece} si=${si}`, compat).diagnostics[0]?.message;
     for (const compat of ['1.0', '1.2', '1.3', '1.4'] as const) {
-      expect(mensaje('{"$":"mes","es":"feb"}', compat)).toBeUndefined();
-      expect(mensaje('{"$":"mes","es":3}', compat)).toBe("3 is not of type 'string'");
-      expect(mensaje('{"$":"mes"}', compat)).toBe("'es' is a required property");
-      expect(mensaje('{"$":"mes","no":"feb"}', compat)).toBe("'es' is a required property; Additional properties are not allowed ('no' was unexpected)");
+      expect(message('{"$":"mes","es":"feb"}', compat)).toBeUndefined();
+      expect(message('{"$":"mes","es":3}', compat)).toBe("3 is not of type 'string'");
+      expect(message('{"$":"mes"}', compat)).toBe("'es' is a required property");
+      expect(message('{"$":"mes","no":"feb"}', compat)).toBe("'es' is a required property; Additional properties are not allowed ('no' was unexpected)");
     }
-    expect(mensaje('{"$":"monto","mayor":3}', '1.4', 'p Barra "x"')).toBe("'es' is a required property; Additional properties are not allowed ('mayor' was unexpected)");
+    expect(message('{"$":"monto","mayor":3}', '1.4', 'p Barra "x"')).toBe("'es' is a required property; Additional properties are not allowed ('mayor' was unexpected)");
     expect(lee('p Suelta "x" si={"$":"monto","mayor":3}', '1.4')).toMatchObject({ diagnostics: [],
       repairs: ['p: si ignorado, se escribe si={"$":"clave","es":"valor"}.'] });
   });
 
   it('un cambio que borra el campo no toca la condición', () => {
-    const leida = lee('p Text "x" si={"$":"mes","es":"feb"}', '1.4');
-    const cambio = applyChange(Object.fromEntries(leida.nodes.map((n) => [n.id, n])), '-mes', catalog, { compat: '1.4' });
-    expect(cambio).toMatchObject({ ok: true, notices: [] });
-    expect(cambio.ok && siDe(cambio.nodes)).toEqual({ $: 'mes', es: 'feb' });
+    const parsed = lee('p Text "x" si={"$":"mes","es":"feb"}', '1.4');
+    const change = applyChange(Object.fromEntries(parsed.nodes.map((n) => [n.id, n])), '-mes', catalog, { compat: '1.4' });
+    expect(change).toMatchObject({ ok: true, notices: [] });
+    expect(change.ok && siDe(change.nodes)).toEqual({ $: 'mes', es: 'feb' });
   });
 
   it('una pantalla de la sesión usa la lectura de la sesión, sin cambiar el catálogo de la app', () => {
-    const lineas = `${CAMPOS}  p Text "x" si={"$":"monto","mayor":3}`.split('\n');
-    expect(new Screens(catalog, { compat: '1.4' }).apply({ lang: true, view: 'v' }, lineas).errors).toHaveLength(1);
-    expect(new Screens(catalog).apply({ lang: true, view: 'v' }, lineas).errors).toEqual([]);
+    const lines = `${CAMPOS}  p Text "x" si={"$":"monto","mayor":3}`.split('\n');
+    expect(new Screens(catalog, { compat: '1.4' }).apply({ lang: true, view: 'v' }, lines).errors).toHaveLength(1);
+    expect(new Screens(catalog).apply({ lang: true, view: 'v' }, lines).errors).toEqual([]);
   });
 
   it('el manual sólo explica los operadores en la 1.5, en menos de 220 caracteres', () => {
-    const antes = systemPrompt(catalog, { compat: '1.4' });
-    const ahora = systemPrompt(catalog);
-    expect(antes).toContain('si={"$":"key","es":"value"}');
-    expect(antes).not.toMatch(/\bif=|\bgte\b/);
-    expect(ahora).toContain('if={"$":"key","is":"value"}');
-    expect(ahora).toContain('use is, not, gt, lt, gte, lte');
-    expect(ahora).not.toMatch(/\bsi\b|"es"|mayor|desde/);
-    expect(ahora.length - antes.length).toBeLessThanOrEqual(220);
+    const before = systemPrompt(catalog, { compat: '1.4' });
+    const now = systemPrompt(catalog);
+    expect(before).toContain('si={"$":"key","es":"value"}');
+    expect(before).not.toMatch(/\bif=|\bgte\b/);
+    expect(now).toContain('if={"$":"key","is":"value"}');
+    expect(now).toContain('use is, not, gt, lt, gte, lte');
+    expect(now).not.toMatch(/\bsi\b|"es"|mayor|desde/);
+    expect(now.length - before.length).toBeLessThanOrEqual(220);
   });
 
   it('un ejemplo de la app con condiciones nuevas sale en el manual de la 1.5', () => {
@@ -293,45 +293,45 @@ describe('en inglés', () => {
     ['{"$":"monto","lt":-3}', { $: 'monto', menor: -3 }], ['{"$":"dia","gte":"2026-01-01","lte":"2026-03-31"}', { $: 'dia', desde: '2026-01-01', hasta: '2026-03-31' }],
   ];
 
-  it.each(PARES)('if=%s', (escrita, guardada) => {
-    for (const pieza of ['p Text "x"', 'p Barra "x"', 'p Suelta "x"', 'p Suya "x"']) for (const prop of ['if', 'si']) {
-      const leida = lee(`${pieza} ${prop}=${escrita}`);
-      expect(leida).toMatchObject({ diagnostics: [], repairs: [] });
-      expect(leida.nodes.find((n) => n.id === 'p')!.props).toMatchObject({ si: guardada });
-      expect(leida.nodes.find((n) => n.id === 'p')!.props).not.toHaveProperty('if');
-      const texto = screenLines(leida.nodes, catalog);
-      expect(texto.split('\n').find((l) => l.startsWith('p '))).toBe(`${pieza} if=${escrita}`);
-      expect(toLang(leida.nodes, catalog)).toContain(`  ${pieza} if=${escrita}`);
-      expect(parse(toLang(leida.nodes, catalog), catalog).nodes).toEqual(leida.nodes);
+  it.each(PARES)('if=%s', (writtenKey, saved) => {
+    for (const piece of ['p Text "x"', 'p Barra "x"', 'p Suelta "x"', 'p Suya "x"']) for (const prop of ['if', 'si']) {
+      const parsed = lee(`${piece} ${prop}=${writtenKey}`);
+      expect(parsed).toMatchObject({ diagnostics: [], repairs: [] });
+      expect(parsed.nodes.find((n) => n.id === 'p')!.props).toMatchObject({ si: saved });
+      expect(parsed.nodes.find((n) => n.id === 'p')!.props).not.toHaveProperty('if');
+      const text = screenLines(parsed.nodes, catalog);
+      expect(text.split('\n').find((l) => l.startsWith('p '))).toBe(`${piece} if=${writtenKey}`);
+      expect(toLang(parsed.nodes, catalog)).toContain(`  ${piece} if=${writtenKey}`);
+      expect(parse(toLang(parsed.nodes, catalog), catalog).nodes).toEqual(parsed.nodes);
     }
-    expect(lee(`p Text "x" if=${escrita}`, '1.4').diagnostics).toHaveLength(1);
+    expect(lee(`p Text "x" if=${writtenKey}`, '1.4').diagnostics).toHaveLength(1);
   });
 
   it('la pantalla se escribe en español para una lectura anterior', () => {
     const { nodes } = lee('p Text "x" if={"$":"mes","is":"feb"}');
-    for (const texto of [screenLines(nodes, catalog, '1.4'), toLang(nodes, catalog, '1.4')]) expect(texto).toContain('p Text "x" si={"$":"mes","es":"feb"}');
-    const pantallas = new Screens(catalog, { compat: '1.4' });
-    pantallas.apply({ lang: true, view: 'v' }, `${CAMPOS}  p Text "x" si={"$":"mes","es":"feb"}`.split('\n'));
-    expect(pantallas.lines('v')).toContain('si={"$":"mes","es":"feb"}');
+    for (const text of [screenLines(nodes, catalog, '1.4'), toLang(nodes, catalog, '1.4')]) expect(text).toContain('p Text "x" si={"$":"mes","es":"feb"}');
+    const screens = new Screens(catalog, { compat: '1.4' });
+    screens.apply({ lang: true, view: 'v' }, `${CAMPOS}  p Text "x" si={"$":"mes","es":"feb"}`.split('\n'));
+    expect(screens.lines('v')).toContain('si={"$":"mes","es":"feb"}');
   });
 
   it('un cambio la pone, la cambia y la quita', () => {
     const base = Object.fromEntries(lee('p Text "x"').nodes.map((n) => [n.id, n]));
-    const con = (nodos: typeof base, linea: string) => {
-      const cambio = applyChange(nodos, linea, catalog);
-      if (!cambio.ok) throw new Error(JSON.stringify(cambio.diagnostics));
-      return cambio;
+    const withKeys = (nodes: typeof base, line: string) => {
+      const change = applyChange(nodes, line, catalog);
+      if (!change.ok) throw new Error(JSON.stringify(change.diagnostics));
+      return change;
     };
-    const puesta = con(base, 'p if={"$":"monto","gt":5}');
-    expect(siDe(puesta.nodes)).toEqual({ $: 'monto', mayor: 5 });
-    const nodos = Object.fromEntries(puesta.nodes.map((n) => [n.id, n]));
-    expect(siDe(con(nodos, 'p Text "y" if={"$":"mes","not":"ene"}').nodes)).toEqual({ $: 'mes', no: 'ene' });
-    expect(con(nodos, 'p if={"$":"monto","gt":5}').notices).toEqual(['p: if ya estaba así.']);
-    for (const quita of ['p if=null', 'p si=null']) expect(siDe(con(nodos, quita).nodes)).toBeUndefined();
-    const mala = applyChange(nodos, 'p if={"$":"monto"}', catalog);
+    const added = withKeys(base, 'p if={"$":"monto","gt":5}');
+    expect(siDe(added.nodes)).toEqual({ $: 'monto', mayor: 5 });
+    const nodes = Object.fromEntries(added.nodes.map((n) => [n.id, n]));
+    expect(siDe(withKeys(nodes, 'p Text "y" if={"$":"mes","not":"ene"}').nodes)).toEqual({ $: 'mes', no: 'ene' });
+    expect(withKeys(nodes, 'p if={"$":"monto","gt":5}').notices).toEqual(['p: if ya estaba así.']);
+    for (const removal of ['p if=null', 'p si=null']) expect(siDe(withKeys(nodes, removal).nodes)).toBeUndefined();
+    const mala = applyChange(nodes, 'p if={"$":"monto"}', catalog);
     expect(mala).toMatchObject({ ok: false, diagnostics: [{ line: 1, id: 'p', message: 'if lleva is, not, gt, lt, gte o lte.' }] });
-    const sobra = applyChange(nodos, 'p if={"$":"monto","same":3}', catalog);
-    expect(!sobra.ok && sobra.diagnostics[0]!.message).toContain("'same' was unexpected");
+    const surplus = applyChange(nodes, 'p if={"$":"monto","same":3}', catalog);
+    expect(!surplus.ok && surplus.diagnostics[0]!.message).toContain("'same' was unexpected");
   });
 
   it('el título que va encima de una tabla lleva la condición de su tabla', () => {
@@ -344,20 +344,20 @@ describe('en inglés', () => {
   });
 
   it('un componente con una prop if suya la conserva, y su condición es si', () => {
-    const suyo = createCatalog({ components: { Regla: { positional: 'label', props: { type: 'object', additionalProperties: false,
+    const owner = createCatalog({ components: { Regla: { positional: 'label', props: { type: 'object', additionalProperties: false,
       properties: { label: { type: 'string' }, if: { type: 'string' } } } } } });
-    const leida = parse(`${CAMPOS}  p Regla "x" if="llueve" si={"$":"mes","is":"feb"}`, suyo);
-    expect(leida).toMatchObject({ diagnostics: [], repairs: [] });
-    expect(leida.nodes.find((n) => n.id === 'p')!.props).toEqual({ label: 'x', if: 'llueve', si: { $: 'mes', es: 'feb' } });
-    expect(screenLines(leida.nodes, suyo)).toContain('p Regla "x" if=llueve si={"$":"mes","is":"feb"}');
+    const parsed = parse(`${CAMPOS}  p Regla "x" if="llueve" si={"$":"mes","is":"feb"}`, owner);
+    expect(parsed).toMatchObject({ diagnostics: [], repairs: [] });
+    expect(parsed.nodes.find((n) => n.id === 'p')!.props).toEqual({ label: 'x', if: 'llueve', si: { $: 'mes', es: 'feb' } });
+    expect(screenLines(parsed.nodes, owner)).toContain('p Regla "x" if=llueve si={"$":"mes","is":"feb"}');
   });
 
   it('letra a letra da lo mismo', () => {
-    const texto = `${CAMPOS}  a Stack if={"$":"monto","gte":-10.5,"lte":1000}\n    a1 Text "dentro"\n  b Barra "b" if={"$":"mes","not":"Febrero"}\n`;
-    const flujo = new Flujo(catalog);
-    for (const letra of texto) flujo.alimentar(letra);
-    const [nodes, diagnostics] = flujo.cerrar();
-    expect({ nodes, diagnostics, repairs: flujo.reparaciones }).toEqual(parse(texto, catalog));
+    const text = `${CAMPOS}  a Stack if={"$":"monto","gte":-10.5,"lte":1000}\n    a1 Text "dentro"\n  b Barra "b" if={"$":"mes","not":"Febrero"}\n`;
+    const stream = new Flow(catalog);
+    for (const ch of text) stream.feed(ch);
+    const [nodes, diagnostics] = stream.cerrar();
+    expect({ nodes, diagnostics, repairs: stream.reparaciones }).toEqual(parse(text, catalog));
     expect(siDe(nodes, 'b')).toEqual({ $: 'mes', no: 'feb' });
   });
 
@@ -365,16 +365,16 @@ describe('en inglés', () => {
     const conv = new PacaiConversation({ catalog, model: async () => '' });
     conv.prepareUser('Hola');
     conv.receiveAssistant('```pacai-ui-lang view=v\n' + CAMPOS + '  p Text "x" si={"$":"monto","desde":5}\n```');
-    const [contexto] = conv.prepareUser('Cambia algo.');
-    expect(contexto!.content).toContain('p Text "x" if={"$":"monto","gte":5}');
-    expect(contexto!.content).not.toContain('si={');
+    const [context] = conv.prepareUser('Cambia algo.');
+    expect(context!.content).toContain('p Text "x" if={"$":"monto","gte":5}');
+    expect(context!.content).not.toContain('si={');
   });
 
   it('un componente que declara si en su esquema lo enseña como if', () => {
     const si = { type: 'object', properties: { $: { type: 'string' }, es: { type: 'string' } } };
-    const suyo = createCatalog({ components: { Panel: { props: { type: 'object', properties: { tone: { type: 'string' }, si } } } } });
-    expect(systemPrompt(suyo)).toContain('Panel tone=… if={"$":…,"is":…}');
-    expect(systemPrompt(suyo, { compat: '1.4' })).toContain('Panel tone=… si={"$":…,"es":…}');
+    const owner = createCatalog({ components: { Panel: { props: { type: 'object', properties: { tone: { type: 'string' }, si } } } } });
+    expect(systemPrompt(owner)).toContain('Panel tone=… if={"$":…,"is":…}');
+    expect(systemPrompt(owner, { compat: '1.4' })).toContain('Panel tone=… si={"$":…,"es":…}');
   });
 
   it('un ejemplo de la app en español sale en inglés en el manual', () => {

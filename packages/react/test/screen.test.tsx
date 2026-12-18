@@ -230,14 +230,14 @@ it('dibuja PacaiMessage con prosa y vistas y aplica cada mensaje una sola vez', 
 
 it('aplica dos mensajes iguales si llevan su messageId, y un cambio sin valla', () => {
   const screens = new Screens(catalog);
-  const valla = (texto: string) => '```pacai-ui-lang view=demo\n' + texto + '\n```';
-  const { rerender } = render(<PacaiMessage messageId={1} text={valla('root Text "Uno"')} screens={screens} />);
-  rerender(<PacaiMessage messageId={2} text={valla('root "Dos"')} screens={screens} />);
+  const fence = (text: string) => '```pacai-ui-lang view=demo\n' + text + '\n```';
+  const { rerender } = render(<PacaiMessage messageId={1} text={fence('root Text "Uno"')} screens={screens} />);
+  rerender(<PacaiMessage messageId={2} text={fence('root "Dos"')} screens={screens} />);
   rerender(<PacaiMessage messageId={3} text={'root "Tres"'} screens={screens} />);
   expect(screen.getByText('Tres')).toBeTruthy();
-  rerender(<PacaiMessage messageId={4} text={valla('undo')} screens={screens} />);
+  rerender(<PacaiMessage messageId={4} text={fence('undo')} screens={screens} />);
   expect(screen.getByText('Dos')).toBeTruthy();
-  rerender(<PacaiMessage messageId={5} text={valla('undo')} screens={screens} />);
+  rerender(<PacaiMessage messageId={5} text={fence('undo')} screens={screens} />);
   expect(screen.getByText('Uno')).toBeTruthy();
   expect(screens.rev('demo')).toBe(5);
 });

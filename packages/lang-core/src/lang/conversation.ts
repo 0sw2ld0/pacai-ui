@@ -4,17 +4,17 @@
  */
 
 import type { Json, LanguageVersion, ReaderCompatibility, ReaderOptions, UINode } from '../types.ts';
-import { Screens, StreamParser, aplicarBloque, systemPrompt, vistasDe } from './api.ts';
+import { Screens, StreamParser, applyBlock, systemPrompt, vistasDe } from './api.ts';
 import type { ScreenUpdate, ScreensJSON, SystemPromptOptions } from './api.ts';
-import type { Catalogo } from './catalog.ts';
+import type { CatalogCore } from './catalog.ts';
 import { dumps, hasKey, isObj, rstrip, strip } from './py.ts';
-import { NOMBRE, partir, partirConEstado } from './session.ts';
+import { NAME, split, splitWithState } from './session.ts';
 import { fenceRepairs } from './fence-repair.ts';
-import type { Attrs, ReintentoDeVista, Trozo } from './session.ts';
-import { ampliada, deshaceres, parciales } from './parcial.ts';
-import { BLOQUE_JSON, BLOQUE_PERDIDO, COPIA_PERDIDA, apartarPerdidos, esJson, puedeAbrir } from './perdidos.ts';
+import type { Attrs, ViewRetry, Chunk } from './session.ts';
+import { extended, undoCount, partials } from './parcial.ts';
+import { JSON_BLOCK, LOST_BLOCK, LOST_COPY, separateLost, isJson, canOpen } from './perdidos.ts';
 import { FENCE_11 } from './tools.ts';
-import { VALLA_LANG, aLang, enOrden, fichas, textoDe, tolera } from './ui-lang.ts';
+import { LANG_FENCE, toFlatLang, inOrder, cards, textOf, tolerant } from './ui-lang.ts';
 
 // -- las piezas -----------------------------------------------------------------------------------------------------
 
@@ -28,15 +28,15 @@ export function screenHeader(view: string, rev: number | null, version: Language
 
 /** 1.3: junto a la pantalla y no en el manual, donde no servía. Sin esto, al reescribir una tabla entera el modelo traducía
  * sus títulos al idioma del mensaje o le ponía una acción que no tenía. */
-const LO_DEMAS_IGUAL = '- In a line you write, change only what the message asks for and copy the rest from the screen above: its '
+const REST_UNCHANGED = '- In a line you write, change only what the message asks for and copy the rest from the screen above: its '
   + 'texts in the language they have, even if the message is in another one, and the same @events. If the line has no @event there, '
   + 'it has none here.\n';
 
 /** 1.4: cómo se escribe un cambio parcial. Va entero la primera vez; mientras siga en el historial basta el recordatorio. */
-const COMO_SE_CAMBIA = 'How to change it: ';
+const HOW_TO_CHANGE = 'How to change it: ';
 
-function cambiosParciales(view: string, valla: string): string {
-  return COMO_SE_CAMBIA + `the same \`\`\`${valla} view=${view} block, with only what changes, one thing per line. Never write again a line `
+function partialChanges(view: string, fence: string): string {
+  return HOW_TO_CHANGE + `the same \`\`\`${fence} view=${view} block, with only what changes, one thing per line. Never write again a line `
     + 'of the screen above: start with its id, without its component, and give only the new values. Everything else of that node '
     + 'stays (texts, rows, children, @events).\n'
     + '- Props: id key=value … Its main text goes in quotes, without a key. key=null removes a prop. Example: save "Send now" variant=primary\n'
@@ -55,8 +55,8 @@ function cambiosParciales(view: string, valla: string): string {
     + 'Use it only if the next message asks to change this screen.';
 }
 
-function recordatorio(view: string, valla: string): string {
-  return `To change it, write a \`\`\`${valla} view=${view} block with only what changes, as explained before: id key=value, `
+function reminder(view: string, fence: string): string {
+  return `To change it, write a \`\`\`${fence} view=${view} block with only what changes, as explained before: id key=value, `
     + 'id["row"] column="value", id["row"] remove, id[+] column="value", a new node with after=, before= or in=, id after=id to move, '
     + '-id to remove, or undo alone. Never write again a line of the screen above. Use it only if the next message asks to change this screen.';
 }
@@ -67,15 +67,15 @@ function recordatorio(view: string, valla: string): string {
  * explicación en otro contexto de la misma conversación (1.4). */
 export function screenContext(view: string, rev: number | null, lines: string, version: LanguageVersion = '1.0',
   compat: ReaderCompatibility = '1.5', options: { brief?: boolean } = {}): string {
-  if (parciales(compat)) {
-    const valla = version === '1.1' ? FENCE_11 : VALLA_LANG;
-    return screenHeader(view, rev, version) + '\n' + lines + '\n\n' + (options.brief ? recordatorio : cambiosParciales)(view, valla);
+  if (partials(compat)) {
+    const fence = version === '1.1' ? FENCE_11 : LANG_FENCE;
+    return screenHeader(view, rev, version) + '\n' + lines + '\n\n' + (options.brief ? reminder : partialChanges)(view, fence);
   }
   return screenHeader(view, rev, version) + '\n' + lines + '\n\n'
-    + `How to write a change to it: the same \`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} view=${view} block. In a change the lines are `
+    + `How to write a change to it: the same \`\`\`${version === '1.1' ? FENCE_11 : LANG_FENCE} view=${view} block. In a change the lines are `
     + 'flat, with no indentation, and the children go after > as in the screen above: id Comp … > child,child\n'
     + '- Write only the lines of the nodes that change and of the new ones, each one whole. Everything you do '
-    + 'not write stays as it is.\n' + (tolera(compat) ? LO_DEMAS_IGUAL : '')
+    + 'not write stays as it is.\n' + (tolerant(compat) ? REST_UNCHANGED : '')
     + '- To add, remove, move or reorder children, write the whole line of their parent with its complete list '
     + 'of children in the final order. A child you leave out of that list is deleted with everything under it, '
     + 'unless another list in the block has it.\n'
@@ -86,26 +86,26 @@ export function screenContext(view: string, rev: number | null, lines: string, v
 
 /** `ui_lang.resumen`: la línea entera de cada nodo en PACAI UI Lang, plana y con `> hijos`, sin lo que el motor
  * hereda. `compat`: la lectura que las va a leer; con la 1.5 van en el orden en que se ven. */
-export function screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog: Catalogo,
+export function screenLines(nodes: UINode[] | Record<string, UINode> | Map<string, UINode>, catalog: CatalogCore,
   compat: ReaderCompatibility = '1.5'): string {
-  const lista = Array.isArray(nodes) ? nodes : nodes instanceof Map ? [...nodes.values()] : Object.values(nodes);
-  return aLang(ampliada(compat) ? enOrden(lista) : lista, fichas(catalog.paraCondiciones(ampliada(compat))));
+  const list = Array.isArray(nodes) ? nodes : nodes instanceof Map ? [...nodes.values()] : Object.values(nodes);
+  return toFlatLang(extended(compat) ? inOrder(list) : list, cards(catalog.paraCondiciones(extended(compat))));
 }
 
-const cabeceraCorta = (view: string, rev: number): string => `Current screen (view=${view}, rev ${rev}):`;
+const shortHeader = (view: string, rev: number): string => `Current screen (view=${view}, rev ${rev}):`;
 
 /** 1.5: el contexto de una pantalla que el modelo ya leyó entera y que sólo tiene de nuevo lo que él mismo cambió. `order`: los hijos,
  * en su orden, de cada contenedor que ya no los tiene como en aquella pantalla. */
 export function shortScreenContext(view: string, rev: number, version: LanguageVersion = '1.0',
   order: Record<string, readonly string[]> = {}): string {
-  const listas = Object.entries(order).filter(([, hijos]) => hijos.length).map(([id, hijos]) => `${id} > ${hijos.join(',')}`);
-  return `${cabeceraCorta(view, rev)} the one above with the changes you wrote since then, all applied.`
-    + (listas.length ? `\nThe order now:\n${listas.join('\n')}` : '') + '\n\n'
-    + recordatorio(view, version === '1.1' ? FENCE_11 : VALLA_LANG);
+  const lists = Object.entries(order).filter(([, children]) => children.length).map(([id, children]) => `${id} > ${children.join(',')}`);
+  return `${shortHeader(view, rev)} the one above with the changes you wrote since then, all applied.`
+    + (lists.length ? `\nThe order now:\n${lists.join('\n')}` : '') + '\n\n'
+    + reminder(view, version === '1.1' ? FENCE_11 : LANG_FENCE);
 }
 
 /** Cuántos contextos cortos seguidos se mandan antes de repetir la pantalla entera. */
-const CORTOS_SEGUIDOS = 3;
+const SHORT_CONTEXTS_IN_A_ROW = 3;
 
 /** Una acción de pantalla, `pacai.ui.action/1`: lo que devuelve la app cuando el usuario pulsa o envía algo. */
 export interface ScreenActionData {
@@ -122,19 +122,19 @@ export interface ScreenActionData {
  * ve escrito (la etiqueta del botón, la fila elegida…); `currentRev`: la revisión actual de la vista (null si no
  * existe); `screen`: si se da, las líneas de la vista, que van detrás. */
 export function actionMessage(texts: string[], data: ScreenActionData, currentRev: number | null, screen = ''): string {
-  const datos: Record<string, unknown> = {};
+  const kept: Record<string, unknown> = {};
   for (const k of ['view', 'node', 'event', 'name', 'values', 'item'] as const) {
-    if (hasKey(data, k) && data[k] !== undefined) datos[k] = data[k];
+    if (hasKey(data, k) && data[k] !== undefined) kept[k] = data[k];
   }
-  let aviso = '';
+  let notice = '';
   if (currentRev !== null && data.rev < currentRev) {
-    aviso = `\nOjo: el usuario tenía delante la revisión ${data.rev} de la pantalla y ya va por la ${currentRev}; `
+    notice = `\nOjo: el usuario tenía delante la revisión ${data.rev} de la pantalla y ya va por la ${currentRev}; `
       + 'puede que la acción esté desfasada.';
   } else if (currentRev === null) {
-    aviso = '\nOjo: esa pantalla no existe en esta sesión.';
+    notice = '\nOjo: esa pantalla no existe en esta sesión.';
   }
-  const resumen = texts.filter((t) => strip(t)).join('\n');
-  return (resumen ? resumen + '\n\n' : '') + '[Acción en la pantalla] ' + dumps(datos, { ensureAscii: false }) + aviso
+  const summary = texts.filter((t) => strip(t)).join('\n');
+  return (summary ? summary + '\n\n' : '') + '[Acción en la pantalla] ' + dumps(kept, { ensureAscii: false }) + notice
     + (screen ? `\nPantalla ${data.view} ahora:\n${screen}` : '');
 }
 
@@ -196,7 +196,7 @@ export interface TurnResult {
 }
 
 export interface ConversationOptions extends ReaderOptions {
-  catalog: Catalogo;
+  catalog: CatalogCore;
   model: ModelFunction;
   /** Las instrucciones propias del arnés: van delante del prompt del formato, separadas por una línea en blanco. */
   system?: string;
@@ -216,28 +216,28 @@ export interface ConversationJSON {
 }
 
 /** Lo que hace falta para pedir el reintento de un bloque y aplicar la respuesta. */
-type Reintento = ReintentoDeVista | {
+type Retry = ViewRetry | {
   request: string;
   view: string;
   version: LanguageVersion;
   parser: StreamParser | null;          // un alta: el reintento rehace sus líneas; null: se reenvía el bloque
 };
 
-const MARCA = /```|~~~|:::|\*\*\*/;
-const COLA_DE_VALLA = /[`~:*]+$/;
+const MARKER = /```|~~~|:::|\*\*\*/;
+const FENCE_TAIL = /[`~:*]+$/;
 
-function copia<T>(x: T): T {
+function copy<T>(x: T): T {
   return JSON.parse(JSON.stringify(x)) as T;
 }
 
 /** El principio de una línea a medias que ya se puede dar por bueno: hasta antes de lo que puede ser una valla. */
-function principioSeguro(linea: string): string {
-  const m = MARCA.exec(linea);
-  return rstrip(m ? linea.slice(0, m.index) : linea.replace(COLA_DE_VALLA, ''));
+function safePrefix(line: string): string {
+  const m = MARKER.exec(line);
+  return rstrip(m ? line.slice(0, m.index) : line.replace(FENCE_TAIL, ''));
 }
 
-function prosa(trozos: Trozo[]): string {
-  return trozos.map((t) => (t.type === 'text' ? t.text : '')).join('');
+function prose(chunks: Chunk[]): string {
+  return chunks.map((t) => (t.type === 'text' ? t.text : '')).join('');
 }
 
 /**
@@ -246,123 +246,123 @@ function prosa(trozos: Trozo[]): string {
  */
 class Lector {
   texto = '';
-  private completo = '';                  // hasta el último salto de línea
-  private leido: ReturnType<typeof partirConEstado> = { trozos: [], abierto: false, pendiente: false };
-  private enviado = '';                   // la prosa que ya salió
-  private flujo: StreamParser | null = null;
+  private completeText = '';                  // hasta el último salto de línea
+  private read: ReturnType<typeof splitWithState> = { trozos: [], abierto: false, pending: false };
+  private sent = '';                   // la prosa que ya salió
+  private stream: StreamParser | null = null;
   private vista = '';
   private rev = 0;
   private version: LanguageVersion = '1.0';
   private dado = '';                      // lo que ya se le dio al flujo
-  private cuerpo: { de: Trozo; texto: string; cola: string | null } | null = null;   // el bloque hasta la última línea completa
-  private finUi = false;
-  private limpia: { trozos: Trozo[]; salida: string; retenido: boolean } | null = null;   // de la última línea completa
+  private body: { de: Chunk; texto: string; tail: string | null } | null = null;   // el bloque hasta la última línea completa
+  private uiEnded = false;
+  private clean: { trozos: Chunk[]; output: string; held: boolean } | null = null;   // de la última línea completa
 
-  constructor(private readonly screens: Screens, private readonly emitir: (e: ConversationEvent) => void) {}
+  constructor(private readonly screens: Screens, private readonly emit: (e: ConversationEvent) => void) {}
 
-  push(trozo: string): void {
-    this.texto += trozo;
-    const fin = this.texto.lastIndexOf('\n') + 1;
-    if (fin !== this.completo.length) {
-      this.completo = this.texto.slice(0, fin);
-      this.leido = partirConEstado(this.completo, true, this.screens.language === '1.1', false, this.screens.catalog, this.screens.compat);
+  push(chunk: string): void {
+    this.texto += chunk;
+    const end = this.texto.lastIndexOf('\n') + 1;
+    if (end !== this.completeText.length) {
+      this.completeText = this.texto.slice(0, end);
+      this.read = splitWithState(this.completeText, true, this.screens.language === '1.1', false, this.screens.catalog, this.screens.compat);
     }
-    const aMedias = this.texto.slice(fin);
-    if (this.puedeSerCambio(aMedias)) return;
-    this.prosa(this.prosaDe(this.leido.trozos, this.leido.abierto || this.leido.pendiente ? '' : aMedias));
+    const aMedias = this.texto.slice(end);
+    if (this.mayBeChange(aMedias)) return;
+    this.prose(this.proseOf(this.read.trozos, this.read.abierto || this.read.pending ? '' : aMedias));
     this.pantalla(aMedias);
   }
 
   /** La prosa de lo que ha llegado. 1.4: sin las pantallas perdidas, y sin lo que todavía puede serlo. */
-  private prosaDe(trozos: Trozo[], aMedias: string | null): string {
-    const seguro = aMedias === null ? '' : principioSeguro(aMedias);
-    if (!parciales(this.screens.compat)) return prosa(trozos) + seguro;
-    if (this.limpia?.trozos !== trozos) this.limpia = { trozos, ...this.sinPerdidos(trozos, aMedias === null) };
-    const { salida, retenido } = this.limpia;
-    return retenido || (aMedias !== null && puedeAbrir(aMedias)) ? salida : salida + seguro;
+  private proseOf(chunks: Chunk[], aMedias: string | null): string {
+    const safe = aMedias === null ? '' : safePrefix(aMedias);
+    if (!partials(this.screens.compat)) return prose(chunks) + safe;
+    if (this.clean?.trozos !== chunks) this.clean = { trozos: chunks, ...this.withoutLost(chunks, aMedias === null) };
+    const { output: salida, held: retenido } = this.clean;
+    return retenido || (aMedias !== null && canOpen(aMedias)) ? salida : salida + safe;
   }
 
-  private sinPerdidos(trozos: Trozo[], final: boolean): { salida: string; retenido: boolean } {
+  private withoutLost(chunks: Chunk[], final: boolean): { output: string; held: boolean } {
     const vistas = vistasDe(this.screens);
-    let salida = '';
-    for (const [k, t] of trozos.entries()) {
+    let output = '';
+    for (const [k, t] of chunks.entries()) {
       if (t.type !== 'text') continue;
-      const ultimo = k === trozos.length - 1;
-      const { partes, pendiente } = apartarPerdidos(t.text, this.screens.catalog, (id) => vistas.conoce(id), final || !ultimo);
-      salida += partes.map((p) => (p.perdido ? '' : p.texto)).join('');
-      if (ultimo && (pendiente || partes[partes.length - 1]?.perdido)) return { salida, retenido: true };
+      const latest = k === chunks.length - 1;
+      const { partes, pending } = separateLost(t.text, this.screens.catalog, (id) => vistas.knows(id), final || !latest);
+      output += partes.map((p) => (p.lost ? '' : p.texto)).join('');
+      if (latest && (pending || partes[partes.length - 1]?.lost)) return { output, held: true };
     }
-    return { salida, retenido: false };
+    return { output, held: false };
   }
 
   /** 1.4: un cambio sin valla no es prosa. Mientras pueda serlo, espera; la primera línea que no lo es lo suelta. */
-  private puedeSerCambio(aMedias: string): boolean {
+  private mayBeChange(aMedias: string): boolean {
     const vistas = vistasDe(this.screens);
     const ids = [...(this.screens.last === null ? [] : vistas.get(this.screens.last)!.nodos.keys()), 'undo'];
-    if (this.screens.last === null || !parciales(this.screens.compat) || this.enviado) return false;
-    if (strip(this.completo)) return vistas.cambioSuelto(this.completo) !== null;
-    const primera = strip(aMedias).replace(/^[-~]/, '');
-    const id = /^[a-z0-9_]*/.exec(primera)![0];
-    return id === primera ? ids.some((otro) => otro.startsWith(id)) : ids.includes(id) && /^[\s[]/.test(primera.slice(id.length));
+    if (this.screens.last === null || !partials(this.screens.compat) || this.sent) return false;
+    if (strip(this.completeText)) return vistas.strayChange(this.completeText) !== null;
+    const firstLine = strip(aMedias).replace(/^[-~]/, '');
+    const id = /^[a-z0-9_]*/.exec(firstLine)![0];
+    return id === firstLine ? ids.some((other) => other.startsWith(id)) : ids.includes(id) && /^[\s[]/.test(firstLine.slice(id.length));
   }
 
   /** El final: la prosa que faltaba, con el texto entero. */
   close(): void {
-    if (vistasDe(this.screens).cambioSuelto(this.texto)) return;
-    this.prosa(this.prosaDe(partir(this.texto, true, this.screens.language === '1.1', this.screens.catalog, this.screens.compat), null));
+    if (vistasDe(this.screens).strayChange(this.texto)) return;
+    this.prose(this.proseOf(split(this.texto, true, this.screens.language === '1.1', this.screens.catalog, this.screens.compat), null));
   }
 
-  private prosa(candidata: string): void {
-    if (candidata.length > this.enviado.length && candidata.startsWith(this.enviado)) {
-      this.emitir({ type: 'text', delta: candidata.slice(this.enviado.length) });
-      this.enviado = candidata;
+  private prose(candidate: string): void {
+    if (candidate.length > this.sent.length && candidate.startsWith(this.sent)) {
+      this.emit({ type: 'text', delta: candidate.slice(this.sent.length) });
+      this.sent = candidate;
     }
   }
 
   private pantalla(aMedias: string): void {
-    if (this.finUi) return;
-    const { trozos, abierto } = this.leido;
-    const k = trozos.findIndex((t) => t.type === 'ui' && t.attrs.lang === true);
+    if (this.uiEnded) return;
+    const { trozos: chunks, abierto: open } = this.read;
+    const k = chunks.findIndex((t) => t.type === 'ui' && t.attrs.lang === true);
     if (k < 0) return;
-    const bloque = trozos[k] as { type: 'ui'; attrs: Attrs; lines: string[] };
-    if (this.flujo === null) {
-      const vista = bloque.attrs.view;
+    const block = chunks[k] as { type: 'ui'; attrs: Attrs; lines: string[] };
+    if (this.stream === null) {
+      const view = block.attrs.view;
       // Sólo una pantalla nueva con su view=: un cambio publicaría un root sin los hijos que no repite.
-      if (typeof vista !== 'string' || !NOMBRE.test(vista) || Object.keys(this.screens.get(vista)?.nodes ?? {}).length) {
-        this.finUi = true;
+      if (typeof view !== 'string' || !NAME.test(view) || Object.keys(this.screens.get(view)?.nodes ?? {}).length) {
+        this.uiEnded = true;
         return;
       }
-      this.version = bloque.attrs.lang11 === true ? '1.1' : '1.0';
-      this.flujo = new StreamParser(this.screens.catalog, { version: this.version, compat: this.screens.compat });
-      this.vista = vista;
-      this.rev = (this.screens.rev(vista) ?? 0) + 1;
+      this.version = block.attrs.lang11 === true ? '1.1' : '1.0';
+      this.stream = new StreamParser(this.screens.catalog, { version: this.version, compat: this.screens.compat });
+      this.vista = view;
+      this.rev = (this.screens.rev(view) ?? 0) + 1;
     }
-    const sigue = abierto && k === trozos.length - 1;
-    if (this.cuerpo?.de !== bloque) this.cuerpo = { de: bloque, texto: bloque.lines.map((l) => l + '\n').join(''), cola: null };
-    const { texto, cola: dada } = this.cuerpo;
-    const cola = sigue && !MARCA.test(aMedias) ? principioSeguro(aMedias) : '';
-    if (!sigue) this.finUi = true;
+    const following = open && k === chunks.length - 1;
+    if (this.body?.de !== block) this.body = { de: block, texto: block.lines.map((l) => l + '\n').join(''), tail: null };
+    const { texto: text, tail: dada } = this.body;
+    const tail = following && !MARKER.test(aMedias) ? safePrefix(aMedias) : '';
+    if (!following) this.uiEnded = true;
     // Entre dos saltos de línea sólo cambia la línea a medias: lo demás ya se comparó.
-    if (dada === null ? !(texto + cola).startsWith(this.dado) : !cola.startsWith(dada)) {
-      this.finUi = true;                  // el bloque se volvió a abrir: espera al final
+    if (dada === null ? !(text + tail).startsWith(this.dado) : !tail.startsWith(dada)) {
+      this.uiEnded = true;                  // el bloque se volvió a abrir: espera al final
       return;
     }
-    const nuevo = dada === null ? (texto + cola).slice(this.dado.length) : cola.slice(dada.length);
-    this.dado = texto + cola;
-    this.cuerpo.cola = cola;
-    if (!nuevo) return;
-    for (const nodos of this.flujo.push(nuevo)) {
-      if (!nodos.length) continue;
-      this.emitir({ type: 'screen', partial: true, errors: [], repairs: fenceRepairs(bloque.attrs),
-        update: { view: this.vista, op: 'patch', rev: this.rev, nodes: copia(nodos), ...(this.version === '1.1' && { version: this.version }) } });
+    const fresh = dada === null ? (text + tail).slice(this.dado.length) : tail.slice(dada.length);
+    this.dado = text + tail;
+    this.body.tail = tail;
+    if (!fresh) return;
+    for (const nodes of this.stream.push(fresh)) {
+      if (!nodes.length) continue;
+      this.emit({ type: 'screen', partial: true, errors: [], repairs: fenceRepairs(block.attrs),
+        update: { view: this.vista, op: 'patch', rev: this.rev, nodes: copy(nodes), ...(this.version === '1.1' && { version: this.version }) } });
     }
   }
 }
 
-function abortado(signal: AbortSignal | undefined): void {
+function throwIfAborted(signal: AbortSignal | undefined): void {
   if (signal?.aborted) {
-    const razon: unknown = signal.reason;
-    throw razon instanceof Error ? razon : Object.assign(new Error('Aborted'), { name: 'AbortError' });
+    const reason: unknown = signal.reason;
+    throw reason instanceof Error ? reason : Object.assign(new Error('Aborted'), { name: 'AbortError' });
   }
 }
 
@@ -374,7 +374,7 @@ function abortado(signal: AbortSignal | undefined): void {
  * `messages` es el historial sin el mensaje de sistema; `modelMessages()` es lo que recibe el modelo, con él delante.
  */
 export class PacaiConversation {
-  readonly catalog: Catalogo;
+  readonly catalog: CatalogCore;
   readonly model: ModelFunction;
   readonly system: string | undefined;
   readonly promptOptions: SystemPromptOptions | undefined;
@@ -382,11 +382,11 @@ export class PacaiConversation {
   messages: ChatMessage[] = [];
   screens: Screens;
   readonly fullContext: boolean;
-  private reintento: Reintento | null = null;
+  private reintento: Retry | null = null;
   /** La pantalla que el modelo leyó entera por última vez y la revisión a la que llegan sus cambios desde entonces. */
-  private vista: { de: Screens; nombre: string; cabecera: string; rev: number; cortos: number;
+  private vista: { de: Screens; nombre: string; cabecera: string; rev: number; shortCount: number;
     /** Los hijos de cada nodo en la pantalla que leyó, y los nodos que los tienen de otra forma desde entonces. */
-    hijos: Map<string, string>; movidos: Set<string> } | null = null;
+    children: Map<string, string>; moved: Set<string> } | null = null;
 
   constructor(options: ConversationOptions) {
     this.catalog = options.catalog;
@@ -395,14 +395,14 @@ export class PacaiConversation {
     this.promptOptions = options.promptOptions;
     this.screens = new Screens(options.catalog, options);
     this.retry = options.retry ?? (this.screens.compat !== '1.0');
-    this.fullContext = options.fullContext ?? !ampliada(this.screens.compat);
+    this.fullContext = options.fullContext ?? !extended(this.screens.compat);
   }
 
   /** El mensaje de sistema: `system` (si se dio), una línea en blanco y `systemPrompt(catalog, promptOptions)`. */
   get systemMessage(): ChatMessage {
-    const formato = systemPrompt(this.catalog, { compat: this.screens.compat, ...this.promptOptions });
+    const format = systemPrompt(this.catalog, { compat: this.screens.compat, ...this.promptOptions });
     // El manual base empieza con un salto de línea: detrás de `system` se quita para dejar una línea en blanco.
-    return { role: 'system', content: this.system ? this.system.trimEnd() + '\n\n' + formato.trimStart() : formato };
+    return { role: 'system', content: this.system ? this.system.trimEnd() + '\n\n' + format.trimStart() : format };
   }
 
   /** Lo que recibe el modelo: el mensaje de sistema y el historial. */
@@ -413,61 +413,61 @@ export class PacaiConversation {
   // -- el núcleo puro ---------------------------------------------------------------------------------------------
 
   /** El contexto de la pantalla de `vista` (o la última que cambió), si el modelo no lo tiene ya con esa revisión. */
-  private contexto(vista: string | null): string {
-    const nombre = vista ?? this.screens.last;
-    if (!nombre || this.screens.rev(nombre) === null) return '';
-    const rev = this.screens.rev(nombre);
-    const version = this.screens.version(nombre) ?? '1.0';
-    const cabecera = screenHeader(nombre, rev, version);
-    const leido = (texto: string): boolean => this.messages.some((m) => m.role === 'user' && m.content.includes(texto));
-    if (leido(cabecera)) return '';
-    const { vista: vistaLeida } = this;
-    const valla = `${COMO_SE_CAMBIA}the same \`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} view=`;
-    const brief = this.messages.some((m) => m.role === 'user' && m.content.startsWith('Current screen (') && m.content.includes(valla));
-    const entero = screenContext(nombre, rev, this.screens.lines(nombre), version, this.screens.compat, { brief });
-    if (!this.fullContext && brief && rev !== null && vistaLeida !== null && vistaLeida.de === this.screens && vistaLeida.nombre === nombre
-      && vistaLeida.rev === rev && leido(vistaLeida.cabecera)) {
-      if (leido(cabeceraCorta(nombre, rev))) return '';
-      const nodos = this.screens.get(nombre)?.nodes ?? {};
+  private context(view: string | null): string {
+    const name = view ?? this.screens.last;
+    if (!name || this.screens.rev(name) === null) return '';
+    const rev = this.screens.rev(name);
+    const version = this.screens.version(name) ?? '1.0';
+    const header = screenHeader(name, rev, version);
+    const read = (text: string): boolean => this.messages.some((m) => m.role === 'user' && m.content.includes(text));
+    if (read(header)) return '';
+    const { vista: readView } = this;
+    const fence = `${HOW_TO_CHANGE}the same \`\`\`${version === '1.1' ? FENCE_11 : LANG_FENCE} view=`;
+    const brief = this.messages.some((m) => m.role === 'user' && m.content.startsWith('Current screen (') && m.content.includes(fence));
+    const whole = screenContext(name, rev, this.screens.lines(name), version, this.screens.compat, { brief });
+    if (!this.fullContext && brief && rev !== null && readView !== null && readView.de === this.screens && readView.nombre === name
+      && readView.rev === rev && read(readView.cabecera)) {
+      if (read(shortHeader(name, rev))) return '';
+      const nodes = this.screens.get(name)?.nodes ?? {};
       // Uno que vuelve a su orden también va: otro contexto corto pudo decir lo contrario.
-      for (const nodo of Object.values(nodos)) {
-        if ((nodo.children ?? []).join() !== (vistaLeida.hijos.get(nodo.id) ?? '')) vistaLeida.movidos.add(nodo.id);
+      for (const node of Object.values(nodes)) {
+        if ((node.children ?? []).join() !== (readView.children.get(node.id) ?? '')) readView.moved.add(node.id);
       }
-      const corto = shortScreenContext(nombre, rev, version,
-        Object.fromEntries([...vistaLeida.movidos].filter((id) => hasKey(nodos, id)).map((id) => [id, nodos[id]!.children ?? []])));
-      if (vistaLeida.cortos < CORTOS_SEGUIDOS && corto.length < entero.length) {   // una pantalla mínima ocupa menos entera
-        vistaLeida.cortos++;
-        return corto;
+      const shortContext = shortScreenContext(name, rev, version,
+        Object.fromEntries([...readView.moved].filter((id) => hasKey(nodes, id)).map((id) => [id, nodes[id]!.children ?? []])));
+      if (readView.shortCount < SHORT_CONTEXTS_IN_A_ROW && shortContext.length < whole.length) {   // una pantalla mínima ocupa menos entera
+        readView.shortCount++;
+        return shortContext;
       }
     }
-    const hijos = new Map(Object.values(this.screens.get(nombre)?.nodes ?? {}).map((n) => [n.id, (n.children ?? []).join()]));
-    this.vista = rev === null ? null : { de: this.screens, nombre, cabecera, rev, cortos: 0, hijos, movidos: new Set() };
-    return entero;
+    const children = new Map(Object.values(this.screens.get(name)?.nodes ?? {}).map((n) => [n.id, (n.children ?? []).join()]));
+    this.vista = rev === null ? null : { de: this.screens, nombre: name, cabecera: header, rev, shortCount: 0, children, moved: new Set() };
+    return whole;
   }
 
-  private turno(texto: string, vista: string | null): ChatMessage[] {
-    const nuevos: ChatMessage[] = [];
-    const previa = this.contexto(vista);
-    if (previa) nuevos.push({ role: 'user', content: previa });
-    nuevos.push({ role: 'user', content: texto });
-    nuevos.push({ role: 'user', content: LANGUAGE_REMINDER });
-    this.messages.push(...nuevos);
+  private turn(text: string, view: string | null): ChatMessage[] {
+    const added: ChatMessage[] = [];
+    const previous = this.context(view);
+    if (previous) added.push({ role: 'user', content: previous });
+    added.push({ role: 'user', content: text });
+    added.push({ role: 'user', content: LANGUAGE_REMINDER });
+    this.messages.push(...added);
     this.reintento = null;
-    return nuevos;
+    return added;
   }
 
   /** Un mensaje del usuario: añade al historial el contexto de pantalla (si hace falta), el mensaje y la línea de
    * idioma. Devuelve los mensajes añadidos. */
   prepareUser(text: string): ChatMessage[] {
-    return this.turno(text, null);
+    return this.turn(text, null);
   }
 
   /** Una acción de pantalla: igual que `prepareUser`, con el texto de `actionMessage` y el contexto de su vista. */
   prepareAction(action: ScreenAction): ChatMessage[] {
-    const textos = [...(action.texts ?? []), ...(action.summary !== undefined ? [action.summary] : [])];
-    const existe = this.screens.rev(action.view) !== null;
-    const texto = actionMessage(textos, action, this.screens.rev(action.view), '');
-    return this.turno(texto, existe ? action.view : null);
+    const texts = [...(action.texts ?? []), ...(action.summary !== undefined ? [action.summary] : [])];
+    const exists = this.screens.rev(action.view) !== null;
+    const text = actionMessage(texts, action, this.screens.rev(action.view), '');
+    return this.turn(text, exists ? action.view : null);
   }
 
   /** La respuesta entera del modelo: entra en el historial y cada bloque ```pacai-ui-lang se aplica a `screens`.
@@ -475,69 +475,69 @@ export class PacaiConversation {
   receiveAssistant(text: string): AppliedBlock[] {
     this.messages.push({ role: 'assistant', content: text });
     this.reintento = null;
-    const aplicados: AppliedBlock[] = [];
+    const appliedBlocks: AppliedBlock[] = [];
     const vistas = vistasDe(this.screens);
-    vistas.empezarRespuesta();
-    const suelto = vistas.cambioSuelto(text);
-    const bloques: Bloque[] = suelto ? [suelto] : splitMessageLang(text, this.screens);
-    const { vista: leida } = this;
-    const alDia = leida !== null && leida.de === this.screens && this.screens.rev(leida.nombre) === leida.rev;
-    const deshace = leida !== null && bloques.some((b) => deshaceres(b.lines, (id) => hasKey(this.screens.get(leida.nombre)?.nodes ?? {}, id)) > 0);
-    for (const trozo of bloques) {
-      const vista = typeof trozo.attrs.view === 'string' ? trozo.attrs.view : null;
-      const alta = vista !== null && !Object.keys(this.screens.get(vista)?.nodes ?? {}).length;
+    vistas.startReply();
+    const stray = vistas.strayChange(text);
+    const blocks: Block[] = stray ? [stray] : splitMessageLang(text, this.screens);
+    const { vista: parsed } = this;
+    const upToDate = parsed !== null && parsed.de === this.screens && this.screens.rev(parsed.nombre) === parsed.rev;
+    const undoes = parsed !== null && blocks.some((b) => undoCount(b.lines, (id) => hasKey(this.screens.get(parsed.nombre)?.nodes ?? {}, id)) > 0);
+    for (const chunk of blocks) {
+      const view = typeof chunk.attrs.view === 'string' ? chunk.attrs.view : null;
+      const creation = view !== null && !Object.keys(this.screens.get(view)?.nodes ?? {}).length;
       // Otro bloque de la misma vista deja sin sentido la corrección del anterior: ya no es la misma revisión.
-      const mismaVista = this.screens.compat !== '1.0' && this.reintento !== null && this.reintento.view === vista;
-      const previo: Reintento | null = this.reintento;
-      if (mismaVista) this.reintento = null;
-      const r = aplicarBloque(this.screens, trozo.attrs, trozo.lines, this.retry && this.reintento === null, trozo.sinCerrar);
-      if (mismaVista && r.data === null) this.reintento = previo;
-      aplicados.push({ view: r.data?.view ?? vista, data: r.data, errors: r.errors, repairs: r.repairs });
+      const sameView = this.screens.compat !== '1.0' && this.reintento !== null && this.reintento.view === view;
+      const prior: Retry | null = this.reintento;
+      if (sameView) this.reintento = null;
+      const r = applyBlock(this.screens, chunk.attrs, chunk.lines, this.retry && this.reintento === null, chunk.unclosed);
+      if (sameView && r.data === null) this.reintento = prior;
+      appliedBlocks.push({ view: r.data?.view ?? view, data: r.data, errors: r.errors, repairs: r.repairs });
       if (this.retry && (r.errors.length || vistasDe(this.screens).reintento) && this.reintento === null) {
-        const version = trozo.attrs.lang11 === true ? '1.1' : '1.0';
+        const version = chunk.attrs.lang11 === true ? '1.1' : '1.0';
         if (this.screens.compat !== '1.0') {
           const plan = vistasDe(this.screens).reintento;
-          const fence = version === '1.1' ? FENCE_11 : VALLA_LANG;
+          const fence = version === '1.1' ? FENCE_11 : LANG_FENCE;
           if (plan) this.reintento = { ...plan, request: `Use \`\`\`${fence} view=${plan.view}\n${plan.request}` };
-        } else this.reintento = this.prepararReintento10(vista, alta, trozo.lines, r.errors, version);
+        } else this.reintento = this.prepareRetry10(view, creation, chunk.lines, r.errors, version);
       }
     }
     // El contexto corto sólo vale si la pantalla es la que el modelo leyó más un cambio suyo, tal como lo escribió.
-    if (leida !== null && bloques.length) {
-      const [unico] = aplicados;
-      if (alDia && !deshace && aplicados.length === 1 && unico!.data?.op === 'patch' && unico!.data.view === leida.nombre
-        && !unico!.errors.length && !unico!.repairs.length) leida.rev = unico!.data.rev;
+    if (parsed !== null && blocks.length) {
+      const [single] = appliedBlocks;
+      if (upToDate && !undoes && appliedBlocks.length === 1 && single!.data?.op === 'patch' && single!.data.view === parsed.nombre
+        && !single!.errors.length && !single!.repairs.length) parsed.rev = single!.data.rev;
       else this.vista = null;
     }
-    const sinLeer = suelto ? null : pantallaSinLeer(text, this.screens);
-    if (sinLeer !== null) {
+    const unread = stray ? null : unreadScreen(text, this.screens);
+    if (unread !== null) {
       this.vista = null;
-      const aplicado = aplicados.filter((a) => a.data !== null).pop();
-      if (aplicado) {
-        aplicado.repairs.push(COPIA_PERDIDA);
-        return aplicados;
+      const applied = appliedBlocks.filter((a) => a.data !== null).pop();
+      if (applied) {
+        applied.repairs.push(LOST_COPY);
+        return appliedBlocks;
       }
-      aplicados.push({ view: null, data: null, errors: [sinLeer], repairs: [] });
+      appliedBlocks.push({ view: null, data: null, errors: [unread], repairs: [] });
       // Una en JSON sólo se avisa: la app decide si la pide otra vez.
-      if (sinLeer === BLOQUE_PERDIDO && this.retry && this.reintento === null) {
+      if (unread === LOST_BLOCK && this.retry && this.reintento === null) {
         const version = this.screens.language;
-        this.reintento = { view: '', parser: null, version, request: pedirBloquePerdido(version, this.screens.last) };
+        this.reintento = { view: '', parser: null, version, request: askForLostBlock(version, this.screens.last) };
       }
     }
-    return aplicados;
+    return appliedBlocks;
   }
 
-  private prepararReintento10(vista: string | null, alta: boolean, lines: string[], errores: string[], version: LanguageVersion): Reintento {
-    if (vista !== null && alta) {
+  private prepareRetry10(view: string | null, creation: boolean, lines: string[], errors: string[], version: LanguageVersion): Retry {
+    if (view !== null && creation) {
       const parser = new StreamParser(this.catalog, { version, compat: '1.0' });
       parser.push(lines.join('\n') + '\n');
       const { diagnostics } = parser.close();
       if (diagnostics.length) {
-        return { view: vista, parser, version, request: parser.retryRequest(diagnostics)
-          + `\nDevuélvelas en un bloque \`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} con el mismo view.` };
+        return { view: view, parser, version, request: parser.retryRequest(diagnostics)
+          + `\nDevuélvelas en un bloque \`\`\`${version === '1.1' ? FENCE_11 : LANG_FENCE} con el mismo view.` };
       }
     }
-    return { view: vista ?? '', parser: null, version, request: 'El motor rechazó el bloque: ' + errores.slice(0, 8).join('; ')
+    return { view: view ?? '', parser: null, version, request: 'El motor rechazó el bloque: ' + errors.slice(0, 8).join('; ')
       + '\nVuelve a mandar el bloque entero, corregido.' };
   }
 
@@ -549,46 +549,46 @@ export class PacaiConversation {
   /** Añade la petición de reintento al historial. Devuelve el mensaje añadido, o null si no hay nada que pedir. */
   prepareRetry(): ChatMessage | null {
     if (this.reintento === null) return null;
-    const mensaje: ChatMessage = { role: 'user', content: this.reintento.request };
-    this.messages.push(mensaje);
-    return mensaje;
+    const message: ChatMessage = { role: 'user', content: this.reintento.request };
+    this.messages.push(message);
+    return message;
   }
 
   /** La respuesta al reintento. Un alta rehace sólo sus líneas (`StreamParser.retry`); un cambio rechazado se aplica
    * como una respuesta más. No se pide otra vez. */
   receiveRetry(text: string): AppliedBlock[] {
-    const reintento = this.reintento;
+    const retryPlan = this.reintento;
     this.vista = null;
-    if (reintento === null) throw new Error('No hay ningún reintento pendiente.');
-    if ('apply' in reintento) {
+    if (retryPlan === null) throw new Error('No hay ningún reintento pendiente.');
+    if ('apply' in retryPlan) {
       this.messages.push({ role: 'assistant', content: text });
       this.reintento = null;
-      const bloques = splitMessageLang(text, this.screens);
-      const bloque = bloques.find((b) => b.attrs.view === reintento.view) ?? bloques.find((b) => !hasKey(b.attrs, 'view'));
-      if (!bloque && bloques.length) {
-        return [{ view: reintento.view, data: null, errors: [`El reintento esperaba view=${reintento.view}.`], repairs: [] }];
+      const blocks = splitMessageLang(text, this.screens);
+      const block = blocks.find((b) => b.attrs.view === retryPlan.view) ?? blocks.find((b) => !hasKey(b.attrs, 'view'));
+      if (!block && blocks.length) {
+        return [{ view: retryPlan.view, data: null, errors: [`El reintento esperaba view=${retryPlan.view}.`], repairs: [] }];
       }
-      const resultado = reintento.apply(bloque?.lines.join('\n') ?? text, bloque?.sinCerrar);
-      return [{ view: reintento.view, ...resultado, repairs: [...fenceRepairs(bloque?.attrs), ...resultado.repairs] }];
+      const result = retryPlan.apply(block?.lines.join('\n') ?? text, block?.unclosed);
+      return [{ view: retryPlan.view, ...result, repairs: [...fenceRepairs(block?.attrs), ...result.repairs] }];
     }
-    if (reintento.parser === null) {
-      const aplicados = this.receiveAssistant(text);
+    if (retryPlan.parser === null) {
+      const appliedBlocks = this.receiveAssistant(text);
       this.reintento = null;
-      return aplicados;
+      return appliedBlocks;
     }
     this.messages.push({ role: 'assistant', content: text });
     this.reintento = null;
-    const bloques = splitMessageLang(text, this.screens);
-    const bloque = bloques.find((b) => b.attrs.view === reintento.view || !hasKey(b.attrs, 'view'));
-    const lineas = bloque ? bloque.lines : text.split('\n').filter((l) => strip(l));
-    const { nodes, diagnostics } = reintento.parser.retry(lineas.join('\n'));
-    const errores = diagnostics.map(textoDe);
-    const repairs = fenceRepairs(bloque?.attrs);
-    if (!nodes.length) return [{ view: reintento.view, data: null, errors: errores, repairs }];
+    const blocks = splitMessageLang(text, this.screens);
+    const block = blocks.find((b) => b.attrs.view === retryPlan.view || !hasKey(b.attrs, 'view'));
+    const lines = block ? block.lines : text.split('\n').filter((l) => strip(l));
+    const { nodes, diagnostics } = retryPlan.parser.retry(lines.join('\n'));
+    const errors = diagnostics.map(textOf);
+    const repairs = fenceRepairs(block?.attrs);
+    if (!nodes.length) return [{ view: retryPlan.view, data: null, errors: errors, repairs }];
     const vistas = vistasDe(this.screens);
-    vistas.reparaciones = [...repairs, ...reintento.parser.repairs];
-    const data = vistas.reemplazar(reintento.view, nodes, reintento.version);
-    return [{ view: reintento.view, data, errors: errores, repairs: [...vistas.reparaciones] }];
+    vistas.reparaciones = [...repairs, ...retryPlan.parser.repairs];
+    const data = vistas.replace(retryPlan.view, nodes, retryPlan.version);
+    return [{ view: retryPlan.view, data, errors: errors, repairs: [...vistas.reparaciones] }];
   }
 
   // -- con el modelo ----------------------------------------------------------------------------------------------
@@ -605,121 +605,121 @@ export class PacaiConversation {
     return this.responder(options);
   }
 
-  private async pedir(options: TurnOptions, lector: Lector | null): Promise<string> {
+  private async ask(options: TurnOptions, lector: Lector | null): Promise<string> {
     const { signal } = options;
-    abortado(signal);
-    const salida = this.model(this.modelMessages(), { signal });
-    let texto = '';
+    throwIfAborted(signal);
+    const output = this.model(this.modelMessages(), { signal });
+    let text = '';
     // Una promesa se reconoce por su `then` (no por `Symbol.asyncIterator`, que no todos los motores de JS tienen).
-    if (typeof (salida as Promise<string>).then === 'function') {
-      texto = await (salida as Promise<string>);
-      abortado(signal);
-      lector?.push(texto);
+    if (typeof (output as Promise<string>).then === 'function') {
+      text = await (output as Promise<string>);
+      throwIfAborted(signal);
+      lector?.push(text);
     } else {
-      for await (const trozo of salida as AsyncIterable<string>) {
-        abortado(signal);
-        texto += trozo;
-        lector?.push(trozo);
+      for await (const chunk of output as AsyncIterable<string>) {
+        throwIfAborted(signal);
+        text += chunk;
+        lector?.push(chunk);
       }
     }
-    abortado(signal);
-    return texto;
+    throwIfAborted(signal);
+    return text;
   }
 
   private async responder(options: TurnOptions): Promise<TurnResult> {
-    const emitir = options.onEvent ?? (() => {});
-    const lector = new Lector(this.screens, emitir);
-    let texto: string;
+    const emit = options.onEvent ?? (() => {});
+    const lector = new Lector(this.screens, emit);
+    let text: string;
     try {
-      texto = await this.pedir(options, lector);
+      text = await this.ask(options, lector);
     } catch (exc) {
-      if (options.signal?.aborted) emitir({ type: 'aborted' });
+      if (options.signal?.aborted) emit({ type: 'aborted' });
       throw exc;
     }
     lector.close();
-    const applied = this.receiveAssistant(texto);
-    avisar(applied, emitir, this.screens.compat);
-    const resultado: TurnResult = { text: texto, applied };
+    const applied = this.receiveAssistant(text);
+    notify(applied, emit, this.screens.compat);
+    const result: TurnResult = { text: text, applied };
     const request = this.retryRequest;
     if (request !== null) {
-      emitir({ type: 'retry', request });
+      emit({ type: 'retry', request });
       this.prepareRetry();
-      let otro: string;
+      let other: string;
       try {
-        otro = await this.pedir(options, null);
+        other = await this.ask(options, null);
       } catch (exc) {
         this.reintento = null;
         if (this.screens.compat !== '1.0') this.messages.pop();   // la petición se queda sin respuesta: fuera del historial
-        if (options.signal?.aborted) emitir({ type: 'aborted' });
+        if (options.signal?.aborted) emit({ type: 'aborted' });
         if (options.signal?.aborted || this.screens.compat === '1.0') throw exc;
         // La primera respuesta ya está aplicada: el turno vale, sin la corrección.
-        resultado.retry = { request, text: '', applied: [], error: exc };
-        emitir({ type: 'done', text: texto, applied });
-        return resultado;
+        result.retry = { request, text: '', applied: [], error: exc };
+        emit({ type: 'done', text: text, applied });
+        return result;
       }
-      const aplicados = this.receiveRetry(otro);
-      avisar(aplicados, emitir, this.screens.compat);
-      resultado.retry = { request, text: otro, applied: aplicados };
+      const appliedBlocks = this.receiveRetry(other);
+      notify(appliedBlocks, emit, this.screens.compat);
+      result.retry = { request, text: other, applied: appliedBlocks };
     }
-    emitir({ type: 'done', text: texto, applied });
-    return resultado;
+    emit({ type: 'done', text: text, applied });
+    return result;
   }
 
   // -- guardar y recuperar ----------------------------------------------------------------------------------------
 
   /** El historial (sin el mensaje de sistema) y las pantallas, para guardarlos. */
   toJSON(): ConversationJSON {
-    return { version: 1, messages: copia(this.messages), screens: this.screens.toJSON() };
+    return { version: 1, messages: copy(this.messages), screens: this.screens.toJSON() };
   }
 
   /** Una conversación guardada con `toJSON`. El catálogo, el modelo y las opciones se vuelven a dar. */
   static fromJSON(json: ConversationJSON, options: ConversationOptions): PacaiConversation {
     if (!isObj(json) || json.version !== 1) throw new Error('Conversación guardada desconocida.');
-    const conversacion = new PacaiConversation(options);
-    conversacion.messages = copia(json.messages);
-    conversacion.screens = Screens.fromJSON(options.catalog, json.screens, options);
-    return conversacion;
+    const conversation = new PacaiConversation(options);
+    conversation.messages = copy(json.messages);
+    conversation.screens = Screens.fromJSON(options.catalog, json.screens, options);
+    return conversation;
   }
 }
 
-function avisar(aplicados: AppliedBlock[], emitir: (e: ConversationEvent) => void, compat: ReaderCompatibility): void {
-  for (const a of aplicados) {
-    if (a.data === null) emitir({ type: 'rejected', view: a.view, errors: a.errors,
+function notify(appliedBlocks: AppliedBlock[], emit: (e: ConversationEvent) => void, compat: ReaderCompatibility): void {
+  for (const a of appliedBlocks) {
+    if (a.data === null) emit({ type: 'rejected', view: a.view, errors: a.errors,
       ...(compat !== '1.0' && a.repairs.length && { repairs: a.repairs }) });
-    else emitir({ type: 'screen', update: a.data, partial: false, errors: a.errors, repairs: a.repairs });
+    else emit({ type: 'screen', update: a.data, partial: false, errors: a.errors, repairs: a.repairs });
   }
 }
 
 /** `sinCerrar`: el texto se acabó sin la valla de cierre. */
-interface Bloque { attrs: Attrs; lines: string[]; sinCerrar?: boolean }
+interface Block { attrs: Attrs; lines: string[]; unclosed?: boolean }
 
 /** Los bloques ```pacai-ui-lang de una respuesta (los ```pacai-ui con JSON no se aplican aquí). */
-function splitMessageLang(text: string, screens: Screens): Bloque[] {
-  const salida: Bloque[] = [];
-  const { trozos, abierto } = partirConEstado(text, true, screens.language === '1.1', true, screens.catalog, screens.compat);
-  for (const [k, t] of trozos.entries()) {
-    if (t.type === 'ui' && t.attrs.lang) salida.push({ attrs: t.attrs, lines: t.lines, sinCerrar: abierto && k === trozos.length - 1 });
+function splitMessageLang(text: string, screens: Screens): Block[] {
+  const output: Block[] = [];
+  const { trozos: chunks, abierto: open } = splitWithState(text, true, screens.language === '1.1', true, screens.catalog, screens.compat);
+  for (const [k, t] of chunks.entries()) {
+    if (t.type === 'ui' && t.attrs.lang) output.push({ attrs: t.attrs, lines: t.lines, unclosed: open && k === chunks.length - 1 });
   }
-  return salida;
+  return output;
 }
 
 /** 1.4: el aviso de una pantalla que no llegó a abrirse como bloque. 1.5: también el de una valla `pacai-ui`, que es la del JSON. */
-function pantallaSinLeer(text: string, screens: Screens): string | null {
-  if (!parciales(screens.compat)) return null;
+function unreadScreen(text: string, screens: Screens): string | null {
+  if (!partials(screens.compat)) return null;
   const vistas = vistasDe(screens);
-  const trozos = partir(text, true, screens.language === '1.1', screens.catalog, screens.compat);
-  if (trozos.some((t) => t.type === 'text'
-    && apartarPerdidos(t.text, screens.catalog, (id) => vistas.conoce(id)).partes.some((p) => p.perdido))) return BLOQUE_PERDIDO;
-  const deJson = ampliada(screens.compat) ? trozos.filter((t) => t.type === 'ui' && !t.attrs.lang && t.lines.length) : [];
-  if (!deJson.length) return null;
-  return deJson.some((t) => t.type === 'ui' && !esJson(t.lines.join('\n'))) ? BLOQUE_PERDIDO : BLOQUE_JSON;
+  const chunks = split(text, true, screens.language === '1.1', screens.catalog, screens.compat);
+  if (chunks.some((t) => t.type === 'text'
+    && separateLost(t.text, screens.catalog, (id) => vistas.knows(id)).partes.some((p) => p.lost))) return LOST_BLOCK;
+  const jsonBlocks = extended(screens.compat) ? chunks.filter((t) => t.type === 'ui' && !t.attrs.lang && t.lines.length) : [];
+  if (!jsonBlocks.length) return null;
+  return jsonBlocks.some((t) => t.type === 'ui' && !isJson(t.lines.join('\n'))) ? LOST_BLOCK : JSON_BLOCK;
 }
 
 /** Lo que se le pide al modelo: el mismo bloque con una cabecera que se lea. */
-function pedirBloquePerdido(version: LanguageVersion, ultima: string | null): string {
+function askForLostBlock(version: LanguageVersion, last: string | null): string {
   return 'The screen in your last answer was not shown because the first line of its block could not be read. Write the same block '
-    + `again. Its first line must be exactly:\n\`\`\`${version === '1.1' ? FENCE_11 : VALLA_LANG} view=name\n`
+    + `again. Its first line must be exactly:\n\`\`\`${version === '1.1' ? FENCE_11 : LANG_FENCE} view=name\n`
     + 'where name is a short id in a-z, 0-9 and _'
-    + (ultima === null ? '' : ` (use view=${ultima} if the block changes the current screen)`)
+    + (last === null ? '' : ` (use view=${last} if the block changes the current screen)`)
     + ', and its last line must be ```. Return only the block.';
 }

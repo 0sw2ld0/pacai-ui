@@ -136,11 +136,11 @@ describe('isVisible (si)', () => {
 describe('initialState (ui_lang.estado_de_si)', () => {
   const mes: UINode = { id: 'mes', component: 'Select', props: { name: 'mes', label: 'Month',
     options: [{ value: 'mar', label: 'March' }, { value: 'apr', label: 'April' }] } };
-  const otro: UINode = { id: 'otro', component: 'Select', props: { name: 'otro', options: [{ value: 'a', label: 'A' }] } };
+  const other: UINode = { id: 'otro', component: 'Select', props: { name: 'otro', options: [{ value: 'a', label: 'A' }] } };
   const panel: UINode = { id: 'p', component: 'Text', props: { text: 'x', si: { $: 'mes', es: 'apr' } } };
 
   it('sólo el Select del que depende un si, en su primera opción', () => {
-    expect(initialState([mes, panel, otro])).toEqual({ mes: 'mar' });
+    expect(initialState([mes, panel, other])).toEqual({ mes: 'mar' });
   });
   it('lo que ya está en el estado no se toca', () => {
     expect(initialState([mes, panel], { mes: 'apr' })).toEqual({});

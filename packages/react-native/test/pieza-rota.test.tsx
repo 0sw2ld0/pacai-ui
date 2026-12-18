@@ -13,7 +13,7 @@ const Barras = ({ props }: PacaiComponentProps) => {
   if ((props.labels as string[]).length !== (props.values as number[]).length) throw new Error('faltan valores');
   return null;
 };
-const pantalla = (values: number[]): UINode[] => [
+const screen = (values: number[]): UINode[] => [
   { id: 'root', component: 'Stack', children: ['saldo', 'barras', 'nota'] },
   { id: 'saldo', component: 'Text', props: { text: 'Saldo' } },
   { id: 'barras', component: 'Barras', props: { labels: ['Enero', 'Febrero'], values } },
@@ -21,14 +21,14 @@ const pantalla = (values: number[]): UINode[] => [
 ];
 
 it('una pieza que falla deja un aviso, el resto sigue y se recupera al corregirse', () => {
-  const fallo = vi.fn();
-  const ver = (values: number[]) => <PacaiScreen nodes={pantalla(values)} components={{ Barras }} view="cuenta" onRenderError={fallo} />;
+  const failure = vi.fn();
+  const view = (values: number[]) => <PacaiScreen nodes={screen(values)} components={{ Barras }} view="cuenta" onRenderError={failure} />;
   let r!: ReactTestRenderer;
-  act(() => { r = TestRenderer.create(ver([1])); });
+  act(() => { r = TestRenderer.create(view([1])); });
   const visto = () => JSON.stringify(r.toJSON());
-  for (const texto of ['Saldo', 'No se pudo mostrar esta parte.', 'Nota']) expect(visto()).toContain(texto);
+  for (const text of ['Saldo', 'No se pudo mostrar esta parte.', 'Nota']) expect(visto()).toContain(text);
   expect(r.root.findAll((n) => (n.type as unknown) === 'Text' && n.props.accessibilityRole === 'alert')).toHaveLength(1);
-  expect(fallo.mock.calls).toEqual([[{ view: 'cuenta', id: 'barras', component: 'Barras', error: new Error('faltan valores') }]]);
-  act(() => { r.update(ver([1, 2])); });
+  expect(failure.mock.calls).toEqual([[{ view: 'cuenta', id: 'barras', component: 'Barras', error: new Error('faltan valores') }]]);
+  act(() => { r.update(view([1, 2])); });
   expect(visto()).not.toContain('No se pudo mostrar');
 });

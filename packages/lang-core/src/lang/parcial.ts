@@ -7,673 +7,673 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Diagnostic, ReaderCompatibility, UINode } from '../types.ts';
-import type { Catalogo } from './catalog.ts';
+import type { CatalogCore } from './catalog.ts';
 import { deepCopy, dumps, hasKey, isObj, pyEq, setKey, splitWs, strip } from './py.ts';
-import { ErrorDeLinea, aLang, condicionLeida, leerLinea, looksLikeProse, nodoDe, normalizarId, sangria } from './ui-lang.ts';
-import type { Ficha, Linea } from './ui-lang.ts';
+import { LineError, toFlatLang, readCondition, readLine, looksLikeProse, nodeFromLine, normalizeId, indent } from './ui-lang.ts';
+import type { ComponentCard, Line } from './ui-lang.ts';
 
-type Conocidos = (id: string) => boolean;
-type Como = 'after' | 'before' | 'in';
-interface Sitio { como: Como; ref: string }
+type IsKnown = (id: string) => boolean;
+type Placement = 'after' | 'before' | 'in';
+interface Slot { placement: Placement; ref: string }
 
 /** Las reglas que añade la lectura 1.4. */
-export const parciales = (compat: ReaderCompatibility): boolean => compat !== '1.0' && compat !== '1.2' && compat !== '1.3';
+export const partials = (compat: ReaderCompatibility): boolean => compat !== '1.0' && compat !== '1.2' && compat !== '1.3';
 /** Las que añade la 1.5: más condiciones en `si` y menos contexto por cambio. */
-export const ampliada = (compat: ReaderCompatibility): boolean => parciales(compat) && compat !== '1.4';
+export const extended = (compat: ReaderCompatibility): boolean => partials(compat) && compat !== '1.4';
 
 /** Una línea de un cambio. `entera`: la de la 1.0, con su componente. */
-export type LineaDeCambio = { id: string } & (
+export type ChangeLine = { id: string } & (
   | { tipo: 'undo' }
   | { tipo: 'baja' }
-  | { tipo: 'fila'; fila: string | null; quitar: boolean; resto: string }   // `fila` null: una nueva
-  | { tipo: 'nodo'; resto: string }
+  | { tipo: 'fila'; fila: string | null; remove: boolean; rest: string }   // `fila` null: una nueva
+  | { tipo: 'nodo'; rest: string }
   | { tipo: 'entera'; raw: string }
 );
 
 const UNDO = /^undo[.;]?$/i;
-const FILA = /^(-\s*)?~?([^\s["{]+?)\s*\[\s*("(?:[^"\\]|\\.)*"|'[^']*'|[^\]"']+?)\s*\]\s*\.?([^]*)$/;
+const ROW = /^(-\s*)?~?([^\s["{]+?)\s*\[\s*("(?:[^"\\]|\\.)*"|'[^']*'|[^\]"']+?)\s*\]\s*\.?([^]*)$/;
 // Las formas con que un modelo dice que una fila o un nodo se va.
-const QUITAR = /^(?:-\s*(?:row)?|null|-?(?:remove|delete)d?(?:\s*=\s*true)?)$/i;
-const COMPONENTE = /^[A-Z][A-Za-z0-9]*(?=\s|$)/;
+const REMOVE = /^(?:-\s*(?:row)?|null|-?(?:remove|delete)d?(?:\s*=\s*true)?)$/i;
+const COMPONENT = /^[A-Z][A-Za-z0-9]*(?=\s|$)/;
 const VALORES = /^(?:@?[A-Za-z_][A-Za-z0-9_]*=|"|\$|\+?>)/;
-const SITIO = /(^|\s)(after|before|in)=("·*"|[^\s"]+)(?=\s|$)/g;
+const SLOT = /(^|\s)(after|before|in)=("·*"|[^\s"]+)(?=\s|$)/g;
 
 /** El texto con lo que va entre comillas tapado, del mismo largo. */
-function tapado(texto: string): string {
-  return texto.replace(/"(?:[^"\\]|\\.)*"/g, (q) => '"' + '·'.repeat(q.length - 2) + '"');
+function masked(text: string): string {
+  return text.replace(/"(?:[^"\\]|\\.)*"/g, (q) => '"' + '·'.repeat(q.length - 2) + '"');
 }
 
-function textoDe(crudo: string): string {
-  if (crudo.startsWith('"')) {
+function textOf(raw: string): string {
+  if (raw.startsWith('"')) {
     try {
-      return String(JSON.parse(crudo));
+      return String(JSON.parse(raw));
     } catch {
-      return crudo.slice(1, -1);
+      return raw.slice(1, -1);
     }
   }
-  return crudo.startsWith("'") ? crudo.slice(1, -1) : crudo;
+  return raw.startsWith("'") ? raw.slice(1, -1) : raw;
 }
 
 /** Saca `after=`, `before=` e `in=` de una línea. Si hay varios, manda el que dice el sitio exacto. */
-function sacarSitio(texto: string, propias: Iterable<string>): { texto: string; sitio: Sitio | null } {
-  const suyas = new Set(propias);
-  const hallados: Array<{ desde: number; hasta: number; como: Como; ref: string }> = [];
-  for (const m of tapado(texto).matchAll(SITIO)) {
-    if (suyas.has(m[2])) continue;
-    const desde = m.index! + m[1].length;
-    const hasta = m.index! + m[0].length;
-    hallados.push({ desde, hasta, como: m[2] as Como, ref: textoDe(texto.slice(desde + m[2].length + 1, hasta)) });
+function extractSlot(text: string, customProps: Iterable<string>): { texto: string; slot: Slot | null } {
+  const customSet = new Set(customProps);
+  const matches: Array<{ desde: number; hasta: number; placement: Placement; ref: string }> = [];
+  for (const m of masked(text).matchAll(SLOT)) {
+    if (customSet.has(m[2])) continue;
+    const start = m.index! + m[1].length;
+    const end = m.index! + m[0].length;
+    matches.push({ desde: start, hasta: end, placement: m[2] as Placement, ref: textOf(text.slice(start + m[2].length + 1, end)) });
   }
-  if (!hallados.length) return { texto, sitio: null };
-  let limpio = '';
+  if (!matches.length) return { texto: text, slot: null };
+  let clean = '';
   let k = 0;
-  for (const { desde, hasta } of hallados) {
-    limpio += texto.slice(k, desde);
-    k = hasta;
+  for (const { desde: start, hasta: end } of matches) {
+    clean += text.slice(k, start);
+    k = end;
   }
-  const { como, ref } = hallados.find((h) => h.como !== 'in') ?? hallados[0];
-  return { texto: strip(limpio + texto.slice(k)), sitio: { como, ref } };
+  const { placement: como, ref } = matches.find((h) => h.placement !== 'in') ?? matches[0];
+  return { texto: strip(clean + text.slice(k)), slot: { placement: como, ref } };
 }
 
 /** Las props de un componente propio: `after`, `before` e `in` pueden ser una de ellas. */
-function propiasDe(componente: string, catalogo: Catalogo): string[] {
-  const spec: any = hasKey(catalogo.propios, componente) ? catalogo.propios[componente] : null;
+function customPropsOf(component: string, catalog: CatalogCore): string[] {
+  const spec: any = hasKey(catalog.propios, component) ? catalog.propios[component] : null;
   return isObj(spec?.props?.properties) ? Object.keys(spec.props.properties) : [];
 }
 
 /** Qué clase de línea es, o null si no se reconoce. No mira si sus valores se leen. */
-export function clasificar(raw: string, conocido: Conocidos): LineaDeCambio | null {
-  const texto = strip(raw);
-  if (UNDO.test(texto) && !conocido('undo')) return { tipo: 'undo', id: 'undo' };
-  const fila = FILA.exec(texto);
-  if (fila) {
-    const id = normalizarId(fila[2].replace(/\.[A-Za-z_]\w*$/, ''));       // `estado.options[+]`: la prop sobra
+export function classify(raw: string, isKnown: IsKnown): ChangeLine | null {
+  const text = strip(raw);
+  if (UNDO.test(text) && !isKnown('undo')) return { tipo: 'undo', id: 'undo' };
+  const row = ROW.exec(text);
+  if (row) {
+    const id = normalizeId(row[2].replace(/\.[A-Za-z_]\w*$/, ''));       // `estado.options[+]`: la prop sobra
     if (id === null) return null;
-    const resto = strip(fila[4]);
-    return { tipo: 'fila', id, fila: fila[3] === '+' ? null : textoDe(fila[3]), resto, quitar: fila[1] !== undefined || QUITAR.test(resto) };
+    const rest = strip(row[4]);
+    return { tipo: 'fila', id, fila: row[3] === '+' ? null : textOf(row[3]), rest, remove: row[1] !== undefined || REMOVE.test(rest) };
   }
-  if (texto.startsWith('-')) {
-    const id = normalizarId(strip(texto.slice(1)));
+  if (text.startsWith('-')) {
+    const id = normalizeId(strip(text.slice(1)));
     return id === null ? null : { tipo: 'baja', id };
   }
-  const escrito = /^~?([^\s"=>[\]{}]+)(?=\s|$)/.exec(texto);
-  const id = escrito && normalizarId(escrito[1]);
+  const written = /^~?([^\s"=>[\]{}]+)(?=\s|$)/.exec(text);
+  const id = written && normalizeId(written[1]);
   if (!id) return null;
-  const resto = strip(texto.slice(escrito[0].length));
-  if (COMPONENTE.test(resto)) return { tipo: 'entera', id, raw: texto.replace(/^~/, '') };
-  if (conocido(id) && QUITAR.test(resto)) return { tipo: 'baja', id };
-  return (conocido(id) && !resto) || VALORES.test(resto) ? { tipo: 'nodo', id, resto } : null;
+  const rest = strip(text.slice(written[0].length));
+  if (COMPONENT.test(rest)) return { tipo: 'entera', id, raw: text.replace(/^~/, '') };
+  if (isKnown(id) && REMOVE.test(rest)) return { tipo: 'baja', id };
+  return (isKnown(id) && !rest) || VALORES.test(rest) ? { tipo: 'nodo', id, rest } : null;
 }
 
-function conSitio(linea: Extract<LineaDeCambio, { tipo: 'entera' }>, catalogo: Catalogo): { texto: string; sitio: Sitio | null } {
-  return sacarSitio(linea.raw, propiasDe(splitWs(linea.raw)[1], catalogo));
+function withSlot(line: Extract<ChangeLine, { tipo: 'entera' }>, catalog: CatalogCore): { texto: string; slot: Slot | null } {
+  return extractSlot(line.raw, customPropsOf(splitWs(line.raw)[1], catalog));
 }
 
 /** Una línea que sólo existe en la 1.4: la que no es ni la línea entera de un nodo ni `-id`. */
-export function esParcial(raw: string, conocido: Conocidos, catalogo: Catalogo): boolean {
-  const linea = clasificar(raw, conocido);
-  if (linea === null) return false;
-  if (linea.tipo === 'baja') return !strip(raw).startsWith('-');
-  if (linea.tipo === 'nodo') return linea.resto !== '';
-  return linea.tipo !== 'entera' || conSitio(linea, catalogo).sitio !== null;
+export function isPartial(raw: string, isKnown: IsKnown, catalog: CatalogCore): boolean {
+  const line = classify(raw, isKnown);
+  if (line === null) return false;
+  if (line.tipo === 'baja') return !strip(raw).startsWith('-');
+  if (line.tipo === 'nodo') return line.rest !== '';
+  return line.tipo !== 'entera' || withSlot(line, catalog).slot !== null;
 }
 
 /** Si el bloque es un cambio parcial. `soloIds`: también si lleva el id de un nodo sin decir qué cambia. */
-export function hayParciales(lineas: string[], conocido: Conocidos, catalogo: Catalogo, soloIds = false): boolean {
-  return lineas.some((raw) => esParcial(raw, conocido, catalogo) || (soloIds && conocido(strip(raw))));
+export function hasPartials(lines: string[], isKnown: IsKnown, catalog: CatalogCore, soloIds = false): boolean {
+  return lines.some((raw) => isPartial(raw, isKnown, catalog) || (soloIds && isKnown(strip(raw))));
 }
 
 /** Si los valores de una línea parcial se leen, sin mirar el catálogo. */
-export function seLee(raw: string, conocido: Conocidos, catalogo: Catalogo): boolean {
-  const linea = clasificar(raw, conocido);
-  if (linea === null) return false;
+export function seLee(raw: string, isKnown: IsKnown, catalog: CatalogCore): boolean {
+  const line = classify(raw, isKnown);
+  if (line === null) return false;
   try {
-    if (linea.tipo === 'fila' && !linea.quitar) celdas(linea.resto);
-    if (linea.tipo === 'nodo') leerLinea(`x X ${linea.resto}`);
-    if (linea.tipo === 'entera') leerLinea(conSitio(linea, catalogo).texto);
+    if (line.tipo === 'fila' && !line.remove) cells(line.rest);
+    if (line.tipo === 'nodo') readLine(`x X ${line.rest}`);
+    if (line.tipo === 'entera') readLine(withSlot(line, catalog).texto);
     return true;
   } catch (error) {
-    if (error instanceof ErrorDeLinea) return false;
+    if (error instanceof LineError) return false;
     throw error;
   }
 }
 
-const CIFRA_SUELTA = /^(\s*)([^\s"=>[\]{}]+)\s+([-+]?\d[\d.,]*%?)\s*$/;
+const STRAY_NUMBER = /^(\s*)([^\s"=>[\]{}]+)\s+([-+]?\d[\d.,]*%?)\s*$/;
 
 /** 1.5: `total 4345.5` es `total "4345.5"`. Sin comillas se tomaba por prosa y el cambio se perdía sin decirlo. */
-export function entrecomillarCifras(lineas: string[], conocido: Conocidos): string[] {
-  return lineas.map((raw) => {
-    const m = CIFRA_SUELTA.exec(raw);
-    const id = m && normalizarId(m[2].replace(/^~/, ''));
-    return m && id && conocido(id) ? `${m[1]}${m[2]} "${m[3]}"` : raw;
+export function quoteNumbers(lines: string[], isKnown: IsKnown): string[] {
+  return lines.map((raw) => {
+    const m = STRAY_NUMBER.exec(raw);
+    const id = m && normalizeId(m[2].replace(/^~/, ''));
+    return m && id && isKnown(id) ? `${m[1]}${m[2]} "${m[3]}"` : raw;
   });
 }
 
-const CIFRA = /^(?:[A-Z]{1,3}(?:\/\.?|\$|\s)\s*)?[^\p{L}]*\d[^\p{L}]*$/u;
+const NUMBER = /^(?:[A-Z]{1,3}(?:\/\.?|\$|\s)\s*)?[^\p{L}]*\d[^\p{L}]*$/u;
 /** Un número, o un texto que sólo es una cifra: `4345.5`, `"1,284"`, `"S/ 20"`, `"12 %"`. */
-const esCifra = (x: unknown): boolean => typeof x === 'number' || (typeof x === 'string' && CIFRA.test(x.trim()));
+const isNumeric = (x: unknown): boolean => typeof x === 'number' || (typeof x === 'string' && NUMBER.test(x.trim()));
 
 /** 1.5: por qué no se aplica un texto sin clave que parece el valor de la pieza y no su nombre, o null. */
-function cifraPorNombre(nodo: UINode, posicional: string, linea: Linea): string | null {
-  const antes: Record<string, any> = nodo.props ?? {};
-  const nueva: unknown = linea.posicional;
-  const nombre = antes[posicional];
-  if (!esCifra(nueva) || typeof nombre !== 'string' || !nombre || esCifra(nombre)) return null;
-  const cifras = Object.keys(antes).filter((k) => k !== posicional && k !== 'name' && esCifra(antes[k]));
-  if (!cifras.length || cifras.some((k) => hasKey(linea.props, k))) return null;
-  const [k] = cifras;
-  const numero = typeof antes[k] === 'number' && Number.isFinite(Number(nueva)) ? Number(nueva) : nueva;
-  return `«${nueva}» sin clave cambia ${posicional}, que ahora es ${dumps(nombre, { ensureAscii: false })}. Si es un valor, nombra su prop `
-    + `(${cifras.join(', ')}): ${nodo.id} ${k}=${dumps(numero, { ensureAscii: false })}. Si es el texto nuevo: `
-    + `${nodo.id} ${posicional}=${dumps(nueva, { ensureAscii: false })}.`;
+function numberForName(node: UINode, positional: string, line: Line): string | null {
+  const before: Record<string, any> = node.props ?? {};
+  const fresh: unknown = line.positional;
+  const name = before[positional];
+  if (!isNumeric(fresh) || typeof name !== 'string' || !name || isNumeric(name)) return null;
+  const numbers = Object.keys(before).filter((k) => k !== positional && k !== 'name' && isNumeric(before[k]));
+  if (!numbers.length || numbers.some((k) => hasKey(line.props, k))) return null;
+  const [k] = numbers;
+  const numero = typeof before[k] === 'number' && Number.isFinite(Number(fresh)) ? Number(fresh) : fresh;
+  return `«${fresh}» sin clave cambia ${positional}, que ahora es ${dumps(name, { ensureAscii: false })}. Si es un valor, nombra su prop `
+    + `(${numbers.join(', ')}): ${node.id} ${k}=${dumps(numero, { ensureAscii: false })}. Si es el texto nuevo: `
+    + `${node.id} ${positional}=${dumps(fresh, { ensureAscii: false })}.`;
 }
 
 /** Cuántas líneas `undo` abren el bloque. */
-export function deshaceres(lineas: string[], conocido: Conocidos): number {
-  const n = lineas.findIndex((raw) => clasificar(raw, conocido)?.tipo !== 'undo');
-  return n < 0 ? lineas.length : n;
+export function undoCount(lines: string[], isKnown: IsKnown): number {
+  const n = lines.findIndex((raw) => classify(raw, isKnown)?.tipo !== 'undo');
+  return n < 0 ? lines.length : n;
 }
 
 // -- filas --------------------------------------------------------------------------------------------------------------
-interface Filas { prop: string; filas: any[]; columnas: Array<{ key: string; label?: string }>; cerradas: boolean }
+interface Rows { prop: string; filas: any[]; columns: Array<{ key: string; label?: string }>; closedColumns: boolean }
 
 const CAMPOS: Record<string, [string, string[]]> = { List: ['items', ['id', 'title', 'subtitle']], Select: ['options', ['value', 'label']] };
 
-function filasDe(nodo: UINode): Filas {
-  const props: Record<string, any> = nodo.props ?? {};
-  const base = nodo.component === 'Table' ? 'rows' : CAMPOS[nodo.component]?.[0];
-  const listas = base ? [base] : Object.keys(props).filter((k) => Array.isArray(props[k]) && props[k].length && props[k].every(isObj));
-  if (listas.length !== 1) throw new ErrorDeLinea(`${nodo.component} no tiene filas; cambia sus props.`, nodo.id);
-  const [prop] = listas;
+function rowsOf(node: UINode): Rows {
+  const props: Record<string, any> = node.props ?? {};
+  const base = node.component === 'Table' ? 'rows' : CAMPOS[node.component]?.[0];
+  const lists = base ? [base] : Object.keys(props).filter((k) => Array.isArray(props[k]) && props[k].length && props[k].every(isObj));
+  if (lists.length !== 1) throw new LineError(`${node.component} no tiene filas; cambia sus props.`, node.id);
+  const [prop] = lists;
   if (!Array.isArray(props[prop])) {
-    throw new ErrorDeLinea(`Las filas de ${nodo.id} no están escritas en la pantalla: vienen de ${prop}=${dumps(props[prop] ?? null)}.`, nodo.id);
+    throw new LineError(`Las filas de ${node.id} no están escritas en la pantalla: vienen de ${prop}=${dumps(props[prop] ?? null)}.`, node.id);
   }
-  const filas: any[] = props[prop];
-  const columnas = nodo.component === 'Table' ? (Array.isArray(props.columns) ? props.columns : [])
-    : [...new Set([...(CAMPOS[nodo.component]?.[1] ?? []), ...filas.flatMap((f) => Object.keys(f))])].map((key) => ({ key }));
-  return { prop, filas, columnas, cerradas: nodo.component === 'Table' };
+  const rows: any[] = props[prop];
+  const columns = node.component === 'Table' ? (Array.isArray(props.columns) ? props.columns : [])
+    : [...new Set([...(CAMPOS[node.component]?.[1] ?? []), ...rows.flatMap((f) => Object.keys(f))])].map((key) => ({ key }));
+  return { prop, filas: rows, columns, closedColumns: node.component === 'Table' };
 }
 
-const igualada = (x: unknown): string => String(x).trim().toLowerCase();
+const normalized = (x: unknown): string => String(x).trim().toLowerCase();
 
 /** La fila con esa clave: por la primera columna, por las demás y por cualquier valor. Tiene que ser una sola. */
-function buscarFila(id: string, { filas, columnas }: Filas, clave: string): any {
-  const pruebas: Array<(fila: any) => boolean> = [];
-  for (const igual of [(v: unknown) => String(v) === clave, (v: unknown) => igualada(v) === igualada(clave)]) {
-    for (const { key } of columnas) pruebas.push((f) => hasKey(f, key) && igual(f[key]));
-    pruebas.push((f) => Object.values(f).some(igual));
+function findRow(id: string, { filas: rows, columns: columnas }: Rows, key: string): any {
+  const probes: Array<(row: any) => boolean> = [];
+  for (const equals of [(v: unknown) => String(v) === key, (v: unknown) => normalized(v) === normalized(key)]) {
+    for (const { key } of columnas) probes.push((f) => hasKey(f, key) && equals(f[key]));
+    probes.push((f) => Object.values(f).some(equals));
   }
-  for (const prueba of pruebas) {
-    const casan = filas.filter(prueba);
-    if (casan.length === 1) return casan[0];
-    if (casan.length > 1) {
-      throw new ErrorDeLinea(`${id}["${clave}"]: hay ${casan.length} filas así; usa un valor que sólo tenga una.`, id);
+  for (const probe of probes) {
+    const matches = rows.filter(probe);
+    if (matches.length === 1) return matches[0];
+    if (matches.length > 1) {
+      throw new LineError(`${id}["${key}"]: hay ${matches.length} filas así; usa un valor que sólo tenga una.`, id);
     }
   }
-  const primera = columnas[0]?.key;
-  const hay = filas.slice(0, 12).map((f) => `"${f[primera]}"`).join(', ');
-  throw new ErrorDeLinea(`${id}["${clave}"]: no hay ninguna fila así` + (hay ? ` (hay ${hay}${filas.length > 12 ? '…' : ''}).` : '.'), id);
+  const firstLine = columnas[0]?.key;
+  const available = rows.slice(0, 12).map((f) => `"${f[firstLine]}"`).join(', ');
+  throw new LineError(`${id}["${key}"]: no hay ninguna fila así` + (available ? ` (hay ${available}${rows.length > 12 ? '…' : ''}).` : '.'), id);
 }
 
 /** Los valores de una línea de fila: `col="x" otra=2`, o un objeto JSON. */
-function celdas(resto: string): { valores: Record<string, any>; texto: Linea | null } {
-  if (resto.startsWith('{')) {
+function cells(rest: string): { valores: Record<string, any>; texto: Line | null } {
+  if (rest.startsWith('{')) {
     try {
-      const valores: unknown = JSON.parse(resto);
+      const valores: unknown = JSON.parse(rest);
       if (isObj(valores)) return { valores: valores as Record<string, any>, texto: null };
     } catch { /* sigue como una línea */ }
   }
-  const linea = leerLinea(`x Fila ${resto}`);
-  if (linea.sobrante !== null || linea.hijos.length || linea.lista_vacia || Object.keys(linea.eventos).length) {
-    throw new ErrorDeLinea('Una fila sólo lleva columna="valor".');
+  const line = readLine(`x Fila ${rest}`);
+  if (line.leftover !== null || line.children.length || line.empty_list || Object.keys(line.eventos).length) {
+    throw new LineError('Una fila sólo lleva columna="valor".');
   }
-  return { valores: linea.props, texto: linea };
+  return { valores: line.props, texto: line };
 }
 
 /** Una celda conserva el tipo de su columna. */
-function comoLaColumna(valor: any, muestra: any, escrita: string, resto: string): any {
-  if (typeof muestra === 'string' && (typeof valor === 'number' || typeof valor === 'boolean')) {
-    return new RegExp(`(?:^|\\s)${escrita}=(\\S+)`).exec(tapado(resto))?.[1] ?? String(valor);
+function asColumnType(value: any, sample: any, writtenKey: string, rest: string): any {
+  if (typeof sample === 'string' && (typeof value === 'number' || typeof value === 'boolean')) {
+    return new RegExp(`(?:^|\\s)${writtenKey}=(\\S+)`).exec(masked(rest))?.[1] ?? String(value);
   }
-  if (typeof muestra === 'number' && typeof valor === 'string' && /^-?\d+(?:\.\d+)?$/.test(valor)) return Number(valor);
-  return valor;
+  if (typeof sample === 'number' && typeof value === 'string' && /^-?\d+(?:\.\d+)?$/.test(value)) return Number(value);
+  return value;
 }
 
 // -- el cambio ------------------------------------------------------------------------------------------------------------
-export interface Resuelto {
+export interface Resolved {
   /** Las líneas enteras de los nodos tocados. */
   texto: string;
   /** El id de cada una. */
   ids: string[];
   /** La última línea del bloque que tocó cada nodo. */
-  lineaDe: Map<string, number>;
+  lineOf: Map<string, number>;
   avisos: string[];
   diagnosticos: Diagnostic[];
 }
 
 /** Un nodo mientras se resuelve el cambio. `cabeza`: su línea tal como se escribió, sin los hijos. */
-interface Pieza { nodo: UINode; cabeza: string | null; literal: string | null }
+interface Piece { nodo: UINode; head: string | null; literal: string | null }
 
-const hijosDe = (nodo: UINode | undefined): string[] => nodo?.children ?? [];
+const childrenOf = (node: UINode | undefined): string[] => node?.children ?? [];
 
 /**
  * Resuelve las líneas de un cambio, en orden, sobre una copia de la pantalla. `repetido`: es la corrección; lo que ya estaba
  * como se pide deja de ser un error. `ampliado`: con las reglas de la 1.5.
  */
-export function resolverParciales(lineas: string[], nodos: Map<string, UINode>, catalogo: Catalogo, tabla: Map<string, Ficha>,
-  repetido = false, ampliado = false): Resuelto {
-  const piezas = new Map<string, Pieza>([...nodos].map(([id, nodo]) => [id, { nodo: deepCopy(nodo), cabeza: null, literal: null }]));
-  const creados = new Set(lineas.flatMap((raw) => {
-    const linea = clasificar(raw, (id) => nodos.has(id));
-    return linea?.tipo === 'entera' ? [linea.id] : [];
+export function resolvePartials(lines: string[], nodes: Map<string, UINode>, catalog: CatalogCore, tabla: Map<string, ComponentCard>,
+  repeated = false, ampliado = false): Resolved {
+  const piezas = new Map<string, Piece>([...nodes].map(([id, node]) => [id, { nodo: deepCopy(node), head: null, literal: null }]));
+  const created = new Set(lines.flatMap((raw) => {
+    const line = classify(raw, (id) => nodes.has(id));
+    return line?.tipo === 'entera' ? [line.id] : [];
   }));
-  const conocido: Conocidos = (id) => nodos.has(id) || creados.has(id);
-  const tocados = new Set<string>();
-  const lineaDe = new Map<string, number>();
-  const avisos: string[] = [];
-  const diagnosticos: Diagnostic[] = [];
-  const bajas = new Map<string, number>();
-  const tras = new Map<string, unknown[]>();      // sitio `after=x` → lo que ya se puso ahí, en orden
-  const pendientes: Array<{ n: number; id: string; sitio: Sitio }> = [];
-  const porSangria: Array<{ n: number; id: string; padre: string }> = [];
-  const niveles: Array<[number, string]> = [];
-  const quietos: Array<{ n: number; id: string; nota: string }> = [];
-  let colocados = 0;
+  const isKnown: IsKnown = (id) => nodes.has(id) || created.has(id);
+  const touched = new Set<string>();
+  const lineOf = new Map<string, number>();
+  const notices: string[] = [];
+  const diagnostics: Diagnostic[] = [];
+  const removals = new Map<string, number>();
+  const placedAfter = new Map<string, unknown[]>();      // sitio `after=x` → lo que ya se puso ahí, en orden
+  const pendingLines: Array<{ n: number; id: string; slot: Slot }> = [];
+  const byIndent: Array<{ n: number; id: string; parent: string }> = [];
+  const levels: Array<[number, string]> = [];
+  const unmoved: Array<{ n: number; id: string; nota: string }> = [];
+  let placed = 0;
 
-  const avisar = (nota: string) => {
-    if (!avisos.includes(nota)) avisos.push(nota);
+  const notify = (note: string) => {
+    if (!notices.includes(note)) notices.push(note);
   };
-  const tocar = (id: string, n: number, directo = true) => {
-    tocados.add(id);
-    if (directo || !lineaDe.has(id)) lineaDe.set(id, n);
+  const touch = (id: string, n: number, direct = true) => {
+    touched.add(id);
+    if (direct || !lineOf.has(id)) lineOf.set(id, n);
   };
-  const padreDe = (id: string): UINode | undefined => {
-    for (const { nodo } of piezas.values()) if (hijosDe(nodo).includes(id)) return nodo;
+  const parentOf = (id: string): UINode | undefined => {
+    for (const { nodo: node } of piezas.values()) if (childrenOf(node).includes(id)) return node;
     return undefined;
   };
-  const ponerHijos = (nodo: UINode, hijos: string[], n: number, directo = false) => {
-    nodo.children = hijos;
-    piezas.get(nodo.id)!.literal = null;
-    tocar(nodo.id, n, directo);
+  const putChildren = (node: UINode, children: string[], n: number, direct = false) => {
+    node.children = children;
+    piezas.get(node.id)!.literal = null;
+    touch(node.id, n, direct);
   };
-  const descolgar = (id: string, n: number, salvo?: string) => {
-    for (const { nodo } of [...piezas.values()]) {
-      if (nodo.id !== salvo && hijosDe(nodo).includes(id)) ponerHijos(nodo, hijosDe(nodo).filter((h) => h !== id), n);
+  const detach = (id: string, n: number, salvo?: string) => {
+    for (const { nodo: node } of [...piezas.values()]) {
+      if (node.id !== salvo && childrenOf(node).includes(id)) putChildren(node, childrenOf(node).filter((h) => h !== id), n);
     }
   };
-  const dentroDe = (id: string, raiz: string): boolean => {
+  const isInside = (id: string, root: string): boolean => {
     const vistos = new Set<string>();
-    const pila = [raiz];
-    while (pila.length) {
-      const otro = pila.pop()!;
-      if (otro === id) return true;
-      if (vistos.has(otro)) continue;
-      vistos.add(otro);
-      pila.push(...hijosDe(piezas.get(otro)?.nodo));
+    const stack = [root];
+    while (stack.length) {
+      const other = stack.pop()!;
+      if (other === id) return true;
+      if (vistos.has(other)) continue;
+      vistos.add(other);
+      stack.push(...childrenOf(piezas.get(other)?.nodo));
     }
     return false;
   };
   /** Dónde va algo detrás de `i`: después de lo que otras líneas ya pusieron detrás de lo mismo. */
-  const detrasDe = (clave: string, lista: unknown[], i: number, nuevo: unknown): number => {
-    const puestos = tras.get(clave) ?? [];
-    while (i + 1 < lista.length && puestos.includes(lista[i + 1])) i++;
-    tras.set(clave, [...puestos, nuevo]);
+  const indexAfter = (key: string, list: unknown[], i: number, fresh: unknown): number => {
+    const alreadyPlaced = placedAfter.get(key) ?? [];
+    while (i + 1 < list.length && alreadyPlaced.includes(list[i + 1])) i++;
+    placedAfter.set(key, [...alreadyPlaced, fresh]);
     return i + 1;
   };
 
   /** Pone un nodo en su sitio. Devuelve false si todavía no se puede, y null si ya estaba ahí. */
-  function colocar(id: string, { como, ref: escrito }: Sitio, n: number): boolean | null {
-    const ref = normalizarId(escrito);
-    if (ref === id) throw new ErrorDeLinea(`${id} no puede ir junto a sí mismo.`, id);
-    const destino = ref === null ? undefined : piezas.get(ref)?.nodo;
-    if (ref === null || destino === undefined) {
-      if (ref !== null && creados.has(ref)) return false;
-      throw new ErrorDeLinea(`${escrito} no está en la pantalla.`, id);
+  function place(id: string, { placement: como, ref: written }: Slot, n: number): boolean | null {
+    const ref = normalizeId(written);
+    if (ref === id) throw new LineError(`${id} no puede ir junto a sí mismo.`, id);
+    const target = ref === null ? undefined : piezas.get(ref)?.nodo;
+    if (ref === null || target === undefined) {
+      if (ref !== null && created.has(ref)) return false;
+      throw new LineError(`${written} no está en la pantalla.`, id);
     }
-    if (dentroDe(ref, id)) throw new ErrorDeLinea(`${ref} está dentro de ${id}: un nodo no puede colgar de uno de los que lleva dentro.`, id);
-    let padre = como === 'in' ? destino : padreDe(ref);
+    if (isInside(ref, id)) throw new LineError(`${ref} está dentro de ${id}: un nodo no puede colgar de uno de los que lleva dentro.`, id);
+    let parent = como === 'in' ? target : parentOf(ref);
     let junto: 'after' | 'before' | null = como === 'in' ? null : como;
-    let primero = false;
-    if (como === 'in' && tabla.get(destino.component)?.hijos === false) {
-      avisar(`${id}: ${ref} es un ${destino.component} y no lleva hijos; va detrás.`);
-      padre = padreDe(ref);
+    let first = false;
+    if (como === 'in' && tabla.get(target.component)?.children === false) {
+      notify(`${id}: ${ref} es un ${target.component} y no lleva hijos; va detrás.`);
+      parent = parentOf(ref);
       junto = 'after';
     } else if (como !== 'in' && ref === 'root') {
-      avisar(`${id}: ${como}=root se lee como ${como === 'after' ? 'el último' : 'el primero'} dentro de root.`);
-      padre = destino;
+      notify(`${id}: ${como}=root se lee como ${como === 'after' ? 'el último' : 'el primero'} dentro de root.`);
+      parent = target;
       junto = null;
-      primero = como === 'before';
+      first = como === 'before';
     }
-    if (padre === undefined) {
-      if (creados.has(ref)) return false;
-      throw new ErrorDeLinea(`${ref} no cuelga de ningún nodo.`, id);
+    if (parent === undefined) {
+      if (created.has(ref)) return false;
+      throw new LineError(`${ref} no cuelga de ningún nodo.`, id);
     }
-    const estaba = [...hijosDe(padre)];
-    const quedan = estaba.filter((h) => h !== id);
-    const i = junto === null ? (primero ? 0 : quedan.length)
-      : junto === 'before' ? quedan.indexOf(ref) : detrasDe(`nodo ${ref}`, quedan, quedan.indexOf(ref), id);
-    quedan.splice(i, 0, id);
-    if (pyEq(estaba, quedan)) return null;
-    descolgar(id, n, padre.id);
-    ponerHijos(padre, quedan, n);
+    const previous = [...childrenOf(parent)];
+    const remaining = previous.filter((h) => h !== id);
+    const i = junto === null ? (first ? 0 : remaining.length)
+      : junto === 'before' ? remaining.indexOf(ref) : indexAfter(`nodo ${ref}`, remaining, remaining.indexOf(ref), id);
+    remaining.splice(i, 0, id);
+    if (pyEq(previous, remaining)) return null;
+    detach(id, n, parent.id);
+    putChildren(parent, remaining, n);
     return true;
   }
 
-  function situar(id: string, sitio: Sitio, n: number, mueve: boolean): void {
-    const puesto = colocar(id, sitio, n);
-    if (puesto === false) pendientes.push({ n, id, sitio });
-    if (puesto !== null) colocados++;
-    if (puesto !== null || !mueve) return;
-    quietos.push({ n, id, nota: `${id}: ya está ${sitio.como === 'in' ? 'dentro de' : sitio.como === 'after' ? 'detrás de' : 'delante de'} ${sitio.ref}` });
+  function locate(id: string, slot: Slot, n: number, shift: boolean): void {
+    const placement = place(id, slot, n);
+    if (placement === false) pendingLines.push({ n, id, slot });
+    if (placement !== null) placed++;
+    if (placement !== null || !shift) return;
+    unmoved.push({ n, id, nota: `${id}: ya está ${slot.placement === 'in' ? 'dentro de' : slot.placement === 'after' ? 'detrás de' : 'delante de'} ${slot.ref}` });
   }
 
   /** Por qué no vale un nodo, o null. */
-  const motivo = (nodo: UINode): string | null => {
+  const reason = (node: UINode): string | null => {
     try {
-      nodoDe(leerLinea(aLang([nodo], tabla)), catalogo, tabla, { avisos: [] });
+      nodeFromLine(readLine(toFlatLang([node], tabla)), catalog, tabla, { avisos: [] });
       return null;
     } catch (error) {
-      if (error instanceof ErrorDeLinea) return error.motivo;
+      if (error instanceof LineError) return error.reason;
       throw error;
     }
   };
 
-  const hijosEscritos = (nodo: UINode, linea: Linea, n: number) => {
-    for (const h of linea.hijos) descolgar(h, n, nodo.id);
-    ponerHijos(nodo, linea.operador === '+>' ? [...hijosDe(nodo).filter((h) => !linea.hijos.includes(h)), ...linea.hijos]
-      : [...linea.hijos], n, true);
+  const writtenChildren = (node: UINode, line: Line, n: number) => {
+    for (const h of line.children) detach(h, n, node.id);
+    putChildren(node, line.operator === '+>' ? [...childrenOf(node).filter((h) => !line.children.includes(h)), ...line.children]
+      : [...line.children], n, true);
   };
 
-  function cambiarNodo(id: string, escrito: string, n: number): void {
-    const pieza = piezas.get(id);
-    if (pieza === undefined) {
-      throw new ErrorDeLinea(`${id} no está en la pantalla. Si es nuevo, escribe su línea entera, con su componente y su sitio.`, id);
+  function changeNode(id: string, written: string, n: number): void {
+    const piece = piezas.get(id);
+    if (piece === undefined) {
+      throw new LineError(`${id} no está en la pantalla. Si es nuevo, escribe su línea entera, con su componente y su sitio.`, id);
     }
-    const { nodo } = pieza;
-    const ficha = tabla.get(nodo.component);
-    if (ficha === undefined) throw new ErrorDeLinea(`${nodo.component} no está en el catálogo.`, id);
+    const { nodo: node } = piece;
+    const card = tabla.get(node.component);
+    if (card === undefined) throw new LineError(`${node.component} no está en el catálogo.`, id);
     // `card > a,b after=x`: el sitio puede ir detrás de la lista.
-    const { texto, sitio } = sacarSitio(escrito, propiasDe(nodo.component, catalogo));
-    if (!texto && !sitio) throw new ErrorDeLinea(`${id}: la línea no dice qué cambia.`, id);
-    const sinEventos: string[] = [];
-    let resto = texto;
-    for (const m of [...tapado(texto).matchAll(/(^|\s)@([A-Za-z_]\w*)=null(?=\s|$)/g)].reverse()) {
-      sinEventos.push(m[2]);
-      resto = resto.slice(0, m.index!) + resto.slice(m.index! + m[0].length);
+    const { texto: text, slot: sitio } = extractSlot(written, customPropsOf(node.component, catalog));
+    if (!text && !sitio) throw new LineError(`${id}: la línea no dice qué cambia.`, id);
+    const withoutEvents: string[] = [];
+    let rest = text;
+    for (const m of [...masked(text).matchAll(/(^|\s)@([A-Za-z_]\w*)=null(?=\s|$)/g)].reverse()) {
+      withoutEvents.push(m[2]);
+      rest = rest.slice(0, m.index!) + rest.slice(m.index! + m[0].length);
     }
-    const linea = leerLinea(`${id} ${nodo.component} ${resto}`);
-    if (linea.sobrante !== null) throw new ErrorDeLinea(`Esperaba clave=valor en «${resto.slice(0, 30)}».`, id);
-    const cambios: Record<string, any> = {};
-    if (linea.hay_posicional) {
-      if (ficha.posicional === null) throw new ErrorDeLinea(`${nodo.component} no tiene texto posicional; nombra la prop.`, id);
-      const duda = ampliado ? cifraPorNombre(nodo, ficha.posicional, linea) : null;
-      if (duda !== null) throw new ErrorDeLinea(duda, id);
-      setKey(cambios, ficha.posicional, linea.posicional);
+    const line = readLine(`${id} ${node.component} ${rest}`);
+    if (line.leftover !== null) throw new LineError(`Esperaba clave=valor en «${rest.slice(0, 30)}».`, id);
+    const changes: Record<string, any> = {};
+    if (line.has_positional) {
+      if (card.positional === null) throw new LineError(`${node.component} no tiene texto posicional; nombra la prop.`, id);
+      const issue = ampliado ? numberForName(node, card.positional, line) : null;
+      if (issue !== null) throw new LineError(issue, id);
+      setKey(changes, card.positional, line.positional);
     }
-    const escritas = condicionLeida(linea.props, ficha);
-    for (const k of Object.keys(escritas)) setKey(cambios, k, escritas[k]);
-    const props: Record<string, any> = { ...nodo.props };
-    const antes = nodo.props ?? {};
-    const valia = motivo(nodo) === null;
+    const writtenProps = readCondition(line.props, card);
+    for (const k of Object.keys(writtenProps)) setKey(changes, k, writtenProps[k]);
+    const props: Record<string, any> = { ...node.props };
+    const before = node.props ?? {};
+    const wasValid = reason(node) === null;
     // Las consultas de una pieza comparten su llamada: las que cambian en la misma línea se prueban juntas.
-    const consultas = catalogo.queryProps(nodo.component).filter((k) => hasKey(cambios, k));
-    const juntas: Record<string, any> = { ...antes };
-    for (const k of consultas) {
-      if (cambios[k] === null) delete juntas[k];
-      else setKey(juntas, k, cambios[k]);
+    const queries = catalog.queryProps(node.component).filter((k) => hasKey(changes, k));
+    const juntas: Record<string, any> = { ...before };
+    for (const k of queries) {
+      if (changes[k] === null) delete juntas[k];
+      else setKey(juntas, k, changes[k]);
     }
-    for (const [k, v] of Object.entries(cambios)) {
+    for (const [k, v] of Object.entries(changes)) {
       if (v === null ? !hasKey(props, k) : pyEq(props[k] ?? null, v)) {
-        avisar(`${id}: ${k === 'si' ? ficha.condicion : k} ya estaba así.`);
+        notify(`${id}: ${k === 'si' ? card.condition : k} ya estaba así.`);
         continue;
       }
       if (v === null) {
         delete props[k];
         continue;
       }
-      if (valia && hasKey(antes, k)) {
-        const error = motivo({ ...nodo, props: { ...(consultas.includes(k) ? juntas : antes), [k]: v } });
-        if (error !== null && !repetido) throw new ErrorDeLinea(error, id);
+      if (wasValid && hasKey(before, k)) {
+        const error = reason({ ...node, props: { ...(queries.includes(k) ? juntas : before), [k]: v } });
+        if (error !== null && !repeated) throw new LineError(error, id);
         if (error !== null) {
-          avisar(`${id}: ${k}=${dumps(v, { ensureAscii: false }).slice(0, 80)} no vale en ${nodo.component}; se queda como estaba.`);
+          notify(`${id}: ${k}=${dumps(v, { ensureAscii: false }).slice(0, 80)} no vale en ${node.component}; se queda como estaba.`);
           continue;
         }
       }
       setKey(props, k, v);
     }
-    if (Object.keys(props).length) nodo.props = props;
-    else delete nodo.props;
-    if (sinEventos.length || Object.keys(linea.eventos).length) {
-      const eventos: Record<string, any> = { ...nodo.events, ...linea.eventos };
-      for (const evento of sinEventos) delete eventos[evento];
-      if (Object.keys(eventos).length) nodo.events = eventos;
-      else delete nodo.events;
+    if (Object.keys(props).length) node.props = props;
+    else delete node.props;
+    if (withoutEvents.length || Object.keys(line.eventos).length) {
+      const events: Record<string, any> = { ...node.events, ...line.eventos };
+      for (const event of withoutEvents) delete events[event];
+      if (Object.keys(events).length) node.events = events;
+      else delete node.events;
     }
-    if (texto) {
-      pieza.cabeza = pieza.literal = null;
-      tocar(id, n);
+    if (text) {
+      piece.head = piece.literal = null;
+      touch(id, n);
     }
-    if (linea.hijos.length || linea.lista_vacia) hijosEscritos(nodo, linea, n);
-    if (sitio) situar(id, sitio, n, !texto);
+    if (line.children.length || line.empty_list) writtenChildren(node, line, n);
+    if (sitio) locate(id, sitio, n, !text);
   }
 
-  function escribirEntera(linea: Extract<LineaDeCambio, { tipo: 'entera' }>, n: number, padre: string | null): void {
-    const { texto, sitio } = conSitio(linea, catalogo);
-    const leida = leerLinea(texto);
-    const { ident: id } = leida;
-    const ficha = tabla.get(leida.componente ?? '');
-    const antes = piezas.get(id)?.nodo;
-    const nodo: UINode = { id, component: leida.componente! };
+  function writeWhole(line: Extract<ChangeLine, { tipo: 'entera' }>, n: number, parent: string | null): void {
+    const { texto: text, slot: sitio } = withSlot(line, catalog);
+    const parsed = readLine(text);
+    const { ident: id } = parsed;
+    const card = tabla.get(parsed.component ?? '');
+    const before = piezas.get(id)?.nodo;
+    const node: UINode = { id, component: parsed.component! };
     const props: Record<string, any> = {};
-    if (leida.hay_posicional && ficha?.posicional) setKey(props, ficha.posicional, leida.posicional);
-    const escritas = condicionLeida(leida.props, ficha);
-    for (const k of Object.keys(escritas)) setKey(props, k, escritas[k]);
-    if (Object.keys(props).length) nodo.props = props;
-    if (Object.keys(leida.eventos).length) nodo.events = leida.eventos;
-    if (hijosDe(antes).length) nodo.children = [...hijosDe(antes)];
-    const corte = leida.operador ? texto.lastIndexOf(leida.operador) : leida.lista_vacia ? texto.lastIndexOf('>') : texto.length;
-    const pieza: Pieza = { nodo, cabeza: strip(texto.slice(0, corte)), literal: null };
-    piezas.set(id, pieza);
-    if (leida.operador || leida.lista_vacia) hijosEscritos(nodo, leida, n);
-    if (leida.operador || !hijosDe(nodo).length) pieza.literal = texto;
-    tocar(id, n);
-    if (sitio) situar(id, sitio, n, false);
-    else if (antes === undefined && padre !== null) porSangria.push({ n, id, padre });
+    if (parsed.has_positional && card?.positional) setKey(props, card.positional, parsed.positional);
+    const writtenProps = readCondition(parsed.props, card);
+    for (const k of Object.keys(writtenProps)) setKey(props, k, writtenProps[k]);
+    if (Object.keys(props).length) node.props = props;
+    if (Object.keys(parsed.eventos).length) node.events = parsed.eventos;
+    if (childrenOf(before).length) node.children = [...childrenOf(before)];
+    const cut = parsed.operator ? text.lastIndexOf(parsed.operator) : parsed.empty_list ? text.lastIndexOf('>') : text.length;
+    const piece: Piece = { nodo: node, head: strip(text.slice(0, cut)), literal: null };
+    piezas.set(id, piece);
+    if (parsed.operator || parsed.empty_list) writtenChildren(node, parsed, n);
+    if (parsed.operator || !childrenOf(node).length) piece.literal = text;
+    touch(id, n);
+    if (sitio) locate(id, sitio, n, false);
+    else if (before === undefined && parent !== null) byIndent.push({ n, id, parent });
   }
 
-  function cambiarFila(linea: Extract<LineaDeCambio, { tipo: 'fila' }>, n: number): void {
-    const { id } = linea;
-    const pieza = piezas.get(id);
-    if (pieza === undefined) throw new ErrorDeLinea(`${id} no está en la pantalla.`, id);
-    const { nodo } = pieza;
-    const datos = filasDe(nodo);
-    const filas = [...datos.filas];
-    const guardar = () => {
-      nodo.props = { ...nodo.props, [datos.prop]: filas };
-      pieza.cabeza = pieza.literal = null;
-      tocar(id, n);
+  function changeRow(line: Extract<ChangeLine, { tipo: 'fila' }>, n: number): void {
+    const { id } = line;
+    const piece = piezas.get(id);
+    if (piece === undefined) throw new LineError(`${id} no está en la pantalla.`, id);
+    const { nodo: node } = piece;
+    const data = rowsOf(node);
+    const rows = [...data.filas];
+    const save = () => {
+      node.props = { ...node.props, [data.prop]: rows };
+      piece.head = piece.literal = null;
+      touch(id, n);
     };
-    if (linea.quitar) {
-      if (linea.fila === null) throw new ErrorDeLinea('Di qué fila se quita: id["fila"] remove.', id);
-      filas.splice(filas.indexOf(buscarFila(id, datos, linea.fila)), 1);
-      guardar();
+    if (line.remove) {
+      if (line.fila === null) throw new LineError('Di qué fila se quita: id["fila"] remove.', id);
+      rows.splice(rows.indexOf(findRow(id, data, line.fila)), 1);
+      save();
       return;
     }
-    const claves = datos.columnas.map((c) => c.key);
-    const { texto, sitio } = linea.resto.startsWith('{') ? { texto: linea.resto, sitio: null } : sacarSitio(linea.resto, claves);
-    if (sitio?.como === 'in') throw new ErrorDeLinea('El sitio de una fila se dice con after="fila" o before="fila".', id);
-    const { valores, texto: leida } = celdas(texto);
-    if (leida?.hay_posicional) {
-      const clave = { List: 'title', Select: 'label' }[nodo.component];
-      if (!clave) throw new ErrorDeLinea(`Nombra la columna: ${claves.join(', ')}.`, id);
-      if (!hasKey(valores, clave)) setKey(valores, clave, leida.posicional);
+    const claves = data.columns.map((c) => c.key);
+    const { texto: text, slot: sitio } = line.rest.startsWith('{') ? { texto: line.rest, slot: null } : extractSlot(line.rest, claves);
+    if (sitio?.placement === 'in') throw new LineError('El sitio de una fila se dice con after="fila" o before="fila".', id);
+    const { valores, texto: parsed } = cells(text);
+    if (parsed?.has_positional) {
+      const key = { List: 'title', Select: 'label' }[node.component];
+      if (!key) throw new LineError(`Nombra la columna: ${claves.join(', ')}.`, id);
+      if (!hasKey(valores, key)) setKey(valores, key, parsed.positional);
     }
-    const nuevas: Record<string, any> = {};
-    const escritas = new Map<string, string>();
+    const added: Record<string, any> = {};
+    const writtenProps = new Map<string, string>();
     for (const k of Object.keys(valores)) {
-      const columna = claves.includes(k) ? k : (datos.columnas.find((c) => igualada(c.key) === igualada(k))
-        ?? datos.columnas.find((c) => c.label !== undefined && igualada(c.label).replace(/\s+/g, '_') === igualada(k)))?.key;
-      if (columna === undefined && datos.cerradas && !datos.filas.some((f) => hasKey(f, k)) && k !== 'id') {
-        throw new ErrorDeLinea(`${id} no tiene la columna ${k} (tiene ${claves.join(', ')}).`, id);
+      const column = claves.includes(k) ? k : (data.columns.find((c) => normalized(c.key) === normalized(k))
+        ?? data.columns.find((c) => c.label !== undefined && normalized(c.label).replace(/\s+/g, '_') === normalized(k)))?.key;
+      if (column === undefined && data.closedColumns && !data.filas.some((f) => hasKey(f, k)) && k !== 'id') {
+        throw new LineError(`${id} no tiene la columna ${k} (tiene ${claves.join(', ')}).`, id);
       }
-      setKey(nuevas, columna ?? k, valores[k]);
-      escritas.set(columna ?? k, k);
+      setKey(added, column ?? k, valores[k]);
+      writtenProps.set(column ?? k, k);
     }
-    const tipada = (k: string, fila: any) => comoLaColumna(nuevas[k],
-      hasKey(fila, k) && fila[k] !== null ? fila[k] : datos.filas.find((f) => hasKey(f, k) && f[k] !== null)?.[k], escritas.get(k)!, texto);
-    let fila: any;
-    if (linea.fila === null) {
-      fila = {};
-      const orden = [...claves.filter((k) => hasKey(nuevas, k)), ...Object.keys(nuevas).filter((k) => !claves.includes(k))];
-      for (const k of orden) if (nuevas[k] !== null) setKey(fila, k, tipada(k, {}));
-      if (!Object.keys(fila).length) throw new ErrorDeLinea(`${id}[+]: faltan los valores de la fila (${claves.join(', ')}).`, id);
-      if (nodo.component === 'List' && !hasKey(fila, 'id')) {
-        let k = filas.length + 1;
-        while (filas.some((f) => f.id === `n${k}`)) k++;
-        fila = { id: `n${k}`, ...fila };
+    const typed = (k: string, row: any) => asColumnType(added[k],
+      hasKey(row, k) && row[k] !== null ? row[k] : data.filas.find((f) => hasKey(f, k) && f[k] !== null)?.[k], writtenProps.get(k)!, text);
+    let row: any;
+    if (line.fila === null) {
+      row = {};
+      const order = [...claves.filter((k) => hasKey(added, k)), ...Object.keys(added).filter((k) => !claves.includes(k))];
+      for (const k of order) if (added[k] !== null) setKey(row, k, typed(k, {}));
+      if (!Object.keys(row).length) throw new LineError(`${id}[+]: faltan los valores de la fila (${claves.join(', ')}).`, id);
+      if (node.component === 'List' && !hasKey(row, 'id')) {
+        let k = rows.length + 1;
+        while (rows.some((f) => f.id === `n${k}`)) k++;
+        row = { id: `n${k}`, ...row };
       }
-      if (nodo.component === 'Select' && !hasKey(fila, 'value')) fila = { value: String(fila.label ?? ''), ...fila };
-      if (!sitio) filas.push(fila);
+      if (node.component === 'Select' && !hasKey(row, 'value')) row = { value: String(row.label ?? ''), ...row };
+      if (!sitio) rows.push(row);
     } else {
-      const vieja = buscarFila(id, datos, linea.fila);
-      if (!Object.keys(nuevas).length && !sitio) {
-        throw new ErrorDeLinea(`${id}["${linea.fila}"]: la línea no dice qué cambia. Para quitar la fila, ${id}["${linea.fila}"] remove.`, id);
+      const old = findRow(id, data, line.fila);
+      if (!Object.keys(added).length && !sitio) {
+        throw new LineError(`${id}["${line.fila}"]: la línea no dice qué cambia. Para quitar la fila, ${id}["${line.fila}"] remove.`, id);
       }
-      fila = { ...vieja };
-      for (const k of Object.keys(nuevas)) {
-        if (nuevas[k] === null) delete fila[k];
-        else setKey(fila, k, tipada(k, vieja));
+      row = { ...old };
+      for (const k of Object.keys(added)) {
+        if (added[k] === null) delete row[k];
+        else setKey(row, k, typed(k, old));
       }
-      if (Object.keys(nuevas).length && pyEq(fila, vieja)) avisar(`${id}["${linea.fila}"]: ya estaba así.`);
-      filas[filas.indexOf(vieja)] = fila;
+      if (Object.keys(added).length && pyEq(row, old)) notify(`${id}["${line.fila}"]: ya estaba así.`);
+      rows[rows.indexOf(old)] = row;
     }
     if (sitio) {
-      const ref = buscarFila(id, datos, sitio.ref);
-      const i = filas.indexOf(fila);
-      if (i >= 0) filas.splice(i, 1);
-      const j = filas.indexOf(ref);
-      if (j < 0) throw new ErrorDeLinea(`${id}["${sitio.ref}"]: una fila no puede ir junto a sí misma.`, id);
-      filas.splice(sitio.como === 'before' ? j : detrasDe(`fila ${id} ${sitio.ref}`, filas, j, fila), 0, fila);
+      const ref = findRow(id, data, sitio.ref);
+      const i = rows.indexOf(row);
+      if (i >= 0) rows.splice(i, 1);
+      const j = rows.indexOf(ref);
+      if (j < 0) throw new LineError(`${id}["${sitio.ref}"]: una fila no puede ir junto a sí misma.`, id);
+      rows.splice(sitio.placement === 'before' ? j : indexAfter(`fila ${id} ${sitio.ref}`, rows, j, row), 0, row);
     }
-    guardar();
+    save();
   }
 
-  const intentar = (n: number, id: string | null, hacer: () => void) => {
+  const attempt = (n: number, id: string | null, run: () => void) => {
     try {
-      hacer();
+      run();
     } catch (error) {
-      if (!(error instanceof ErrorDeLinea)) throw error;
-      diagnosticos.push({ line: n, id: error.ident ?? id, message: error.motivo });
+      if (!(error instanceof LineError)) throw error;
+      diagnostics.push({ line: n, id: error.ident ?? id, message: error.reason });
     }
   };
 
-  for (const [k, raw] of lineas.entries()) {
+  for (const [k, raw] of lines.entries()) {
     const n = k + 1;
     if (!strip(raw)) continue;
-    const linea = clasificar(raw, conocido);
-    const nivel = sangria(raw);
-    while (niveles.length && niveles[niveles.length - 1][0] >= nivel) niveles.pop();
-    const padre = niveles.length ? niveles[niveles.length - 1][1] : null;
-    if (linea === null) {
-      const varias = strip(raw).startsWith('-') ? strip(raw).split(',').map((b) => normalizarId(strip(strip(b).replace(/^-/, '')))) : [];
-      if (varias.length > 1 && varias.every((id) => id !== null)) for (const id of varias) bajas.set(id!, n);
-      else if (looksLikeProse(raw, tabla)) avisar(`Línea ${n}: se descarta texto dentro del bloque.`);
-      else intentar(n, normalizarId(splitWs(raw)[0]), () => { leerLinea(raw); throw new ErrorDeLinea('No entiendo la línea.'); });
+    const line = classify(raw, isKnown);
+    const level = indent(raw);
+    while (levels.length && levels[levels.length - 1][0] >= level) levels.pop();
+    const parent = levels.length ? levels[levels.length - 1][1] : null;
+    if (line === null) {
+      const several = strip(raw).startsWith('-') ? strip(raw).split(',').map((b) => normalizeId(strip(strip(b).replace(/^-/, '')))) : [];
+      if (several.length > 1 && several.every((id) => id !== null)) for (const id of several) removals.set(id!, n);
+      else if (looksLikeProse(raw, tabla)) notify(`Línea ${n}: se descarta texto dentro del bloque.`);
+      else attempt(n, normalizeId(splitWs(raw)[0]), () => { readLine(raw); throw new LineError('No entiendo la línea.'); });
       continue;
     }
-    if (linea.tipo === 'nodo' || linea.tipo === 'entera') {
-      niveles.push([nivel, linea.id]);
-      if (bajas.delete(linea.id)) avisar(`${linea.id}: se borra y se vuelve a escribir; se queda.`);
+    if (line.tipo === 'nodo' || line.tipo === 'entera') {
+      levels.push([level, line.id]);
+      if (removals.delete(line.id)) notify(`${line.id}: se borra y se vuelve a escribir; se queda.`);
     }
-    intentar(n, linea.id, () => {
-      if (linea.tipo === 'undo') throw new ErrorDeLinea('undo sólo vale en la primera línea del bloque.');
-      if (linea.tipo === 'baja') bajas.set(linea.id, n);
-      if (linea.tipo === 'fila') cambiarFila(linea, n);
-      if (linea.tipo === 'nodo') cambiarNodo(linea.id, linea.resto, n);
-      if (linea.tipo === 'entera') escribirEntera(linea, n, padre);
+    attempt(n, line.id, () => {
+      if (line.tipo === 'undo') throw new LineError('undo sólo vale en la primera línea del bloque.');
+      if (line.tipo === 'baja') removals.set(line.id, n);
+      if (line.tipo === 'fila') changeRow(line, n);
+      if (line.tipo === 'nodo') changeNode(line.id, line.rest, n);
+      if (line.tipo === 'entera') writeWhole(line, n, parent);
     });
   }
-  for (let quedan = -1; pendientes.length && pendientes.length !== quedan;) {
-    quedan = pendientes.length;
-    for (const { n, id, sitio } of pendientes.splice(0)) {
-      intentar(n, id, () => {
-        if (colocar(id, sitio, n) === false) pendientes.push({ n, id, sitio });
+  for (let remaining = -1; pendingLines.length && pendingLines.length !== remaining;) {
+    remaining = pendingLines.length;
+    for (const { n, id, slot: sitio } of pendingLines.splice(0)) {
+      attempt(n, id, () => {
+        if (place(id, sitio, n) === false) pendingLines.push({ n, id, slot: sitio });
       });
     }
   }
-  for (const { n, id, sitio } of pendientes) diagnosticos.push({ line: n, id, message: `${sitio.ref} no tiene sitio en la pantalla.` });
-  for (const { n, id, padre } of porSangria) if (!padreDe(id)) intentar(n, id, () => { colocar(id, { como: 'in', ref: padre }, n); });
+  for (const { n, id, slot: sitio } of pendingLines) diagnostics.push({ line: n, id, message: `${sitio.ref} no tiene sitio en la pantalla.` });
+  for (const { n, id, parent: padre } of byIndent) if (!parentOf(id)) attempt(n, id, () => { place(id, { placement: 'in', ref: padre }, n); });
   // Un movimiento que no mueve nada suele ser la mitad de otro. Si el bloque ya colocó algo, ése era el cambio.
-  for (const { n, id, nota } of quietos) {
-    if (repetido || colocados) avisar(`${nota}.`);
-    else diagnosticos.push({ line: n, id, message: `${nota}; si hay que cambiar el orden, mueve la otra pieza.` });
+  for (const { n, id, nota: note } of unmoved) {
+    if (repeated || placed) notify(`${note}.`);
+    else diagnostics.push({ line: n, id, message: `${note}; si hay que cambiar el orden, mueve la otra pieza.` });
   }
   // Las bajas, al final: `nuevo … after=viejo` y `-viejo` es una sustitución, en el orden que sea.
-  for (const [id, n] of bajas) {
-    if (id === 'root') diagnosticos.push({ line: n, id, message: 'root no se borra.' });
-    else if (!piezas.has(id)) avisar(`${id}: no está en la pantalla; la baja de la línea ${n} no hace nada.`);
+  for (const [id, n] of removals) {
+    if (id === 'root') diagnostics.push({ line: n, id, message: 'root no se borra.' });
+    else if (!piezas.has(id)) notify(`${id}: no está en la pantalla; la baja de la línea ${n} no hace nada.`);
     else {
-      descolgar(id, n);
-      lineaDe.set(id, n);
+      detach(id, n);
+      lineOf.set(id, n);
     }
   }
 
-  const malas = new Set(diagnosticos.map((d) => d.line));
-  const salida: string[] = [];
+  const malas = new Set(diagnostics.map((d) => d.line));
+  const output: string[] = [];
   const ids: string[] = [];
-  for (const id of tocados) {
-    const { nodo, cabeza, literal } = piezas.get(id)!;
-    if (!dentroDe(id, 'root')) {
-      const n = lineaDe.get(id) ?? null;
-      if (!nodos.has(id) && !bajas.has(id) && !malas.has(n)) {
-        diagnosticos.push({ line: n, id, message: `${id} no tiene sitio: añade a su línea after=, before= o in= con un nodo de la pantalla.` });
+  for (const id of touched) {
+    const { nodo: node, head: cabeza, literal } = piezas.get(id)!;
+    if (!isInside(id, 'root')) {
+      const n = lineOf.get(id) ?? null;
+      if (!nodes.has(id) && !removals.has(id) && !malas.has(n)) {
+        diagnostics.push({ line: n, id, message: `${id} no tiene sitio: añade a su línea after=, before= o in= con un nodo de la pantalla.` });
       }
       continue;
     }
-    const hijos = hijosDe(nodo);
-    let escrita = literal;
-    if (escrita === null) {
-      const sin = cabeza ?? aLang([{ ...nodo, children: [] }], tabla);
-      escrita = sin + (hijos.length ? ' > ' + hijos.join(',') : hijosDe(nodos.get(id)).length ? ' >' : '');
+    const children = childrenOf(node);
+    let writtenKey = literal;
+    if (writtenKey === null) {
+      const without = cabeza ?? toFlatLang([{ ...node, children: [] }], tabla);
+      writtenKey = without + (children.length ? ' > ' + children.join(',') : childrenOf(nodes.get(id)).length ? ' >' : '');
     }
-    salida.push(escrita);
+    output.push(writtenKey);
     ids.push(id);
   }
-  diagnosticos.sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
-  return { texto: salida.join('\n'), ids, lineaDe, avisos, diagnosticos };
+  diagnostics.sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
+  return { texto: output.join('\n'), ids, lineOf, avisos: notices, diagnosticos: diagnostics };
 }
 
 // -- la corrección --------------------------------------------------------------------------------------------------------
 /** Lo que se pide cuando fallan líneas de un cambio parcial, y cómo entra la respuesta en el bloque. */
-export function correccionParcial(lineas: string[], diagnosticos: Diagnostic[], conocido: Conocidos, unir: (texto: string) => string[]) {
-  const idDe = (raw: string) => clasificar(raw, conocido)?.id ?? normalizarId(splitWs(raw)[0]?.replace(/^[-~]+/, '') ?? '');
-  const errores = new Map<number, string[]>();
-  const sueltos: string[] = [];
-  for (const { line, id, message } of diagnosticos) {
-    const n = line ?? lineas.findIndex((raw) => idDe(raw) === id) + 1;
-    if (n) errores.set(n, [...(errores.get(n) ?? []), message]);
-    else sueltos.push(`- ${id ? `${id}: ` : ''}${message}`);
+export function partialFix(lines: string[], diagnostics: Diagnostic[], isKnown: IsKnown, join: (text: string) => string[]) {
+  const idDe = (raw: string) => classify(raw, isKnown)?.id ?? normalizeId(splitWs(raw)[0]?.replace(/^[-~]+/, '') ?? '');
+  const errors = new Map<number, string[]>();
+  const strays: string[] = [];
+  for (const { line, id, message } of diagnostics) {
+    const n = line ?? lines.findIndex((raw) => idDe(raw) === id) + 1;
+    if (n) errors.set(n, [...(errors.get(n) ?? []), message]);
+    else strays.push(`- ${id ? `${id}: ` : ''}${message}`);
   }
-  const pedidas = [...errores].sort(([a], [b]) => a - b);
+  const requested = [...errors].sort(([a], [b]) => a - b);
   return {
-    request: !diagnosticos.length ? '' : 'These lines of the change could not be applied. Return only these lines, corrected, in the same '
+    request: !diagnostics.length ? '' : 'These lines of the change could not be applied. Return only these lines, corrected, in the same '
       + 'form. The rest of the change is kept: do not write it again.\n'
-      + [...pedidas.map(([n, motivos]) => `- ${strip(lineas[n - 1] ?? '')}\n  ${motivos.join(' ')}`), ...sueltos].join('\n'),
-    completar(respuesta: string): string {
-      const buenas = lineas.map((raw, k) => (errores.has(k + 1) ? null : raw));
-      const dadas = new Set(buenas.filter((raw) => raw !== null).map((raw) => strip(raw!)));
-      const nuevas = unir(respuesta).filter((raw) => !dadas.has(strip(raw)) && clasificar(raw, conocido) !== null);
-      const corregidas = new Map<string | null, Array<LineaDeCambio['tipo']>>();
-      for (const raw of nuevas) corregidas.set(idDe(raw), [...(corregidas.get(idDe(raw)) ?? []), clasificar(raw, conocido)!.tipo]);
+      + [...requested.map(([n, reasons]) => `- ${strip(lines[n - 1] ?? '')}\n  ${reasons.join(' ')}`), ...strays].join('\n'),
+    complete(reply: string): string {
+      const goodLines = lines.map((raw, k) => (errors.has(k + 1) ? null : raw));
+      const dadas = new Set(goodLines.filter((raw) => raw !== null).map((raw) => strip(raw!)));
+      const added = join(reply).filter((raw) => !dadas.has(strip(raw)) && classify(raw, isKnown) !== null);
+      const fixedLines = new Map<string | null, Array<ChangeLine['tipo']>>();
+      for (const raw of added) fixedLines.set(idDe(raw), [...(fixedLines.get(idDe(raw)) ?? []), classify(raw, isKnown)!.tipo]);
       // Una línea que la respuesta no toca se queda como estaba. La de un nodo nuevo también si sólo llega su sitio.
-      const siguen = pedidas.map(([n]) => lineas[n - 1]).filter((raw) => {
+      const nextLines = requested.map(([n]) => lines[n - 1]).filter((raw) => {
         const id = idDe(raw);
-        if (id === null) return !nuevas.length;
-        const tipo = corregidas.get(id)?.shift();
-        return tipo === undefined || (tipo === 'nodo' && clasificar(raw, conocido)?.tipo === 'entera');
+        if (id === null) return !added.length;
+        const type = fixedLines.get(id)?.shift();
+        return type === undefined || (type === 'nodo' && classify(raw, isKnown)?.tipo === 'entera');
       });
-      const k = pedidas.length ? pedidas[0][0] - 1 : lineas.length;
-      return [...buenas.slice(0, k), ...siguen, ...nuevas, ...buenas.slice(k)].filter((raw) => raw !== null).join('\n');
+      const k = requested.length ? requested[0][0] - 1 : lines.length;
+      return [...goodLines.slice(0, k), ...nextLines, ...added, ...goodLines.slice(k)].filter((raw) => raw !== null).join('\n');
     },
   };
 }
