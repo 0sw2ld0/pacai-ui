@@ -33,6 +33,14 @@ describe('a repeated id in a new screen', () => {
     expect(parse(other, catalog).nodes.find((n) => n.id === 'a')!.props).toEqual({ text: 'One', style: 'title' });
   });
 
+  it('is another piece at the margin if its text changes, as with indent', () => {
+    const r = parse('root Stack\n  a Text "One"\n  b Text "Two"\na Text "Copy"\n', catalog);
+    expect(r.nodes.find((n) => n.id === 'root')!.children).toEqual(['a', 'b', 'a_2']);
+    expect(r.nodes.find((n) => n.id === 'a')!.props).toEqual({ text: 'One' });
+    expect(r.repairs).toEqual(['Línea 4 (a): el id ya es de otro nodo; éste se llama a_2.']);
+    expect(order('root Stack\n  a Text "One"\n  b Text "Two"\na Text "Copy"\n', '1.4')).toEqual(['b', 'a']);
+  });
+
   it('still goes to the end with compat 1.4', () => {
     expect(order(same, '1.4')).toEqual(['b', 'a']);
     expect(order(other, '1.4')).toEqual(['b', 'a']);

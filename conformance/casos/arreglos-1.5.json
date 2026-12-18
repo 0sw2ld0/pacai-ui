@@ -10,9 +10,19 @@
   "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\n  a Text \"One\" style=title\n"
  },
  {
-  "nombre": "una pieza repetida en el margen vale la última en el sitio de la primera",
+  "nombre": "una pieza repetida en el margen con otro texto es otra pieza",
   "tipo": "alta",
   "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\na Text \"Copy\"\n"
+ },
+ {
+  "nombre": "una pieza repetida en el margen con el mismo texto vale la última en el sitio de la primera",
+  "tipo": "alta",
+  "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\na Text \"One\" style=title\n"
+ },
+ {
+  "nombre": "en una pantalla plana con lista de hijos una pieza repetida vale la última",
+  "tipo": "alta",
+  "texto": "root Stack > a,b\na Text \"One\"\nb Text \"Two\"\na Text \"Copy\"\n"
  },
  {
   "nombre": "una pieza nueva sin sitio va tras sus hermanas del mismo componente",

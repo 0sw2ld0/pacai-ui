@@ -465,9 +465,536 @@
    }
   },
   {
-   "nombre": "una pieza repetida en el margen vale la última en el sitio de la primera",
+   "nombre": "una pieza repetida en el margen con otro texto es otra pieza",
    "tipo": "alta",
    "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\na Text \"Copy\"\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b",
+       "a_2"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "One"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "Two"
+      }
+     },
+     {
+      "id": "a_2",
+      "component": "Text",
+      "props": {
+       "text": "Copy"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "Línea 4 (a): el id ya es de otro nodo; éste se llama a_2."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  a Text \"One\"\n",
+      "  b Text \"Two\"\n",
+      "a Text \"Copy\"\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b",
+          "a_2"
+         ]
+        },
+        {
+         "id": "a_2",
+         "component": "Text",
+         "props": {
+          "text": "Copy"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b",
+        "a_2"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "One"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "Two"
+       }
+      },
+      {
+       "id": "a_2",
+       "component": "Text",
+       "props": {
+        "text": "Copy"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      " Text \"",
+      "One\"\n  ",
+      "b Text ",
+      "\"Two\"\na",
+      " Text \"",
+      "Copy\"\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b",
+          "a_2"
+         ]
+        },
+        {
+         "id": "a_2",
+         "component": "Text",
+         "props": {
+          "text": "Copy"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b",
+        "a_2"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "One"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "Two"
+       }
+      },
+      {
+       "id": "a_2",
+       "component": "Text",
+       "props": {
+        "text": "Copy"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "una pieza repetida en el margen con el mismo texto vale la última en el sitio de la primera",
+   "tipo": "alta",
+   "texto": "root Stack\n  a Text \"One\"\n  b Text \"Two\"\na Text \"One\" style=title\n",
+   "esperado": {
+    "nodos": [
+     {
+      "id": "root",
+      "component": "Stack",
+      "children": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "props": {
+       "text": "One",
+       "style": "title"
+      }
+     },
+     {
+      "id": "b",
+      "component": "Text",
+      "props": {
+       "text": "Two"
+      }
+     }
+    ],
+    "diagnosticos": [],
+    "reparaciones": [
+     "a va dos veces: vale la línea 4."
+    ],
+    "peticion": null,
+    "por_lineas": {
+     "trozos": [
+      "root Stack\n",
+      "  a Text \"One\"\n",
+      "  b Text \"Two\"\n",
+      "a Text \"One\" style=title\n",
+      "\n"
+     ],
+     "publicaciones": [
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One",
+          "style": "title"
+         }
+        }
+       ]
+      ],
+      []
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "One",
+        "style": "title"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "Two"
+       }
+      }
+     ],
+     "diagnosticos": []
+    },
+    "por_trozos_7": {
+     "trozos": [
+      "root St",
+      "ack\n  a",
+      " Text \"",
+      "One\"\n  ",
+      "b Text ",
+      "\"Two\"\na",
+      " Text \"",
+      "One\" st",
+      "yle=tit",
+      "le\n"
+     ],
+     "publicaciones": [
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a"
+         ]
+        },
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": ""
+         }
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One"
+         }
+        }
+       ]
+      ],
+      [],
+      [
+       [
+        {
+         "id": "root",
+         "component": "Stack",
+         "children": [
+          "a",
+          "b"
+         ]
+        },
+        {
+         "id": "b",
+         "component": "Text",
+         "props": {
+          "text": "Two"
+         }
+        }
+       ]
+      ],
+      [],
+      [],
+      [],
+      [
+       [
+        {
+         "id": "a",
+         "component": "Text",
+         "props": {
+          "text": "One",
+          "style": "title"
+         }
+        }
+       ]
+      ]
+     ],
+     "nodos": [
+      {
+       "id": "root",
+       "component": "Stack",
+       "children": [
+        "a",
+        "b"
+       ]
+      },
+      {
+       "id": "a",
+       "component": "Text",
+       "props": {
+        "text": "One",
+        "style": "title"
+       }
+      },
+      {
+       "id": "b",
+       "component": "Text",
+       "props": {
+        "text": "Two"
+       }
+      }
+     ],
+     "diagnosticos": []
+    }
+   }
+  },
+  {
+   "nombre": "en una pantalla plana con lista de hijos una pieza repetida vale la última",
+   "tipo": "alta",
+   "texto": "root Stack > a,b\na Text \"One\"\nb Text \"Two\"\na Text \"Copy\"\n",
    "esperado": {
     "nodos": [
      {
@@ -500,9 +1027,9 @@
     "peticion": null,
     "por_lineas": {
      "trozos": [
-      "root Stack\n",
-      "  a Text \"One\"\n",
-      "  b Text \"Two\"\n",
+      "root Stack > a,b\n",
+      "a Text \"One\"\n",
+      "b Text \"Two\"\n",
       "a Text \"Copy\"\n",
       "\n"
      ],
@@ -511,7 +1038,8 @@
        [
         {
          "id": "root",
-         "component": "Stack"
+         "component": "Stack",
+         "children": []
         }
        ]
       ],
@@ -594,13 +1122,14 @@
     "por_trozos_7": {
      "trozos": [
       "root St",
-      "ack\n  a",
-      " Text \"",
-      "One\"\n  ",
-      "b Text ",
-      "\"Two\"\na",
-      " Text \"",
-      "Copy\"\n"
+      "ack > a",
+      ",b\na Te",
+      "xt \"One",
+      "\"\nb Tex",
+      "t \"Two\"",
+      "\na Text",
+      " \"Copy\"",
+      "\n"
      ],
      "publicaciones": [
       [],
@@ -608,10 +1137,12 @@
        [
         {
          "id": "root",
-         "component": "Stack"
+         "component": "Stack",
+         "children": []
         }
        ]
       ],
+      [],
       [
        [
         {
@@ -621,17 +1152,6 @@
           "a"
          ]
         },
-        {
-         "id": "a",
-         "component": "Text",
-         "props": {
-          "text": ""
-         }
-        }
-       ]
-      ],
-      [
-       [
         {
          "id": "a",
          "component": "Text",
@@ -661,6 +1181,7 @@
         }
        ]
       ],
+      [],
       [],
       [
        [

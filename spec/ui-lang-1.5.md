@@ -130,6 +130,11 @@ cambio:
   - Si la línea es idéntica, no pasa nada.
   - Si cambia, vale la última, como antes, y queda la nota de siempre.
   - Hasta la 1.4 la pieza pasaba al final.
+- **Una pieza repetida en el margen se lee como si tuviera sangría** (desde el paquete 1.5.7). La regla de la 1.3 para ids repetidos
+  vale también para una línea en el margen que cuelga de `root` cuando la primera tenía sangría.
+  - Con otro componente o con otro texto con que se reconoce, es otra pieza, `id_2`, y no se pierde el contenido de la primera.
+  - Con el mismo, vale la última, en el sitio de la primera.
+  - Si el id está en una lista de hijos explícita, como en una pantalla plana, vale la última, como antes.
 - **En un cambio, una pieza nueva que no cuelga de ningún nodo va justo después de la última de sus hermanas** del mismo componente, si
   todas ellas cuelgan de un solo padre.
   - Nota: `district va después de city (no decía su sitio).`

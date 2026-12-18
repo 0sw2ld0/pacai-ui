@@ -1568,11 +1568,13 @@ export class Flow {
   }
 
   /** 1.3 reading: whether a line with an existing id is another node and not the same line rewritten. Each hangs from
-   * its slot by indent, and the parent, the component or the text it is recognized by changes. */
+   * its slot by indent, and the parent, the component or the text it is recognized by changes. 1.5: also a line at the
+   * margin after root, if the first one was indented. */
   private isOtherNode(parsed: Line, parent: string | null, atMargin: boolean): boolean {
     const id = parsed.ident;
     const before = this.nodes.get(id);
-    if (!this.tolerant || this.startsOver || before === undefined || id === 'root' || parent === null || parent === id || atMargin) return false;
+    if (!this.tolerant || this.startsOver || before === undefined || id === 'root' || parent === null || parent === id) return false;
+    if (atMargin && !extended(this.compat)) return false;
     const owner = [...this.implicit].find(([, children]) => children.includes(id))?.[0];
     if (owner === undefined || this.at_margin.has(id) || [...this.nodes.values()].some((n) => childrenOf(n).includes(id))) return false;
     if (parsed.component !== before.component) return true;
